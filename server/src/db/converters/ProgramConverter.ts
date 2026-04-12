@@ -194,6 +194,8 @@ export class ProgramConverter {
           type: 'movie',
           plot: program.summary,
           tagline: null,
+          audienceRating: program.audienceRating,
+          criticRating: program.criticRating,
           writers:
             program.credits
               ?.filter((c) => c.type === 'writer')
