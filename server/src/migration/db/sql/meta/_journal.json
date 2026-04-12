@@ -449,6 +449,13 @@
       "when": 1797537407536,
       "tag": "0063_offline_clip_without_fallback_to_pic",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1797712755395,
+      "tag": "0064_powerful_mentallo",
+      "breakpoints": true
     }
   ]
 }
