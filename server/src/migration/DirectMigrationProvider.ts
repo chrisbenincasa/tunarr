@@ -273,6 +273,9 @@ export class DirectMigrationProvider implements MigrationProvider {
         migration1796845040: makeMigrationFromSqlFile(
           './sql/0059_complete_oracle.sql',
         ),
+        migration1797172446: makeMigrationFromSqlFile(
+          './sql/0060_next_christian_walker.sql',
+        ),
       } satisfies Record<string, TunarrDatabaseMigration>,
       wrapWithTransaction,
     );
