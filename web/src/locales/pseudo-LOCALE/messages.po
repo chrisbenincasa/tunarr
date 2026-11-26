@@ -166,10 +166,9 @@ msgstr ""
 msgid "{0} filler list(s)"
 msgstr ""
 
-#. placeholder {0}: prettifySnakeCaseString(programType)
 #: src/components/programs/ProgramDetailsDialog.tsx
-msgid "{0} Info"
-msgstr ""
+#~ msgid "{0} Info"
+#~ msgstr ""
 
 #. placeholder {0}: warning.programs.length
 #. placeholder {1}: slot.programCount
@@ -346,6 +345,10 @@ msgstr ""
 #~ msgid "{totalConnections} total"
 #~ msgstr ""
 
+#: src/components/programs/ProgramDetailsDialog.tsx
+msgid "{typeLabel} Info"
+msgstr ""
+
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #~ msgid "{unavailableSlotCount, plural, one {# slot uses a custom show that is empty or deleted. Fix or remove it before saving.} other {# slots use a custom show that is empty or deleted. Fix or remove them before saving.}}"
@@ -510,9 +513,12 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-#. placeholder {0}: item.type
 #: src/components/library/ProgramListItem.tsx
-msgid "Add {0}"
+#~ msgid "Add {0}"
+#~ msgstr ""
+
+#: src/components/library/ProgramListItem.tsx
+msgid "Add {typeLabel}"
 msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
@@ -707,6 +713,10 @@ msgstr ""
 msgid "after every program"
 msgstr ""
 
+#: src/helpers/programTypeLabels.ts
+msgid "Album"
+msgstr ""
+
 #: src/components/programs/Albums.tsx
 msgid "Albums"
 msgstr ""
@@ -840,6 +850,10 @@ msgstr ""
 #. placeholder {0}: pendingDelete?.name
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Are you sure you want to delete Smart Collection \"{0}\"?"
+msgstr ""
+
+#: src/helpers/programTypeLabels.ts
+msgid "Artist"
 msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
@@ -1390,8 +1404,8 @@ msgstr ""
 msgid "Codec"
 msgstr ""
 
-#: src/components/search/SearchFilterBuilder.tsx
-msgid "Collapse to one line"
+#: src/helpers/programTypeLabels.ts
+msgid "Collection"
 msgstr ""
 
 #: src/components/channel_config/plex/PlexProgrammingSelector.tsx
@@ -2363,6 +2377,7 @@ msgid "EPG (Hours)"
 msgstr ""
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Episode"
 msgstr ""
 
@@ -2802,6 +2817,10 @@ msgstr ""
 msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
 msgstr ""
 
+#: src/App.tsx
+msgid "Fix"
+msgstr ""
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Fix the errors in the rules above to run a test."
 msgstr ""
@@ -2844,6 +2863,10 @@ msgstr ""
 #: src/components/channel_config/AddProgrammingButton.tsx
 #~ msgid "Flex..."
 #~ msgstr ""
+
+#: src/helpers/programTypeLabels.ts
+msgid "Folder"
+msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Follow these steps to set up your first channel. Each step will update upon completion. You can skip setup at any time and do all of this from the menu later."
@@ -3675,6 +3698,7 @@ msgstr ""
 
 #: src/components/channel_config/SelectedProgrammingList.tsx
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Movie"
 msgstr ""
 
@@ -3707,6 +3731,7 @@ msgid "Music tracks are grouped by artist"
 msgstr ""
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Music Video"
 msgstr ""
 
@@ -4128,6 +4153,7 @@ msgid "Organize"
 msgstr ""
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Other Video"
 msgstr ""
 
@@ -4277,6 +4303,7 @@ msgstr ""
 #: src/components/slot_scheduler/CustomShowSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/programTypeLabels.ts
 #: src/hooks/useProgramTitleFormatter.ts
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Playlist"
@@ -4982,9 +5009,12 @@ msgstr ""
 msgid "Scan"
 msgstr ""
 
-#. placeholder {0}: prettifySnakeCaseString(programType)
 #: src/components/programs/ProgramOperationsMenu.tsx
-msgid "Scan {0}"
+#~ msgid "Scan {0}"
+#~ msgstr ""
+
+#: src/components/programs/ProgramOperationsMenu.tsx
+msgid "Scan {typeLabel}"
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
@@ -5092,6 +5122,10 @@ msgstr ""
 #: src/components/TopBar.tsx
 #~ msgid "Search…"
 #~ msgstr ""
+
+#: src/helpers/programTypeLabels.ts
+msgid "Season"
+msgstr ""
 
 #: src/components/programs/Seasons.tsx
 msgid "Seasons"
@@ -5221,6 +5255,7 @@ msgstr ""
 #: src/components/slot_scheduler/ShowSearchSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/programTypeLabels.ts
 msgid "Show"
 msgstr ""
 
@@ -5843,11 +5878,10 @@ msgstr ""
 msgid "These settings are stored in your browser and are saved automatically when changed."
 msgstr ""
 
-#. placeholder {0}: slot.type .split('-') .map((s) => capitalize(s)) .join(' ')
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
-msgid "This {0} is marked as missing in the database."
-msgstr ""
+#~ msgid "This {0} is marked as missing in the database."
+#~ msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "This allows to schedule specific shows to run at specific time slots of the day or a week. It's recommended you first populate the channel with the episodes from the shows you want to play and/or other content like movies and redirects."
@@ -5861,9 +5895,16 @@ msgstr ""
 msgid "This channel has an existing time slot schedule. A channel can only use one scheduling type at a time. Saving a schedule here will remove the existing time slot schedule."
 msgstr ""
 
-#. placeholder {0}: schedule.type === 'time' ? 'Time ' : ' '
 #: src/pages/channels/ChannelProgrammingPage.tsx
-msgid "This channel is set up to use <0>{0}Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+#~ msgid "This channel is set up to use <0>{0}Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+#~ msgstr ""
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+msgid "This channel is set up to use <0>Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+msgstr ""
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+msgid "This channel is set up to use <0>Time Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
 msgstr ""
 
 #: src/pages/channels/ChannelProgrammingPage.tsx
@@ -5906,6 +5947,11 @@ msgstr ""
 msgid "This filler list has no programs and will be ignored."
 msgstr ""
 
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This filler list is marked as missing in the database."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "This is the default profile. The built-in profile will become the default."
 msgstr ""
@@ -5932,6 +5978,11 @@ msgstr ""
 
 #: src/components/slot_scheduler/CustomShowSlotProgrammingForm.tsx
 msgid "This playlist has no programs. Add programs to it or choose another playlist."
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This playlist is marked as missing in the database."
 msgstr ""
 
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -5988,6 +6039,11 @@ msgstr ""
 
 #: src/components/slot_scheduler/SlotUnavailableCustomShowWarningDetails.tsx
 msgid "This slot's playlist was deleted, so the slot cannot be scheduled. Choose another playlist or remove the slot."
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This smart collection is marked as missing in the database."
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
@@ -6108,6 +6164,7 @@ msgid "Total Runtime"
 msgstr ""
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Track"
 msgstr ""
 

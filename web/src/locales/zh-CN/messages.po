@@ -166,10 +166,9 @@ msgstr ""
 msgid "{0} filler list(s)"
 msgstr ""
 
-#. placeholder {0}: prettifySnakeCaseString(programType)
 #: src/components/programs/ProgramDetailsDialog.tsx
-msgid "{0} Info"
-msgstr "{0} 信息"
+#~ msgid "{0} Info"
+#~ msgstr "{0} 信息"
 
 #. placeholder {0}: warning.programs.length
 #. placeholder {1}: slot.programCount
@@ -346,6 +345,10 @@ msgstr ""
 #~ msgid "{totalConnections} total"
 #~ msgstr "共 {totalConnections}"
 
+#: src/components/programs/ProgramDetailsDialog.tsx
+msgid "{typeLabel} Info"
+msgstr ""
+
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #~ msgid "{unavailableSlotCount, plural, one {# slot uses a custom show that is empty or deleted. Fix or remove it before saving.} other {# slots use a custom show that is empty or deleted. Fix or remove them before saving.}}"
@@ -510,10 +513,13 @@ msgstr ""
 msgid "Add"
 msgstr "添加"
 
-#. placeholder {0}: item.type
 #: src/components/library/ProgramListItem.tsx
-msgid "Add {0}"
-msgstr "添加{0}"
+#~ msgid "Add {0}"
+#~ msgstr "添加{0}"
+
+#: src/components/library/ProgramListItem.tsx
+msgid "Add {typeLabel}"
+msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Add a Filler List"
@@ -707,6 +713,10 @@ msgstr "每隔"
 msgid "after every program"
 msgstr "每个节目之后"
 
+#: src/helpers/programTypeLabels.ts
+msgid "Album"
+msgstr ""
+
 #: src/components/programs/Albums.tsx
 msgid "Albums"
 msgstr "专辑"
@@ -841,6 +851,10 @@ msgstr "归档格式"
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Are you sure you want to delete Smart Collection \"{0}\"?"
 msgstr "确定要删除智能合集「{0}」吗？"
+
+#: src/helpers/programTypeLabels.ts
+msgid "Artist"
+msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
 msgid "Artists"
@@ -1390,8 +1404,8 @@ msgstr "关闭"
 msgid "Codec"
 msgstr "编码格式"
 
-#: src/components/search/SearchFilterBuilder.tsx
-msgid "Collapse to one line"
+#: src/helpers/programTypeLabels.ts
+msgid "Collection"
 msgstr ""
 
 #: src/components/channel_config/plex/PlexProgrammingSelector.tsx
@@ -2363,6 +2377,7 @@ msgid "EPG (Hours)"
 msgstr "节目单时长（小时）"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Episode"
 msgstr ""
 
@@ -2802,6 +2817,10 @@ msgstr ""
 msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
 msgstr ""
 
+#: src/App.tsx
+msgid "Fix"
+msgstr ""
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Fix the errors in the rules above to run a test."
 msgstr ""
@@ -2844,6 +2863,10 @@ msgstr "弹性时间样式"
 #: src/components/channel_config/AddProgrammingButton.tsx
 #~ msgid "Flex..."
 #~ msgstr ""
+
+#: src/helpers/programTypeLabels.ts
+msgid "Folder"
+msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Follow these steps to set up your first channel. Each step will update upon completion. You can skip setup at any time and do all of this from the menu later."
@@ -3675,6 +3698,7 @@ msgstr ""
 
 #: src/components/channel_config/SelectedProgrammingList.tsx
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Movie"
 msgstr "电影"
 
@@ -3707,6 +3731,7 @@ msgid "Music tracks are grouped by artist"
 msgstr "音乐曲目按艺术家分组"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Music Video"
 msgstr ""
 
@@ -4128,6 +4153,7 @@ msgid "Organize"
 msgstr "整理"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Other Video"
 msgstr ""
 
@@ -4277,6 +4303,7 @@ msgstr "平台"
 #: src/components/slot_scheduler/CustomShowSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/programTypeLabels.ts
 #: src/hooks/useProgramTitleFormatter.ts
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Playlist"
@@ -4984,10 +5011,13 @@ msgstr ""
 msgid "Scan"
 msgstr "扫描"
 
-#. placeholder {0}: prettifySnakeCaseString(programType)
 #: src/components/programs/ProgramOperationsMenu.tsx
-msgid "Scan {0}"
-msgstr "扫描 {0}"
+#~ msgid "Scan {0}"
+#~ msgstr "扫描 {0}"
+
+#: src/components/programs/ProgramOperationsMenu.tsx
+msgid "Scan {typeLabel}"
+msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Scan times use the server's time zone, which can differ from yours."
@@ -5094,6 +5124,10 @@ msgstr ""
 #: src/components/TopBar.tsx
 #~ msgid "Search…"
 #~ msgstr "搜索…"
+
+#: src/helpers/programTypeLabels.ts
+msgid "Season"
+msgstr ""
 
 #: src/components/programs/Seasons.tsx
 msgid "Seasons"
@@ -5223,6 +5257,7 @@ msgstr "设置已保存！"
 #: src/components/slot_scheduler/ShowSearchSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/programTypeLabels.ts
 msgid "Show"
 msgstr "剧集"
 
@@ -5845,11 +5880,10 @@ msgstr "提交表单时出错，详情请查看控制台日志。"
 msgid "These settings are stored in your browser and are saved automatically when changed."
 msgstr "这些设置保存在你的浏览器中，修改后会自动保存。"
 
-#. placeholder {0}: slot.type .split('-') .map((s) => capitalize(s)) .join(' ')
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
-msgid "This {0} is marked as missing in the database."
-msgstr "此 {0} 在数据库中被标记为缺失。"
+#~ msgid "This {0} is marked as missing in the database."
+#~ msgstr "此 {0} 在数据库中被标记为缺失。"
 
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "This allows to schedule specific shows to run at specific time slots of the day or a week. It's recommended you first populate the channel with the episodes from the shows you want to play and/or other content like movies and redirects."
@@ -5863,10 +5897,17 @@ msgstr "此功能可让你为每部剧设置权重，从而让某些剧集的播
 msgid "This channel has an existing time slot schedule. A channel can only use one scheduling type at a time. Saving a schedule here will remove the existing time slot schedule."
 msgstr "此频道已有时段排期。一个频道同一时间只能使用一种排期方式，在此保存排期会移除现有的时段排期。"
 
-#. placeholder {0}: schedule.type === 'time' ? 'Time ' : ' '
 #: src/pages/channels/ChannelProgrammingPage.tsx
-msgid "This channel is set up to use <0>{0}Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
-msgstr "此频道已配置为使用<0>{0}时段</0>编排节目。在此页面进行的任何手动修改都可能导致该频道不再遵循原排期。"
+#~ msgid "This channel is set up to use <0>{0}Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+#~ msgstr "此频道已配置为使用<0>{0}时段</0>编排节目。在此页面进行的任何手动修改都可能导致该频道不再遵循原排期。"
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+msgid "This channel is set up to use <0>Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+msgstr ""
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+msgid "This channel is set up to use <0>Time Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+msgstr ""
 
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "This channel keeps its current programs but will no longer use its slot schedule. You can then edit the programs by hand on this page."
@@ -5908,6 +5949,11 @@ msgstr ""
 msgid "This filler list has no programs and will be ignored."
 msgstr ""
 
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This filler list is marked as missing in the database."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "This is the default profile. The built-in profile will become the default."
 msgstr ""
@@ -5934,6 +5980,11 @@ msgstr "此选项已禁用，因为它会计算出过长的排期。"
 
 #: src/components/slot_scheduler/CustomShowSlotProgrammingForm.tsx
 msgid "This playlist has no programs. Add programs to it or choose another playlist."
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This playlist is marked as missing in the database."
 msgstr ""
 
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -5990,6 +6041,11 @@ msgstr ""
 
 #: src/components/slot_scheduler/SlotUnavailableCustomShowWarningDetails.tsx
 msgid "This slot's playlist was deleted, so the slot cannot be scheduled. Choose another playlist or remove the slot."
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This smart collection is marked as missing in the database."
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
@@ -6110,6 +6166,7 @@ msgid "Total Runtime"
 msgstr "总时长"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Track"
 msgstr ""
 
