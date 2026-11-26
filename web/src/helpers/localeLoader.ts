@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+
 /**
  * Maps Lingui locale codes to their corresponding dayjs locale codes.
  * 'pseudo-LOCALE' has no dayjs equivalent, so it falls back to 'en'.
@@ -18,12 +20,26 @@ export function getLinguiToDayjsLocale(locale: string): string {
 }
 
 /**
- * Dynamically imports the dayjs locale module for a given Lingui locale.
- * 'en' is always built into dayjs and requires no dynamic import.
+ * Dynamically imports a dayjs locale module and registers it on the dayjs
+ * instance the app and the MUI date pickers use. Importing the module for its
+ * side effect is not enough: the locale module can resolve to a different copy
+ * of dayjs (the Vite dev server serves it from dayjs/esm), which leaves the
+ * shared instance without the locale. Does not change the global locale.
+ * 'en' is always built into dayjs and requires no import.
+ */
+export async function registerDayjsLocale(dayjsLocale: string): Promise<void> {
+  if (dayjsLocale === 'en') {
+    return;
+  }
+  const localeModule = (await import(`dayjs/locale/${dayjsLocale}.js`)) as {
+    default: ILocale;
+  };
+  dayjs.locale(localeModule.default, undefined, true);
+}
+
+/**
+ * Dynamically imports and registers the dayjs locale for a given Lingui locale.
  */
 export async function loadDayjsLocale(locale: string): Promise<void> {
-  const dayjsLocale = getLinguiToDayjsLocale(locale);
-  if (dayjsLocale !== 'en') {
-    await import(`dayjs/locale/${dayjsLocale}.js`);
-  }
+  await registerDayjsLocale(getLinguiToDayjsLocale(locale));
 }
