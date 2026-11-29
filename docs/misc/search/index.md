@@ -102,7 +102,7 @@ Fields available for search:
 | `writer` | `string` | Writer name | - |
 | `director` | `string` | Director name | - |
 | `genre` | `string` | Program genre | `Comedy` |
-| `tags` | `string` | Program tags | - |
+| `tags` | `string` | Program tags, including the names of [media server collections](../../configure/library/smart-collections.md#media-server-collections) the program belongs to | `"Christmas Movies"` |
 | `video_codec` | `string` | Video codec of the program | `hevc` |
 | `audio_codec` | `string` | Audio codec of the program | `ac3` |
 | `video_height` | `number` | Video height dimension in pixels | `1080` |
@@ -116,7 +116,7 @@ Fields available for search:
 | `added_date` | `date` | When the program was added to Tunarr | `2024-06-01` |
 | `show_title` | `string` | Title of the show a program belongs to (only applicable to episodes) | 30 Rock |
 | `show_genre` | `string` | Genre of the show a program belongs to (only applicable to episodes) | comedy |
-| `show_tags` | `string` | Tag on the show the program belongs to (only applicable to episodes) | - |
+| `show_tags` | `string` | Tag on the show the program belongs to, including the names of media server collections that hold the show (only applicable to episodes) | `"Christmas Shows"` |
 | `show_studio` | `string` | Studio on the show the program belongs to | - |
 | `season` | `number` | Season number. For episodes: their season's number; for season groupings: their own number. `0` for Specials. | `1` |
 | `media_source_name` | `string` | Name of the media source (Plex server, Jellyfin server, etc.) the program was imported from | `My Plex` |
