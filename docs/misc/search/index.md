@@ -86,6 +86,25 @@ Query clauses can be combined using the standard boolean operators `AND` and `OR
 genre IN [Horror, Comedy] AND title <= A
 ```
 
+### Long Queries
+
+Line breaks, spaces, and tabs between clauses don't change a query, so long queries can span several lines. In the Filter box, press **Shift+Enter** to start a new line. **Enter** still runs the search.
+
+Once a query is longer than about 80 characters, a **format** button appears in the Filter box. It lays the query out with one clause per line and indents each group:
+
+```
+(
+  type = "movie"
+  AND genre in ["Sci-Fi", "Space"]
+)
+AND (
+  studio !~ "Marvel Studios"
+  AND title != "Promare"
+)
+```
+
+Press it again to put the query back on one line. Saved smart collections store the one-line form, so they reopen on one line.
+
 ## Fields
 
 Fields available for search:
