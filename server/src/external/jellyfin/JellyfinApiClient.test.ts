@@ -303,3 +303,158 @@ describe('JellyfinApiClient library scans with Jellyfin collections', () => {
     expect(shows.map((s) => s.title)).toEqual(['Standalone', 'Member']);
   });
 });
+
+describe('JellyfinApiClient whole-millisecond duration flooring', () => {
+  // 14,781,257,330 ticks = 1,478,125.733 ms -> must floor to 1,478,125 ms.
+  const fractionalTicks = 14_781_257_330;
+  const expectedMs = 1_478_125;
+
+  const baseMediaSources = [
+    {
+      Id: 'source-1',
+      Path: '/media/item.mkv',
+      RunTimeTicks: fractionalTicks,
+      MediaStreams: [
+        {
+          Type: 'Video',
+          Index: 0,
+          Codec: 'h264',
+          Width: 1920,
+          Height: 1080,
+          AspectRatio: '16:9',
+          IsExternal: false,
+        },
+      ],
+    },
+  ];
+
+  it('floors movie duration, mediaItem duration, and chapter timestamps', async () => {
+    const client = makeMinimalJellyfinClient();
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success({
+        ...movieWithExternalSubtitles,
+        Id: 'movie-1',
+        Name: 'Fractional Movie',
+        Type: 'Movie',
+        RunTimeTicks: fractionalTicks,
+        MediaSources: baseMediaSources,
+        Chapters: [
+          { Name: 'Intro', StartPositionTicks: 12_345_678 },
+          { Name: 'Main', StartPositionTicks: 500_009_999 },
+        ],
+      } as never),
+    );
+
+    const result = await client.getMovie('movie-1');
+    expect(result.isSuccess()).toBe(true);
+    const parsed = result.get();
+    expect(parsed.duration).toBe(expectedMs);
+    expect(parsed.mediaItem?.duration).toBe(expectedMs);
+    expect(parsed.mediaItem?.chapters).toEqual([
+      {
+        chapterType: 'chapter',
+        index: 0,
+        title: 'Intro',
+        startTime: 1_234,
+        endTime: 50_000,
+      },
+      {
+        chapterType: 'chapter',
+        index: 1,
+        title: 'Main',
+        startTime: 50_000,
+        endTime: expectedMs,
+      },
+    ]);
+  });
+
+  it('floors episode duration', async () => {
+    const client = makeMinimalJellyfinClient();
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success({
+        Id: 'ep-1',
+        Name: 'Pilot',
+        Type: 'Episode',
+        RunTimeTicks: fractionalTicks,
+        MediaSources: baseMediaSources,
+      } as never),
+    );
+
+    const result = await client.getEpisode('ep-1');
+    expect(result.isSuccess()).toBe(true);
+    expect(result.get().duration).toBe(expectedMs);
+    expect(result.get().mediaItem?.duration).toBe(expectedMs);
+  });
+
+  it('floors music track duration', async () => {
+    const client = makeMinimalJellyfinClient();
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success({
+        Id: 'track-1',
+        Name: 'Song',
+        Type: 'Audio',
+        RunTimeTicks: fractionalTicks,
+        MediaSources: [
+          {
+            Id: 'source-1',
+            Path: '/media/song.flac',
+            RunTimeTicks: fractionalTicks,
+            MediaStreams: [
+              {
+                Type: 'Audio',
+                Index: 0,
+                Codec: 'flac',
+                IsExternal: false,
+              },
+            ],
+          },
+        ],
+      } as never),
+    );
+
+    const result = await client.getMusicTrack('track-1');
+    expect(result.isSuccess()).toBe(true);
+    expect(result.get().duration).toBe(expectedMs);
+  });
+
+  it('floors music video and other video durations', async () => {
+    const client = makeMinimalJellyfinClient();
+    vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
+      _path: string,
+      _schema: unknown,
+      config: { params: Record<string, unknown> },
+    ) => {
+      const type = config.params['includeItemTypes'];
+      const start = (config.params['startIndex'] as number | undefined) ?? 0;
+      const limit = (config.params['limit'] as number | undefined) ?? 50;
+      const items = [
+        {
+          Id: 'vid-1',
+          Name: 'Clip',
+          Type: type,
+          RunTimeTicks: fractionalTicks,
+          MediaSources: baseMediaSources,
+        },
+      ];
+      return Promise.resolve(
+        Result.success({
+          Items: items.slice(start, start + limit),
+          TotalRecordCount: items.length,
+          StartIndex: start,
+        }),
+      );
+    }) as never);
+
+    const musicVideos = await collect(
+      client.getMusicVideoLibraryContents('lib-mv'),
+    );
+    const otherVideos = await collect(
+      client.getOtherVideoLibraryContents('lib-ov'),
+    );
+
+    expect(musicVideos).toHaveLength(1);
+    expect(musicVideos[0]?.duration).toBe(expectedMs);
+    expect(otherVideos).toHaveLength(1);
+    expect(otherVideos[0]?.duration).toBe(expectedMs);
+  });
+});

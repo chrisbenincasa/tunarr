@@ -22,6 +22,7 @@ import type { KyselifyBetter } from './KyselifyBetter.ts';
 import { ProgramPlayHistory } from './ProgramPlayHistory.ts';
 import { StreamSelectionProfile } from './StreamSelectionProfile.ts';
 import { TranscodeConfig } from './TranscodeConfig.ts';
+import { wholeMs } from './wholeMs.ts';
 
 export const Channel = sqliteTable(
   'channel',
@@ -30,7 +31,7 @@ export const Channel = sqliteTable(
     createdAt: integer(),
     updatedAt: integer(),
     disableFillerOverlay: integer({ mode: 'boolean' }).default(false),
-    duration: integer().notNull(),
+    duration: wholeMs().notNull(),
     // millis
     fillerRepeatCooldown: integer(),
     groupTitle: text(),
@@ -40,7 +41,7 @@ export const Channel = sqliteTable(
     name: text().notNull(),
     number: integer().notNull().unique(),
     offline: text({ mode: 'json' }).$type<ChannelOfflineSettings>().notNull(),
-    startTime: integer().notNull(),
+    startTime: wholeMs().notNull(),
     stealth: integer({ mode: 'boolean' }).default(false),
     streamMode: text({ enum: ChannelStreamModes }).default('hls').notNull(),
     transcoding: text({ mode: 'json' }).$type<ChannelTranscodingSettings>(),
