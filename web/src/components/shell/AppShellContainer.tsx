@@ -1,5 +1,6 @@
 import {
   AppShell,
+  isMacPlatform,
   resolveActiveNav,
   shortcutLabel,
 } from '@/components/ui/patterns/AppShell';
@@ -9,10 +10,6 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { CommandPaletteContainer } from './CommandPaletteContainer.tsx';
 import { HelpMenuContainer } from './HelpMenuContainer.tsx';
 import { useShellNav } from './useShellNav.tsx';
-
-const isMac =
-  typeof navigator !== 'undefined' &&
-  /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export const AppShellContainer = ({ children }: { children?: ReactNode }) => {
   const nav = useShellNav();
@@ -48,7 +45,7 @@ export const AppShellContainer = ({ children }: { children?: ReactNode }) => {
         isDark={isDark}
         onToggleColorScheme={() => setMode(isDark ? 'light' : 'dark')}
         onOpenSearch={() => setPaletteOpen(true)}
-        searchShortcut={shortcutLabel(isMac)}
+        searchShortcut={shortcutLabel(isMacPlatform)}
         renderHelpMenu={(variant) => <HelpMenuContainer variant={variant} />}
       >
         {children}

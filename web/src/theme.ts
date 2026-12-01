@@ -208,6 +208,9 @@ export const createTunarrTheme = (density: Density = 'comfortable') => {
       MuiFormControl: {
         defaultProps: { size: small },
       },
+      MuiSelect: {
+        defaultProps: { size: small },
+      },
       MuiOutlinedInput: {
         styleOverrides: {
           root: ({ theme }) => ({
@@ -221,6 +224,40 @@ export const createTunarrTheme = (density: Density = 'comfortable') => {
       },
       MuiCheckbox: {
         defaultProps: { size: small },
+      },
+
+      // A 44x26 pill with the thumb inside the track, as in the forms mock.
+      MuiSwitch: {
+        defaultProps: { disableRipple: true },
+        styleOverrides: {
+          root: { width: 44, height: 26, padding: 0, overflow: 'visible' },
+          switchBase: ({ theme }) => ({
+            padding: 3,
+            color:
+              theme.palette.mode === 'dark'
+                ? theme.palette.tokens.text
+                : theme.palette.tokens.surface,
+            '&.Mui-checked': {
+              transform: 'translateX(18px)',
+              color: theme.palette.tokens.accentInk,
+            },
+            '&.Mui-checked + .MuiSwitch-track': {
+              backgroundColor: theme.palette.tokens.accent,
+              opacity: 1,
+            },
+            '&.Mui-focusVisible + .MuiSwitch-track': {
+              outline: `2px solid ${theme.palette.tokens.accent}`,
+              outlineOffset: 2,
+            },
+            '&.Mui-disabled + .MuiSwitch-track': { opacity: 0.45 },
+          }),
+          thumb: { width: 20, height: 20, boxShadow: 'none' },
+          track: ({ theme }) => ({
+            borderRadius: radiusPill,
+            opacity: 1,
+            backgroundColor: alpha(theme.palette.tokens.textMuted, 0.4),
+          }),
+        },
       },
 
       MuiTabs: {

@@ -81,6 +81,19 @@
             "message": "Use AppShell from components/ui/patterns instead. See plans/web-redesign.md, Ban list."
           },
           {
+            "name": "@mui/material",
+            "importNames": ["Tabs", "Tab"],
+            "message": "Use SectionTabs from components/ui/patterns/Form instead. See plans/web-redesign.md, Ban list."
+          },
+          {
+            "name": "@mui/material/Tabs",
+            "message": "Use SectionTabs from components/ui/patterns/Form instead. See plans/web-redesign.md, Ban list."
+          },
+          {
+            "name": "@mui/material/Tab",
+            "message": "Use SectionTabs from components/ui/patterns/Form instead. See plans/web-redesign.md, Ban list."
+          },
+          {
             "name": "material-react-table",
             "message": "Use DataTable from components/ui/table. See plans/mrt-replacement.md."
           },
@@ -131,17 +144,18 @@
       "files": [
         "src/components/MediaSourceLibraryTable.tsx",
         "src/components/base/ProgramViewToggleButton.tsx",
+        "src/components/base/RouterTabLink.tsx",
         "src/components/base/StandaloneToggleButton.tsx",
         "src/components/channel_config/ChannelProgrammingConfig.tsx",
         "src/components/channel_config/ChannelSubtitlePreferencesTable.tsx",
+        "src/components/channel_config/EditChannelForm.tsx",
         "src/components/channel_config/ProgrammingSelector.tsx",
         "src/components/channel_config/SelectedProgrammingList.tsx",
+        "src/components/channels/ChannelPrograms.tsx",
         "src/components/programming_controls/BalanceProgrammingModal.tsx",
         "src/components/search/SearchInputToggle.tsx",
         "src/components/settings/ConnectMediaSources.tsx",
-        "src/components/settings/DarkModeButton.tsx",
         "src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx",
-        "src/components/settings/general/WebSettings.tsx",
         "src/components/slot_scheduler/EditRandomSlotDialogContent.tsx",
         "src/components/slot_scheduler/MidRollConfigPanel.tsx",
         "src/components/slot_scheduler/RandomSlotTable.tsx",

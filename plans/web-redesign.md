@@ -1,6 +1,6 @@
 # Web Redesign on a Tunarr Component Layer
 
-> **Status (11/24/2026):** Partial. Phases 0 and 2 merged. Phase 3's pages all merged: `/channels` (#2414, #2421), the custom shows, filler lists, and smart collections pages (#2507), sources (#2516), tasks (#2519), logs (#2524), and trash (#2523). The trash program grid moves to Phase 5 with `MediaGrid`. `plans/mrt-replacement.md` Phase 1 merged in #2411. Phases 4–9 are not started, and the forms/settings mock still gates Phase 4.
+> **Status (11/30/2026):** Partial. Phases 0 and 2 merged. Phase 3's pages all merged: `/channels` (#2414, #2421), the custom shows, filler lists, and smart collections pages (#2507), sources (#2516), tasks (#2519), logs (#2524), and trash (#2523). The trash program grid moves to Phase 5 with `MediaGrid`. `plans/mrt-replacement.md` Phase 1 merged in #2411. Phase 4 started: PR 1 (form patterns and Settings → General) is in review. Phases 5–9 are not started.
 
 ## Why
 
@@ -38,7 +38,7 @@ Decided 10/18–10/19/2026.
 - The PR that adds a replacement bans the MUI component in the same commit.
 - Files that already use it go on a legacy list, as an `overrides` entry that turns the ban off for them. Each page rebuild removes its own files.
 - If a banned component has a second use the replacement doesn't cover (a `Chip` used as a filter tag, say), add a second primitive rather than narrowing the ban.
-- Examples: `Chip` (`StatusPill`), `Table*` and MRT (`DataTable`), `AppBar`/`Drawer`/`BottomNavigation` (`AppShell`), `ToggleButtonGroup` (`Segmented`).
+- Examples: `Chip` (`StatusPill`), `Table*` and MRT (`DataTable`), `AppBar`/`Drawer`/`BottomNavigation` (`AppShell`), `ToggleButtonGroup` (`Segmented`), `Tabs`/`Tab` (`SectionTabs`).
 
 ## Layers
 
@@ -227,9 +227,30 @@ Built on `feat/trash-page` in PR #2523 (11/09/2026):
 
 ### Phase 4. Forms and settings
 
-- `FormSection`, field rows and a sticky `SaveBar`, built for React Hook Form.
-- Settings and edit pages with unrelated sections put each section on its own tab (see Decisions), including Settings → General and channel edit. The section tabs use the underline style. The form stays one React Hook Form instance across tabs, so switching tabs keeps edits and one Save covers them all.
+- `FormSection`, field rows and a sticky `SaveBar`, built for TanStack Form (see Decisions).
+- Settings and edit pages with unrelated sections put each section on its own tab (see Decisions), including Settings → General and channel edit. The section tabs use the underline style. The form stays one TanStack Form instance across tabs, so switching tabs keeps edits and one Save covers them all.
 - All settings tabs, then the entity new/edit pages.
+- Each page that still uses React Hook Form moves to TanStack Form when this phase rebuilds it. Later phases do the same for their own pages.
+- New pages show a fixed Cancel and Create bar in place of the `SaveBar`, because nothing is unsaved yet.
+- Stream selection keeps one ordered list of rules with no section tabs. Conditions use "Read, then edit", and the Test panel is a collapsible `Inspector`.
+
+PR sequence. Each PR merges to `main` on its own.
+
+| #   | PR                                                     | Adds                                                                                                                                                             | Bans / legacy list                                       |
+| --- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 1   | Form patterns + Settings → General                     | `FormSection`, `FieldRow`, `DisclosureRow`, `SectionTabs`, `SaveBar`, `useFormStatus`; `MuiSwitch` theme; General on Server, Logging, Backups, This browser tabs | Bans `Tabs`/`Tab`; drops `WebSettings`, `DarkModeButton` |
+| 2   | XMLTV, HDHR, Features                                  | "Restore defaults" row action                                                                                                                                    | —                                                        |
+| 3   | Scanner                                                | —                                                                                                                                                                | —                                                        |
+| 4   | FFmpeg                                                 | Removes the old `SettingsLayout` heading and `Paper`                                                                                                             | —                                                        |
+| 5   | Channel new/edit                                       | `CreateBar` (Cancel/Create)                                                                                                                                      | Drops `EditChannelForm` from the legacy list             |
+| 6   | Custom show, filler list and smart collection new/edit | —                                                                                                                                                                | —                                                        |
+| 7   | Transcode config                                       | —                                                                                                                                                                | Drops `TranscodeConfigSettingsForm`                      |
+| 8   | Stream selection                                       | `Inspector`                                                                                                                                                      | —                                                        |
+
+- Split point: if PR 1 grows too big, the patterns and their stories land first and General follows.
+- Rebuilt settings pages set `staticData: { rebuiltSettingsPage: true }` on their route, so `SettingsLayout` skips its heading and `Paper` for them. PR 4 removes the old layout.
+- Section tab state stays local, not in the URL. A search-param change would trip the unsaved-changes blocker.
+- Pass the form's `defaultValues` to `useFormStatus`. The API `useForm` returns keeps a copy of its first-render options, so `form.options.defaultValues` goes stale after a save.
 
 ### Phase 5. Media browser
 
