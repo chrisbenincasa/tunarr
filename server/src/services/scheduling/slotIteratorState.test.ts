@@ -200,6 +200,30 @@ describe('ordered_shuffle resume', () => {
       expect(resumed).toEqual(expected);
     }
   });
+
+  // Each save resumes from the snapshot the last save wrote, so an unaired
+  // slot only stays put if resuming hands back the same snapshot.
+  test('a resumed iterator that has not played reports the snapshot it resumed from', () => {
+    const episodes = fixtureEpisodes('show', 8, oneHour);
+    const snapshot = new ContentProgramChunkedShuffle(
+      episodes,
+      getProgramOrderer('next'),
+      random(),
+    ).snapshot();
+    expect(snapshot).toBeDefined();
+
+    let current = snapshot;
+    for (const seed of [1, 2, 3]) {
+      current = new ContentProgramChunkedShuffle(
+        episodes,
+        getProgramOrderer('next'),
+        random(seed),
+        true,
+        current,
+      ).snapshot();
+      expect(current).toEqual(snapshot);
+    }
+  });
 });
 
 describe('shuffle resume', () => {

@@ -43,6 +43,9 @@ abstract class ProgramChunkedShuffle<
   // Before it plays anything, the iterator's place is its random starting
   // point. Storing the program before that point keeps the start when the
   // next build draws a different rotation, as a save with a new seed does.
+  // In that case lastProgramId names a program this iterator never played, so
+  // read it only as a resume point for resumeAfter, never as the last program
+  // that aired.
   snapshot(): ProgramIteratorSnapshot | undefined {
     const played = super.snapshot();
     if (played || this.programs.length === 0) {
