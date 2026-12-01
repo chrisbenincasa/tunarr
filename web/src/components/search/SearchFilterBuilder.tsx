@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Clear, Help } from '@mui/icons-material';
+import { Clear, Help, WrapText } from '@mui/icons-material';
 import {
   FormControl,
   FormHelperText,
@@ -11,9 +11,10 @@ import {
   Tooltip,
 } from '@mui/material';
 import type { MediaSourceId } from '@tunarr/shared';
+import { search } from '@tunarr/shared/util';
 import { isEmpty, isNil } from 'lodash-es';
 import type { KeyboardEvent } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { FieldPathValue, Validate } from 'react-hook-form';
 import { Controller, useFormContext } from 'react-hook-form';
 import { isNonEmptyString } from '../../helpers/util.ts';
@@ -37,6 +38,66 @@ function submitOnEnter(e: KeyboardEvent<HTMLDivElement>) {
     e.preventDefault();
     e.target.form.requestSubmit();
   }
+}
+
+// Expressions longer than this get the format button.
+const FORMAT_BUTTON_MIN_LENGTH = 80;
+
+type FormatFilterButtonProps = {
+  expression: string;
+  onChange: (expression: string) => void;
+};
+
+// Toggles the expression between the one-line form and the pretty form. The
+// pressed state comes from the text, so a saved filter (always one line)
+// loads unpressed.
+function FormatFilterButton({ expression, onChange }: FormatFilterButtonProps) {
+  const { t } = useLingui();
+  const { parseToSearchFilterOrNull } = useSearchQueryParser();
+  const multiLine = expression.includes('\n');
+  const visible = multiLine || expression.length > FORMAT_BUTTON_MIN_LENGTH;
+
+  const filter = useMemo(
+    () => (visible ? parseToSearchFilterOrNull(expression) : null),
+    [visible, expression, parseToSearchFilterOrNull],
+  );
+
+  if (!visible) {
+    return null;
+  }
+
+  const title = !filter
+    ? t`Fix the filter to format it`
+    : multiLine
+      ? t`Collapse to one line`
+      : t`Format as multiple lines`;
+
+  return (
+    <InputAdornment position="end">
+      <Tooltip title={title} placement="top">
+        <span>
+          <IconButton
+            aria-label={t`Format filter`}
+            aria-pressed={multiLine}
+            color={multiLine ? 'primary' : 'default'}
+            disabled={!filter}
+            onClick={() => {
+              if (!filter) {
+                return;
+              }
+              onChange(
+                multiLine
+                  ? search.searchFilterToString(filter)
+                  : search.searchFilterToPrettyString(filter),
+              );
+            }}
+          >
+            <WrapText />
+          </IconButton>
+        </span>
+      </Tooltip>
+    </InputAdornment>
+  );
 }
 
 export function SearchFilterBuilder({
@@ -110,8 +171,26 @@ export function SearchFilterBuilder({
                       slotProps={{
                         input: {
                           spellCheck: false,
+
+                          // Adornments stay on the first text line as the
+                          // box grows. 1.4375em is one line of InputBase.
+                          sx: (theme) => ({
+                            alignItems: 'flex-start',
+                            fontFamily: theme.typography.mono.fontFamily,
+                            '& textarea': {
+                              resize: 'vertical',
+                            },
+                            '& .MuiInputAdornment-root': {
+                              height: '1.4375em',
+                              maxHeight: 'none',
+                            },
+                          }),
                           endAdornment: (
                             <>
+                              <FormatFilterButton
+                                expression={field.value}
+                                onChange={field.onChange}
+                              />
                               {isNonEmptyString(field.value) && (
                                 <InputAdornment position="end">
                                   <IconButton

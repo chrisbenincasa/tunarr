@@ -6,6 +6,7 @@ import {
   makeTitleContainsFilter,
   parsedSearchToRequest,
   SearchClause,
+  searchFilterToPrettyString,
   searchFilterToString,
   SearchParser,
   tokenizeSearchQuery,
@@ -1295,5 +1296,100 @@ describe('dateValue parser rule', () => {
   test('title contains filter keeps words split by a dropped character apart', () => {
     const query = searchFilterToString(makeTitleContainsFilter('a"b}c'));
     expect(query).toEqual('title ~ "a b c"');
+  });
+});
+
+describe('searchFilterToPrettyString', () => {
+  // Relative dates resolve against the clock at parse time.
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-11-30T12:00:00Z') });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function toFilter(input: string) {
+    return parsedSearchToRequest(parseAndCheckExpression(input));
+  }
+
+  test('puts each operand on its own line and indents groups', () => {
+    const filter = toFilter(
+      '(type = "movie" AND genre in ["Sci-Fi", "Space"]) AND (studio !~ "Marvel Studios" AND title != "Promare")',
+    );
+
+    expect(searchFilterToPrettyString(filter)).toEqual(
+      [
+        '(',
+        '  type = "movie"',
+        '  AND genre in ["Sci-Fi", "Space"]',
+        ')',
+        'AND (',
+        '  studio !~ "Marvel Studios"',
+        '  AND title != "Promare"',
+        ')',
+      ].join('\n'),
+    );
+  });
+
+  test.each([
+    ['a single value', 'title ~ "Scooby"'],
+    ['a flat AND', 'type = "movie" AND year < 1990 AND title != "Promare"'],
+    ['mixed AND and OR', 'type = "movie" AND year < 1990 OR title ~ "Scooby"'],
+    [
+      'nested groups',
+      'type = "episode" AND minutes > 5 AND (rating in ["G", "TV-G", "Y"] OR (rating = "Not Rated" AND show_studio = "Hanna-Barbera Cartoons"))',
+    ],
+    ['not in lists', 'rating not in ["G", "PG"] AND genre in ["comedy"]'],
+    ['numeric ranges', 'minutes between [10, 30] OR year >= 2000'],
+    [
+      'relative dates',
+      'release_date inthelast 2 weeks AND (added_date notinthelast 1 month OR year < 1990)',
+    ],
+    [
+      'the query from issue 1775',
+      `(type = "movie" AND genre in ["Sci-Fi", "Science Fiction", "space"]) AND (studio !~ "Marvel Studios" AND studio !~ "The Pokémon Company") AND (rating not in ["G", "PG", "TV-Y7-FV"] AND (studio !~ "Walt Disney Animation Studios" AND studio !~ "Nickelodeon"))`,
+    ],
+  ])('parses to the same filter as the one-line form: %s', (_, input) => {
+    const filter = toFilter(input);
+
+    expect(toFilter(searchFilterToPrettyString(filter))).toEqual(
+      toFilter(searchFilterToString(filter)),
+    );
+  });
+
+  test('prints a single-child op without parentheses', () => {
+    const filter = {
+      type: 'op',
+      op: 'and',
+      grouped: true,
+      children: [
+        {
+          type: 'value',
+          fieldSpec: {
+            key: 'title',
+            name: 'title',
+            op: '=',
+            type: 'string',
+            value: ['Promare'],
+          },
+        },
+      ],
+    } satisfies SearchFilter;
+
+    expect(searchFilterToPrettyString(filter)).toEqual('title = "Promare"');
+    expect(searchFilterToPrettyString(filter)).toEqual(
+      searchFilterToString(filter),
+    );
+  });
+
+  test('prints an empty op as an empty string', () => {
+    const filter = {
+      type: 'op',
+      op: 'or',
+      children: [],
+    } satisfies SearchFilter;
+
+    expect(searchFilterToPrettyString(filter)).toEqual('');
   });
 });

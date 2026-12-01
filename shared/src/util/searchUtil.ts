@@ -1420,54 +1420,110 @@ export function searchFilterToString(input: SearchFilter): string {
       // Only wrap in parentheses if this was an explicit group in the original query
       return input.grouped ? `(${joined})` : joined;
     }
-    case 'value': {
-      // Use the original field name if stored, otherwise fall back to index field mapping
-      const key =
-        emptyStringToNull(input.fieldSpec.name) ??
-        head(indexFieldToVirtualField[input.fieldSpec.key]) ??
-        input.fieldSpec.key;
+    case 'value':
+      return searchValueToString(input);
+  }
+}
 
-      // Relative date expressions round-trip as their original syntax
-      if (input.fieldSpec.type === 'date' && input.fieldSpec.relativeDate) {
-        const rd = input.fieldSpec.relativeDate;
-        const unitStr = rd.amount === 1 ? rd.unit : rd.unit + 's';
-        return `${key} ${rd.op} ${rd.amount} ${unitStr}`;
-      }
+function searchValueToString(input: SearchFilterValueNode): string {
+  // Use the original field name if stored, otherwise fall back to index field mapping
+  const key =
+    emptyStringToNull(input.fieldSpec.name) ??
+    head(indexFieldToVirtualField[input.fieldSpec.key]) ??
+    input.fieldSpec.key;
 
-      const op =
-        indexOperatorToSyntax[input.fieldSpec.op] ?? input.fieldSpec.op;
+  // Relative date expressions round-trip as their original syntax
+  if (input.fieldSpec.type === 'date' && input.fieldSpec.relativeDate) {
+    const rd = input.fieldSpec.relativeDate;
+    const unitStr = rd.amount === 1 ? rd.unit : rd.unit + 's';
+    return `${key} ${rd.op} ${rd.amount} ${unitStr}`;
+  }
 
-      // Get denormalizer for numeric fields (e.g., convert ms back to minutes)
-      const denormalizer = findDenormalizer(input.fieldSpec);
+  const op = indexOperatorToSyntax[input.fieldSpec.op] ?? input.fieldSpec.op;
 
-      let valueString: string;
-      if (isNumber(input.fieldSpec.value)) {
-        valueString = denormalizer(input.fieldSpec.value).toString();
-      } else if (input.fieldSpec.value.length === 0) {
-        return '';
-      } else if (
-        input.fieldSpec.value.length === 1 &&
-        input.fieldSpec.op !== 'in' &&
-        input.fieldSpec.op !== 'not in'
-      ) {
-        const value = input.fieldSpec.value[0];
-        const repr = `"${value}"`;
-        return `${key} ${op} ${repr}`;
+  // Get denormalizer for numeric fields (e.g., convert ms back to minutes)
+  const denormalizer = findDenormalizer(input.fieldSpec);
+
+  let valueString: string;
+  if (isNumber(input.fieldSpec.value)) {
+    valueString = denormalizer(input.fieldSpec.value).toString();
+  } else if (input.fieldSpec.value.length === 0) {
+    return '';
+  } else if (
+    input.fieldSpec.value.length === 1 &&
+    input.fieldSpec.op !== 'in' &&
+    input.fieldSpec.op !== 'not in'
+  ) {
+    const value = input.fieldSpec.value[0];
+    const repr = `"${value}"`;
+    return `${key} ${op} ${repr}`;
+  } else {
+    const components: string[] = [];
+    for (const x of input.fieldSpec.value) {
+      if (isNumber(x)) {
+        components.push(denormalizer(x).toString());
       } else {
-        const components: string[] = [];
-        for (const x of input.fieldSpec.value) {
-          if (isNumber(x)) {
-            components.push(denormalizer(x).toString());
-          } else {
-            components.push(`"${x}"`);
-          }
-        }
-        valueString = `[${components.join(', ')}]`;
+        components.push(`"${x}"`);
+      }
+    }
+    valueString = `[${components.join(', ')}]`;
+  }
+
+  return `${key} ${op} ${valueString}`;
+}
+
+type PrettyLine = { depth: number; text: string };
+
+function searchFilterToPrettyLines(
+  input: SearchFilter,
+  depth: number,
+): PrettyLine[] {
+  switch (input.type) {
+    case 'value': {
+      const text = searchValueToString(input);
+      return isNonEmptyString(text) ? [{ depth, text }] : [];
+    }
+    case 'op': {
+      const children = input.children.filter((child) =>
+        isNonEmptyString(searchFilterToString(child)),
+      );
+      if (children.length === 0) {
+        return [];
       }
 
-      return `${key} ${op} ${valueString}`;
+      // A lone operand prints without parentheses, as in searchFilterToString.
+      if (children.length === 1) {
+        return searchFilterToPrettyLines(children[0], depth);
+      }
+
+      const innerDepth = input.grouped ? depth + 1 : depth;
+      const op = input.op.toUpperCase();
+      const lines = children.flatMap((child, idx) => {
+        const childLines = searchFilterToPrettyLines(child, innerDepth);
+        if (idx > 0) {
+          childLines[0] = {
+            ...childLines[0],
+            text: `${op} ${childLines[0].text}`,
+          };
+        }
+        return childLines;
+      });
+      return input.grouped
+        ? [{ depth, text: '(' }, ...lines, { depth, text: ')' }]
+        : lines;
     }
   }
+}
+
+/**
+ * Formats a filter across several lines for display. Each operand of an
+ * AND/OR goes on its own line, led by the operator, and groups indent their
+ * contents. It parses to the same filter as {@link searchFilterToString}.
+ */
+export function searchFilterToPrettyString(input: SearchFilter): string {
+  return searchFilterToPrettyLines(input, 0)
+    .map(({ depth, text }) => `${'  '.repeat(depth)}${text}`)
+    .join('\n');
 }
 
 export function searchItemTypeFromContentType(

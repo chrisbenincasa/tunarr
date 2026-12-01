@@ -6,11 +6,31 @@ import { parseSearchQuery } from '../../hooks/useSearchQueryParser.ts';
 import { SearchFilterBuilder } from './SearchFilterBuilder.tsx';
 import type { SearchForm } from './SearchInput.tsx';
 
-function Harness({ onSubmit }: { onSubmit: (form: SearchForm) => void }) {
+const LONG_QUERY =
+  '(type = "movie" AND genre in ["Sci-Fi", "Space"]) AND (studio !~ "Marvel Studios" AND title != "Promare")';
+
+const PRETTY_LONG_QUERY = [
+  '(',
+  '  type = "movie"',
+  '  AND genre in ["Sci-Fi", "Space"]',
+  ')',
+  'AND (',
+  '  studio !~ "Marvel Studios"',
+  '  AND title != "Promare"',
+  ')',
+].join('\n');
+
+function Harness({
+  onSubmit,
+  expression = '',
+}: {
+  onSubmit: (form: SearchForm) => void;
+  expression?: string;
+}) {
   const methods = useForm<SearchForm>({
     defaultValues: {
       keywords: '',
-      filter: { type: 'text', expression: '' },
+      filter: { type: 'text', expression },
       queryBuilderType: 'text',
     },
   });
@@ -25,6 +45,10 @@ function Harness({ onSubmit }: { onSubmit: (form: SearchForm) => void }) {
 
 function getFilterBox() {
   return screen.getByRole('textbox', { name: 'Filter' });
+}
+
+function queryFormatButton() {
+  return screen.queryByRole('button', { name: 'Format filter' });
 }
 
 describe('SearchFilterBuilder', () => {
@@ -68,5 +92,52 @@ describe('SearchFilterBuilder', () => {
     expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
       filter: { type: 'text', expression: 'type = "movie"' },
     });
+  });
+
+  test('the filter box uses the monospace font', () => {
+    renderWithProviders(<Harness onSubmit={vi.fn()} />);
+
+    // The textarea inherits its font from the input root.
+    const inputRoot = getFilterBox().closest('.MuiInputBase-root');
+    if (!inputRoot) {
+      throw new Error('expected an input root');
+    }
+    expect(getComputedStyle(inputRoot).fontFamily).toContain('IBM Plex Mono');
+  });
+
+  test('short expressions have no format button', () => {
+    renderWithProviders(
+      <Harness onSubmit={vi.fn()} expression='type = "movie"' />,
+    );
+
+    expect(queryFormatButton()).not.toBeInTheDocument();
+  });
+
+  test('the format button is disabled when a long expression does not parse', () => {
+    renderWithProviders(
+      <Harness onSubmit={vi.fn()} expression={`${LONG_QUERY} AND (`} />,
+    );
+
+    expect(queryFormatButton()).toBeDisabled();
+  });
+
+  test('the format button switches between the one-line and pretty forms', async () => {
+    const { user } = renderWithProviders(
+      <Harness onSubmit={vi.fn()} expression={LONG_QUERY} />,
+    );
+
+    const button = queryFormatButton();
+    if (!button) {
+      throw new Error('expected a format button');
+    }
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(button);
+    expect(getFilterBox()).toHaveValue(PRETTY_LONG_QUERY);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(button);
+    expect(getFilterBox()).toHaveValue(LONG_QUERY);
+    expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 });

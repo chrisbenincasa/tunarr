@@ -86,6 +86,12 @@ Query clauses can be combined using the standard boolean operators `AND` and `OR
 genre IN [Horror, Comedy] AND title <= A
 ```
 
+### Writing Long Queries
+
+Line breaks, tabs, and extra spaces between clauses don't change a query, so you can lay out a long query across several lines. In the Filter box, press Shift+Enter to start a new line. Enter still runs the search.
+
+Once a query passes 80 characters, a format button appears in the Filter box. Click it to put each clause on its own line, with groups indented. Click it again to collapse the query back to one line. Saved smart collections always store the one-line form, so a saved query reopens on one line.
+
 ## Fields
 
 Fields available for search:
