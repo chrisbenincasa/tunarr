@@ -1082,6 +1082,14 @@ msgstr "块"
 msgid "Block Shuffle"
 msgstr "分块随机"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Bottom Left"
+msgstr ""
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Bottom Right"
+msgstr ""
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Break Duration"
 msgstr "广告时长"
@@ -3036,14 +3044,34 @@ msgstr "播放垫片时隐藏水印"
 msgid "Hides the watermark for the rest of each program once the limit is reached. This overrides the fade settings above."
 msgstr ""
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS (recommended)"
+msgstr ""
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Alt"
+msgstr ""
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Direct"
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "HLS Direct Output Format"
 msgstr "HLS 直连输出格式"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Direct v2"
+msgstr ""
+
 #: src/components/Video.tsx
 msgid "HLS not supported in this browser!"
 msgstr "当前浏览器不支持 HLS！"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Horizontal Margin %"
+msgstr ""
 
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "How far past its boundary can a slot's content extend? 'One extra item' allows exactly one more program that crosses the boundary."
@@ -3725,6 +3753,10 @@ msgstr "电影"
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Movies are grouped altogether"
 msgstr "电影统一归为一组"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "MPEG-TS (legacy)"
+msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Music tracks are grouped by artist"
@@ -6136,6 +6168,10 @@ msgstr "使用 Tunarr 前需要先连接媒体源，这样才能用你的内容�
 msgid "Today"
 msgstr "今天"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Toggle <0>Safe Title Indicator</0> lines in preview"
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
@@ -6155,6 +6191,14 @@ msgstr ""
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
 msgid "Tools"
 msgstr "工具"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Top Left"
+msgstr ""
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Top Right"
+msgstr ""
 
 #. placeholder {0}: isNonEmptyString(query.query) && totalHits >= 1000 ? '>1000' : totalHits
 #: src/components/library/LibraryProgramGrid.tsx
@@ -6440,6 +6484,10 @@ msgstr ""
 #~ msgid "Version: unknown"
 #~ msgstr "版本：未知"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Vertical Margin %"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Video"
 msgstr "视频"
@@ -6603,6 +6651,10 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Which subtitle track(s) to select when the condition holds"
+msgstr ""
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Width %"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAdvancedOptions.tsx

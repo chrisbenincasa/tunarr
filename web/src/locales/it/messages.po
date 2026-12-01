@@ -957,6 +957,14 @@ msgstr "Blocco"
 msgid "Block Shuffle"
 msgstr "Rotazione a blocchi"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Bottom Left"
+msgstr "In basso a sinistra"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Bottom Right"
+msgstr "In basso a destra"
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Break Duration"
 msgstr "Durata della pausa"
@@ -2720,14 +2728,34 @@ msgstr "Nascondi il logo durante i filler"
 msgid "Hides the watermark for the rest of each program once the limit is reached. This overrides the fade settings above."
 msgstr "Raggiunto il limite, nasconde il logo per il resto del programma. Ha la precedenza sulle impostazioni di dissolvenza qui sopra."
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS (recommended)"
+msgstr "HLS (consigliato)"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Alt"
+msgstr "HLS Alt"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Direct"
+msgstr "HLS Direct"
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "HLS Direct Output Format"
 msgstr "Formato di uscita HLS Direct"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Direct v2"
+msgstr "HLS Direct v2"
+
 #: src/components/Video.tsx
 msgid "HLS not supported in this browser!"
 msgstr "HLS non è supportato da questo browser!"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Horizontal Margin %"
+msgstr "Margine orizzontale %"
 
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "How far past its boundary can a slot's content extend? 'One extra item' allows exactly one more program that crosses the boundary."
@@ -3372,6 +3400,10 @@ msgstr "Film"
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Movies are grouped altogether"
 msgstr "I film vengono raggruppati tutti insieme"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "MPEG-TS (legacy)"
+msgstr "MPEG-TS (vecchia modalità)"
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Music tracks are grouped by artist"
@@ -5587,6 +5619,10 @@ msgstr "Per usare Tunarr devi prima collegare una sorgente multimediale. Così p
 msgid "Today"
 msgstr "Oggi"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Toggle <0>Safe Title Indicator</0> lines in preview"
+msgstr "Mostra/nascondi nell'anteprima le linee dell'<0>area sicura per i titoli</0>"
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
@@ -5606,6 +5642,14 @@ msgstr "Mostra/nascondi {label}"
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
 msgid "Tools"
 msgstr "Strumenti"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Top Left"
+msgstr "In alto a sinistra"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Top Right"
+msgstr "In alto a destra"
 
 #. placeholder {0}: isNonEmptyString(query.query) && totalHits >= 1000 ? '>1000' : totalHits
 #: src/components/library/LibraryProgramGrid.tsx
@@ -5875,6 +5919,10 @@ msgstr "Versioni diverse!"
 msgid "Version unknown"
 msgstr "Versione sconosciuta"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Vertical Margin %"
+msgstr "Margine verticale %"
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Video"
 msgstr "Video"
@@ -6035,6 +6083,10 @@ msgstr "Quali tracce audio scegliere quando la condizione è vera"
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Which subtitle track(s) to select when the condition holds"
 msgstr "Quali sottotitoli scegliere quando la condizione è vera"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Width %"
+msgstr "Larghezza %"
 
 #: src/components/settings/ffmpeg/TranscodeConfigAdvancedOptions.tsx
 msgid "Will force use of a software decoder despite hardware acceleration settings."
