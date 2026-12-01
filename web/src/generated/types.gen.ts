@@ -10648,6 +10648,7 @@ export type GetApiSystemMigrationStateResponses = {
          */
         onboardingComplete?: boolean;
         hasMigratedLegacyStreamSelection: boolean;
+        hasQueuedTrackTitleRescan: boolean;
     };
 };
 
@@ -10679,6 +10680,7 @@ export type PutApiSystemOnboardingResponses = {
          */
         onboardingComplete?: boolean;
         hasMigratedLegacyStreamSelection: boolean;
+        hasQueuedTrackTitleRescan: boolean;
     };
 };
 
