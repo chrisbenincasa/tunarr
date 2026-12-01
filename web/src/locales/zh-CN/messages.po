@@ -347,7 +347,7 @@ msgstr ""
 
 #: src/components/programs/ProgramDetailsDialog.tsx
 msgid "{typeLabel} Info"
-msgstr ""
+msgstr "{typeLabel} 信息"
 
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
@@ -519,7 +519,7 @@ msgstr "添加"
 
 #: src/components/library/ProgramListItem.tsx
 msgid "Add {typeLabel}"
-msgstr ""
+msgstr "添加{typeLabel}"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Add a Filler List"
@@ -5017,7 +5017,7 @@ msgstr "扫描"
 
 #: src/components/programs/ProgramOperationsMenu.tsx
 msgid "Scan {typeLabel}"
-msgstr ""
+msgstr "扫描 {typeLabel}"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Scan times use the server's time zone, which can differ from yours."
@@ -5903,11 +5903,11 @@ msgstr "此频道已有时段排期。一个频道同一时间只能使用一种
 
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "This channel is set up to use <0>Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
-msgstr ""
+msgstr "此频道已配置为使用<0>时段</0>编排节目。在此页面进行的任何手动修改都可能导致该频道不再遵循原排期。"
 
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "This channel is set up to use <0>Time Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
-msgstr ""
+msgstr "此频道已配置为使用<0>时段</0>编排节目。在此页面进行的任何手动修改都可能导致该频道不再遵循原排期。"
 
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "This channel keeps its current programs but will no longer use its slot schedule. You can then edit the programs by hand on this page."
@@ -5952,7 +5952,7 @@ msgstr ""
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 msgid "This filler list is marked as missing in the database."
-msgstr ""
+msgstr "此垫片列表在数据库中被标记为缺失。"
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "This is the default profile. The built-in profile will become the default."
@@ -5985,7 +5985,7 @@ msgstr ""
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 msgid "This playlist is marked as missing in the database."
-msgstr ""
+msgstr "此播放列表在数据库中被标记为缺失。"
 
 #: src/components/custom-shows/EditCustomShowForm.tsx
 msgid "This playlist is synced with a media server playlist. Content is updated automatically and cannot be edited manually."
@@ -6046,7 +6046,7 @@ msgstr ""
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 msgid "This smart collection is marked as missing in the database."
-msgstr ""
+msgstr "此智能合集在数据库中被标记为缺失。"
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 msgid "Threads"
