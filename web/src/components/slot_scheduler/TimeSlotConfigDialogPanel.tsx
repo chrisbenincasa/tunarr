@@ -32,7 +32,7 @@ export const TimeSlotConfigDialogPanel = () => {
             <Select label={t`Pad Times`} {...field}>
               {padOptions.map((opt) => (
                 <MenuItem key={opt.value} value={opt.value}>
-                  {opt.description}
+                  {t(opt.description)}
                 </MenuItem>
               ))}
             </Select>
@@ -66,7 +66,7 @@ export const TimeSlotConfigDialogPanel = () => {
               <MenuItem value="">{t`Use schedule default`}</MenuItem>
               {overflowOptions.map((opt) => (
                 <MenuItem key={opt.value} value={opt.value}>
-                  {opt.description}
+                  {t(opt.description)}
                 </MenuItem>
               ))}
             </Select>
@@ -95,7 +95,7 @@ export const TimeSlotConfigDialogPanel = () => {
               <MenuItem value="">{t`Use schedule default`}</MenuItem>
               {latenessOptions.map((opt) => (
                 <MenuItem key={opt.value} value={opt.value}>
-                  {opt.description}
+                  {t(opt.description)}
                 </MenuItem>
               ))}
             </Select>
