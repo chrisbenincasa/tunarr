@@ -50,13 +50,13 @@ type MidRollFormFields = {
 
 const programTypeLabels: Record<
   NonNullable<MidRollConfig['programTypes']>[number],
-  string
+  MessageDescriptor
 > = {
-  movie: 'Movies',
-  episode: 'Episodes',
-  track: 'Music Tracks',
-  music_video: 'Music Videos',
-  other_video: 'Other Videos',
+  movie: msg`Movies`,
+  episode: msg`Episodes`,
+  track: msg`Music Tracks`,
+  music_video: msg`Music Videos`,
+  other_video: msg`Other Videos`,
 };
 
 const allProgramTypes = Object.keys(programTypeLabels) as NonNullable<
@@ -176,9 +176,9 @@ export const MidRollConfigPanel = () => {
         defaultValue="fixed_interval"
         render={({ field }) => (
           <FormControl fullWidth>
-            <InputLabel>Break Rule</InputLabel>
+            <InputLabel>{t`Break Rule`}</InputLabel>
             <Select
-              label="Break Rule"
+              label={t`Break Rule`}
               value={breakRuleType ?? 'fixed_interval'}
               onChange={(e) => {
                 const newType = e.target
@@ -401,13 +401,15 @@ export const MidRollConfigPanel = () => {
 
       <Divider />
 
-      <Typography variant="subtitle2">Limits</Typography>
+      <Typography variant="subtitle2">
+        <Trans>Limits</Trans>
+      </Typography>
       <Controller
         control={control}
         name="midRoll.maxBreaks"
         render={({ field }) => (
           <TextField
-            label="Max Breaks"
+            label={t`Max Breaks`}
             type="number"
             slotProps={{
               htmlInput: { min: 0 },
@@ -519,7 +521,7 @@ export const MidRollConfigPanel = () => {
                         onChange={(e) => handleChange(type, e.target.checked)}
                       />
                     }
-                    label={programTypeLabels[type]}
+                    label={i18n.t(programTypeLabels[type])}
                   />
                 ))}
               </FormGroup>

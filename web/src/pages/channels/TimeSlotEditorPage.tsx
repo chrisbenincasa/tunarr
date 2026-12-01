@@ -470,7 +470,7 @@ export default function TimeSlotEditorPage() {
                         <Select label={t`Max Lateness`} {...field}>
                           {latenessOptions.map((opt) => (
                             <MenuItem key={opt.value} value={opt.value}>
-                              {opt.description}
+                              {t(opt.description)}
                             </MenuItem>
                           ))}
                         </Select>
@@ -505,7 +505,7 @@ export default function TimeSlotEditorPage() {
                         >
                           {overflowOptions.map((opt) => (
                             <MenuItem key={opt.value} value={opt.value}>
-                              {opt.description}
+                              {t(opt.description)}
                             </MenuItem>
                           ))}
                         </Select>
@@ -533,7 +533,7 @@ export default function TimeSlotEditorPage() {
                         <Select label={t`Pad Times`} {...field}>
                           {padOptions.map((opt) => (
                             <MenuItem key={opt.value} value={opt.value}>
-                              {opt.description}
+                              {t(opt.description)}
                             </MenuItem>
                           ))}
                         </Select>
@@ -561,7 +561,7 @@ export default function TimeSlotEditorPage() {
                         <Select label={t`Flex Style`} {...field}>
                           {flexOptions.map((opt) => (
                             <MenuItem key={opt.value} value={opt.value}>
-                              {opt.description}
+                              {t(opt.description)}
                             </MenuItem>
                           ))}
                         </Select>
