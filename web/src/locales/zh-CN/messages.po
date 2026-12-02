@@ -2743,6 +2743,10 @@ msgstr "垫片列表"
 #~ msgid "Filler lists are collections of videos that you may want to play during 'flex' time segments. Flex is time within a channel that does not have a program scheduled (usually used for padding)."
 #~ msgstr "垫片列表是你希望在「弹性时间」内播放的视频集合。弹性时间指频道中没有安排正式节目的时段，通常用于填充时长。"
 
+#: src/components/fillers/BulkAssignChannelLimitAlert.tsx
+msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
+msgstr ""
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Options"
 msgstr "垫片选项"

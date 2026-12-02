@@ -2743,6 +2743,10 @@ msgstr ""
 #~ msgid "Filler lists are collections of videos that you may want to play during 'flex' time segments. Flex is time within a channel that does not have a program scheduled (usually used for padding)."
 #~ msgstr ""
 
+#: src/components/fillers/BulkAssignChannelLimitAlert.tsx
+msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
+msgstr ""
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Options"
 msgstr ""

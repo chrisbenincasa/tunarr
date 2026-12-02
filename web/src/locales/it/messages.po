@@ -2447,6 +2447,10 @@ msgstr "Lista filler: {0}"
 msgid "Filler Lists"
 msgstr "Liste filler"
 
+#: src/components/fillers/BulkAssignChannelLimitAlert.tsx
+msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
+msgstr ""
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Options"
 msgstr "Opzioni filler"
