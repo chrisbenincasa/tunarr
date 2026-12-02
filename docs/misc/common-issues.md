@@ -25,6 +25,25 @@ To workaround this issue, there are a few options:
 2. Access Tunarr via `https`, via reverse proxy or otherwise
 3. Access your client which connects to Tunarr via `http`
 
+## Program artwork missing in Plex Live TV
+
+Recent Plex Media Server releases (seen on 1.43.5 and 1.43.6) refuse to fetch images from LAN addresses. Tunarr's guide points every program poster and channel logo at Tunarr's own address. When Tunarr runs on your LAN, Plex Live TV shows blank boxes where the artwork should be. The same images still load in Tunarr's web UI.
+
+You have this problem if the Plex Media Server log shows lines like these for Tunarr URLs:
+
+```
+ERROR - [HttpClient/HCl#199] Refusing to connect to 192.168.0.232: not a permitted destination for a caller-supplied URL
+WARN  - [Req#10f5/PhotoTranscoder/RemoteAssetFetcher] Fetch of http://192.168.0.232:8010/api/programs/.../artwork/poster failed with code -42
+```
+
+Tunarr logs nothing for these requests, because Plex blocks each one before it reaches Tunarr.
+
+This is a different problem from [Channel icons missing](#channel-icons-missing). That problem depends on `http` versus `https` and happens in the client app. This one happens inside Plex Media Server, and it happens over `http` and `https` alike.
+
+The workarounds for the `https` problem don't help here. Plex checks the IP address it actually connects to, so a hostname, `https`, or a reverse proxy that still resolves to a LAN address gets refused the same way. Plex has no setting to allow LAN addresses.
+
+Tunarr has no fix for this yet. Follow [#2601](https://github.com/chrisbenincasa/tunarr/issues/2601) for progress.
+
 ## Library shows as Unavailable
 
 Tunarr checks the library list of each Plex, Jellyfin, and Emby server every hour. A library shows as **Unavailable** when the server stopped including it in that list. Tunarr keeps the library's programs and channel schedules and skips the library during scans.
