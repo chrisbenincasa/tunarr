@@ -1382,6 +1382,10 @@ msgstr ""
 msgid "Codec"
 msgstr ""
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Collapse to one line"
+msgstr ""
+
 #: src/components/channel_config/plex/PlexProgrammingSelector.tsx
 #~ msgid "Collections"
 #~ msgstr ""
@@ -2786,6 +2790,10 @@ msgstr ""
 msgid "Fix the errors in the rules above to run a test."
 msgstr ""
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Fix the filter to format it"
+msgstr ""
+
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -2843,6 +2851,14 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Forced only"
+msgstr ""
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format as multiple lines"
+msgstr ""
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format filter"
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx

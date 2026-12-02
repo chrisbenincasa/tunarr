@@ -1245,6 +1245,10 @@ msgstr "Chiudi"
 msgid "Codec"
 msgstr "Codec"
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Collapse to one line"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Color"
 msgstr "Colore"
@@ -2482,6 +2486,10 @@ msgstr "Cinque campi, o sei con i secondi per primi. Per esempio, â€œ0 4 * * 0â€
 msgid "Fix the errors in the rules above to run a test."
 msgstr "Correggi gli errori nelle regole qui sopra per avviare un test."
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Fix the filter to format it"
+msgstr ""
+
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -2536,6 +2544,14 @@ msgstr "Forzato"
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Forced only"
 msgstr "Solo forzati"
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format as multiple lines"
+msgstr ""
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format filter"
+msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
