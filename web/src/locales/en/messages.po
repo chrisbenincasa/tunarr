@@ -1382,6 +1382,10 @@ msgstr "Close"
 msgid "Codec"
 msgstr "Codec"
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Collapse to one line"
+msgstr "Collapse to one line"
+
 #: src/components/channel_config/plex/PlexProgrammingSelector.tsx
 #~ msgid "Collections"
 #~ msgstr "Collections"
@@ -2786,6 +2790,10 @@ msgstr "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans
 msgid "Fix the errors in the rules above to run a test."
 msgstr "Fix the errors in the rules above to run a test."
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Fix the filter to format it"
+msgstr "Fix the filter to format it"
+
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -2844,6 +2852,14 @@ msgstr "Forced"
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Forced only"
 msgstr "Forced only"
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format as multiple lines"
+msgstr "Format as multiple lines"
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format filter"
+msgstr "Format filter"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
@@ -3178,6 +3194,7 @@ msgid "Label"
 msgstr "Label"
 
 #: src/components/LanguageAutocomplete.tsx
+#: src/components/LanguageSelect.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx

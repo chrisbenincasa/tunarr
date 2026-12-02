@@ -1,6 +1,7 @@
 import { Segmented } from '@/components/ui/Segmented.tsx';
 import { FieldRow, FormSection } from '@/components/ui/patterns/Form';
-import type { SupportedLocales, TimeFormat } from '@/store/settings/store.ts';
+import type { TimeFormat } from '@/store/settings/store.ts';
+import { SupportedLocales } from '@/store/settings/store.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem, Select } from '@mui/material';
 import type { Density } from '../../../themeTokens.ts';
@@ -17,11 +18,15 @@ export type BrowserSettings = {
   showPseudoLocale?: boolean;
 };
 
-const locales: { value: SupportedLocales; label: string }[] = [
-  { value: 'en', label: 'English' },
-  { value: 'es', label: 'Español' },
-  { value: 'zh-CN', label: '简体中文' },
-];
+// Keyed by every supported locale, so a new locale fails typecheck until it
+// has a label here.
+const localeLabels: Record<SupportedLocales, string> = {
+  en: 'English',
+  es: 'Español',
+  it: 'Italiano',
+  'zh-CN': '简体中文',
+  'pseudo-LOCALE': 'pseudo-LOCALE (dev)',
+};
 
 // Settings stored in this browser. They apply as soon as they change, so they
 // stay out of the form and never count toward Save.
@@ -35,12 +40,9 @@ export const BrowserSettingsTab = ({
   showPseudoLocale = false,
 }: BrowserSettings) => {
   const { t } = useLingui();
-  const options = showPseudoLocale
-    ? [
-        ...locales,
-        { value: 'pseudo-LOCALE' as const, label: 'pseudo-LOCALE (dev)' },
-      ]
-    : locales;
+  const options = SupportedLocales.filter(
+    (value) => showPseudoLocale || value !== 'pseudo-LOCALE',
+  ).map((value) => ({ value, label: localeLabels[value] }));
 
   return (
     <FormSection
