@@ -1390,6 +1390,10 @@ msgstr ""
 msgid "Codec"
 msgstr ""
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Collapse to one line"
+msgstr ""
+
 #: src/components/channel_config/plex/PlexProgrammingSelector.tsx
 #~ msgid "Collections"
 #~ msgstr ""

@@ -295,7 +295,7 @@ msgstr "{more, plural, one {e un altro} other {e altri #}}"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "{name} is already in the list"
-msgstr ""
+msgstr "{name} è già nell'elenco"
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
@@ -516,7 +516,7 @@ msgstr "Aggiungi gruppo"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Add language"
-msgstr ""
+msgstr "Aggiungi lingua"
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -1274,6 +1274,10 @@ msgstr "Chiudi"
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Codec"
 msgstr "Codec"
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Collapse to one line"
+msgstr "Comprimi su una riga"
 
 #: src/helpers/programTypeLabels.ts
 msgid "Collection"
@@ -2089,7 +2093,7 @@ msgstr "Inserisci un'espressione cron."
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Enter a language name or a 2- or 3-letter code"
-msgstr ""
+msgstr "Scrivi il nome di una lingua o un codice di 2 o 3 lettere"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter a name for your Emby Server"
@@ -2484,7 +2488,7 @@ msgstr "Liste filler"
 
 #: src/components/fillers/BulkAssignChannelLimitAlert.tsx
 msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
-msgstr ""
+msgstr "Le liste filler si possono assegnare al massimo a {max} canali alla volta. Deseleziona {excess, plural, one {# canale} other {# canali}} per continuare."
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Options"
@@ -2531,7 +2535,7 @@ msgstr "Correggi gli errori nelle regole qui sopra per avviare un test."
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Fix the filter to format it"
-msgstr ""
+msgstr "Correggi il filtro per poterlo formattare"
 
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
@@ -2594,11 +2598,11 @@ msgstr "Solo forzati"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Format as multiple lines"
-msgstr ""
+msgstr "Formatta su più righe"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Format filter"
-msgstr ""
+msgstr "Formatta il filtro"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
@@ -3355,11 +3359,11 @@ msgstr "sposta"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Move {label} down"
-msgstr ""
+msgstr "Sposta {label} in basso"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Move {label} up"
-msgstr ""
+msgstr "Sposta {label} in alto"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -4290,7 +4294,7 @@ msgstr "Rimuovi {count} {0}"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Remove {label}"
-msgstr ""
+msgstr "Rimuovi {label}"
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "Remove All"
@@ -5782,7 +5786,7 @@ msgstr "Tunarr usa FFmpeg per transcodificare i flussi. L'immagine del tuo conta
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Tunarr uses the highest language in the list that the program has a track for. Drag to reorder."
-msgstr ""
+msgstr "Tunarr usa la lingua più in alto nell'elenco per cui il programma ha una traccia. Trascina per cambiare l'ordine."
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Tunarr will attempt to get Plex to pull Tunarr's updated XMLTV upon regeneration"
