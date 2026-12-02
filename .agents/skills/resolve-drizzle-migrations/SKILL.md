@@ -1,12 +1,15 @@
 ---
-allowed-tools: Bash(cd server && pnpm resolve-migrations:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(ls:*), Read, Edit
+name: resolve-drizzle-migrations
 description: Resolve Drizzle migration conflicts by accepting upstream and regenerating local migrations
+allowed-tools: Bash(cd server && pnpm resolve-migrations:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(ls:*), Read, Edit
 ---
 
 ## Context
 
-- Current branch: !`git branch --show-current`
-- Unmerged files: !`git diff --name-only --diff-filter=U`
+Gather this first:
+
+- Current branch: `git branch --show-current`
+- Unmerged files: `git diff --name-only --diff-filter=U`
 
 ## Your task
 

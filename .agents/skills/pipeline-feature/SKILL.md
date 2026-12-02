@@ -1,13 +1,13 @@
 ---
+name: pipeline-feature
 description: Add a feature to the FFmpeg transcode pipeline following Tunarr's pipeline builder pattern
-argument-hint: Brief description of the feature (e.g. "crop filter", "AV1 encoder", "noise reduction filter")
 ---
 
 # Pipeline Feature Development
 
 You are helping a developer add a feature to Tunarr's FFmpeg transcode pipeline.
 
-Feature request: $ARGUMENTS
+The feature request is whatever the user described, for example "crop filter", "AV1 encoder", or "noise reduction filter".
 
 ---
 

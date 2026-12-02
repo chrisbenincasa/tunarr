@@ -1,11 +1,12 @@
 ---
-allowed-tools: Bash(cd server && pnpm generate-openapi:*), Bash(cd web && pnpm generate-client:*), Bash(cd web && pnpm regen-routes:*), Bash(git diff:*)
+name: regen-api
 description: Regenerate the OpenAPI spec and web API client after server API changes
+allowed-tools: Bash(cd server && pnpm generate-openapi:*), Bash(cd web && pnpm generate-client:*), Bash(cd web && pnpm regen-routes:*), Bash(git diff:*)
 ---
 
 ## Context
 
-- Changed API/types files: !`git diff --name-only HEAD | grep -E "^(server/src/api/|types/src/)"`
+List the changed API and type files first: `git diff --name-only HEAD | grep -E "^(server/src/api/|types/src/)"`
 
 ## Your task
 
