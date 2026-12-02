@@ -7,6 +7,7 @@ import { Program } from './Program.ts';
 import { ProgramChapter } from './ProgramChapter.ts';
 import { ProgramMediaFile } from './ProgramMediaFile.ts';
 import { ProgramMediaStream } from './ProgramMediaStream.ts';
+import { wholeMs } from './wholeMs.ts';
 
 export const VideoScanKind = ['unknown', 'progressive', 'interlaced'] as const;
 
@@ -16,7 +17,7 @@ export const ProgramVersion = sqliteTable(
     uuid: text().primaryKey(),
     createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
     updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
-    duration: integer().notNull(),
+    duration: wholeMs().notNull(),
     sampleAspectRatio: text(),
     displayAspectRatio: text(),
     frameRate: text(),
