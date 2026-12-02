@@ -294,6 +294,10 @@ msgstr "{minutes, plural, one {# minuto} other {# minuti}}"
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr "{more, plural, one {e un altro} other {e altri #}}"
 
+#: src/components/LanguagePriorityList.tsx
+msgid "{name} is already in the list"
+msgstr ""
+
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
 msgstr "{newWhilePaused, plural, one {In pausa, # nuova riga} other {In pausa, # nuove righe}}"
@@ -503,6 +507,10 @@ msgstr "Aggiungi Flex"
 #: src/components/search/SearchGroupNode.tsx
 msgid "Add group"
 msgstr "Aggiungi gruppo"
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Add language"
+msgstr ""
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -2057,6 +2065,10 @@ msgstr "Fa iniziare i programmi solo a intervalli precisi all'interno dell'ora, 
 msgid "Enter a cron expression."
 msgstr "Inserisci un'espressione cron."
 
+#: src/components/LanguagePriorityList.tsx
+msgid "Enter a language name or a 2- or 3-letter code"
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter a name for your Emby Server"
 msgstr "Inserisci un nome per il tuo server Emby"
@@ -2871,6 +2883,7 @@ msgid "Language"
 msgstr "Lingua"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Languages"
 msgstr "Lingue"
 
@@ -3288,6 +3301,14 @@ msgstr "Più canali (es. surround 7.1)"
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
 msgid "move"
 msgstr "sposta"
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Move {label} down"
+msgstr ""
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Move {label} up"
+msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -3935,8 +3956,8 @@ msgid "Prefer Channel Count"
 msgstr "Numero di canali preferito"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
-msgid "Preferred languages in priority order. Type a code to add custom."
-msgstr "Lingue preferite in ordine di priorità. Scrivi un codice per aggiungerne altre."
+#~ msgid "Preferred languages in priority order. Type a code to add custom."
+#~ msgstr "Lingue preferite in ordine di priorità. Scrivi un codice per aggiungerne altre."
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Preferred subtitle languages"
@@ -4207,6 +4228,10 @@ msgstr "Rimuovi"
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "Remove {count} {0}"
 msgstr "Rimuovi {count} {0}"
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Remove {label}"
+msgstr ""
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "Remove All"
@@ -5653,6 +5678,10 @@ msgstr "Tunarr usa FFmpeg 6.1 o successivo per transcodificare i flussi."
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Tunarr uses FFmpeg to transcode streams. Your container image includes it, but Tunarr could not use it."
 msgstr "Tunarr usa FFmpeg per transcodificare i flussi. L'immagine del tuo container lo include, ma Tunarr non è riuscito a usarlo."
+
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
+msgid "Tunarr uses the highest language in the list that the program has a track for. Drag to reorder."
+msgstr ""
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Tunarr will attempt to get Plex to pull Tunarr's updated XMLTV upon regeneration"

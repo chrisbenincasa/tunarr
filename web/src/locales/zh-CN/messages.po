@@ -315,6 +315,10 @@ msgstr "{minutes, plural, other {# 分钟}}"
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr ""
 
+#: src/components/LanguagePriorityList.tsx
+msgid "{name} is already in the list"
+msgstr ""
+
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
 msgstr ""
@@ -563,6 +567,10 @@ msgstr "添加弹性时间"
 #: src/components/search/SearchGroupNode.tsx
 msgid "Add group"
 msgstr "添加分组"
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Add language"
+msgstr ""
 
 #: src/components/channel_config/ChannelSubtitlePreferencesTable.tsx
 #~ msgid "Add Language Preference"
@@ -2317,6 +2325,10 @@ msgstr "确保节目只在每小时的特定间隔点开始，使排期更整齐
 msgid "Enter a cron expression."
 msgstr ""
 
+#: src/components/LanguagePriorityList.tsx
+msgid "Enter a language name or a 2- or 3-letter code"
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter a name for your Emby Server"
 msgstr "为你的 Emby 服务器输入名称"
@@ -3208,6 +3220,7 @@ msgid "Language"
 msgstr "语言"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Languages"
 msgstr ""
 
@@ -3640,6 +3653,14 @@ msgstr ""
 #: src/components/ui/patterns/AppShell/CommandPalette.tsx
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
 msgid "move"
+msgstr ""
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Move {label} down"
+msgstr ""
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Move {label} up"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -4347,8 +4368,8 @@ msgid "Prefer Channel Count"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
-msgid "Preferred languages in priority order. Type a code to add custom."
-msgstr ""
+#~ msgid "Preferred languages in priority order. Type a code to add custom."
+#~ msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Preferred subtitle languages"
@@ -4635,6 +4656,10 @@ msgstr "移除"
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "Remove {count} {0}"
 msgstr "移除 {count} {0}"
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Remove {label}"
+msgstr ""
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "Remove All"
@@ -6205,6 +6230,10 @@ msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Tunarr uses FFmpeg to transcode streams. Your container image includes it, but Tunarr could not use it."
+msgstr ""
+
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
+msgid "Tunarr uses the highest language in the list that the program has a track for. Drag to reorder."
 msgstr ""
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
