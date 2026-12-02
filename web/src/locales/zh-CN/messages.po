@@ -3178,6 +3178,7 @@ msgid "Label"
 msgstr "标签"
 
 #: src/components/LanguageAutocomplete.tsx
+#: src/components/LanguageSelect.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx

@@ -2841,6 +2841,7 @@ msgid "Label"
 msgstr "Etichetta"
 
 #: src/components/LanguageAutocomplete.tsx
+#: src/components/LanguageSelect.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx
