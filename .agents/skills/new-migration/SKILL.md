@@ -1,13 +1,15 @@
 ---
-allowed-tools: Bash(cd server && pnpm drizzle-kit:*), Bash(git diff:*), Bash(git status:*), Bash(date +%s), Read, Edit
+name: new-migration
 description: Generate a new Drizzle ORM migration after schema changes
-argument-hint: Brief migration description (e.g. "add-channel-tags")
+allowed-tools: Bash(cd server && pnpm drizzle-kit:*), Bash(git diff:*), Bash(git status:*), Bash(date +%s), Read, Edit
 ---
 
 ## Context
 
-- Current schema changes: !`git diff --name-only HEAD | grep -E "^server/src/db/schema/"`
-- Existing migrations: !`ls server/src/migration/db/sql/`
+Gather this first:
+
+- Current schema changes: `git diff --name-only HEAD | grep -E "^server/src/db/schema/"`
+- Existing migrations: `ls server/src/migration/db/sql/`
 
 ## Your task
 
@@ -27,4 +29,4 @@ A schema change has been made and needs a migration generated. Drizzle generates
       The `makeMigrationFromSqlFile` import (from `./db/util.ts`) already exists at the top of the file.
 5. Remind the user to review the migration before committing — Drizzle sometimes generates destructive statements (DROP COLUMN, DROP TABLE) that need manual adjustment.
 
-Migration name hint from arguments: $ARGUMENTS
+If the user gave a short description (for example "add-channel-tags"), use it as the migration name hint.

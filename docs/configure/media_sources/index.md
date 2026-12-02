@@ -56,7 +56,7 @@ The default is every 6 hours from 12:30 AM. Pick a first scan time to shift the 
 
 Scan times use the server's time zone, so 3:30 AM means 3:30 AM where Tunarr runs. In Docker, that is the container's `TZ` setting, which defaults to UTC. The "Next scan" line on the page converts the next run to your browser's time zone.
 
-Media server collections and [synced playlists](../library/playlists.md) sync on the same schedule. Turning scheduled scans off also turns off their automatic sync.
+[Media server collections](../library/smart-collections.md#media-server-collections) and [synced playlists](../library/playlists.md) sync on the same schedule. Turning scheduled scans off also turns off their automatic sync.
 
 !!! note
     A scan of an unchanged library mostly compares what the source reports against what Tunarr already has, so it is usually quick. Turn scheduled scans off if even that load matters, for example on a NAS with a large local library that rarely changes.

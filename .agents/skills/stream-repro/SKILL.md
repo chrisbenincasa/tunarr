@@ -16,7 +16,7 @@ Run from anywhere inside the repo. It needs `ffmpeg`/`ffprobe` on PATH (or `--ff
 Meilisearch binary that already ships in `server/bin/`.
 
 ```bash
-node .claude/skills/stream-repro/scripts/repro.mjs [options]
+node .agents/skills/stream-repro/scripts/repro.mjs [options]
 ```
 
 | Option | Default | Meaning |
@@ -151,7 +151,7 @@ slot editor uses, then records each channel's saved lineup and, optionally, its 
 ```
 
 ```bash
-node .claude/skills/stream-repro/scripts/repro.mjs --clip-durations 1800,1800,5700 --seconds 0 --schedule spec.json
+node .agents/skills/stream-repro/scripts/repro.mjs --clip-durations 1800,1800,5700 --seconds 0 --schedule spec.json
 ```
 
 - `customShows` maps a name to 1-based clip numbers. Synthetic clips have no show, so custom shows carry
