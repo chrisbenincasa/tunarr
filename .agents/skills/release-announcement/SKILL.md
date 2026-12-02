@@ -22,7 +22,7 @@ Work in a worktree off `origin/main`, never the main checkout:
 git fetch -q origin
 git worktree add -b docs/release-post-<slug> .claude/worktrees/release-post origin/main
 cd .claude/worktrees/release-post
-.claude/skills/release-announcement/scripts/gather-release.sh > <scratchpad>/release.txt
+.agents/skills/release-announcement/scripts/gather-release.sh > <scratchpad>/release.txt
 ```
 
 The script defaults to the last stable tag through `origin/main`. Pass `--from <tag> --to <ref>` for

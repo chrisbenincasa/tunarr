@@ -81,14 +81,14 @@ if [[ -f "$local_file" ]]; then
   files+=(-f "$local_file")
 fi
 
-# Runs .claude/skills/stream-repro/scripts/repro.mjs in a one-off container
+# Runs .agents/skills/stream-repro/scripts/repro.mjs in a one-off container
 # from the test image, so the repro's own server gets this pipeline's GPU and
 # shares a filesystem with the script. The live tunarr-test container and its
 # data directory are not touched. The output is copied back to a local temp
 # directory.
 repro_container=
 run_repro() {
-  local script=.claude/skills/stream-repro/scripts/repro.mjs
+  local script=.agents/skills/stream-repro/scripts/repro.mjs
   local arg has_hwaccel=0
   for arg in "$@"; do
     case "$arg" in

@@ -17,6 +17,7 @@ import {
 } from 'kysely';
 import { findIndex, isError, last, map, replace, slice } from 'lodash-es';
 import { SqliteDatabaseBackup } from './backup/SqliteDatabaseBackup.ts';
+import { FloorWholeMsPlugin } from './floorWholeMsPlugin.ts';
 import {
   resolveSlowQueryThresholdMs,
   truncateSql,
@@ -95,7 +96,11 @@ class Connection {
             return;
         }
       },
-      plugins: [new ParseJSONResultsPlugin(), new CamelCasePlugin()],
+      plugins: [
+        new ParseJSONResultsPlugin(),
+        new CamelCasePlugin(),
+        new FloorWholeMsPlugin(),
+      ],
     });
 
     this.drizzle = drizzle({
