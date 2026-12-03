@@ -15,6 +15,7 @@ import type {
   ErrorStreamLineupItem,
   OfflineStreamLineupItem,
 } from '../db/derived_types/StreamLineup.ts';
+import { isRemoteBackedLineupItem } from '../db/derived_types/StreamLineup.ts';
 import { MediaSourceDB } from '../db/mediaSourceDB.ts';
 import type { FFmpegAssistedFactory } from '../ffmpeg/FFmpegModule.ts';
 import type { StreamOptions } from '../ffmpeg/types.ts';
@@ -89,6 +90,16 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
       case 'program':
       case 'commercial':
       case 'fallback':
+        if (isRemoteBackedLineupItem(lineupItem)) {
+          return this.setupErrorItem({
+            type: 'error',
+            error: 'Remote streams require the ErsatzTV next streaming backend',
+            duration: lineupItem.duration,
+            streamDuration: lineupItem.streamDuration,
+            programBeginMs: lineupItem.programBeginMs,
+            startOffset: lineupItem.startOffset,
+          });
+        }
         return this.setupContentItem(lineupItem);
       case 'offline':
         return this.setupOfflineItem(lineupItem);
