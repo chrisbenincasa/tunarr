@@ -1,4 +1,5 @@
 import { GeneralSettingsForm } from '@/components/settings/general/GeneralSettingsForm.tsx';
+import { RemoteStreamToolsStatus } from '@/components/settings/general/RemoteStreamToolsStatus.tsx';
 import { WebSettings } from '@/components/settings/general/WebSettings.tsx';
 import { Box, Divider } from '@mui/material';
 import Stack from '@mui/material/Stack';
@@ -16,6 +17,8 @@ export default function GeneralSettingsPage() {
           <WebSettings />
           <Divider />
           <GeneralSettingsForm systemSettings={systemSettings.data} />
+          <Divider />
+          <RemoteStreamToolsStatus />
         </Stack>
       </Box>
     )
