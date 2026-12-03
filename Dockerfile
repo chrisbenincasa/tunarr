@@ -1,8 +1,12 @@
 ARG base_image=ghcr.io/ersatztv/ersatztv-ffmpeg
 ARG base_image_tag=8.1.2-9
+ARG STREAMLINK_VERSION=8.6.3
+ARG YT_DLP_VERSION=2026.11.23
 
 # Setup a node + ffmpeg + nvidia base
 FROM ${base_image}:${base_image_tag} AS ffmpeg-base
+ARG STREAMLINK_VERSION
+ARG YT_DLP_VERSION
 ENV NODE_MAJOR=22
 ENV TUNARR_BIND_ADDR=0.0.0.0
 # Expose Tunarr server default port
@@ -19,6 +23,18 @@ apt-get update --fix-missing
 apt-get install libc-bin
 apt-get install -y ca-certificates curl gnupg unzip wget musl-dev
 ln -s /usr/lib/x86_64-linux-musl/libc.so /lib/libc.musl-x86_64.so.1
+EOF
+
+# Install Streamlink and pinned yt-dlp for remote stream sources
+RUN <<EOF
+apt-get install -y --no-install-recommends python3 python3-pip
+pip3 install --no-cache-dir --break-system-packages "streamlink==${STREAMLINK_VERSION}"
+streamlink --version
+curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/download/${YT_DLP_VERSION}/yt-dlp" \
+    -o /usr/local/bin/yt-dlp
+chmod +x /usr/local/bin/yt-dlp
+yt-dlp --version
+rm -rf /var/lib/apt/lists/*
 EOF
 
 # Install node - we still need this for some dev tools (for now)
