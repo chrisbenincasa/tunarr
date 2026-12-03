@@ -5,7 +5,12 @@
 import type { OfflineFillerConfig } from '@tunarr/types/schemas';
 import type { StrictOmit } from 'ts-essentials';
 import type { MarkNotNilable } from '../../types/util.ts';
-import type { MediaSourceType, ProgramSourceType } from '../schema/base.js';
+import type {
+  MediaSourceId,
+  MediaSourceType,
+  ProgramSourceType,
+} from '../schema/base.js';
+import { ProgramSourceType as ProgramSourceTypeEnum } from '../schema/base.js';
 import type {
   ProgramOrmWithExternalIds,
   SpecificProgramSourceOrmType,
@@ -49,6 +54,19 @@ export function isContentBackedLineupItem(
     isCommercialLineupItem(item) ||
     isProgramLineupItem(item) ||
     item.type === 'fallback'
+  );
+}
+
+export const REMOTE_MEDIA_SOURCE_ID = '__remote__' as MediaSourceId;
+
+export function isRemoteBackedLineupItem(
+  item: StreamLineupItem,
+): item is SpecificSourceContentBackedStreamLineupItem<
+  typeof ProgramSourceTypeEnum.RemoteStream
+> {
+  return (
+    isContentBackedLineupItem(item) &&
+    item.program.sourceType === ProgramSourceTypeEnum.RemoteStream
   );
 }
 
