@@ -2,6 +2,7 @@ import { getApiSystemFeatureFlagsOptions } from '@/generated/@tanstack/react-que
 import { useSettings } from '@/store/settings/selectors.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import {
+  Alert,
   Divider,
   FormControl,
   FormControlLabel,
@@ -20,6 +21,7 @@ import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { isNonEmptyString } from '@tunarr/shared/util';
 import type { ChannelStreamMode, Watermark } from '@tunarr/types';
+import { isEtvNextOnlyHardwareAccel } from '@tunarr/types/schemas';
 import { find, map, range, round } from 'lodash-es';
 import { useMemo, useState } from 'react';
 import { useStateFromSource } from '../../hooks/useStateFromSource.ts';
@@ -253,6 +255,35 @@ export default function ChannelTranscodingConfig() {
               channelOptedIn={useEtvNext}
             />
           )}
+          {(() => {
+            const selectedConfig = find(transcodeConfigs.data, {
+              id: transcodeConfigId,
+            });
+            const routesThroughEtvNext =
+              EtvNextRoutableModes.includes(streamMode) &&
+              (etvNextEnabledGlobally || useEtvNext);
+            if (
+              !routesThroughEtvNext &&
+              selectedConfig &&
+              isEtvNextOnlyHardwareAccel(
+                selectedConfig.hardwareAccelerationMode,
+              )
+            ) {
+              return (
+                <Alert severity="warning" sx={{ mt: 1 }}>
+                  <Trans>
+                    The selected transcode config uses{' '}
+                    <strong>{selectedConfig.hardwareAccelerationMode}</strong>{' '}
+                    hardware acceleration, which is only supported by the
+                    ErsatzTV next backend. This channel will fall back to
+                    software transcoding unless it streams through ErsatzTV
+                    next.
+                  </Trans>
+                </Alert>
+              );
+            }
+            return null;
+          })()}
         </Box>
         <Box>
           <Typography sx={{ mb: 1 }} variant="h5">

@@ -29,6 +29,9 @@ export function probeOverlay(selection: HardwareSelection) {
         ...(selection.vaapiDriver
           ? { vaapi_driver: selection.vaapiDriver }
           : {}),
+        ...(selection.amfDevice !== undefined
+          ? { amf_device: selection.amfDevice }
+          : {}),
       },
     },
   };

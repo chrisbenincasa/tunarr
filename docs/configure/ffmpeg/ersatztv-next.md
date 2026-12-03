@@ -35,7 +35,7 @@ A transcode config with any of these cannot back a channel on this backend. The 
 | Setting | Accepted values |
 | ------- | --------------- |
 | Audio format | `aac`, `ac3` |
-| Hardware acceleration | `none`, `cuda`, `qsv`, `vaapi`, `videotoolbox` |
+| Hardware acceleration | `none`, `amf`, `cuda`, `qsv`, `rkmpp`, `vaapi`, `videotoolbox`, `vulkan` |
 
 The transcode config editor warns about these while the backend is on globally or for any channel that uses the config. The channel editor shows the same warning under **Use ErsatzTV next Backend** once the box is ticked. Either way you can find an offending config before a viewer does.
 

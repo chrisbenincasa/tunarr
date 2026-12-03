@@ -16,6 +16,8 @@ export const AllKnownHardwareAccelerationModes = [
   'qsv',
   'videotoolbox',
   'vulkan',
+  'amf',
+  'rkmpp',
 ] as const;
 
 export const HardwareAccelerationModes = [
@@ -24,23 +26,28 @@ export const HardwareAccelerationModes = [
   'vaapi',
   'qsv',
   'videotoolbox',
+  'amf',
+  'rkmpp',
+  'vulkan',
 ] as const;
 
 export type HardwareAccelerationMode = TupleToUnion<
   typeof AllKnownHardwareAccelerationModes
 >;
 
-export const HardwareAccelerationMode: Record<
+export const HardwareAccelerationMode = {
+  Amf: 'amf',
+  Cuda: 'cuda',
+  None: 'none',
+  Qsv: 'qsv',
+  Rkmpp: 'rkmpp',
+  Videotoolbox: 'videotoolbox',
+  Vaapi: 'vaapi',
+  Vulkan: 'vulkan',
+} as const satisfies Record<
   Capitalize<HardwareAccelerationMode>,
   HardwareAccelerationMode
-> = {
-  Cuda: 'cuda' as const,
-  None: 'none' as const,
-  Qsv: 'qsv' as const,
-  Videotoolbox: 'videotoolbox' as const,
-  Vaapi: 'vaapi' as const,
-  Vulkan: 'vulkan' as const,
-} as const;
+>;
 
 export const VaapiDrivers = [
   'system',
@@ -138,6 +145,7 @@ export const TranscodeConfigColumns: (keyof TranscodeConfigTable)[] = [
   'uuid',
   'vaapiDevice',
   'vaapiDriver',
+  'amfDevice',
   'videoBitDepth',
   'videoBitRate',
   'videoBufferSize',
@@ -163,6 +171,7 @@ export const TranscodeConfig = sqliteTable(
     }).notNull(),
     vaapiDriver: text({ enum: VaapiDrivers }).notNull().default('system'),
     vaapiDevice: text(),
+    amfDevice: integer(),
     resolution: text({ mode: 'json' }).$type<Resolution>().notNull(),
     videoFormat: text({ enum: TranscodeVideoOutputFormats }).notNull(),
     videoProfile: text(),
