@@ -1,10 +1,13 @@
 import dayjs from 'dayjs';
-import { inject, injectable } from 'inversify';
+import { inject, injectable, optional } from 'inversify';
 import type {
   ContentBackedStreamLineupItem,
   StreamLineupItem,
 } from '../../db/derived_types/StreamLineup.ts';
-import { isContentBackedLineupItem } from '../../db/derived_types/StreamLineup.ts';
+import {
+  isContentBackedLineupItem,
+  isRemoteBackedLineupItem,
+} from '../../db/derived_types/StreamLineup.ts';
 import { MediaSourceDB } from '../../db/mediaSourceDB.ts';
 import type { ChannelOrm } from '../../db/schema/Channel.ts';
 import type { ChannelOrmWithTranscodeConfig } from '../../db/schema/derivedTypes.ts';
@@ -17,6 +20,7 @@ import { makeLocalUrl } from '../../util/serverUtil.ts';
 import { ProgramStreamDetailsFetcher } from '../ProgramStreamDetailsFetcher.ts';
 import { StreamProgramCalculator } from '../StreamProgramCalculator.ts';
 import type { StreamDetails, StreamSource } from '../types.ts';
+import { RemoteStreamResolver } from '../remote/RemoteStreamResolver.ts';
 import { WatermarkResolver } from '../WatermarkResolver.ts';
 import type {
   PlayoutItemMapping,
@@ -28,7 +32,7 @@ import {
   StreamTerminationRequestedError,
   toPlayoutItem,
 } from './EtvNextPlayoutItemMapper.ts';
-import type { PlayoutItem } from './generated/playout.ts';
+import type { PlayoutItem, ProbeHint } from './generated/playout.ts';
 
 /**
  * How far ahead a window is materialized.
@@ -187,6 +191,9 @@ export class EtvNextPlayoutWriter {
     private onDemandService: OnDemandChannelService,
     @inject(StreamSelector) private streamSelector: StreamSelector,
     @inject(WatermarkResolver) private watermarkResolver: WatermarkResolver,
+    @inject(RemoteStreamResolver)
+    @optional()
+    private remoteStreamResolver?: RemoteStreamResolver,
   ) {}
 
   /**
@@ -715,6 +722,9 @@ export class EtvNextPlayoutWriter {
   ): Promise<
     | {
         source: StreamSource;
+        audioSource?: StreamSource;
+        isLive?: boolean;
+        probeHint?: ProbeHint;
         details?: StreamDetails;
         selection?: PlayoutTrackSelection;
         watermark?: ResolvedWatermark;
@@ -726,6 +736,36 @@ export class EtvNextPlayoutWriter {
     }
 
     const contentItem: ContentBackedStreamLineupItem = lineupItem;
+
+    if (isRemoteBackedLineupItem(contentItem)) {
+      if (!this.remoteStreamResolver) {
+        this.logger.warn(
+          'RemoteStreamResolver is not configured for remote program %s',
+          contentItem.program.uuid,
+        );
+        return;
+      }
+
+      const resolved = await this.remoteStreamResolver.resolve(contentItem);
+      if (!resolved) {
+        return;
+      }
+
+      const watermark = await this.resolveWatermark(
+        channel,
+        scheduleChannel,
+        contentItem,
+      );
+
+      return {
+        source: resolved.source,
+        audioSource: resolved.audioSource,
+        isLive: resolved.isLive,
+        probeHint: resolved.probeHint,
+        watermark,
+      };
+    }
+
     const server = await this.mediaSourceDB.getById(
       contentItem.program.mediaSourceId,
     );
