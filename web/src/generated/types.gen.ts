@@ -10643,6 +10643,31 @@ export type GetApiSystemHealthResponses = {
 
 export type GetApiSystemHealthResponse = GetApiSystemHealthResponses[keyof GetApiSystemHealthResponses];
 
+export type GetApiSystemRemoteStreamToolsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/system/remote-stream-tools';
+};
+
+export type GetApiSystemRemoteStreamToolsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        streamlink: {
+            available: boolean;
+            version?: string;
+        };
+        ytDlp: {
+            available: boolean;
+            version?: string;
+        };
+    };
+};
+
+export type GetApiSystemRemoteStreamToolsResponse = GetApiSystemRemoteStreamToolsResponses[keyof GetApiSystemRemoteStreamToolsResponses];
+
 export type GetApiSystemSettingsData = {
     body?: never;
     path?: never;
