@@ -50,8 +50,8 @@ export class ApiProgramMinter {
         }
         return base;
       case 'other_video':
-        return base;
       case 'music_video':
+      case 'remote_stream':
         return base;
     }
   }

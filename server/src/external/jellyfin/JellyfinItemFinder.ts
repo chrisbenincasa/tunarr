@@ -91,6 +91,10 @@ export class JellyfinItemFinder {
       );
     }
 
+    if (potentialApiMatch.sourceType === 'remote_stream') {
+      return;
+    }
+
     const updatedProgram = minter.mint(mediaSource, library, potentialApiMatch);
 
     const newExternalId = updatedProgram.externalIds.find(
@@ -213,6 +217,8 @@ export class JellyfinItemFinder {
           case ProgramType.OtherVideo:
             jellyfinItemType = 'Video';
             break;
+          case ProgramType.RemoteStream:
+            return;
         }
 
         const queryResult = await jfClient.getItems(

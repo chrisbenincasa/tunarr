@@ -1900,6 +1900,7 @@ export class MeilisearchService implements ISearchService {
       case 'track':
       case 'other_video':
       case 'music_video':
+      case 'remote_stream':
         summary = null;
         break;
     }
@@ -1915,6 +1916,7 @@ export class MeilisearchService implements ISearchService {
       case 'track':
       case 'other_video':
       case 'music_video':
+      case 'remote_stream':
         rating = null;
         break;
     }

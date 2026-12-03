@@ -41,6 +41,8 @@ export class LocalMediaCanonicalizer implements Canonicalizer<ProgramLike> {
         return this.getMusicTrackCanonicalId(input);
       case 'music_video':
         return this.getMusicVideoCanonicalId(input);
+      case 'remote_stream':
+        return input.canonicalId;
     }
   }
 

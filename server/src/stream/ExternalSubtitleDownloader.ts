@@ -1,7 +1,7 @@
 import { inject, injectable } from 'inversify';
 import fs from 'node:fs/promises';
 import path from 'path';
-import type { MediaSourceId, MediaSourceType } from '../db/schema/base.ts';
+import type { MediaSourceId, ProgramSourceType } from '../db/schema/base.ts';
 import type { QueryResult } from '../external/BaseApiClient.ts';
 import { FileSystemService } from '../services/FileSystemService.ts';
 
@@ -25,7 +25,7 @@ type GetSubtitlesCallback = (
 type ExternalItem = {
   externalKey: string;
   externalSourceId: MediaSourceId;
-  sourceType: MediaSourceType;
+  sourceType: ProgramSourceType;
   uuid: string;
 };
 
