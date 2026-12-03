@@ -1,15 +1,25 @@
 import { useTypedAppFormContext } from '@/hooks/form.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { InputAdornment, Link as MuiLink, Stack } from '@mui/material';
+import {
+  Alert,
+  InputAdornment,
+  Link as MuiLink,
+  Stack,
+  TextField,
+} from '@mui/material';
 import { useStore } from '@tanstack/react-form';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import type {
   Resolution,
   SupportedTranscodeVideoOutputFormat,
 } from '@tunarr/types';
-import type { SupportedHardwareAccels } from '@tunarr/types/schemas';
+import { isEtvNextOnlyHardwareAccel } from '@tunarr/types/schemas';
 import { useMemo } from 'react';
-import { getApiFfmpegInfoOptions } from '../../../generated/@tanstack/react-query.gen.ts';
+import {
+  getApiFfmpegInfoOptions,
+  getApiSystemFeatureFlagsOptions,
+  getChannelsOptions,
+} from '../../../generated/@tanstack/react-query.gen.ts';
 import { TranscodeResolutionOptions } from '../../../helpers/constants.ts';
 import type { DropdownOption } from '../../../helpers/DropdownOption.ts';
 import {
@@ -19,6 +29,7 @@ import {
 
 import type { Converter } from '../../form/BasicSelectInput.tsx';
 import type { BaseTranscodeConfigProps } from './BaseTranscodeConfigProps.ts';
+import { buildHardwareAccelerationOptions } from './hardwareAccelerationOptions.ts';
 import { useBaseTranscodeConfigFormOptions } from './useTranscodeConfigFormOptions.ts';
 
 const VideoFormats: DropdownOption<SupportedTranscodeVideoOutputFormat>[] = [
@@ -36,30 +47,6 @@ const VideoFormats: DropdownOption<SupportedTranscodeVideoOutputFormat>[] = [
   },
 ] as const;
 
-const VideoHardwareAccelerationOptions: DropdownOption<SupportedHardwareAccels>[] =
-  [
-    {
-      description: 'Software (no GPU)',
-      value: 'none',
-    },
-    {
-      description: 'Nvidia (CUDA)',
-      value: 'cuda',
-    },
-    {
-      description: 'Video Acceleration API (VA-API)',
-      value: 'vaapi',
-    },
-    {
-      description: 'Intel QuickSync',
-      value: 'qsv',
-    },
-    {
-      description: 'VideoToolbox',
-      value: 'videotoolbox',
-    },
-  ] as const;
-
 const resolutionConverter: Converter<Resolution, string> = {
   to: (res) => resolutionToString(res),
   from: (str) => resolutionFromAnyString(str)!,
@@ -73,6 +60,12 @@ export const TranscodeConfigVideoSettingsForm = ({
     ...getApiFfmpegInfoOptions(),
   });
 
+  const { data: flags } = useQuery(getApiSystemFeatureFlagsOptions());
+  const { data: channels } = useQuery(getChannelsOptions());
+  const etvNextEnabled =
+    flags?.flags.ersatzTvNextEnabled === true ||
+    (channels ?? []).some((channel) => channel.useEtvNext);
+
   const formOpts = useBaseTranscodeConfigFormOptions(initialConfig);
   const form = useTypedAppFormContext({ ...formOpts });
 
@@ -82,12 +75,18 @@ export const TranscodeConfigVideoSettingsForm = ({
   ); // watch('hardwareAccelerationMode');
 
   const hardwareAccelerationOptions = useMemo(() => {
-    return VideoHardwareAccelerationOptions.filter(
-      ({ value }) =>
-        value === 'none' ||
-        ffmpegInfo.data.hardwareAccelerationTypes.includes(value),
-    );
-  }, [ffmpegInfo.data.hardwareAccelerationTypes]);
+    return buildHardwareAccelerationOptions({
+      hardwareAccelerationTypes: ffmpegInfo.data.hardwareAccelerationTypes,
+      videoEncoders: ffmpegInfo.data.videoEncoders,
+      etvNextEnabled,
+      currentMode: hardwareAccelerationMode,
+    });
+  }, [
+    ffmpegInfo.data.hardwareAccelerationTypes,
+    ffmpegInfo.data.videoEncoders,
+    etvNextEnabled,
+    hardwareAccelerationMode,
+  ]);
 
   return (
     <Stack spacing={2}>
@@ -108,6 +107,70 @@ export const TranscodeConfigVideoSettingsForm = ({
             selectProps={{ label: t`Hardware Acceleration` }}
           />
         )}
+      />
+      <form.Subscribe
+        selector={(s) => s.values.hardwareAccelerationMode}
+        children={(hwAccel) =>
+          isEtvNextOnlyHardwareAccel(hwAccel) && (
+            <Alert severity="warning">
+              {etvNextEnabled ? (
+                <Trans>
+                  This hardware acceleration mode is only supported by the
+                  ErsatzTV next backend. Channels using Tunarr&apos;s built-in
+                  pipeline will fall back to software transcoding.
+                </Trans>
+              ) : (
+                <Trans>
+                  This hardware acceleration mode requires the ErsatzTV next
+                  backend, which is not currently enabled. Channels using this
+                  config will fall back to software transcoding on Tunarr&apos;s
+                  built-in pipeline.
+                </Trans>
+              )}
+            </Alert>
+          )
+        }
+      />
+      <form.Subscribe
+        selector={(s) => s.values.hardwareAccelerationMode}
+        children={(hwAccel) =>
+          hwAccel === 'amf' && (
+            <form.Field
+              name="amfDevice"
+              children={(field) => (
+                <TextField
+                  fullWidth
+                  type="number"
+                  label={t`AMF Device`}
+                  slotProps={{
+                    htmlInput: {
+                      min: 0,
+                      step: 1,
+                    },
+                  }}
+                  value={field.state.value ?? ''}
+                  onChange={(e) => {
+                    const raw = e.target.value.trim();
+                    if (raw === '') {
+                      field.handleChange(null);
+                      return;
+                    }
+                    const parsed = Number.parseInt(raw, 10);
+                    if (!Number.isNaN(parsed) && parsed >= 0) {
+                      field.handleChange(parsed);
+                    }
+                  }}
+                  helperText={
+                    <Trans>
+                      Optional AMF adapter index (Windows only). Leave blank to
+                      automatically select the discrete AMD adapter.
+                    </Trans>
+                  }
+                />
+              )}
+            />
+          )
+        }
       />
       {/* <FormControl fullWidth>
         <InputLabel>Hardware Acceleration</InputLabel>

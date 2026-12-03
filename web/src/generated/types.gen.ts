@@ -6537,9 +6537,10 @@ export type GetApiChannelsByIdTranscodeConfigResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9629,9 +9630,10 @@ export type GetApiTranscodeConfigsResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9684,9 +9686,10 @@ export type PostApiTranscodeConfigsData = {
     body: {
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice?: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9744,9 +9747,10 @@ export type PostApiTranscodeConfigsResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9842,9 +9846,10 @@ export type GetApiTranscodeConfigsByIdResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9898,9 +9903,10 @@ export type PutApiTranscodeConfigsByIdData = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice?: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9960,9 +9966,10 @@ export type PutApiTranscodeConfigsByIdResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -10039,9 +10046,10 @@ export type PostApiTranscodeConfigsByIdCopyResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -13352,9 +13360,10 @@ export type PostApiTroubleshootResponses = {
             id: string;
             name: string;
             threadCount: number;
-            hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+            hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
             vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
             vaapiDevice: string | null;
+            amfDevice: number | null;
             resolution: {
                 widthPx: number;
                 heightPx: number;

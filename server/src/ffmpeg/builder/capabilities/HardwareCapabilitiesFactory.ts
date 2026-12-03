@@ -22,6 +22,9 @@ export class HardwareCapabilitiesFactory
   async getCapabilities(): Promise<BaseFfmpegHardwareCapabilities> {
     switch (this.transcodeConfig.hardwareAccelerationMode) {
       case HardwareAccelerationMode.None:
+      case HardwareAccelerationMode.Amf:
+      case HardwareAccelerationMode.Rkmpp:
+      case HardwareAccelerationMode.Vulkan:
         return new NoHardwareCapabilities();
       case HardwareAccelerationMode.Cuda:
         return new NvidiaHardwareCapabilitiesFactory(
@@ -39,8 +42,6 @@ export class HardwareCapabilitiesFactory
         ).getCapabilities();
       case HardwareAccelerationMode.Videotoolbox:
         return new DefaultHardwareCapabilities();
-      default:
-        return new NoHardwareCapabilities();
     }
   }
 }

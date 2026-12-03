@@ -24,6 +24,8 @@ export class WatermarkPixelFormatFilter extends FilterOption {
         format = 'yuva420p';
         break;
       case 'none':
+      case 'amf':
+      case 'rkmpp':
       case 'vaapi':
       case 'videotoolbox':
       case 'vulkan':

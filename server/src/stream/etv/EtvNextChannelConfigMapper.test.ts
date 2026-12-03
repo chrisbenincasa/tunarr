@@ -22,6 +22,7 @@ const transcodeConfig = (
   hardwareAccelerationMode: 'none',
   vaapiDriver: 'system',
   vaapiDevice: null,
+  amfDevice: null,
   resolution: { widthPx: 1920, heightPx: 1080 },
   videoFormat: 'h264',
   videoProfile: null,
@@ -364,14 +365,44 @@ describe('unsupported transcode configs', () => {
     },
   );
 
-  test.each(['cuda', 'vaapi', 'qsv', 'videotoolbox'] as const)(
+  test.each([
+    'amf',
+    'cuda',
+    'vaapi',
+    'qsv',
+    'rkmpp',
+    'videotoolbox',
+    'vulkan',
+  ] as const)(
     'accepts hardware acceleration mode %s',
     (hardwareAccelerationMode) => {
       expect(
         findUnsupportedSettings(transcodeConfig({ hardwareAccelerationMode })),
       ).toEqual([]);
+      expect(
+        map({ hardwareAccelerationMode }).config.normalization.video.accel,
+      ).toBe(hardwareAccelerationMode);
     },
   );
+
+  test('passes amf_device when accel is amf and amfDevice is set (including 0)', () => {
+    expect(
+      map({ hardwareAccelerationMode: 'amf', amfDevice: 0 }).config
+        .normalization.video.amf_device,
+    ).toBe(0);
+    expect(
+      map({ hardwareAccelerationMode: 'amf', amfDevice: 1 }).config
+        .normalization.video.amf_device,
+    ).toBe(1);
+    expect(
+      map({ hardwareAccelerationMode: 'amf', amfDevice: null }).config
+        .normalization.video.amf_device,
+    ).toBeUndefined();
+    expect(
+      map({ hardwareAccelerationMode: 'cuda', amfDevice: 1 }).config
+        .normalization.video.amf_device,
+    ).toBeUndefined();
+  });
 
   test('the error message names the field to change', () => {
     expect(() => map({ audioFormat: 'mp3' })).toThrow(
@@ -475,5 +506,34 @@ describe('findHardwareSelection', () => {
         }),
       ),
     ).toMatchObject({ videoFormat: 'mpeg2video', bitDepth: 8 });
+  });
+
+  test('carries amfDevice only for amf accel', () => {
+    expect(
+      findHardwareSelection(
+        transcodeConfig({
+          hardwareAccelerationMode: 'amf',
+          amfDevice: 0,
+        }),
+      ),
+    ).toMatchObject({ accel: 'amf', amfDevice: 0 });
+
+    expect(
+      findHardwareSelection(
+        transcodeConfig({
+          hardwareAccelerationMode: 'amf',
+          amfDevice: null,
+        }),
+      )?.amfDevice,
+    ).toBeUndefined();
+
+    expect(
+      findHardwareSelection(
+        transcodeConfig({
+          hardwareAccelerationMode: 'vulkan',
+          amfDevice: 1,
+        }),
+      )?.amfDevice,
+    ).toBeUndefined();
   });
 });

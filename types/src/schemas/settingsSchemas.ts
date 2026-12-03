@@ -22,11 +22,26 @@ export const SupportedHardwareAccels = [
   'vaapi',
   'qsv',
   'videotoolbox',
+  'amf',
+  'rkmpp',
+  'vulkan',
 ] as const;
 
 export type SupportedHardwareAccels = TupleToUnion<
   typeof SupportedHardwareAccels
 >;
+
+export const EtvNextOnlyHardwareAccels = ['amf', 'rkmpp', 'vulkan'] as const;
+
+export type EtvNextOnlyHardwareAccel = TupleToUnion<
+  typeof EtvNextOnlyHardwareAccels
+>;
+
+export function isEtvNextOnlyHardwareAccel(
+  accel: string,
+): accel is EtvNextOnlyHardwareAccel {
+  return (EtvNextOnlyHardwareAccels as readonly string[]).includes(accel);
+}
 
 export const DefaultHardwareAccel = 'none';
 
