@@ -657,5 +657,78 @@ describe('BasePipelineBuilder', () => {
       expect(HlsWrapperDtsDeltaThresholdSeconds).toBeGreaterThan(10);
       expect(idx).toBeLessThan(args.indexOf('-i'));
     });
+
+    // The wrapper stream-copies HLS whose DTS are correct and are written
+    // straight to the output, so they must not be ignored and rebuilt
+    // (igndts); the transcode inputs keep the flag.
+    test('keeps the input DTS when copying', () => {
+      const concatInput = new ConcatInputSource(
+        new HttpStreamSource(
+          'http://localhost:8000/stream/channels/abc.m3u8?mode=hls',
+        ),
+        FrameSize.FHD,
+      );
+      const pipeline = new NoopPipelineBuilder(
+        null,
+        null,
+        null,
+        null,
+        concatInput,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .hlsWrap(concatInput, FfmpegState.forConcat(state.version, 'Test'))
+        .getCommandArgs();
+
+      const flags = args[args.indexOf('-fflags') + 1];
+      expect(flags).toBe('+genpts+discardcorrupt');
+      expect(args.indexOf('-fflags')).toBeLessThan(args.indexOf('-i'));
+    });
+
+    test('transcode pipelines still ignore input DTS', () => {
+      const pipeline = new NoopPipelineBuilder(
+        video,
+        null,
+        null,
+        null,
+        null,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .build(state, frameState, DefaultPipelineOptions)
+        .getCommandArgs();
+
+      expect(args[args.indexOf('-fflags') + 1]).toContain('igndts');
+    });
+
+    // concat() also stream-copies (mpegts_concat), through the concat demuxer.
+    // It deliberately keeps igndts: the DTS rebuild problem was only observed
+    // and tested on the HLS wrapper. Pinned so a change here is a decision.
+    test('concat still ignores input DTS', () => {
+      const concatInput = new ConcatInputSource(
+        new HttpStreamSource(
+          'http://localhost:8000/ffmpeg/playlist?channel=abc&mode=mpegts',
+        ),
+        FrameSize.FHD,
+      );
+      const pipeline = new NoopPipelineBuilder(
+        null,
+        null,
+        null,
+        null,
+        concatInput,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .concat(concatInput, FfmpegState.forConcat(state.version, 'Test'))
+        .getCommandArgs();
+
+      expect(args[args.indexOf('-fflags') + 1]).toBe(
+        '+genpts+discardcorrupt+igndts',
+      );
+    });
   });
 });
