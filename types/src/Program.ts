@@ -55,6 +55,7 @@ import type {
   ProgramGroupingSchema,
   ProgramSchema,
   ProgramTypeSchema,
+  RemoteStream,
   Season,
   SeasonMetadata,
   Show,
@@ -175,6 +176,7 @@ export type MusicArtist = z.infer<typeof MusicArtist>;
 export type MusicTrackWithHierarchy = z.infer<typeof MusicTrackWithHierarchy>;
 export type MusicVideo = z.infer<typeof MusicVideo>;
 export type OtherVideo = z.infer<typeof OtherVideo>;
+export type RemoteStream = z.infer<typeof RemoteStream>;
 
 export type ProgramLike = z.infer<typeof ItemSchema>;
 export type ProgramGrouping = z.infer<typeof ProgramGroupingSchema>;
@@ -250,6 +252,7 @@ export function getParentItem(
     case 'movie':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
     case 'artist':
       return undefined;
     case 'season':
@@ -310,6 +313,7 @@ export function getParentItemUuid(input: ProgramOrFolder): string | undefined {
     case 'movie':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
     case 'artist':
     case 'folder':
     case 'collection':
@@ -333,6 +337,7 @@ export function getChildCount(input: ProgramOrFolder): number | undefined {
     case 'track':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
       return undefined;
     case 'show':
       return input.seasons?.length ?? input.childCount;
@@ -364,7 +369,8 @@ export function isTerminalItemType(
     type === 'music_video' ||
     type === 'episode' ||
     type === 'track' ||
-    type === 'other_video'
+    type === 'other_video' ||
+    type === 'remote_stream'
   );
 }
 

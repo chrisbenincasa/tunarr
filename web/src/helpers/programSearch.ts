@@ -24,6 +24,7 @@ export function formatTerminalProgramTitle(program: TerminalProgram): string {
     case 'movie':
     case 'other_video':
     case 'music_video':
+    case 'remote_stream':
       return program.title;
     case 'episode': {
       const show = getGrandparentItem(program);

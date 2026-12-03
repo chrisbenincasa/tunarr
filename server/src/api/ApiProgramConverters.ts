@@ -65,18 +65,6 @@ export class ApiProgramConverters {
       throw new Error('No external Id found');
     }
 
-    if (!program.mediaSourceId && !mediaSource) {
-      this.logger.warn(
-        'Attempted to convert program without mediaSourceId without passing media source.',
-      );
-      return null;
-    } else if (!program.libraryId && !mediaLibrary) {
-      this.logger.warn(
-        'Attempted to convert program without libraryId without passing media library.',
-      );
-      return null;
-    }
-
     const parsed = parseAirDate(program.originalAirDate);
     const releaseDate = parsed ? +parsed : null;
     const year =
@@ -94,6 +82,57 @@ export class ApiProgramConverters {
       })) ?? [];
 
     const uuid = program.uuid;
+
+    if (
+      program.sourceType === 'remote_stream' ||
+      program.type === 'remote_stream'
+    ) {
+      return {
+        mediaSourceId: program.mediaSourceId ?? '',
+        libraryId: program.libraryId ?? '',
+        releaseDate,
+        releaseDateString: program.originalAirDate,
+        externalId: externalId ?? program.externalKey,
+        sourceType: 'remote_stream',
+        sortTitle: titleToSortTitle(program.title),
+        artwork:
+          program.artwork?.map(
+            (art) =>
+              ({
+                id: art.uuid,
+                type: art.artworkType,
+                path: URL.canParse(art.sourcePath) ? art.sourcePath : null,
+              }) satisfies MediaArtwork,
+          ) ?? [],
+        genres: program.genres
+          ?.map((g) => g.genre)
+          .map((genre) => ({
+            name: genre.name,
+          })),
+        state: program.state,
+        uuid,
+        identifiers,
+        year: year && year > 0 ? year : null,
+        title: program.title,
+        duration: program.duration,
+        canonicalId: program.canonicalId ?? program.uuid,
+        tags: program.tags?.map((tag) => tag.tag.tag) ?? searchDoc?.tags ?? [],
+        originalTitle: null,
+        type: 'remote_stream',
+      };
+    }
+
+    if (!program.mediaSourceId && !mediaSource) {
+      this.logger.warn(
+        'Attempted to convert program without mediaSourceId without passing media source.',
+      );
+      return null;
+    } else if (!program.libraryId && !mediaLibrary) {
+      this.logger.warn(
+        'Attempted to convert program without libraryId without passing media library.',
+      );
+      return null;
+    }
 
     const base = {
       mediaSourceId: program.mediaSourceId ?? mediaSource!.uuid,

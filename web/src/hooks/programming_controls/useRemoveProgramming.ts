@@ -61,7 +61,16 @@ export const removeProgramming = (
       match(program)
         // TODO: Handle these other types separately
         .with(
-          { program: { type: P.union('movie', 'music_video', 'other_video') } },
+          {
+            program: {
+              type: P.union(
+                'movie',
+                'music_video',
+                'other_video',
+                'remote_stream',
+              ),
+            },
+          },
           () => request.movies ?? false,
         )
         .with({ program: P.select({ type: 'episode' }) }, (ep) => {

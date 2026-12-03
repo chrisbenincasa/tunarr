@@ -107,6 +107,7 @@ function programIndex(program: UIContentProgram['program']) {
     case 'movie':
     case 'other_video':
     case 'music_video':
+    case 'remote_stream':
       return 1;
   }
 }

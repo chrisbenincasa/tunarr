@@ -15,7 +15,13 @@ export const ProgramTypeSchema = z.union([
   z.literal('flex'),
 ]);
 
-export const SourceTypeSchema = z.enum(['plex', 'jellyfin', 'emby', 'local']);
+export const SourceTypeSchema = z.enum([
+  'plex',
+  'jellyfin',
+  'emby',
+  'local',
+  'remote_stream',
+]);
 
 export const ProgramSchema = z.object({
   artistName: z.string().optional(),
@@ -112,7 +118,7 @@ export const IdentifierSchema = z.object({
 
 const BaseItem = z.object({
   uuid: z.uuid(),
-  sourceType: SourceTypeSchema,
+  sourceType: MediaSourceType,
   // externalLibraryId: z.string(),
   // externalId: z
   //   .string()
@@ -486,6 +492,18 @@ export const OtherVideo = z.object({
   ...WithMediaItemMetadata.shape,
 });
 
+export const RemoteStreamMetadata = z.object({
+  ...BaseProgram.shape,
+  sourceType: z.literal('remote_stream'),
+  type: z.literal('remote_stream'),
+});
+
+export const RemoteStream = z.object({
+  ...RemoteStreamMetadata.shape,
+  ...WithTunarrMetadata.shape,
+  ...WithMediaItemMetadata.shape,
+});
+
 export const HasMediaSourceInfo = z.object({
   sourceType: MediaSourceType,
   externalId: z.string(),
@@ -551,6 +569,7 @@ export const ItemSchema = z.union([
   MusicArtist,
   MusicVideo,
   OtherVideo,
+  RemoteStream,
 ]);
 
 export const ProgramGroupingSchema = z.union([
@@ -572,6 +591,7 @@ export const TerminalProgramSchema = z.union([
   MusicTrack,
   OtherVideo,
   MusicVideo,
+  RemoteStream,
 ]);
 
 export const ItemOrFolder = TerminalProgramSchema.or(ProgramGroupingSchema).or(
