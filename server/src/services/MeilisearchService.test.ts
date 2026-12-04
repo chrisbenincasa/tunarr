@@ -1051,5 +1051,91 @@ describe('MeilisearchService.buildFilterExpression', () => {
         "type = 'movie' AND genres.name NOT IN ['horror', 'thriller']",
       );
     });
+
+    test('filtering on large string fields (summary, plot, tagline)', () => {
+      const filter: SearchFilter = {
+        type: 'op',
+        op: 'or',
+        children: [
+          {
+            type: 'value',
+            fieldSpec: {
+              key: 'summary',
+              name: 'summary',
+              type: 'string',
+              op: 'contains',
+              value: ['Christmas'],
+            },
+          },
+          {
+            type: 'value',
+            fieldSpec: {
+              key: 'plot',
+              name: 'plot',
+              type: 'string',
+              op: 'contains',
+              value: ['Christmas'],
+            },
+          },
+          {
+            type: 'value',
+            fieldSpec: {
+              key: 'tagline',
+              name: 'tagline',
+              type: 'string',
+              op: 'not contains',
+              value: ['horror'],
+            },
+          },
+        ],
+      };
+
+      const result = MeilisearchService.buildFilterExpression(
+        mockIndex,
+        filter,
+      );
+      expect(result).toBe(
+        "summary CONTAINS 'Christmas' OR plot CONTAINS 'Christmas' OR tagline NOT CONTAINS 'horror'",
+      );
+    });
+  });
+});
+
+describe('MeilisearchService.buildFilterableAttributes', () => {
+  test('returns plain filterable list when equalityFilterable is omitted or empty', () => {
+    expect(
+      MeilisearchService.buildFilterableAttributes({
+        filterable: ['title', 'type'],
+      }),
+    ).toEqual(['title', 'type']);
+
+    expect(
+      MeilisearchService.buildFilterableAttributes({
+        filterable: ['title', 'type'],
+        equalityFilterable: [],
+      }),
+    ).toEqual(['title', 'type']);
+  });
+
+  test('appends granular equality-only rule for large text fields', () => {
+    expect(
+      MeilisearchService.buildFilterableAttributes({
+        filterable: ['title', 'type'],
+        equalityFilterable: ['summary', 'plot', 'tagline'],
+      }),
+    ).toEqual([
+      'title',
+      'type',
+      {
+        attributePatterns: ['summary', 'plot', 'tagline'],
+        features: {
+          facetSearch: false,
+          filter: {
+            equality: true,
+            comparison: false,
+          },
+        },
+      },
+    ]);
   });
 });
