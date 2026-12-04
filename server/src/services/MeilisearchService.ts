@@ -31,6 +31,7 @@ import type {
   EnqueuedTask,
   FacetDistribution,
   FacetStats,
+  FilterableAttributes,
   ResourceResults,
   SearchParams,
   Settings,
@@ -106,6 +107,11 @@ interface TunarrSearchIndex<Type extends BaseDocument> {
   name: string;
   primaryKey: string;
   filterable: Paths<FlattenArrayTypes<Type>>[];
+  /**
+   * Large text fields filtered with equality / contains / starts-with only
+   * (no facetSearch or range comparison indexing).
+   */
+  equalityFilterable?: Paths<FlattenArrayTypes<Type>>[];
   sortable: Paths<FlattenArrayTypes<Type>>[];
   caseSensitiveFilters?: Path<FlattenArrayTypes<Type>>[];
 }
@@ -116,6 +122,7 @@ type GenericTunarrSearchIndex = {
   name: string;
   primaryKey: string;
   filterable: string[];
+  equalityFilterable?: string[];
   sortable: string[];
   caseSensitiveFilters?: string[];
 };
@@ -173,6 +180,7 @@ const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
     'audioLanguages',
     'subtitleLanguages',
   ],
+  equalityFilterable: ['summary', 'plot', 'tagline'],
   sortable: [
     'title',
     'sortTitle',
@@ -2012,7 +2020,7 @@ export class MeilisearchService implements ISearchService {
         .getOrElse(() => null),
       originalReleaseYear: program.year,
       summary,
-      plot: null,
+      plot: program.type === 'movie' ? program.plot : null,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
       titleReverse: reverseByCodePoints(program.title),
@@ -2146,7 +2154,7 @@ export class MeilisearchService implements ISearchService {
         .getOrElse(() => null),
       originalReleaseYear: program.year,
       summary,
-      plot: null,
+      plot: program.type === 'movie' ? program.plot : null,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
       titleReverse: program.title
@@ -2190,11 +2198,33 @@ export class MeilisearchService implements ISearchService {
     }; // satisfies TerminalProgramSearchDocument<typeof program.type>;
   }
 
+  static buildFilterableAttributes(
+    index: Pick<GenericTunarrSearchIndex, 'filterable' | 'equalityFilterable'>,
+  ): FilterableAttributes {
+    if (!index.equalityFilterable || index.equalityFilterable.length === 0) {
+      return index.filterable;
+    }
+
+    return [
+      ...index.filterable,
+      {
+        attributePatterns: index.equalityFilterable,
+        features: {
+          facetSearch: false,
+          filter: {
+            equality: true,
+            comparison: false,
+          },
+        },
+      },
+    ];
+  }
+
   private async syncIndexSettings(index: GenericTunarrSearchIndex) {
     const programsIndex = this.client().index(index.name);
 
     const settings: Settings = {
-      filterableAttributes: index.filterable,
+      filterableAttributes: MeilisearchService.buildFilterableAttributes(index),
       sortableAttributes: index.sortable,
     };
 

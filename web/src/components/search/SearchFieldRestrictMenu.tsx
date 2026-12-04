@@ -35,8 +35,20 @@ const SearchRestrictOptions: SearchRestrictOption[] = [
     selectedDefault: true,
   },
   {
-    key: 'plot',
+    key: 'summary',
     name: 'Summary',
+    libraryTypes: 'all',
+    selectedDefault: false,
+  },
+  {
+    key: 'plot',
+    name: 'Plot',
+    libraryTypes: 'all',
+    selectedDefault: false,
+  },
+  {
+    key: 'tagline',
+    name: 'Tagline',
     libraryTypes: 'all',
     selectedDefault: false,
   },
