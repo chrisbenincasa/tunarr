@@ -73,6 +73,9 @@ const StringFields = [
   'library_id',
   'title',
   'show_title',
+  'summary',
+  'plot',
+  'tagline',
 ] as const;
 
 const StringField = createToken({
