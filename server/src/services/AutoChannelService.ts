@@ -20,7 +20,7 @@ import type {
   ScheduleSkeleton,
   UpdateChannelProgrammingRequest,
 } from '@tunarr/types/api';
-import type { SearchFilter } from '@tunarr/types/schemas';
+import type { ContentProgramType, SearchFilter } from '@tunarr/types/schemas';
 import { inject, injectable } from 'inversify';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
@@ -69,12 +69,13 @@ export class AutoChannelService {
       (r): r is TerminalProgramSearchDocument => isTerminalItemType(r.type),
     );
 
-    const byType: Record<string, number> = {
+    const byType: Record<ContentProgramType, number> = {
       movie: 0,
       episode: 0,
       track: 0,
       music_video: 0,
       other_video: 0,
+      remote_stream: 0,
       ...countBy(terminalResults, 'type'),
     };
 

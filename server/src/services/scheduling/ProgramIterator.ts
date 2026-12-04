@@ -312,6 +312,7 @@ function programOrdererNext(program: SlotSchedulerProgram) {
     case 'movie':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
       return +dayjs(program.originalAirDate);
     case 'episode': {
       // Hacky thing from original code...
@@ -330,6 +331,7 @@ function programOrdererAlpha(program: SlotSchedulerProgram) {
     case 'movie':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
       return program.title;
     case 'episode':
       return `${program.show?.title ?? ''}_${program.title}`;

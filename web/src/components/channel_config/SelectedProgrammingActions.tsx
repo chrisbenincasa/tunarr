@@ -72,26 +72,32 @@ export default function SelectedProgrammingActions({
             currentSearchRequest?.filter ??
             defaultLibrarySearchFilter(selectedServer, library),
         }).then((res) => {
-          const selectedMedia = res.map((program): SelectedMedia => {
+          const selectedMedia = res.flatMap((program): SelectedMedia[] => {
             switch (program.sourceType) {
               case 'local':
-                return {
-                  type: 'local',
-                  id: program.uuid,
-                  mediaSource: selectedServer,
-                };
+                return [
+                  {
+                    type: 'local',
+                    id: program.uuid,
+                    mediaSource: selectedServer,
+                  },
+                ];
               case 'plex':
               case 'jellyfin':
               case 'emby':
-                return {
-                  type: program.sourceType,
-                  id: program.uuid,
-                  mediaSource: selectedServer,
-                  libraryId:
-                    selectedLibrary?.type === Imported
-                      ? selectedLibrary?.view.id
-                      : '',
-                };
+                return [
+                  {
+                    type: program.sourceType,
+                    id: program.uuid,
+                    mediaSource: selectedServer,
+                    libraryId:
+                      selectedLibrary?.type === Imported
+                        ? selectedLibrary?.view.id
+                        : '',
+                  },
+                ];
+              case 'remote_stream':
+                return [];
             }
           });
           addSelectedMedia(selectedMedia);

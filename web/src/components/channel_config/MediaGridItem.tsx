@@ -65,7 +65,7 @@ export type GridItemMetadata = {
 
 type Props<ItemTypeT extends ProgramOrFolder> = {
   item: ItemTypeT;
-  itemSource: SelectedMedia['type'];
+  itemSource: SelectedMedia['type'] | 'remote_stream';
   metadata: GridItemMetadata;
   style?: React.CSSProperties;
   index: number;

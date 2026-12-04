@@ -201,7 +201,8 @@ export const ChannelNowPlayingCard = ({ channelId }: Props) => {
           </Button>
 
           {firstProgram?.type === 'content' &&
-            firstProgram?.program.sourceType !== 'local' && (
+            firstProgram.program.sourceType !== 'local' &&
+            firstProgram.program.sourceType !== 'remote_stream' && (
               <Button
                 startIcon={
                   <NetworkIcon

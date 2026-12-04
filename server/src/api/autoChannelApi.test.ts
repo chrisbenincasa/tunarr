@@ -52,7 +52,14 @@ const channel: Channel = {
 
 const preview: ContentPreviewResponse = {
   totalPrograms: 2,
-  byType: { movie: 2, episode: 0, track: 0, music_video: 0, other_video: 0 },
+  byType: {
+    movie: 2,
+    episode: 0,
+    track: 0,
+    music_video: 0,
+    other_video: 0,
+    remote_stream: 0,
+  },
   topShows: [],
   totalDurationMs: 7_200_000,
   sampleIds: ['p1', 'p2'],
