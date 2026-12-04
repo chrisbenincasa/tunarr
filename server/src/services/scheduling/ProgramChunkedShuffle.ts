@@ -39,6 +39,20 @@ abstract class ProgramChunkedShuffle<
       this.resumeAfter(resume.lastProgramId);
     }
   }
+
+  override snapshot(): ProgramIteratorSnapshot | undefined {
+    const existing = super.snapshot();
+    if (existing) {
+      return existing;
+    }
+    // Before anything has played, record the program before the rotated start
+    // so resuming with a different seed lands on the same starting episode.
+    const beforeStart = this.programs.at(-1);
+    if (!beforeStart) {
+      return;
+    }
+    return { type: 'ordered', lastProgramId: beforeStart.uuid };
+  }
 }
 
 export class ContentProgramChunkedShuffle extends ProgramChunkedShuffle<CondensedContentProgram> {

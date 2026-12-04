@@ -170,6 +170,65 @@ describe('ordered_shuffle resume', () => {
     );
     expect(take(resumed, 3)).toEqual(['custom-6', 'custom-1', 'custom-2']);
   });
+
+  test('snapshots the starting position before any program has played', () => {
+    const episodes = fixtureEpisodes('show', 8, oneHour);
+    const first = new ContentProgramChunkedShuffle(
+      episodes,
+      getProgramOrderer('next'),
+      random(7),
+    );
+    const beforePlay = first.snapshot();
+    expect(beforePlay).toBeDefined();
+
+    const resumed = new ContentProgramChunkedShuffle(
+      episodes,
+      getProgramOrderer('next'),
+      random(99),
+      true,
+      beforePlay,
+    );
+    expect(take(resumed, 4)).toEqual(take(first, 4));
+
+    const customPrograms = fixtureCustomShowPrograms(customShowId, 6, oneHour);
+    const firstCustom = new CustomProgramChunkedShuffle(
+      customShowId,
+      customPrograms,
+      random(7),
+    );
+    const resumedCustom = new CustomProgramChunkedShuffle(
+      customShowId,
+      customPrograms,
+      random(99),
+      true,
+      firstCustom.snapshot(),
+    );
+    expect(take(resumedCustom, 4)).toEqual(take(firstCustom, 4));
+  });
+
+  test('handles empty and single-program lists before playing', () => {
+    const empty = new ContentProgramChunkedShuffle(
+      [],
+      getProgramOrderer('next'),
+      random(7),
+    );
+    expect(empty.snapshot()).toBeUndefined();
+
+    const single = fixtureEpisodes('show', 1, oneHour);
+    const first = new ContentProgramChunkedShuffle(
+      single,
+      getProgramOrderer('next'),
+      random(7),
+    );
+    const resumed = new ContentProgramChunkedShuffle(
+      single,
+      getProgramOrderer('next'),
+      random(99),
+      true,
+      first.snapshot(),
+    );
+    expect(take(resumed, 2)).toEqual(['show-ep1', 'show-ep1']);
+  });
 });
 
 describe('shuffle resume', () => {

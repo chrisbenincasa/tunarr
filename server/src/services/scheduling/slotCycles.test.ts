@@ -925,6 +925,66 @@ describe('rebuildAfterAiring', () => {
     expect(before(saved)).toEqual(before(state));
   });
 
+  test('a save keeps an unplayed ordered_shuffle slot on the same episode', async () => {
+    const schedule = fixtureTimeSlotSchedule({
+      slots: [
+        {
+          id: fixtureSlotId(1),
+          startTime: 0,
+          type: 'show',
+          showId: 'show-a',
+          order: 'next',
+          direction: 'asc',
+          seasonFilter: [],
+          seasonExcludeFilter: [],
+        },
+        {
+          id: fixtureSlotId(2),
+          startTime: 12 * oneHour,
+          type: 'show',
+          showId: 'show-b',
+          order: 'ordered_shuffle',
+          direction: 'asc',
+          seasonFilter: [],
+          seasonExcludeFilter: [],
+        },
+      ],
+    });
+    const programs = () => [
+      ...fixtureEpisodes('show-a', 20, oneHour),
+      ...fixtureEpisodes('show-b', 20, oneHour),
+    ];
+    const start = +day1;
+    const opts = (now: number, seed: number[]): CycleOptions => ({
+      now,
+      horizonMs: 2 * oneDay,
+      build: timeSlotBuilder(schedule, programs, seed, 12 * oneHour),
+    });
+    const state = await initializeCycles(start, opts(start, [7]));
+
+    // Save during the first slot, before the 12:00 ordered_shuffle slot has
+    // aired, with a new seed (as the editor does).
+    const saved = await rebuildAfterAiring(
+      state,
+      opts(start + 30 * oneMinute, [99]),
+      (snapshot) => ({ ...snapshot, discardCount: 0 }),
+    );
+    if (!saved) {
+      throw new Error('expected a rebuild');
+    }
+
+    const orderedShuffleSlots = (s: CycleState) =>
+      programTimeline(s).filter(([timeMs]) => {
+        const offset = (timeMs - start) % oneDay;
+        return offset >= 12 * oneHour;
+      });
+    const shared = Math.min(contentEnd(state), contentEnd(saved));
+    const before = (s: CycleState) =>
+      orderedShuffleSlots(s).filter(([timeMs]) => timeMs < shared);
+    expect(before(saved).length).toBeGreaterThan(2);
+    expect(before(saved)).toEqual(before(state));
+  });
+
   test('an ordered show continues across a rebuild', async () => {
     const schedule = fixtureTimeSlotSchedule();
     const build = timeSlotBuilder(schedule, fixturePrograms, [7], 12 * oneHour);
