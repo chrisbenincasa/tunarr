@@ -149,10 +149,9 @@ msgstr "Canali: {0}"
 msgid "{0} filler list(s)"
 msgstr "Liste filler: {0}"
 
-#. placeholder {0}: prettifySnakeCaseString(programType)
 #: src/components/programs/ProgramDetailsDialog.tsx
-msgid "{0} Info"
-msgstr "Informazioni: {0}"
+#~ msgid "{0} Info"
+#~ msgstr "Informazioni: {0}"
 
 #. placeholder {0}: warning.programs.length
 #. placeholder {1}: slot.programCount
@@ -296,7 +295,7 @@ msgstr "{more, plural, one {e un altro} other {e altri #}}"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "{name} is already in the list"
-msgstr ""
+msgstr "{name} è già nell'elenco"
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
@@ -314,6 +313,10 @@ msgstr "{remainingTime} rimanenti"
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{shownCount, plural, one {Download last # line} other {Download last # lines}}"
 msgstr "{shownCount, plural, one {Scarica l'ultima riga} other {Scarica le ultime # righe}}"
+
+#: src/components/programs/ProgramDetailsDialog.tsx
+msgid "{typeLabel} Info"
+msgstr "Informazioni: {typeLabel}"
 
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
@@ -462,10 +465,13 @@ msgstr "Azioni"
 msgid "Add"
 msgstr "Aggiungi"
 
-#. placeholder {0}: item.type
 #: src/components/library/ProgramListItem.tsx
-msgid "Add {0}"
-msgstr "Aggiungi {0}"
+#~ msgid "Add {0}"
+#~ msgstr "Aggiungi {0}"
+
+#: src/components/library/ProgramListItem.tsx
+msgid "Add {typeLabel}"
+msgstr "Aggiungi {typeLabel}"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Add a Filler List"
@@ -510,7 +516,7 @@ msgstr "Aggiungi gruppo"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Add language"
-msgstr ""
+msgstr "Aggiungi lingua"
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -626,6 +632,10 @@ msgstr "Dopo ogni"
 msgid "after every program"
 msgstr "dopo ogni programma"
 
+#: src/helpers/programTypeLabels.ts
+msgid "Album"
+msgstr "Album"
+
 #: src/components/programs/Albums.tsx
 msgid "Albums"
 msgstr "Album"
@@ -724,6 +734,10 @@ msgstr "Formato dell'archivio"
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Are you sure you want to delete Smart Collection \"{0}\"?"
 msgstr "Vuoi davvero eliminare la raccolta smart “{0}”?"
+
+#: src/helpers/programTypeLabels.ts
+msgid "Artist"
+msgstr "Artista"
 
 #: src/components/channels/ChannelPrograms.tsx
 msgid "Artists"
@@ -942,6 +956,14 @@ msgstr "Blocco"
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Block Shuffle"
 msgstr "Rotazione a blocchi"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Bottom Left"
+msgstr "In basso a sinistra"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Bottom Right"
+msgstr "In basso a destra"
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Break Duration"
@@ -1255,7 +1277,11 @@ msgstr "Codec"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Collapse to one line"
-msgstr ""
+msgstr "Comprimi su una riga"
+
+#: src/helpers/programTypeLabels.ts
+msgid "Collection"
+msgstr "Raccolta"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Color"
@@ -2067,7 +2093,7 @@ msgstr "Inserisci un'espressione cron."
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Enter a language name or a 2- or 3-letter code"
-msgstr ""
+msgstr "Scrivi il nome di una lingua o un codice di 2 o 3 lettere"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter a name for your Emby Server"
@@ -2103,6 +2129,7 @@ msgid "EPG (Hours)"
 msgstr "EPG (ore)"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Episode"
 msgstr "Episodio"
 
@@ -2461,7 +2488,7 @@ msgstr "Liste filler"
 
 #: src/components/fillers/BulkAssignChannelLimitAlert.tsx
 msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
-msgstr ""
+msgstr "Le liste filler si possono assegnare al massimo a {max} canali alla volta. Deseleziona {excess, plural, one {# canale} other {# canali}} per continuare."
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Options"
@@ -2498,13 +2525,17 @@ msgstr "Prima scansione alle"
 msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
 msgstr "Cinque campi, o sei con i secondi per primi. Per esempio, “0 4 * * 0” esegue la scansione alle 4:00 di ogni domenica."
 
+#: src/App.tsx
+msgid "Fix"
+msgstr "Correggi"
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Fix the errors in the rules above to run a test."
 msgstr "Correggi gli errori nelle regole qui sopra per avviare un test."
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Fix the filter to format it"
-msgstr ""
+msgstr "Correggi il filtro per poterlo formattare"
 
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
@@ -2537,6 +2568,10 @@ msgstr "Blocco Flex..."
 msgid "Flex Style"
 msgstr "Stile flex"
 
+#: src/helpers/programTypeLabels.ts
+msgid "Folder"
+msgstr "Cartella"
+
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Follow these steps to set up your first channel. Each step will update upon completion. You can skip setup at any time and do all of this from the menu later."
 msgstr "Segui questi passaggi per creare il tuo primo canale. Ogni passaggio si aggiorna quando lo completi. Puoi saltare la configurazione in qualsiasi momento e fare tutto più tardi dal menu."
@@ -2563,11 +2598,11 @@ msgstr "Solo forzati"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Format as multiple lines"
-msgstr ""
+msgstr "Formatta su più righe"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Format filter"
-msgstr ""
+msgstr "Formatta il filtro"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
@@ -2697,14 +2732,34 @@ msgstr "Nascondi il logo durante i filler"
 msgid "Hides the watermark for the rest of each program once the limit is reached. This overrides the fade settings above."
 msgstr "Raggiunto il limite, nasconde il logo per il resto del programma. Ha la precedenza sulle impostazioni di dissolvenza qui sopra."
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS (recommended)"
+msgstr "HLS (consigliato)"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Alt"
+msgstr "HLS Alt"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Direct"
+msgstr "HLS Direct"
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "HLS Direct Output Format"
 msgstr "Formato di uscita HLS Direct"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "HLS Direct v2"
+msgstr "HLS Direct v2"
+
 #: src/components/Video.tsx
 msgid "HLS not supported in this browser!"
 msgstr "HLS non è supportato da questo browser!"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Horizontal Margin %"
+msgstr "Margine orizzontale %"
 
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "How far past its boundary can a slot's content extend? 'One extra item' allows exactly one more program that crosses the boundary."
@@ -3304,11 +3359,11 @@ msgstr "sposta"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Move {label} down"
-msgstr ""
+msgstr "Sposta {label} in basso"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Move {label} up"
-msgstr ""
+msgstr "Sposta {label} in alto"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -3322,6 +3377,7 @@ msgstr "Sposta su"
 
 #: src/components/channel_config/SelectedProgrammingList.tsx
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Movie"
 msgstr "Film"
 
@@ -3349,11 +3405,16 @@ msgstr "Film"
 msgid "Movies are grouped altogether"
 msgstr "I film vengono raggruppati tutti insieme"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "MPEG-TS (legacy)"
+msgstr "MPEG-TS (vecchia modalità)"
+
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Music tracks are grouped by artist"
 msgstr "I brani musicali vengono raggruppati per artista"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Music Video"
 msgstr "Video musicale"
 
@@ -3732,6 +3793,7 @@ msgid "Organize"
 msgstr "Organizza"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Other Video"
 msgstr "Altro video"
 
@@ -3877,6 +3939,7 @@ msgstr "Piattaforma"
 #: src/components/slot_scheduler/CustomShowSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/programTypeLabels.ts
 #: src/hooks/useProgramTitleFormatter.ts
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Playlist"
@@ -4231,7 +4294,7 @@ msgstr "Rimuovi {count} {0}"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Remove {label}"
-msgstr ""
+msgstr "Rimuovi {label}"
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "Remove All"
@@ -4543,10 +4606,13 @@ msgstr "Salvataggio..."
 msgid "Scan"
 msgstr "Scansiona"
 
-#. placeholder {0}: prettifySnakeCaseString(programType)
 #: src/components/programs/ProgramOperationsMenu.tsx
-msgid "Scan {0}"
-msgstr "Scansiona {0}"
+#~ msgid "Scan {0}"
+#~ msgstr "Scansiona {0}"
+
+#: src/components/programs/ProgramOperationsMenu.tsx
+msgid "Scan {typeLabel}"
+msgstr "Scansiona {typeLabel}"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Scan times use the server's time zone, which can differ from yours."
@@ -4645,6 +4711,10 @@ msgstr "URL del server di ricerca:"
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Search the Library"
 msgstr "Cerca nella libreria"
+
+#: src/helpers/programTypeLabels.ts
+msgid "Season"
+msgstr "Stagione"
 
 #: src/components/programs/Seasons.tsx
 msgid "Seasons"
@@ -4774,6 +4844,7 @@ msgstr "Impostazioni salvate!"
 #: src/components/slot_scheduler/ShowSearchSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/programTypeLabels.ts
 msgid "Show"
 msgstr "Serie"
 
@@ -5340,11 +5411,10 @@ msgstr "Si è verificato un errore durante l'invio del modulo. Controlla la cons
 msgid "These settings are stored in your browser and are saved automatically when changed."
 msgstr "Queste impostazioni sono memorizzate nel browser e vengono salvate automaticamente quando le modifichi."
 
-#. placeholder {0}: slot.type .split('-') .map((s) => capitalize(s)) .join(' ')
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
-msgid "This {0} is marked as missing in the database."
-msgstr "Questo elemento ({0}) risulta mancante nel database."
+#~ msgid "This {0} is marked as missing in the database."
+#~ msgstr "Questo elemento ({0}) risulta mancante nel database."
 
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "This allows to schedule specific shows to run at specific time slots of the day or a week. It's recommended you first populate the channel with the episodes from the shows you want to play and/or other content like movies and redirects."
@@ -5358,10 +5428,17 @@ msgstr "Ti permette di scegliere il peso di ogni serie, così puoi decidere che 
 msgid "This channel has an existing time slot schedule. A channel can only use one scheduling type at a time. Saving a schedule here will remove the existing time slot schedule."
 msgstr "Questo canale ha già un palinsesto a fasce orarie. Un canale può usare un solo tipo di pianificazione alla volta: salvando qui un palinsesto, quello a fasce orarie verrà rimosso."
 
-#. placeholder {0}: schedule.type === 'time' ? 'Time ' : ' '
 #: src/pages/channels/ChannelProgrammingPage.tsx
-msgid "This channel is set up to use <0>{0}Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
-msgstr "Questo canale è programmato con gli <0>{0}Slot</0>. Le modifiche manuali fatte in questa pagina probabilmente faranno sì che il canale non segua più quel palinsesto."
+#~ msgid "This channel is set up to use <0>{0}Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+#~ msgstr "Questo canale è programmato con gli <0>{0}Slot</0>. Le modifiche manuali fatte in questa pagina probabilmente faranno sì che il canale non segua più quel palinsesto."
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+msgid "This channel is set up to use <0>Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+msgstr "Questo canale è programmato con gli <0>slot</0>. Le modifiche manuali fatte in questa pagina probabilmente faranno sì che il canale non segua più quel palinsesto."
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+msgid "This channel is set up to use <0>Time Slots</0> for programming. Any manual changes on this page will likely make this channel stop adhering to that schedule."
+msgstr "Questo canale è programmato con le <0>fasce orarie</0>. Le modifiche manuali fatte in questa pagina probabilmente faranno sì che il canale non segua più quel palinsesto."
 
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "This channel keeps its current programs but will no longer use its slot schedule. You can then edit the programs by hand on this page."
@@ -5386,6 +5463,11 @@ msgstr "Questa espressione non si può mostrare in modalità semplice. Modifical
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "This filler list has no programs and will be ignored."
 msgstr "Questa lista filler non ha programmi e verrà ignorata."
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This filler list is marked as missing in the database."
+msgstr "Questa lista filler risulta mancante nel database."
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "This is the default profile. The built-in profile will become the default."
@@ -5414,6 +5496,11 @@ msgstr "Questa opzione è disattivata perché produrrebbe un palinsesto troppo l
 #: src/components/slot_scheduler/CustomShowSlotProgrammingForm.tsx
 msgid "This playlist has no programs. Add programs to it or choose another playlist."
 msgstr "Questa playlist non ha programmi. Aggiungine qualcuno o scegli un'altra playlist."
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This playlist is marked as missing in the database."
+msgstr "Questa playlist risulta mancante nel database."
 
 #: src/components/custom-shows/EditCustomShowForm.tsx
 msgid "This playlist is synced with a media server playlist. Content is updated automatically and cannot be edited manually."
@@ -5454,6 +5541,11 @@ msgstr "La playlist di questo slot non ha programmi, quindi lo slot non può ess
 #: src/components/slot_scheduler/SlotUnavailableCustomShowWarningDetails.tsx
 msgid "This slot's playlist was deleted, so the slot cannot be scheduled. Choose another playlist or remove the slot."
 msgstr "La playlist di questo slot è stata eliminata, quindi lo slot non può essere programmato. Scegli un'altra playlist o rimuovi lo slot."
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "This smart collection is marked as missing in the database."
+msgstr "Questa raccolta smart risulta mancante nel database."
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 msgid "Threads"
@@ -5531,6 +5623,10 @@ msgstr "Per usare Tunarr devi prima collegare una sorgente multimediale. Così p
 msgid "Today"
 msgstr "Oggi"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Toggle <0>Safe Title Indicator</0> lines in preview"
+msgstr "Mostra/nascondi nell'anteprima le linee dell'<0>area sicura per i titoli</0>"
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
@@ -5551,6 +5647,14 @@ msgstr "Mostra/nascondi {label}"
 msgid "Tools"
 msgstr "Strumenti"
 
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Top Left"
+msgstr "In alto a sinistra"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Top Right"
+msgstr "In alto a destra"
+
 #. placeholder {0}: isNonEmptyString(query.query) && totalHits >= 1000 ? '>1000' : totalHits
 #: src/components/library/LibraryProgramGrid.tsx
 msgid "Total hits: {0}"
@@ -5561,6 +5665,7 @@ msgid "Total Runtime"
 msgstr "Durata totale"
 
 #: src/components/profiles/condition/types.ts
+#: src/helpers/programTypeLabels.ts
 msgid "Track"
 msgstr "Brano"
 
@@ -5681,7 +5786,7 @@ msgstr "Tunarr usa FFmpeg per transcodificare i flussi. L'immagine del tuo conta
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Tunarr uses the highest language in the list that the program has a track for. Drag to reorder."
-msgstr ""
+msgstr "Tunarr usa la lingua più in alto nell'elenco per cui il programma ha una traccia. Trascina per cambiare l'ordine."
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Tunarr will attempt to get Plex to pull Tunarr's updated XMLTV upon regeneration"
@@ -5817,6 +5922,10 @@ msgstr "Versioni diverse!"
 #: src/components/ui/patterns/AppShell/HelpMenu.tsx
 msgid "Version unknown"
 msgstr "Versione sconosciuta"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Vertical Margin %"
+msgstr "Margine verticale %"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Video"
@@ -5978,6 +6087,10 @@ msgstr "Quali tracce audio scegliere quando la condizione è vera"
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Which subtitle track(s) to select when the condition holds"
 msgstr "Quali sottotitoli scegliere quando la condizione è vera"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Width %"
+msgstr "Larghezza %"
 
 #: src/components/settings/ffmpeg/TranscodeConfigAdvancedOptions.tsx
 msgid "Will force use of a software decoder despite hardware acceleration settings."

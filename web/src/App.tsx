@@ -34,7 +34,7 @@ export function Root({ children }: { children?: React.ReactNode }) {
                   color: 'inherit',
                 }}
               >
-                Fix
+                <Trans>Fix</Trans>
               </RouterButtonLink>
             }
           >
