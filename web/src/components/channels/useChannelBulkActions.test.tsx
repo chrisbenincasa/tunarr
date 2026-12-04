@@ -191,4 +191,27 @@ describe('useChannelBulkActions', () => {
       variant: 'success',
     });
   });
+
+  test('delete keeps deleting after a failure and reports it once', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    deleteChannel
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('boom'));
+    const queryClient = newClient();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => useChannelBulkActions(), {
+      wrapper: wrapperFor(queryClient),
+    });
+
+    await act(async () => {
+      await result.current.deleteChannels([channel('a'), channel('b')]);
+    });
+
+    expect(deleteChannel).toHaveBeenCalledTimes(2);
+    expect(invalidate).toHaveBeenCalledTimes(1);
+    expect(enqueueSnackbar).toHaveBeenCalledTimes(1);
+    expect(enqueueSnackbar).toHaveBeenCalledWith(expect.any(String), {
+      variant: 'error',
+    });
+  });
 });
