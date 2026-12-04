@@ -6,7 +6,10 @@ import { findBadRequestError, GenericBadRequestError } from '@/types/errors.js';
 import { Result } from '@/types/result.js';
 import type { AutoChannelCreateRequest } from '@tunarr/types/api';
 import { BuiltInPresets } from '@tunarr/shared/channel-templates';
-import { AutoChannelCreateRequestSchema } from '@tunarr/types/api';
+import {
+  AutoChannelCreateRequestSchema,
+  ContentPreviewResponseSchema,
+} from '@tunarr/types/api';
 import { describe, expect, test, vi } from 'vitest';
 import { AutoChannelService } from './AutoChannelService.ts';
 import type { ChannelLineupLock } from './ChannelLineupLock.ts';
@@ -615,6 +618,16 @@ describe('AutoChannelService.previewContent', () => {
     expect(preview.totalDurationMs).toBe(1500);
     expect(preview.byType).toMatchObject({ movie: 1, episode: 1, track: 0 });
     expect(preview.sampleIds).toEqual(['m1', 'e1']);
+  });
+
+  test('counts every program type, so the response passes its schema', async () => {
+    const { service } = makeService({
+      searchPages: [[{ id: 'm1', type: 'movie', duration: 1000 }]],
+    });
+
+    const preview = await service.previewContent({});
+
+    expect(ContentPreviewResponseSchema.safeParse(preview).success).toBe(true);
   });
 
   test('scopes the search filter to the query', async () => {
