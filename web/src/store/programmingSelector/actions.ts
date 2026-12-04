@@ -121,6 +121,7 @@ export const removeMediaSourceSelectedMedia = (
             });
           case Local:
           case 'custom-show':
+          case 'remote_stream':
             return false;
         }
       },
@@ -136,6 +137,10 @@ export const removeSelectedMedia = (media: SelectedMedia[]) =>
         case 'custom-show':
           return some(grouped['custom-show'], {
             customShowId: selectedMedia.customShowId,
+          });
+        case 'remote_stream':
+          return some(grouped['remote_stream'], {
+            id: selectedMedia.id,
           });
         case Plex:
         case Jellyfin:
