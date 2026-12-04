@@ -2,6 +2,10 @@
 
 Instructions for AI coding agents working in this repository. Project conventions, commands, and architecture are in `CLAUDE.md`.
 
+## Worktrees
+
+Do all code changes in a dedicated git worktree (under `.worktrees/<name>`, e.g. `git worktree add .worktrees/<branch> -b <branch>`) rather than editing the main checkout directly, so parallel agent sessions do not collide. Clean up the worktree once the work is merged or abandoned.
+
 ## Skills
 
 - Project skills live in `.agents/skills/<name>/SKILL.md`. Each covers one workflow, such as opening a PR (`pr`), adding a migration (`new-migration`), or reproducing a stream bug (`stream-repro`).
