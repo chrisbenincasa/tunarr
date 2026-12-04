@@ -13,9 +13,20 @@ const schedule = (page: Page) => page.getByLabel('Roll on Schedule');
 const size = (page: Page) => page.getByLabel('Roll based on size');
 const sizeField = (page: Page) => page.getByLabel('Max file size (bytes)');
 
+// The log roll fields sit on the Logging tab.
+const showLogging = async (page: Page) => {
+  await page.getByRole('tab', { name: 'Logging' }).click();
+  await expect(page.getByLabel('Enable Log File Rolling')).toBeChecked();
+};
+
 const open = async (page: Page) => {
   await page.goto('/web/settings/general');
-  await expect(page.getByLabel('Enable Log File Rolling')).toBeChecked();
+  await showLogging(page);
+};
+
+const reload = async (page: Page) => {
+  await page.reload();
+  await showLogging(page);
 };
 
 const save = async (page: Page) => {
@@ -48,7 +59,7 @@ test('unticking the schedule saves and keeps the size limit', async ({
   await schedule(page).uncheck();
   await save(page);
 
-  await page.reload();
+  await reload(page);
   await expect(schedule(page)).not.toBeChecked();
   await expect(size(page)).toBeChecked();
   await expect(sizeField(page)).toHaveValue(String(FIFTY_MB));
@@ -64,7 +75,7 @@ test('unticking size saves while the schedule stays on', async ({ page }) => {
   await size(page).uncheck();
   await save(page);
 
-  await page.reload();
+  await reload(page);
   await expect(schedule(page)).toBeChecked();
   await expect(size(page)).not.toBeChecked();
 
@@ -84,7 +95,7 @@ test('toggling size keeps an hourly schedule', async ({ page }) => {
   await size(page).check();
   await save(page);
 
-  await page.reload();
+  await reload(page);
   await expect(
     page.getByRole('combobox').filter({ hasText: /^Hours?$/ }),
   ).toBeVisible();
