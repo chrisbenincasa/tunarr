@@ -7,6 +7,9 @@
 
 Tunarr features a built-in search index powered by [Meilisearch](https://www.meilisearch.com/). When scanning libraries from your media sources, Tunarr will add information to the search index, which can then be queried to filter content.
 
+!!! note
+    Earlier releases left items with an emoji in their title out of the search index. Use Force Scan on the library to add them.
+
 Tunarr's search supports a basic query language to create structured searches, as well as a "free text" search which looks within all fields. A syntax diagram of the Tunarr query language can be viewed [here](/search_syntax.html).
 
 ## Syntax
