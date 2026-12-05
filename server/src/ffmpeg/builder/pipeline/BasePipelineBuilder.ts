@@ -97,6 +97,7 @@ import {
   AudioSampleRateOutputOption,
 } from '../options/AudioOutputOptions.ts';
 import {
+  CopyFormatFlags,
   HideBannerOption,
   makeConstantGlobalOption,
   NoStdInOption,
@@ -305,7 +306,9 @@ export abstract class BasePipelineBuilder implements PipelineBuilder {
       new ThreadCountOption(1),
       new LogLevelOption(state.logLevel),
       new NoStatsOption(),
-      new StandardFormatFlags(),
+      // Not StandardFormatFlags: this copies our own segments, whose DTS are
+      // correct and must reach the output unchanged (see CopyFormatFlags).
+      new CopyFormatFlags(),
       MapAllStreamsOutputOption(),
       new CopyAllEncoder(),
     ];

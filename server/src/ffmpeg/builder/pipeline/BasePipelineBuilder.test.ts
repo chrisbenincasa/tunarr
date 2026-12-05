@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
-import { FileStreamSource } from '../../../stream/types.ts';
+import { FileStreamSource, HttpStreamSource } from '../../../stream/types.ts';
 import {
   EmptyFfmpegCapabilities,
   FfmpegCapabilities,
@@ -17,6 +17,7 @@ import {
   PixelFormatYuv420P10Le,
 } from '../format/PixelFormat.ts';
 import { AudioInputSource } from '../input/AudioInputSource.ts';
+import { ConcatInputSource } from '../input/ConcatInputSource.ts';
 import { SubtitlesInputSource } from '../input/SubtitlesInputSource.ts';
 import { VideoInputSource } from '../input/VideoInputSource.ts';
 import {
@@ -618,6 +619,53 @@ describe('BasePipelineBuilder', () => {
       );
 
       expect(decoderArg(buildAv1(capabilities))).toBe('av1');
+    });
+  });
+
+  describe('hlsWrap', () => {
+    // The wrapper stream-copies Tunarr's own segments. Their DTS are correct
+    // and are written straight to the output, so they must not be ignored and
+    // rebuilt (igndts); the transcode inputs keep the flag.
+    test('keeps the input DTS when copying', () => {
+      const concatInput = new ConcatInputSource(
+        new HttpStreamSource(
+          'http://localhost:8000/stream/channels/abc.m3u8?mode=hls',
+        ),
+        FrameSize.FHD,
+      );
+      const pipeline = new NoopPipelineBuilder(
+        null,
+        null,
+        null,
+        null,
+        concatInput,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .hlsWrap(concatInput, FfmpegState.forConcat(state.version, 'Test'))
+        .getCommandArgs();
+
+      const flags = args[args.indexOf('-fflags') + 1];
+      expect(flags).toBe('+genpts+discardcorrupt');
+      expect(args.indexOf('-fflags')).toBeLessThan(args.indexOf('-i'));
+    });
+
+    test('transcode pipelines still ignore input DTS', () => {
+      const pipeline = new NoopPipelineBuilder(
+        video,
+        null,
+        null,
+        null,
+        null,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .build(state, frameState, DefaultPipelineOptions)
+        .getCommandArgs();
+
+      expect(args[args.indexOf('-fflags') + 1]).toContain('igndts');
     });
   });
 });
