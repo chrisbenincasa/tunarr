@@ -6426,7 +6426,7 @@ msgstr ""
 msgid "View Full Details"
 msgstr ""
 
-#. placeholder {0}: capitalize(firstProgram.program.sourceType)
+#. placeholder {0}: capitalize(program.program.sourceType)
 #. placeholder {0}: capitalize(program.sourceType)
 #: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/components/ProgramMetadataDialogContent.tsx
