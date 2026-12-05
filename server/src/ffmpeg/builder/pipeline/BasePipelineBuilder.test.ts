@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
-import { FileStreamSource } from '../../../stream/types.ts';
+import { FileStreamSource, HttpStreamSource } from '../../../stream/types.ts';
 import {
   EmptyFfmpegCapabilities,
   FfmpegCapabilities,
@@ -9,6 +9,7 @@ import {
   defaultHlsOptions,
   HlsDirectOutputFormat,
   HlsOutputFormat,
+  HlsWrapperDtsDeltaThresholdSeconds,
 } from '../constants.ts';
 import { AudioVolumeFilter } from '../filter/AudioVolumeFilter.ts';
 import { LoudnormFilter } from '../filter/LoudnormFilter.ts';
@@ -17,6 +18,7 @@ import {
   PixelFormatYuv420P10Le,
 } from '../format/PixelFormat.ts';
 import { AudioInputSource } from '../input/AudioInputSource.ts';
+import { ConcatInputSource } from '../input/ConcatInputSource.ts';
 import { SubtitlesInputSource } from '../input/SubtitlesInputSource.ts';
 import { VideoInputSource } from '../input/VideoInputSource.ts';
 import {
@@ -618,6 +620,42 @@ describe('BasePipelineBuilder', () => {
       );
 
       expect(decoderArg(buildAv1(capabilities))).toBe('av1');
+    });
+  });
+
+  describe('hlsWrap', () => {
+    // The wrapper reads Tunarr's own HLS, whose timeline is continuous across
+    // programmes. A video gap longer than ffmpeg's default 10s threshold (video
+    // ending before the padded audio) must be kept, not closed up on the video
+    // stream only, or the picture runs ahead of the sound.
+    test('raises the timestamp discontinuity threshold before the input', () => {
+      const concatInput = new ConcatInputSource(
+        new HttpStreamSource(
+          'http://localhost:8000/stream/channels/abc.m3u8?mode=hls',
+        ),
+        FrameSize.FHD,
+      );
+      const pipeline = new NoopPipelineBuilder(
+        null,
+        null,
+        null,
+        null,
+        concatInput,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .hlsWrap(concatInput, FfmpegState.forConcat(state.version, 'Test'))
+        .getCommandArgs();
+
+      const idx = args.indexOf('-dts_delta_threshold');
+      expect(idx).toBeGreaterThanOrEqual(0);
+      expect(args[idx + 1]).toBe(
+        HlsWrapperDtsDeltaThresholdSeconds.toString(10),
+      );
+      // ffmpeg's default for HLS input; at or below it the gap is closed up
+      expect(HlsWrapperDtsDeltaThresholdSeconds).toBeGreaterThan(10);
+      expect(idx).toBeLessThan(args.indexOf('-i'));
     });
   });
 });
