@@ -1390,4 +1390,43 @@ describe('dateValue parser rule', () => {
     const query = searchFilterToString(makeTitleContainsFilter('a"b}c'));
     expect(query).toEqual('title ~ "a b c"');
   });
+
+  test.each(['summary', 'plot', 'tagline'] as const)(
+    'parses and round-trips %s field with contains and not contains',
+    (field) => {
+      const containsInput = `${field} ~ "Christmas"`;
+      const containsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(containsInput),
+      );
+      expect(containsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: field,
+          name: field,
+          op: 'contains',
+          type: 'string',
+          value: ['Christmas'],
+        },
+      } satisfies SearchFilter);
+      expect(searchFilterToString(containsRequest)).toEqual(containsInput);
+
+      const notContainsInput = `${field} !~ "spoiler"`;
+      const notContainsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(notContainsInput),
+      );
+      expect(notContainsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: field,
+          name: field,
+          op: 'not contains',
+          type: 'string',
+          value: ['spoiler'],
+        },
+      } satisfies SearchFilter);
+      expect(searchFilterToString(notContainsRequest)).toEqual(
+        notContainsInput,
+      );
+    },
+  );
 });

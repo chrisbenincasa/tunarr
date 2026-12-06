@@ -72,6 +72,27 @@ export const SearchFieldSpecs: NonEmptyArray<
 > = [
   TitleSearchFieldSpec,
   {
+    key: 'summary',
+    type: 'string' as const,
+    displayName: 'Summary',
+    uiVisible: true,
+    visibleForLibraryTypes: 'all',
+  } satisfies SearchFieldSpec<'string'>,
+  {
+    key: 'plot',
+    type: 'string' as const,
+    displayName: 'Plot',
+    uiVisible: true,
+    visibleForLibraryTypes: 'all',
+  } satisfies SearchFieldSpec<'string'>,
+  {
+    key: 'tagline',
+    type: 'string' as const,
+    displayName: 'Tagline',
+    uiVisible: true,
+    visibleForLibraryTypes: 'all',
+  } satisfies SearchFieldSpec<'string'>,
+  {
     key: 'type',
     type: 'faceted_string' as const,
     displayName: 'Type',

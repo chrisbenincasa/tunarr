@@ -112,6 +112,9 @@ Fields available for search:
 | Field | Type | Description | Examples |
 |-------|------|---|----|
 | `title` | `string` | Program title | 30 Rock | 
+| `summary` | `string` | Program summary / description (commonly populated for episodes, Plex movies, and artists) | `summary ~ "Christmas"` |
+| `plot` | `string` | Program plot / overview (commonly populated for shows, seasons, albums, and Jellyfin/Emby/local movies) | `plot ~ "Christmas"` |
+| `tagline` | `string` | Program tagline | `tagline ~ "adventure"` |
 | `type` | `string` | Program type | `show`, `movie`, `episode` |
 | `rating` | `string` | Program content rating | PG-13 |
 | `duration` | `number` | Program duration in milliseconds | - |
@@ -142,4 +145,4 @@ Fields available for search:
 | `library_name` | `string` | Name of the library within the media source the program belongs to | `TV Shows` |
 
 !!! note
-    The `season` field is only populated for content indexed after this change. Force-rescan existing TV libraries to populate it for previously indexed episodes and season groupings.
+    The `season` field is only populated for content indexed after this change. Force-rescan existing TV libraries to populate it for previously indexed episodes and season groupings. Similarly, force-rescan Jellyfin, Emby, or local movie libraries to populate `plot` for previously indexed movies.
