@@ -17,7 +17,6 @@ import {
   MeilisearchService,
 } from '../services/MeilisearchService.ts';
 import { KEYS } from '../types/inject.ts';
-import type { Path } from '../types/path.ts';
 import type { Maybe } from '../types/util.ts';
 import { groupByUniq } from '../util/index.ts';
 import { InjectLogger } from '../util/inject.ts';
@@ -26,6 +25,7 @@ import {
   findDanglingSearchDocumentIds,
   isProgramGroupingDocument,
   isTerminalProgramDocument,
+  resolveRestrictSearchFields,
 } from '../util/search.ts';
 
 export class SearchProgramsCommand {
@@ -52,9 +52,7 @@ export class SearchProgramsCommand {
       },
       mediaSourceId: req.mediaSourceId,
       libraryId: req.libraryId,
-      // TODO not a great cast...
-      restrictSearchTo: req.query
-        .restrictSearchTo as Path<ProgramSearchDocument>[],
+      restrictSearchTo: resolveRestrictSearchFields(req.query.restrictSearchTo),
       facets: ['type'],
       sort: req.query.sort ?? undefined,
     });

@@ -1,4 +1,12 @@
-import { findDanglingSearchDocumentIds } from './search.ts';
+import { search as tunarrSearch } from '@tunarr/shared/util';
+import {
+  KeywordSearchFields,
+  SearchRequestSchema,
+} from '@tunarr/types/schemas';
+import {
+  findDanglingSearchDocumentIds,
+  resolveRestrictSearchFields,
+} from './search.ts';
 
 const movie = (id: string) => ({ id, type: 'movie' as const });
 const show = (id: string) => ({ id, type: 'show' as const });
@@ -65,4 +73,59 @@ describe('findDanglingSearchDocumentIds type routing', () => {
       ).toEqual(['x']);
     },
   );
+});
+
+describe('resolveRestrictSearchFields', () => {
+  test('maps every KeywordSearchField to its index attribute and matches virtualFieldToIndexField', () => {
+    const resolved = resolveRestrictSearchFields(KeywordSearchFields);
+
+    expect(resolved).toEqual([
+      'title',
+      'grandparent.title',
+      'parent.title',
+      'actors.name',
+      'director.name',
+      'writer.name',
+      'tagline',
+      'summary',
+      'plot',
+    ]);
+
+    for (const field of KeywordSearchFields) {
+      const expected = tunarrSearch.virtualFieldToIndexField[field] ?? field;
+      expect(resolveRestrictSearchFields([field])).toEqual([expected]);
+    }
+  });
+
+  test('deduplicates repeated fields and returns undefined for empty input', () => {
+    expect(resolveRestrictSearchFields(['title', 'title', 'plot'])).toEqual([
+      'title',
+      'plot',
+    ]);
+    expect(resolveRestrictSearchFields([])).toBeUndefined();
+    expect(resolveRestrictSearchFields(undefined)).toBeUndefined();
+  });
+
+  test('SearchRequestSchema validates restrictSearchTo and rejects empty or unknown fields', () => {
+    expect(
+      SearchRequestSchema.safeParse({
+        query: 'matrix',
+        restrictSearchTo: ['title', 'summary', 'plot'],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      SearchRequestSchema.safeParse({
+        query: 'matrix',
+        restrictSearchTo: [],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      SearchRequestSchema.safeParse({
+        query: 'matrix',
+        restrictSearchTo: ['show.title'],
+      }).success,
+    ).toBe(false);
+  });
 });
