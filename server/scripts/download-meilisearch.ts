@@ -147,21 +147,57 @@ async function addExecPermission(targetPath: string) {
   }
 }
 
+/**
+ * Returns the version a meilisearch binary reports, or null when the binary
+ * cannot run or its output does not parse.
+ */
+export function readMeilisearchVersion(binaryPath: string): Nullable<string> {
+  let stdout: string;
+  try {
+    stdout = execSync(`${binaryPath} --version`, { stdio: 'pipe' })
+      .toString('utf-8')
+      .trim();
+  } catch (e) {
+    console.warn(`Could not run ${binaryPath} --version`, e);
+    return null;
+  }
+
+  const versionMatch = /meilisearch\s*(\d+\.\d+\.\d+).*/.exec(stdout);
+  if (!versionMatch) {
+    console.warn(`Could not parse meilisearch version output: ${stdout}`);
+    return null;
+  }
+  return versionMatch[1];
+}
+
+/**
+ * Writes `source` to `targetPath` with exec permissions. The data lands in a
+ * sibling `.download` file first, so an interrupted download never leaves a
+ * partial binary at `targetPath`.
+ */
+export async function writeBinaryAtomically(
+  source: stream.Readable,
+  targetPath: string,
+) {
+  const partialPath = `${targetPath}.download`;
+  try {
+    await pipeline(source, createWriteStream(partialPath));
+    await addExecPermission(partialPath);
+    await fs.rename(partialPath, targetPath);
+  } catch (e) {
+    await fs.rm(partialPath, { force: true });
+    throw e;
+  }
+}
+
 async function needsToDownloadNewBinary(targetPath: string) {
   const exists = await fileExists(targetPath);
   let shouldDownload = !exists;
   if (exists) {
-    // check version against package
-    console.log(`${targetPath} --version`);
-    const stdout = execSync(`${targetPath} --version`).toString('utf-8').trim();
-    const extractedVersionMatch = /meilisearch\s*(\d+\.\d+\.\d+).*/.exec(
-      stdout,
-    );
-    if (!extractedVersionMatch) {
-      console.warn(`Could not parse meilisearch version output: ${stdout}`);
+    const version = readMeilisearchVersion(targetPath);
+    if (!version) {
       shouldDownload = true;
     } else {
-      const version = extractedVersionMatch[1];
       if (version === wantedVersion) {
         console.info(
           'Skipping meilisearch download. Already have right version',
@@ -234,13 +270,9 @@ export async function grabMeilisearch(
     responseType: 'stream',
   });
 
-  await pipeline(outStream.data, createWriteStream(targetPath));
+  await writeBinaryAtomically(outStream.data, targetPath);
 
   console.log(`Successfully wrote meilisearch binary to ${targetPath}`);
-
-  await addExecPermission(targetPath);
-
-  console.log('Successfully set exec permissions on new binary');
 
   // if (targetPath) {
   //   await copyToTarget(targetPath);
