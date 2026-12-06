@@ -1,17 +1,21 @@
-import type { TupleToUnion } from '@tunarr/types';
+import {
+  RemoteDurationBehaviors,
+  RemoteStreamProviders,
+  type RemoteDurationBehavior,
+  type RemoteStreamProvider,
+} from '@tunarr/types/schemas';
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm';
 import { inArray, relations } from 'drizzle-orm';
 import { check, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { type KyselifyBetter } from './KyselifyBetter.ts';
 import { Program } from './Program.ts';
 
-export const RemoteStreamProviders = ['raw', 'yt-dlp', 'streamlink'] as const;
-export type RemoteStreamProvider = TupleToUnion<typeof RemoteStreamProviders>;
-
-export const RemoteDurationBehaviors = ['finite', 'live'] as const;
-export type RemoteDurationBehavior = TupleToUnion<
-  typeof RemoteDurationBehaviors
->;
+export {
+  RemoteDurationBehaviors,
+  RemoteStreamProviders,
+  type RemoteDurationBehavior,
+  type RemoteStreamProvider,
+};
 
 export const RemoteProgramSource = sqliteTable(
   'remote_program_source',

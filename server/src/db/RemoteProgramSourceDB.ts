@@ -5,7 +5,7 @@ import type {
   UpdateRemoteProgramRequest,
 } from '@tunarr/types';
 import { isValidRemoteProviderBehavior } from '@tunarr/types/schemas';
-import { count, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
 import { v4 } from 'uuid';
 import type { MediaSourceName } from './schema/base.ts';
@@ -241,7 +241,12 @@ export class RemoteProgramSourceDB {
   async delete(programId: string): Promise<boolean> {
     const rows = await this.drizzle
       .delete(Program)
-      .where(eq(Program.uuid, programId))
+      .where(
+        and(
+          eq(Program.uuid, programId),
+          eq(Program.type, ProgramType.RemoteStream),
+        ),
+      )
       .returning({ uuid: Program.uuid });
 
     return rows.length > 0;

@@ -1,12 +1,12 @@
 import { z } from 'zod/v4';
 
-export const RemoteStreamProviderSchema = z.enum([
-  'raw',
-  'yt-dlp',
-  'streamlink',
-]);
+export const RemoteStreamProviders = ['raw', 'yt-dlp', 'streamlink'] as const;
 
-export const RemoteDurationBehaviorSchema = z.enum(['finite', 'live']);
+export const RemoteDurationBehaviors = ['finite', 'live'] as const;
+
+export const RemoteStreamProviderSchema = z.enum(RemoteStreamProviders);
+
+export const RemoteDurationBehaviorSchema = z.enum(RemoteDurationBehaviors);
 
 export type RemoteStreamProvider = z.infer<typeof RemoteStreamProviderSchema>;
 export type RemoteDurationBehavior = z.infer<

@@ -3,7 +3,9 @@ import {
   UpdateRemoteProgramSchema,
   isValidRemoteProviderBehavior,
 } from '@tunarr/types/schemas';
+import { eq } from 'drizzle-orm';
 import tmp from 'tmp-promise';
+import { v4 } from 'uuid';
 import { test as baseTest, describe, expect } from 'vitest';
 import { bootstrapTunarr } from '../bootstrap.ts';
 import { setGlobalOptions } from '../globals.ts';
@@ -13,7 +15,10 @@ import {
   RemoteProgramSourceDB,
   toRemoteProgramDto,
 } from './RemoteProgramSourceDB.ts';
+import type { MediaSourceName } from './schema/base.ts';
+import { ProgramSourceType } from './schema/base.ts';
 import type { DrizzleDBAccess } from './schema/index.ts';
+import { Program, ProgramType } from './schema/Program.ts';
 
 type Fixture = {
   db: string;
@@ -202,5 +207,36 @@ describe('RemoteProgramSourceDB', () => {
         provider: 'yt-dlp',
       }),
     ).toThrow(/does not support/);
+  });
+
+  test('delete only removes remote_stream programs', async ({
+    drizzle,
+    remoteSourceDB,
+  }) => {
+    const movieUuid = v4();
+    const now = Date.now();
+    await drizzle.insert(Program).values({
+      uuid: movieUuid,
+      createdAt: now,
+      updatedAt: now,
+      canonicalId: movieUuid,
+      duration: 5_400_000,
+      externalKey: 'plex-movie-1',
+      externalSourceId: 'plex-server-1' as MediaSourceName,
+      sourceType: ProgramSourceType.Plex,
+      type: ProgramType.Movie,
+      title: 'Regular Movie',
+      state: 'ok',
+    });
+
+    const deleted = await remoteSourceDB.delete(movieUuid);
+    expect(deleted).toBe(false);
+
+    const rows = await drizzle
+      .select()
+      .from(Program)
+      .where(eq(Program.uuid, movieUuid));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.title).toBe('Regular Movie');
   });
 });
