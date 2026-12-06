@@ -73,6 +73,7 @@ const StringFields = [
   'library_id',
   'title',
   'show_title',
+  'season_title',
 ] as const;
 
 const StringField = createToken({
@@ -401,6 +402,7 @@ export const virtualFieldToIndexField: Record<string, string> = {
   // TODO: Make grouping-tyhpe specific subdocs
   show_genre: 'grandparent.genres',
   show_title: 'grandparent.title',
+  season_title: 'parent.title',
   show_tags: 'grandparent.tags',
   show_studio: 'grandparent.studio',
   grandparent_genre: 'grandparent.genres',

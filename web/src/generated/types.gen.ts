@@ -8313,14 +8313,13 @@ export type PostApiProgramsSearchData = {
     body: {
         query: {
             query?: string | null;
-            restrictSearchTo?: Array<string>;
+            restrictSearchTo?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'>;
             filter?: SearchFilterInput | null;
             sort?: Array<{
                 field: 'title' | 'sortTitle' | 'duration' | 'originalReleaseDate' | 'originalReleaseYear' | 'addedAt' | 'index';
                 direction: 'asc' | 'desc';
             }> | null;
         };
-        restrictSeachTo?: Array<string>;
         mediaSourceId?: string;
         libraryId?: string;
         page?: number;

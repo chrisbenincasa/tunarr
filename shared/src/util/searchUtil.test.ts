@@ -1390,4 +1390,21 @@ describe('dateValue parser rule', () => {
     const query = searchFilterToString(makeTitleContainsFilter('a"b}c'));
     expect(query).toEqual('title ~ "a b c"');
   });
+
+  test('season_title maps to parent.title and round-trips through searchFilterToString', () => {
+    const parsed = parsedSearchToRequest(
+      parseAndCheckExpression('season_title:"Season 1"'),
+    );
+    expect(parsed).toMatchObject({
+      type: 'value',
+      fieldSpec: {
+        key: 'parent.title',
+        name: 'season_title',
+        type: 'string',
+        op: '=',
+        value: ['Season 1'],
+      },
+    });
+    expect(searchFilterToString(parsed)).toEqual('season_title = "Season 1"');
+  });
 });
