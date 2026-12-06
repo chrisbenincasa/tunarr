@@ -53,7 +53,7 @@ export const BrowserSettingsTab = ({
         </Trans>
       }
     >
-      <FieldRow label={<Trans>Language</Trans>}>
+      <FieldRow label={<Trans>Language</Trans>} labelFor={false}>
         {(ids) => (
           <Select<SupportedLocales>
             labelId={ids.labelId}

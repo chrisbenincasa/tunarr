@@ -81,7 +81,7 @@ const Demo = ({ phone, header, errors, changed, longText }: DemoProps) => {
             />
           )}
         </FieldRow>
-        <FieldRow label="Channel Stream Mode">
+        <FieldRow label="Channel Stream Mode" labelFor={false}>
           {(ids) => (
             <Select labelId={ids.labelId} fullWidth defaultValue="hls">
               <MenuItem value="hls">HLS</MenuItem>
@@ -114,7 +114,7 @@ const Demo = ({ phone, header, errors, changed, longText }: DemoProps) => {
           open={open}
           onToggle={() => setOpen((o) => !o)}
         >
-          <FieldRow indent label="Streaming">
+          <FieldRow indent label="Streaming" labelFor={false}>
             {(ids) => (
               <Select labelId={ids.labelId} fullWidth defaultValue="inherit">
                 <MenuItem value="inherit">Follow Log Level</MenuItem>

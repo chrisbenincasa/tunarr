@@ -151,6 +151,84 @@ describe('GeneralSettingsPage', () => {
     ).toBeNull();
   });
 
+  test('a port change notes that Tunarr needs a restart', async () => {
+    const { user } = renderPage();
+
+    expect(
+      screen.queryByText('Restart Tunarr to use the new port.'),
+    ).not.toBeInTheDocument();
+
+    const port = screen.getByLabelText('Server Listen Port');
+    await user.clear(port);
+    await user.type(port, '8001');
+
+    expect(
+      screen.getByText('Restart Tunarr to use the new port.'),
+    ).toBeVisible();
+  });
+
+  test('turning backups on shows their fields and saves a configuration', async () => {
+    const { user } = renderPage();
+
+    await user.click(screen.getByRole('tab', { name: 'Backups' }));
+    expect(screen.queryByLabelText('Max Backups')).not.toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('Enable Backups'));
+    const maxBackups = screen.getByLabelText('Max Backups');
+    await user.clear(maxBackups);
+    await user.type(maxBackups, '5');
+    await user.click(screen.getByRole('combobox', { name: 'Archive Format' }));
+    await user.click(screen.getByRole('option', { name: '.zip' }));
+
+    expect(
+      screen.getByRole('tab', { name: /Backups has changes/ }),
+    ).toBeVisible();
+    expect(lastDirty()).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+    const body = (
+      mocks.save.mock.calls[0]?.[0] as {
+        body: {
+          backup: {
+            configurations: {
+              outputs: {
+                maxBackups: number;
+                archiveFormat: string;
+                gzip: boolean;
+              }[];
+            }[];
+          };
+        };
+      }
+    ).body;
+    expect(body.backup.configurations).toHaveLength(1);
+    expect(body.backup.configurations[0]?.outputs[0]).toMatchObject({
+      maxBackups: 5,
+      archiveFormat: 'zip',
+      gzip: false,
+    });
+  });
+
+  test('every label with a for target points at a control on every tab', async () => {
+    const { user } = renderPage();
+
+    await user.click(screen.getByRole('tab', { name: 'Backups' }));
+    await user.click(screen.getByLabelText('Enable Backups'));
+
+    for (const tab of ['Server', 'Logging', 'Backups', 'This browser']) {
+      await user.click(screen.getByRole('tab', { name: new RegExp(tab) }));
+      for (const label of document.querySelectorAll('label[for]')) {
+        const target = label.getAttribute('for') ?? '';
+        expect(
+          document.getElementById(target),
+          `${tab}: "${label.textContent}"`,
+        ).not.toBeNull();
+      }
+    }
+  });
+
   test('Reset puts every tab back', async () => {
     const { user } = renderPage();
 

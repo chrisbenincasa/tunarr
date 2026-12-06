@@ -31,6 +31,10 @@ export type FieldRowProps = {
   // 'inline' keeps a small control, such as a switch, beside the label.
   width?: 'field' | 'auto' | 'inline';
 
+  // Set to false when the control takes its name from aria-labelledby with
+  // ids.labelId, as a Select does. The label then gets no for target.
+  labelFor?: boolean;
+
   // Pass a function to get ids for the control's id, aria-labelledby and
   // aria-describedby.
   children: ReactNode | ((ids: FieldRowIds) => ReactNode);
@@ -73,6 +77,7 @@ export const FieldRow = ({
   error,
   indent = false,
   width = 'field',
+  labelFor = true,
   children,
 }: FieldRowProps) => {
   const { dense } = useThemeTokens();
@@ -84,6 +89,9 @@ export const FieldRow = ({
     errorId: `${baseId}-error`,
   };
   const padX = dense ? 14 : 20;
+
+  // Plain children never see the ids, so no control can carry controlId.
+  const controlTakesId = labelFor && typeof children === 'function';
 
   return (
     <Box
@@ -110,7 +118,7 @@ export const FieldRow = ({
           <Typography
             component="label"
             id={ids.labelId}
-            htmlFor={ids.controlId}
+            htmlFor={controlTakesId ? ids.controlId : undefined}
             sx={{ fontWeight: 600, fontSize: 'inherit' }}
           >
             {label}

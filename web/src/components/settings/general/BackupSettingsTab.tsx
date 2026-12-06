@@ -120,6 +120,7 @@ export const BackupSettingsTab = ({ form, status }: Props) => {
                   <FieldRow
                     label={<Trans>Archive Format</Trans>}
                     changed={status.isChanged('backups.archiveFormat')}
+                    labelFor={false}
                   >
                     {(ids) => (
                       <Select<ArchiveFormat>

@@ -43,6 +43,7 @@ export const LoggingSettingsTab = ({ form, status }: Props) => {
           indent
           label={label}
           changed={status.isChanged(`logging.categories.${category}`)}
+          labelFor={false}
         >
           {(ids) => (
             <Select<CategoryLogLevel>
@@ -82,6 +83,7 @@ export const LoggingSettingsTab = ({ form, status }: Props) => {
               </Trans>
             }
             changed={status.isChanged('logging.level')}
+            labelFor={false}
           >
             {(ids) => (
               <Select<LogLevel | 'env'>
