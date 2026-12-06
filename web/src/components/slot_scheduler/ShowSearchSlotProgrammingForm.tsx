@@ -23,7 +23,7 @@ export const ShowSearchSlotProgrammingForm = () => {
     () => ({
       query: searchQuery,
       filter: createTypeSearchField('show'),
-      restrictSearchTo: ['title'],
+      restrictSearchTo: ['title' as const],
     }),
     [searchQuery],
   );

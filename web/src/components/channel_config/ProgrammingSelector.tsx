@@ -144,7 +144,10 @@ export const ProgrammingSelector = ({
     if (selectedServer?.type === 'local') {
       return (
         <Box sx={{ mt: 2 }}>
-          <SearchInput mediaSourceId={tag<MediaSourceId>(selectedServer.id)} />
+          <SearchInput
+            mediaSourceId={tag<MediaSourceId>(selectedServer.id)}
+            mediaType={selectedServer.mediaType}
+          />
           <SelectedProgrammingActions
             toggleOrSetSelectedProgramsDrawer={
               toggleOrSetSelectedProgramsDrawer
@@ -170,6 +173,7 @@ export const ProgrammingSelector = ({
             <SearchInput
               mediaSourceId={tag<MediaSourceId>(selectedServer!.id)}
               libraryId={selectedLibrary.view.id}
+              mediaType={selectedLibrary.view.mediaType}
             />
             <SelectedProgrammingActions
               toggleOrSetSelectedProgramsDrawer={
