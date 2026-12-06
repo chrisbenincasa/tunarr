@@ -3,7 +3,7 @@ import { type Maybe } from '@/types/util.ts';
 import type { Library, MediaSourceType, ProgramOrFolder } from '@tunarr/types';
 import { type MediaSourceSettings } from '@tunarr/types';
 import { type PlexFilter, type PlexSort } from '@tunarr/types/api';
-import type { SearchRequest } from '@tunarr/types/schemas';
+import type { KeywordSearchField, SearchRequest } from '@tunarr/types/schemas';
 
 import { groupBy, has, reject, some, uniq } from 'lodash-es';
 import useStore from '..';
@@ -191,4 +191,11 @@ export const setPlexSort = (plexSort: PlexSort | undefined) =>
 export const setSearchRequest = (request: Nullable<SearchRequest>) =>
   useStore.setState((state) => {
     state.currentSearchRequest = request;
+  });
+
+export const setSearchRestrictFields = (
+  fields: ReadonlyArray<KeywordSearchField>,
+) =>
+  useStore.setState((state) => {
+    state.searchRestrictFields = [...fields];
   });

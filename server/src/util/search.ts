@@ -1,9 +1,35 @@
 import { isTerminalItemType } from '@tunarr/types';
+import type { KeywordSearchField } from '@tunarr/types/schemas';
+import { uniq } from 'lodash-es';
 import type {
   ProgramGroupingSearchDocument,
+  ProgramSearchableAttribute,
   ProgramSearchDocument,
   TerminalProgramSearchDocument,
 } from '../services/MeilisearchService.ts';
+import type { Maybe } from '../types/util.ts';
+
+const KeywordSearchFieldToIndexAttribute = {
+  title: 'title',
+  show_title: 'grandparent.title',
+  season_title: 'parent.title',
+  actor: 'actors.name',
+  director: 'director.name',
+  writer: 'writer.name',
+  tagline: 'tagline',
+  summary: 'summary',
+  plot: 'plot',
+} as const satisfies Record<KeywordSearchField, ProgramSearchableAttribute>;
+
+export function resolveRestrictSearchFields(
+  fields?: readonly KeywordSearchField[],
+): Maybe<ProgramSearchableAttribute[]> {
+  if (!fields || fields.length === 0) {
+    return;
+  }
+
+  return uniq(fields.map((field) => KeywordSearchFieldToIndexAttribute[field]));
+}
 
 export function isTerminalProgramDocument(
   doc: ProgramSearchDocument,

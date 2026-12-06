@@ -65,7 +65,7 @@ const SlotSchedulerCyclicShuffleDialogContent = ({ onClose }: Props) => {
     () => ({
       query: searchQueryString,
       filter: createTypeSearchField('show'),
-      restrictSearchTo: ['title'],
+      restrictSearchTo: ['title' as const],
     }),
     [searchQueryString],
   );
