@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { search } from '@tunarr/shared/util';
 import tmp from 'tmp-promise';
 import { describe, expect, test, vi } from 'vitest';
@@ -13,16 +14,19 @@ import {
 
 async function createTestSmartCollectionsDB() {
   const dbDir = await tmp.dir({ unsafeCleanup: true });
-  setGlobalOptionsUnchecked({
+  await copyPreMigratedDb(dbDir.path);
+  const opts = setGlobalOptionsUnchecked({
     database: dbDir.path,
     log_level: 'silent',
     hide_banner: true,
     verbose: 0,
   });
-  await bootstrapTunarr();
-  const dbPath = await copyPreMigratedDb(dbDir.path);
-  const dbAccess = new DBAccess();
-  const conn = dbAccess.getOrCreateConnection(dbPath);
+  await bootstrapTunarr(opts);
+  const drizzle = DBAccess.instance.drizzle;
+  if (!drizzle) {
+    throw new Error('Expected Drizzle DB connection to be initialized');
+  }
+  const dbPath = path.join(dbDir.path, 'db.db');
   const searchMock = vi.fn().mockResolvedValue({
     type: 'search',
     results: [],
@@ -39,7 +43,7 @@ async function createTestSmartCollectionsDB() {
   } as unknown as MeilisearchService;
 
   const db = new SmartCollectionsDB(
-    conn.drizzle,
+    drizzle,
     new search.SearchParser(),
     searchService,
   );
@@ -48,7 +52,7 @@ async function createTestSmartCollectionsDB() {
     db,
     searchMock,
     cleanup: async () => {
-      dbAccess.closeConnection(dbPath);
+      await DBAccess.instance.closeConnection(dbPath);
       await dbDir.cleanup();
     },
   };
