@@ -1,7 +1,13 @@
 import { renderWithProviders, screen, within } from '@/test/utils';
+import { sizes } from '@/themeTokens.ts';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { AppShell } from './AppShell.tsx';
 import { resolveActiveNav } from './navModel.ts';
+import {
+  ShellHeaderHeightCssVar,
+  shellHeaderHeight,
+  shellHeaderHeightCss,
+} from './shellLayout.ts';
 import { StoryRouter } from './storyComponents.tsx';
 import { storyNav } from './storyFixtures.tsx';
 
@@ -30,6 +36,14 @@ function renderShell(path: string, layout: 'desktop' | 'phone' = 'desktop') {
   );
 }
 
+function shellHeaderHeightVar(header: HTMLElement): string {
+  const shellRoot = header.parentElement;
+  if (!shellRoot) {
+    throw new Error('Expected header to have a parent shell element');
+  }
+  return getComputedStyle(shellRoot).getPropertyValue(ShellHeaderHeightCssVar);
+}
+
 describe('AppShell', () => {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', MockResizeObserver);
@@ -45,10 +59,14 @@ describe('AppShell', () => {
     const header = await screen.findByRole('banner');
     expect(getComputedStyle(header).position).toBe('sticky');
     expect(getComputedStyle(header).top).toBe('0px');
+    expect(getComputedStyle(header).borderBottomWidth).toBe('0px');
+    expect(shellHeaderHeightVar(header)).toBe('106px');
 
     const sectionNav = within(header).getByRole('navigation', {
       name: 'Settings',
     });
+    expect(getComputedStyle(sectionNav).borderBottomWidth).toBe('1px');
+    expect(getComputedStyle(sectionNav).borderTopWidth).not.toBe('1px');
     expect(
       within(sectionNav).getByRole('link', { name: 'FFmpeg' }),
     ).toHaveAttribute('aria-current', 'page');
@@ -60,21 +78,73 @@ describe('AppShell', () => {
     const header = await screen.findByRole('banner');
     expect(getComputedStyle(header).position).toBe('sticky');
     expect(getComputedStyle(header).top).toBe('0px');
+    expect(getComputedStyle(header).borderBottomWidth).toBe('0px');
+    expect(shellHeaderHeightVar(header)).toBe('112px');
 
     const sectionNav = within(header).getByRole('navigation', {
       name: 'Library',
     });
+    expect(getComputedStyle(sectionNav).borderTopWidth).toBe('1px');
+    expect(getComputedStyle(sectionNav).borderBottomWidth).toBe('1px');
     expect(
       within(sectionNav).getByRole('link', { name: 'Filler Lists' }),
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  test('omits secondary nav when the active section has no pages', async () => {
+  test('omits secondary nav and keeps header divider when the active section has no pages', async () => {
     renderShell('/guide', 'desktop');
 
     const header = await screen.findByRole('banner');
+    expect(getComputedStyle(header).borderBottomWidth).toBe('1px');
+    expect(shellHeaderHeightVar(header)).toBe('64px');
     expect(
       within(header).queryByRole('navigation', { name: 'Guide' }),
     ).not.toBeInTheDocument();
+  });
+
+  test('sets phone header height without section pages', async () => {
+    renderShell('/guide', 'phone');
+
+    const header = await screen.findByRole('banner');
+    expect(getComputedStyle(header).borderBottomWidth).toBe('1px');
+    expect(shellHeaderHeightVar(header)).toBe('56px');
+  });
+});
+
+describe('shellHeaderHeight', () => {
+  test('computes desktop and phone header heights across densities', () => {
+    expect(
+      shellHeaderHeight(sizes.comfortable, {
+        phone: false,
+        hasSectionPages: false,
+      }),
+    ).toBe(64);
+    expect(
+      shellHeaderHeight(sizes.comfortable, {
+        phone: false,
+        hasSectionPages: true,
+      }),
+    ).toBe(106);
+    expect(
+      shellHeaderHeight(sizes.dense, { phone: false, hasSectionPages: false }),
+    ).toBe(46);
+    expect(
+      shellHeaderHeight(sizes.dense, { phone: false, hasSectionPages: true }),
+    ).toBe(80);
+    expect(
+      shellHeaderHeight(sizes.comfortable, {
+        phone: true,
+        hasSectionPages: false,
+      }),
+    ).toBe(56);
+    expect(
+      shellHeaderHeight(sizes.comfortable, {
+        phone: true,
+        hasSectionPages: true,
+      }),
+    ).toBe(112);
+    expect(shellHeaderHeightCss(64)).toBe(
+      `var(${ShellHeaderHeightCssVar}, 64px)`,
+    );
   });
 });

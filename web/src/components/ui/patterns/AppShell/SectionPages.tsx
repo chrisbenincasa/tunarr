@@ -2,6 +2,7 @@ import { Box, ButtonBase, styled } from '@mui/material';
 import { createLink } from '@tanstack/react-router';
 import { radiusPill } from '../../../../themeTokens.ts';
 import type { ShellNavSection } from './navModel.ts';
+import { PhoneChipHeight, PhoneChipRowPaddingY } from './shellLayout.ts';
 
 export type SectionPagesProps = {
   section: ShellNavSection;
@@ -36,7 +37,7 @@ const Chip = styled(ButtonBase, { shouldForwardProp: notCurrent })<{
   const t = theme.palette.tokens;
   return {
     flex: 'none',
-    height: 36,
+    height: PhoneChipHeight,
     padding: '0 14px',
     whiteSpace: 'nowrap',
     fontFamily: 'inherit',
@@ -76,7 +77,7 @@ export const SectionPages = ({
         : {
             gap: '6px',
             px: '16px',
-            py: '10px',
+            py: `${PhoneChipRowPaddingY}px`,
             borderTop: `1px solid ${theme.palette.divider}`,
             borderBottom: `1px solid ${theme.palette.divider}`,
           }),
