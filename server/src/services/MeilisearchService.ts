@@ -106,20 +106,40 @@ interface TunarrSearchIndex<Type extends BaseDocument> {
   primaryKey: string;
   filterable: Paths<FlattenArrayTypes<Type>>[];
   sortable: Paths<FlattenArrayTypes<Type>>[];
+  searchable?: Paths<FlattenArrayTypes<Type>>[];
   caseSensitiveFilters?: Path<FlattenArrayTypes<Type>>[];
 }
 
 type SingleCaseString = Tag<string, 'caseSensitiveString'>;
 
-type GenericTunarrSearchIndex = {
+export type GenericTunarrSearchIndex = {
   name: string;
   primaryKey: string;
   filterable: string[];
   sortable: string[];
+  searchable?: string[];
   caseSensitiveFilters?: string[];
 };
 
-const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
+export const ProgramsSearchableAttributes = [
+  'title',
+  'grandparent.title',
+  'parent.title',
+  'actors.name',
+  'director.name',
+  'writer.name',
+  'tagline',
+  'summary',
+  'plot',
+  'genres.name',
+  'studio.name',
+  'tags',
+] as const satisfies Paths<FlattenArrayTypes<ProgramSearchDocument>>[];
+
+export type ProgramSearchableAttribute =
+  (typeof ProgramsSearchableAttributes)[number];
+
+export const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
   name: 'programs' as const,
   primaryKey: 'id',
   filterable: [
@@ -181,6 +201,7 @@ const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
     'addedAt',
     'index',
   ],
+  searchable: [...ProgramsSearchableAttributes],
   caseSensitiveFilters: [
     'grandparent.id',
     'parent.id',
@@ -203,12 +224,6 @@ type IndexTypeByName<IndexName extends keyof typeof IndexesByName> =
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (typeof IndexesByName)[IndexName] extends TunarrSearchIndex<any>
     ? (typeof IndexesByName)[IndexName]
-    : never;
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type IndexDocumentType<IndexTypeT extends TunarrSearchIndex<any>> =
-  IndexTypeT extends TunarrSearchIndex<infer DocumentType>
-    ? DocumentType
     : never;
 
 type IndexDocumentTypeByName<IndexName extends keyof typeof IndexesByName> =
@@ -336,12 +351,11 @@ export type ProgramGroupingDocumentTypes = {
 type SearchRequest<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TargetIndex extends TunarrSearchIndex<any>,
-  DocumentType extends Record<string, unknown> = IndexDocumentType<TargetIndex>,
 > = {
   //TODO  Make these typesafe against the target index.
   query?: string | null;
   filter?: SearchFilter | null;
-  restrictSearchTo?: Path<DocumentType>[];
+  restrictSearchTo?: NonNullable<TargetIndex['searchable']>[number][];
   facets?: TargetIndex['filterable'][number][] | null;
   mediaSourceId?: string | null;
   libraryId?: string | null;
@@ -1588,7 +1602,6 @@ export class MeilisearchService implements ISearchService {
         facetName: request.facetName,
         facetQuery: request.facetQuery,
         filter,
-        attributesToSearchOn: request.facetQuery ? [request.facetName] : null,
         sort: [request.facetName],
       });
   }
@@ -1891,18 +1904,7 @@ export class MeilisearchService implements ISearchService {
       streamType: 'audio',
     });
 
-    let summary: string | null;
-    switch (program.type) {
-      case 'movie':
-      case 'episode':
-        summary = program.summary;
-        break;
-      case 'track':
-      case 'other_video':
-      case 'music_video':
-        summary = null;
-        break;
-    }
+    const { summary, plot } = extractProgramSummaryAndPlot(program);
 
     let rating: string | null;
     switch (program.type) {
@@ -1929,7 +1931,7 @@ export class MeilisearchService implements ISearchService {
         .getOrElse(() => null),
       originalReleaseYear: program.year,
       summary,
-      plot: null,
+      plot,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
       titleReverse: program.title.split('').reverse().join(''),
@@ -2027,19 +2029,7 @@ export class MeilisearchService implements ISearchService {
       streamType: 'audio',
     });
 
-    let summary: Nilable<string>;
-    switch (program.type) {
-      case 'movie':
-      case 'episode':
-        summary = program?.summary;
-        break;
-      case 'track':
-      case 'other_video':
-      case 'music_video':
-      default:
-        summary = null;
-        break;
-    }
+    const { summary, plot } = extractPartialProgramSummaryAndPlot(program);
 
     let rating: Nilable<string>;
     switch (program.type) {
@@ -2063,7 +2053,7 @@ export class MeilisearchService implements ISearchService {
         .getOrElse(() => null),
       originalReleaseYear: program.year,
       summary,
-      plot: null,
+      plot,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
       titleReverse: program.title?.split('').reverse().join(''),
@@ -2107,12 +2097,7 @@ export class MeilisearchService implements ISearchService {
 
   private async syncIndexSettings(index: GenericTunarrSearchIndex) {
     const programsIndex = this.client().index(index.name);
-
-    const settings: Settings = {
-      filterableAttributes: index.filterable,
-      sortableAttributes: index.sortable,
-    };
-
+    const settings = buildMeilisearchIndexSettings(index);
     const task = await programsIndex.updateSettings(settings);
 
     return this.waitForTaskResult(task.taskUid);
@@ -2173,4 +2158,68 @@ function encodeCaseSensitiveId(id: string): SingleCaseString {
 
 export function decodeCaseSensitiveId(id: SingleCaseString): string {
   return base32.decode(id);
+}
+
+export function buildMeilisearchIndexSettings(
+  index: GenericTunarrSearchIndex,
+): Settings {
+  return {
+    filterableAttributes: index.filterable,
+    sortableAttributes: index.sortable,
+    ...(index.searchable ? { searchableAttributes: index.searchable } : {}),
+  };
+}
+
+export function extractProgramSummaryAndPlot(
+  program: Pick<TerminalProgram, 'type'> & {
+    summary?: string | null;
+    plot?: string | null;
+  },
+): { summary: string | null; plot: string | null } {
+  switch (program.type) {
+    case 'movie':
+      return {
+        summary: program.summary ?? null,
+        plot: program.plot ?? null,
+      };
+    case 'episode':
+      return {
+        summary: program.summary ?? null,
+        plot: null,
+      };
+    case 'track':
+    case 'other_video':
+    case 'music_video':
+      return {
+        summary: null,
+        plot: null,
+      };
+  }
+}
+
+export function extractPartialProgramSummaryAndPlot(
+  program: Pick<TerminalProgram, 'type'> & {
+    summary?: Nilable<string>;
+    plot?: Nilable<string>;
+  },
+): { summary: Nilable<string>; plot: Nilable<string> } {
+  switch (program.type) {
+    case 'movie':
+      return {
+        summary: program.summary,
+        plot: program.plot,
+      };
+    case 'episode':
+      return {
+        summary: program.summary,
+        plot: null,
+      };
+    case 'track':
+    case 'other_video':
+    case 'music_video':
+      return {
+        summary: null,
+        plot: null,
+      };
+  }
 }

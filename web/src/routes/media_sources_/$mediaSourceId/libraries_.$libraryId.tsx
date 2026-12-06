@@ -45,7 +45,7 @@ function MediaSourceBrowserPage() {
         </Typography>
       </Box>
       <Stack gap={2}>
-        <SearchInput libraryId={libraryId} />
+        <SearchInput libraryId={libraryId} mediaType={library.mediaType} />
         <LibraryProgramGrid
           mediaSource={library.mediaSource}
           library={library}
