@@ -77,6 +77,7 @@ export const SectionPages = ({
             gap: '6px',
             px: '16px',
             py: '10px',
+            borderTop: `1px solid ${theme.palette.divider}`,
             borderBottom: `1px solid ${theme.palette.divider}`,
           }),
     })}
