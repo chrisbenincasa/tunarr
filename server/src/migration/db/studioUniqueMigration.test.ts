@@ -66,7 +66,9 @@ describe('studio unique index migration', () => {
     link.run('s-other', 'p2', null);
     link.run('s-new', null, 'g1');
 
-    await DBAccess.instance.getOrCreateConnection(dbPath).runDBMigrations();
+    await DBAccess.instance
+      .getOrCreateConnection(dbPath)
+      .runDBMigrations(StudioUniqueMigration);
 
     expect(
       db.prepare('SELECT uuid, name FROM studio ORDER BY name').all(),

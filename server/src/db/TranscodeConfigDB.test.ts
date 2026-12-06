@@ -129,4 +129,70 @@ describe('TranscodeConfigDB', () => {
         ?.hardwareAccelerationMode,
     ).toBe('vulkan');
   });
+
+  baseTest(
+    'preserves existing transcode_config rows when upgrading from 0056 to 0057',
+    async () => {
+      const dir = await tmp.dir({ unsafeCleanup: true });
+      const dbPath = path.join(dir.path, 'db.db');
+      const conn = DBAccess.instance.getOrCreateConnection(dbPath);
+
+      try {
+        await conn.syncMigrationTablesIfNecessary();
+        await conn.runDBMigrations('migration1795387942');
+
+        conn.sqlite
+          .prepare(
+            `INSERT INTO transcode_config (
+              uuid, name, thread_count, hardware_acceleration_mode, vaapi_driver, vaapi_device,
+              resolution, video_format, video_profile, video_preset, video_bit_depth,
+              video_bit_rate, video_buffer_size, audio_channels, audio_format,
+              audio_bit_rate, audio_buffer_size, audio_sample_rate, audio_volume_percent,
+              audio_loudnorm_config, normalize_frame_rate, deinterlace_video,
+              disable_channel_overlay, error_screen, error_screen_audio, is_default,
+              disable_hardware_decoder, disable_hardware_encoding, disable_hardware_filters
+            ) VALUES (
+              'existing-uuid', 'Existing VAAPI', 4, 'vaapi', 'ihd', '/dev/dri/renderD128',
+              '{"widthPx":1920,"heightPx":1080}', 'hevc', 'main', 'fast', 10,
+              6000, 12000, 2, 'eac3',
+              256, 512, 48, 100,
+              NULL, 1, 0,
+              1, 'blank', 'sine', 1,
+              1, 0, 1
+            )`,
+          )
+          .run();
+
+        await conn.runDBMigrations('migration1796564541');
+
+        const transcodeConfigDB = new TranscodeConfigDB(conn.drizzle);
+        const migrated = await transcodeConfigDB.getById('existing-uuid');
+        expect(migrated).toBeDefined();
+        expect(migrated?.name).toBe('Existing VAAPI');
+        expect(migrated?.threadCount).toBe(4);
+        expect(migrated?.hardwareAccelerationMode).toBe('vaapi');
+        expect(migrated?.vaapiDriver).toBe('ihd');
+        expect(migrated?.vaapiDevice).toBe('/dev/dri/renderD128');
+        expect(migrated?.amfDevice).toBeNull();
+        expect(migrated?.resolution).toEqual({ widthPx: 1920, heightPx: 1080 });
+        expect(migrated?.videoFormat).toBe('hevc');
+        expect(migrated?.videoProfile).toBe('main');
+        expect(migrated?.videoPreset).toBe('fast');
+        expect(migrated?.videoBitDepth).toBe(10);
+        expect(migrated?.audioFormat).toBe('eac3');
+        expect(migrated?.normalizeFrameRate).toBe(true);
+        expect(migrated?.deinterlaceVideo).toBe(false);
+        expect(migrated?.disableChannelOverlay).toBe(true);
+        expect(migrated?.errorScreen).toBe('blank');
+        expect(migrated?.errorScreenAudio).toBe('sine');
+        expect(migrated?.isDefault).toBe(true);
+        expect(migrated?.disableHardwareDecoder).toBe(true);
+        expect(migrated?.disableHardwareEncoding).toBe(false);
+        expect(migrated?.disableHardwareFilters).toBe(true);
+      } finally {
+        await DBAccess.instance.closeConnection(dbPath);
+        await dir.cleanup();
+      }
+    },
+  );
 });
