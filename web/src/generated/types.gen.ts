@@ -6088,6 +6088,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     filter?: SearchFilter;
                     filterString?: string;
                     keywords: string;
+                    searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
                 } | null;
                 isMissing: boolean;
             }>;
@@ -14067,6 +14068,7 @@ export type GetApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     }>;
 };
 
@@ -14078,6 +14080,7 @@ export type PostApiSmartCollectionsData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path?: never;
     query?: never;
@@ -14103,6 +14106,7 @@ export type PostApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -14157,6 +14161,7 @@ export type GetApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -14168,6 +14173,7 @@ export type PutApiSmartCollectionsByIdData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords?: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path: {
         id: string;
@@ -14193,6 +14199,7 @@ export type PutApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 

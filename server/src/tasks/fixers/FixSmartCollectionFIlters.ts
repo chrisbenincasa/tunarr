@@ -1,7 +1,10 @@
 import { isNonEmptyString, search } from '@tunarr/shared/util';
 import type { SmartCollection } from '@tunarr/types';
 import { inject, injectable } from 'inversify';
-import { SmartCollectionsDB } from '../../db/SmartCollectionsDB.ts';
+import {
+  parseSmartCollectionSearchFields,
+  SmartCollectionsDB,
+} from '../../db/SmartCollectionsDB.ts';
 import { InjectLogger } from '../../util/inject.ts';
 import type { Logger } from '../../util/logging/LoggerFactory.ts';
 import Fixer from './fixer.ts';
@@ -48,6 +51,8 @@ export class FixSmartCollectionFilters extends Fixer {
           ...collection,
           keywords: collection.filter,
           filter: undefined,
+          searchFields:
+            parseSmartCollectionSearchFields(collection.searchFields) ?? null,
         };
 
         await this.smartCollectionDB.update(collection.uuid, newColl);
