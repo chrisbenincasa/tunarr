@@ -1,6 +1,6 @@
 # Web Redesign on a Tunarr Component Layer
 
-> **Status (11/30/2026):** Partial. Phases 0 and 2 merged. Phase 3's pages all merged: `/channels` (#2414, #2421), the custom shows, filler lists, and smart collections pages (#2507), sources (#2516), tasks (#2519), logs (#2524), and trash (#2523). The trash program grid moves to Phase 5 with `MediaGrid`. `plans/mrt-replacement.md` Phase 1 merged in #2411. The forms, media browser, slot editors and infinite schedules mocks were all agreed on 11/30/2026 (see Decisions), so Phase 4 is unblocked. Next step is Phase 4's `FormSection`, field rows and `SaveBar` on TanStack Form. Phases 4–9 are not started.
+> **Status (12/06/2026):** Partial. Phases 0 and 2 merged. Phase 3's pages all merged: `/channels` (#2414, #2421), the custom shows, filler lists, and smart collections pages (#2507), sources (#2516), tasks (#2519), logs (#2524), and trash (#2523). The trash program grid moves to Phase 5 with `MediaGrid`. `plans/mrt-replacement.md` Phase 1 merged in #2411. The forms, media browser, slot editors and infinite schedules mocks were all agreed on 11/30/2026 (see Decisions). Phase 4 is under way (`#2608` in review). Phase 5's implementation plan is drafted in `plans/web-redesign-phase-5-media-browser.md`. Phases 5–9 are not started.
 
 ## Why
 
@@ -246,7 +246,8 @@ Built on `feat/trash-page` in PR #2523 (11/09/2026):
 
 ### Phase 5. Media browser
 
-- `MediaGrid` and filters for Add Media, library views and search, plus the media details page.
+- Detailed plan: `plans/web-redesign-phase-5-media-browser.md`.
+- `MediaGrid`, `MediaFilterBar` (filter chips with a live query preview), Add Media drill-down and selection bar, library and search views, trash's deferred program grid, and media details.
 - Mock agreed 11/30/2026: https://claude.ai/artifact/Gv7eY9V3y7mAv88a4qSMX7 (private).
 
 ### Phase 6. Lineup editor
