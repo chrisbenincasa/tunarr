@@ -28,6 +28,22 @@ export class MaterializeProgramsCommand {
 
     const apiGroups: TerminalProgram[] = [];
     for (const program of programs) {
+      if (
+        program.sourceType === 'remote_stream' ||
+        program.type === 'remote_stream'
+      ) {
+        const apiItem = ApiProgramConverters.convertProgram(program, undefined);
+        if (apiItem) {
+          apiGroups.push(apiItem);
+        } else {
+          this.logger.warn(
+            'Unable to convert remote stream program %s to API representation',
+            program.uuid,
+          );
+        }
+        continue;
+      }
+
       // const doc = searchDocs[group.uuid];
       // if (!doc || !isTerminalProgramDocument(doc)) continue;
       const maybeId = program.mediaSourceId
@@ -158,6 +174,7 @@ export class MaterializeProgramsCommand {
         case 'movie':
         case 'music_video':
         case 'other_video':
+        case 'remote_stream':
           break;
       }
 

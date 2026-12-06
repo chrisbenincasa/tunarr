@@ -51,6 +51,7 @@ function isParentType(type: ContentProgramType | ContentProgramParent['type']) {
     case 'track':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
       return false;
     case 'season':
     case 'show':

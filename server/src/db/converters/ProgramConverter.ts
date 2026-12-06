@@ -271,7 +271,11 @@ export class ProgramConverter {
     mediaSource?: MediaSourceWithRelations,
     mediaLibrary?: MediaSourceLibrary,
   ): MarkRequired<ContentProgram, 'id'> | null {
-    if (!program.mediaSourceId) {
+    if (
+      !program.mediaSourceId &&
+      program.sourceType !== 'remote_stream' &&
+      program.type !== 'remote_stream'
+    ) {
       return null;
     }
 

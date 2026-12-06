@@ -3,6 +3,7 @@ import type {
   MediaSourceLibrary,
   Playlist,
   ProgramOrFolder,
+  RemoteProgram,
 } from '@tunarr/types';
 import { type CustomProgram, type MediaSourceSettings } from '@tunarr/types';
 import { type PlexSearch } from '@tunarr/types/api';
@@ -56,10 +57,17 @@ export type LocalSourceSelectedMedia = {
   type: Local;
 };
 
+export type RemoteStreamSelectedMedia = {
+  type: 'remote_stream';
+  id: string;
+  program: RemoteProgram;
+};
+
 export type SelectedMedia =
   | CustomShowSelectedMedia
   | LocalSourceSelectedMedia
-  | ExternalSourceSelectedMedia;
+  | ExternalSourceSelectedMedia
+  | RemoteStreamSelectedMedia;
 
 export const PlexMediaSourceLibraryViewType = {
   Library: 'library' as const,
@@ -94,6 +102,10 @@ export type CustomShowView = {
   type: 'custom-show';
 };
 
+export type RemoteStreamView = {
+  type: 'remote_stream';
+};
+
 export type ImportedMediaSourceLibraryView = TypedView<
   MediaSourceLibrary,
   Imported
@@ -104,6 +116,7 @@ export type LocalMediaSourceView = TypedView<MediaSourceLibrary, Local>;
 export type MediaSourceView =
   | ImportedMediaSourceLibraryView
   | CustomShowView
+  | RemoteStreamView
   | LocalMediaSourceView;
 
 export type MediaItems = ProgramOrFolder | Library;

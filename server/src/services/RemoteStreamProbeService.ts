@@ -51,6 +51,28 @@ const RemoteFfprobeStreamSchema = z.object({
   channels: z.number().optional(),
 });
 
+export function formatStreamlinkProbeError(opts: {
+  probeCode?: number | null;
+  probeStderr: string;
+  streamlinkStderr: string;
+  timedOut?: boolean;
+}): string {
+  const parts: string[] = [
+    opts.timedOut
+      ? 'Streamlink probe timed out'
+      : `ffprobe exited with code ${opts.probeCode ?? 'unknown'}`,
+  ];
+  const probeMsg = opts.probeStderr.trim();
+  const slMsg = opts.streamlinkStderr.trim();
+  if (probeMsg) {
+    parts.push(`ffprobe: ${probeMsg}`);
+  }
+  if (slMsg) {
+    parts.push(`streamlink: ${slMsg}`);
+  }
+  return parts.join(' | ');
+}
+
 const RemoteFfprobeOutputSchema = z.object({
   streams: z.array(RemoteFfprobeStreamSchema).optional(),
   format: z
@@ -476,6 +498,13 @@ export class RemoteStreamProbeService {
       let slStderr = '';
       let settled = false;
 
+      const appendCapped = (current: string, chunk: Buffer): string => {
+        if (current.length >= MAX_STDERR_BYTES) {
+          return current;
+        }
+        return (current + chunk.toString('utf8')).slice(0, MAX_STDERR_BYTES);
+      };
+
       const cleanup = () => {
         clearTimeout(timer);
         if (!sl.killed) {
@@ -490,7 +519,13 @@ export class RemoteStreamProbeService {
         if (!settled) {
           settled = true;
           cleanup();
-          reject(new Error('Streamlink probe timed out'));
+          const msg = formatStreamlinkProbeError({
+            timedOut: true,
+            probeStderr: stderr,
+            streamlinkStderr: slStderr,
+          });
+          this.logger?.warn('Streamlink probe timed out for %s: %s', url, msg);
+          reject(new Error(msg));
         }
       }, PROBE_TIMEOUT_MS);
 
@@ -501,11 +536,7 @@ export class RemoteStreamProbeService {
         // Ignore EPIPE when ffprobe finishes reading before streamlink closes.
       });
       sl.stderr?.on('data', (chunk: Buffer) => {
-        if (slStderr.length < MAX_STDERR_BYTES) {
-          slStderr += chunk
-            .toString('utf8')
-            .slice(0, MAX_STDERR_BYTES - slStderr.length);
-        }
+        slStderr = appendCapped(slStderr, chunk);
       });
       probe.stdin?.on('error', () => {
         // Ignore EPIPE when ffprobe closes stdin early.
@@ -515,17 +546,18 @@ export class RemoteStreamProbeService {
         stdout += chunk.toString('utf8');
       });
       probe.stderr?.on('data', (chunk: Buffer) => {
-        if (stderr.length < MAX_STDERR_BYTES) {
-          stderr += chunk
-            .toString('utf8')
-            .slice(0, MAX_STDERR_BYTES - stderr.length);
-        }
+        stderr = appendCapped(stderr, chunk);
       });
 
       sl.on('error', (err) => {
         if (!settled) {
           settled = true;
           cleanup();
+          this.logger?.warn(
+            err,
+            'Streamlink spawn error while probing %s',
+            url,
+          );
           reject(err);
         }
       });
@@ -534,6 +566,7 @@ export class RemoteStreamProbeService {
         if (!settled) {
           settled = true;
           cleanup();
+          this.logger?.warn(err, 'ffprobe spawn error while probing %s', url);
           reject(err);
         }
       });
@@ -545,16 +578,13 @@ export class RemoteStreamProbeService {
           if (code === 0 && isNonEmptyString(stdout)) {
             resolve(stdout);
           } else {
-            const detail = [slStderr.trim(), stderr.trim()]
-              .filter(isNonEmptyString)
-              .join('; ');
-            reject(
-              new Error(
-                detail
-                  ? `Streamlink probe failed (ffprobe exit ${code ?? 'unknown'}): ${detail}`
-                  : `ffprobe exited with code ${code ?? 'unknown'}`,
-              ),
-            );
+            const msg = formatStreamlinkProbeError({
+              probeCode: code,
+              probeStderr: stderr,
+              streamlinkStderr: slStderr,
+            });
+            this.logger?.warn('Streamlink probe failed for %s: %s', url, msg);
+            reject(new Error(msg));
           }
         }
       });

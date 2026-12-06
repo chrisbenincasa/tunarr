@@ -2,6 +2,7 @@ import {
   Directions,
   Expand,
   MusicVideo,
+  Sensors,
   VideoCameraBackOutlined,
 } from '@mui/icons-material';
 import MusicNote from '@mui/icons-material/MusicNote';
@@ -33,6 +34,9 @@ export const ChannelItemIcon = ({ program }: Props) => {
         break;
       case 'other_video':
         icon = <VideoCameraBackOutlined />;
+        break;
+      case 'remote_stream':
+        icon = <Sensors />;
         break;
       case undefined:
         icon = null;

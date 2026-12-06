@@ -658,6 +658,9 @@ export type BulkAssignFillersResponse = z.infer<
 export const RemoteStreamToolStatusSchema = z.object({
   available: z.boolean(),
   version: z.string().optional(),
+  executablePath: z.string().optional(),
+  configuredPath: z.string().optional(),
+  envOverride: z.boolean().optional(),
 });
 
 export type RemoteStreamToolStatus = z.infer<
@@ -671,4 +674,13 @@ export const RemoteStreamToolsStatusResponseSchema = z.object({
 
 export type RemoteStreamToolsStatusResponse = z.infer<
   typeof RemoteStreamToolsStatusResponseSchema
+>;
+
+export const UpdateRemoteStreamToolsRequestSchema = z.object({
+  streamlinkExecutablePath: z.string().nullish(),
+  ytDlpExecutablePath: z.string().nullish(),
+});
+
+export type UpdateRemoteStreamToolsRequest = z.infer<
+  typeof UpdateRemoteStreamToolsRequestSchema
 >;

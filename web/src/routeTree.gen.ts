@@ -32,6 +32,7 @@ import { Route as SettingsFfmpegRouteImport } from './routes/settings/ffmpeg';
 import { Route as SettingsFeaturesRouteImport } from './routes/settings/features';
 import { Route as ProfilesTranscodeRouteImport } from './routes/profiles/transcode';
 import { Route as ProfilesStreamSelectionRouteImport } from './routes/profiles/stream-selection';
+import { Route as LibraryRemoteSourcesRouteImport } from './routes/library/remote-sources';
 import { Route as LibraryPlaylistsRouteImport } from './routes/library/playlists';
 import { Route as LibraryFillersRouteImport } from './routes/library/fillers';
 import { Route as LibraryCustomShowsRouteImport } from './routes/library/custom-shows';
@@ -51,6 +52,7 @@ import { Route as ProfilesStreamSelectionNewRouteImport } from './routes/profile
 import { Route as ProfilesStreamSelectionProfileIdRouteImport } from './routes/profiles/stream-selection_/$profileId';
 import { Route as MediaProgramTypeProgramIdRouteImport } from './routes/media_/$programType.$programId';
 import { Route as LibrarySmart_collectionsIdRouteImport } from './routes/library/smart_collections/$id';
+import { Route as LibraryRemoteSourcesNewRouteImport } from './routes/library/remote-sources_/new';
 import { Route as LibraryCustomShowsSplatRouteImport } from './routes/library/custom-shows_/$';
 import { Route as ChannelsChannelIdWatchRouteImport } from './routes/channels_/$channelId/watch';
 import { Route as LibraryPlaylistsNewRouteRouteImport } from './routes/library/playlists_/new/route';
@@ -62,6 +64,7 @@ import { Route as LibraryFillersNewIndexRouteImport } from './routes/library/fil
 import { Route as ChannelsChannelIdProgrammingIndexRouteImport } from './routes/channels_/$channelId/programming/index';
 import { Route as ChannelsChannelIdEditIndexRouteImport } from './routes/channels_/$channelId/edit/index';
 import { Route as Media_sourcesMediaSourceIdLibrariesLibraryIdRouteImport } from './routes/media_sources_/$mediaSourceId/libraries_.$libraryId';
+import { Route as LibraryRemoteSourcesSourceIdEditRouteImport } from './routes/library/remote-sources_/$sourceId/edit';
 import { Route as LibraryPlaylistsNewProgrammingRouteImport } from './routes/library/playlists_/new/programming';
 import { Route as LibraryPlaylistsShowIdProgrammingRouteImport } from './routes/library/playlists_/$showId/programming';
 import { Route as LibraryPlaylistsShowIdEditRouteImport } from './routes/library/playlists_/$showId/edit';
@@ -187,6 +190,11 @@ const ProfilesStreamSelectionRoute = ProfilesStreamSelectionRouteImport.update({
   path: '/profiles/stream-selection',
   getParentRoute: () => rootRouteImport,
 } as any);
+const LibraryRemoteSourcesRoute = LibraryRemoteSourcesRouteImport.update({
+  id: '/library/remote-sources',
+  path: '/library/remote-sources',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const LibraryPlaylistsRoute = LibraryPlaylistsRouteImport.update({
   id: '/library/playlists',
   path: '/library/playlists',
@@ -289,6 +297,11 @@ const LibrarySmart_collectionsIdRoute =
     path: '/library/smart_collections/$id',
     getParentRoute: () => rootRouteImport,
   } as any);
+const LibraryRemoteSourcesNewRoute = LibraryRemoteSourcesNewRouteImport.update({
+  id: '/library/remote-sources_/new',
+  path: '/library/remote-sources/new',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const LibraryCustomShowsSplatRoute = LibraryCustomShowsSplatRouteImport.update({
   id: '/library/custom-shows_/$',
   path: '/library/custom-shows/$',
@@ -349,6 +362,12 @@ const Media_sourcesMediaSourceIdLibrariesLibraryIdRoute =
   Media_sourcesMediaSourceIdLibrariesLibraryIdRouteImport.update({
     id: '/media_sources_/$mediaSourceId/libraries_/$libraryId',
     path: '/media_sources/$mediaSourceId/libraries/$libraryId',
+    getParentRoute: () => rootRouteImport,
+  } as any);
+const LibraryRemoteSourcesSourceIdEditRoute =
+  LibraryRemoteSourcesSourceIdEditRouteImport.update({
+    id: '/library/remote-sources_/$sourceId/edit',
+    path: '/library/remote-sources/$sourceId/edit',
     getParentRoute: () => rootRouteImport,
   } as any);
 const LibraryPlaylistsNewProgrammingRoute =
@@ -420,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/library/custom-shows': typeof LibraryCustomShowsRoute;
   '/library/fillers': typeof LibraryFillersRoute;
   '/library/playlists': typeof LibraryPlaylistsRoute;
+  '/library/remote-sources': typeof LibraryRemoteSourcesRoute;
   '/profiles/stream-selection': typeof ProfilesStreamSelectionRoute;
   '/profiles/transcode': typeof ProfilesTranscodeRoute;
   '/settings/features': typeof SettingsFeaturesRoute;
@@ -443,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/library/playlists/new': typeof LibraryPlaylistsNewRouteRouteWithChildren;
   '/channels/$channelId/watch': typeof ChannelsChannelIdWatchRoute;
   '/library/custom-shows/$': typeof LibraryCustomShowsSplatRoute;
+  '/library/remote-sources/new': typeof LibraryRemoteSourcesNewRoute;
   '/library/smart_collections/$id': typeof LibrarySmart_collectionsIdRoute;
   '/media/$programType/$programId': typeof MediaProgramTypeProgramIdRoute;
   '/profiles/stream-selection/$profileId': typeof ProfilesStreamSelectionProfileIdRoute;
@@ -464,6 +485,7 @@ export interface FileRoutesByFullPath {
   '/library/playlists/$showId/edit': typeof LibraryPlaylistsShowIdEditRoute;
   '/library/playlists/$showId/programming': typeof LibraryPlaylistsShowIdProgrammingRoute;
   '/library/playlists/new/programming': typeof LibraryPlaylistsNewProgrammingRoute;
+  '/library/remote-sources/$sourceId/edit': typeof LibraryRemoteSourcesSourceIdEditRoute;
   '/media_sources/$mediaSourceId/libraries/$libraryId': typeof Media_sourcesMediaSourceIdLibrariesLibraryIdRoute;
   '/channels/$channelId/edit': typeof ChannelsChannelIdEditIndexRoute;
   '/channels/$channelId/programming': typeof ChannelsChannelIdProgrammingIndexRoute;
@@ -482,6 +504,7 @@ export interface FileRoutesByTo {
   '/library/custom-shows': typeof LibraryCustomShowsRoute;
   '/library/fillers': typeof LibraryFillersRoute;
   '/library/playlists': typeof LibraryPlaylistsRoute;
+  '/library/remote-sources': typeof LibraryRemoteSourcesRoute;
   '/profiles/stream-selection': typeof ProfilesStreamSelectionRoute;
   '/profiles/transcode': typeof ProfilesTranscodeRoute;
   '/settings/features': typeof SettingsFeaturesRoute;
@@ -503,6 +526,7 @@ export interface FileRoutesByTo {
   '/library/playlists/$showId': typeof LibraryPlaylistsShowIdRouteRouteWithChildren;
   '/channels/$channelId/watch': typeof ChannelsChannelIdWatchRoute;
   '/library/custom-shows/$': typeof LibraryCustomShowsSplatRoute;
+  '/library/remote-sources/new': typeof LibraryRemoteSourcesNewRoute;
   '/library/smart_collections/$id': typeof LibrarySmart_collectionsIdRoute;
   '/media/$programType/$programId': typeof MediaProgramTypeProgramIdRoute;
   '/profiles/stream-selection/$profileId': typeof ProfilesStreamSelectionProfileIdRoute;
@@ -524,6 +548,7 @@ export interface FileRoutesByTo {
   '/library/playlists/$showId/edit': typeof LibraryPlaylistsShowIdEditRoute;
   '/library/playlists/$showId/programming': typeof LibraryPlaylistsShowIdProgrammingRoute;
   '/library/playlists/new/programming': typeof LibraryPlaylistsNewProgrammingRoute;
+  '/library/remote-sources/$sourceId/edit': typeof LibraryRemoteSourcesSourceIdEditRoute;
   '/media_sources/$mediaSourceId/libraries/$libraryId': typeof Media_sourcesMediaSourceIdLibrariesLibraryIdRoute;
   '/channels/$channelId/edit': typeof ChannelsChannelIdEditIndexRoute;
   '/channels/$channelId/programming': typeof ChannelsChannelIdProgrammingIndexRoute;
@@ -545,6 +570,7 @@ export interface FileRoutesById {
   '/library/custom-shows': typeof LibraryCustomShowsRoute;
   '/library/fillers': typeof LibraryFillersRoute;
   '/library/playlists': typeof LibraryPlaylistsRoute;
+  '/library/remote-sources': typeof LibraryRemoteSourcesRoute;
   '/profiles/stream-selection': typeof ProfilesStreamSelectionRoute;
   '/profiles/transcode': typeof ProfilesTranscodeRoute;
   '/settings/features': typeof SettingsFeaturesRoute;
@@ -568,6 +594,7 @@ export interface FileRoutesById {
   '/library/playlists_/new': typeof LibraryPlaylistsNewRouteRouteWithChildren;
   '/channels_/$channelId/watch': typeof ChannelsChannelIdWatchRoute;
   '/library/custom-shows_/$': typeof LibraryCustomShowsSplatRoute;
+  '/library/remote-sources_/new': typeof LibraryRemoteSourcesNewRoute;
   '/library/smart_collections/$id': typeof LibrarySmart_collectionsIdRoute;
   '/media_/$programType/$programId': typeof MediaProgramTypeProgramIdRoute;
   '/profiles/stream-selection_/$profileId': typeof ProfilesStreamSelectionProfileIdRoute;
@@ -589,6 +616,7 @@ export interface FileRoutesById {
   '/library/playlists_/$showId/edit': typeof LibraryPlaylistsShowIdEditRoute;
   '/library/playlists_/$showId/programming': typeof LibraryPlaylistsShowIdProgrammingRoute;
   '/library/playlists_/new/programming': typeof LibraryPlaylistsNewProgrammingRoute;
+  '/library/remote-sources_/$sourceId/edit': typeof LibraryRemoteSourcesSourceIdEditRoute;
   '/media_sources_/$mediaSourceId/libraries_/$libraryId': typeof Media_sourcesMediaSourceIdLibrariesLibraryIdRoute;
   '/channels_/$channelId/edit/': typeof ChannelsChannelIdEditIndexRoute;
   '/channels_/$channelId/programming/': typeof ChannelsChannelIdProgrammingIndexRoute;
@@ -611,6 +639,7 @@ export interface FileRouteTypes {
     | '/library/custom-shows'
     | '/library/fillers'
     | '/library/playlists'
+    | '/library/remote-sources'
     | '/profiles/stream-selection'
     | '/profiles/transcode'
     | '/settings/features'
@@ -634,6 +663,7 @@ export interface FileRouteTypes {
     | '/library/playlists/new'
     | '/channels/$channelId/watch'
     | '/library/custom-shows/$'
+    | '/library/remote-sources/new'
     | '/library/smart_collections/$id'
     | '/media/$programType/$programId'
     | '/profiles/stream-selection/$profileId'
@@ -655,6 +685,7 @@ export interface FileRouteTypes {
     | '/library/playlists/$showId/edit'
     | '/library/playlists/$showId/programming'
     | '/library/playlists/new/programming'
+    | '/library/remote-sources/$sourceId/edit'
     | '/media_sources/$mediaSourceId/libraries/$libraryId'
     | '/channels/$channelId/edit'
     | '/channels/$channelId/programming'
@@ -673,6 +704,7 @@ export interface FileRouteTypes {
     | '/library/custom-shows'
     | '/library/fillers'
     | '/library/playlists'
+    | '/library/remote-sources'
     | '/profiles/stream-selection'
     | '/profiles/transcode'
     | '/settings/features'
@@ -694,6 +726,7 @@ export interface FileRouteTypes {
     | '/library/playlists/$showId'
     | '/channels/$channelId/watch'
     | '/library/custom-shows/$'
+    | '/library/remote-sources/new'
     | '/library/smart_collections/$id'
     | '/media/$programType/$programId'
     | '/profiles/stream-selection/$profileId'
@@ -715,6 +748,7 @@ export interface FileRouteTypes {
     | '/library/playlists/$showId/edit'
     | '/library/playlists/$showId/programming'
     | '/library/playlists/new/programming'
+    | '/library/remote-sources/$sourceId/edit'
     | '/media_sources/$mediaSourceId/libraries/$libraryId'
     | '/channels/$channelId/edit'
     | '/channels/$channelId/programming'
@@ -735,6 +769,7 @@ export interface FileRouteTypes {
     | '/library/custom-shows'
     | '/library/fillers'
     | '/library/playlists'
+    | '/library/remote-sources'
     | '/profiles/stream-selection'
     | '/profiles/transcode'
     | '/settings/features'
@@ -758,6 +793,7 @@ export interface FileRouteTypes {
     | '/library/playlists_/new'
     | '/channels_/$channelId/watch'
     | '/library/custom-shows_/$'
+    | '/library/remote-sources_/new'
     | '/library/smart_collections/$id'
     | '/media_/$programType/$programId'
     | '/profiles/stream-selection_/$profileId'
@@ -779,6 +815,7 @@ export interface FileRouteTypes {
     | '/library/playlists_/$showId/edit'
     | '/library/playlists_/$showId/programming'
     | '/library/playlists_/new/programming'
+    | '/library/remote-sources_/$sourceId/edit'
     | '/media_sources_/$mediaSourceId/libraries_/$libraryId'
     | '/channels_/$channelId/edit/'
     | '/channels_/$channelId/programming/'
@@ -800,6 +837,7 @@ export interface RootRouteChildren {
   LibraryCustomShowsRoute: typeof LibraryCustomShowsRoute;
   LibraryFillersRoute: typeof LibraryFillersRoute;
   LibraryPlaylistsRoute: typeof LibraryPlaylistsRoute;
+  LibraryRemoteSourcesRoute: typeof LibraryRemoteSourcesRoute;
   ProfilesStreamSelectionRoute: typeof ProfilesStreamSelectionRoute;
   ProfilesTranscodeRoute: typeof ProfilesTranscodeRoute;
   ChannelsIndexRoute: typeof ChannelsIndexRoute;
@@ -810,6 +848,7 @@ export interface RootRouteChildren {
   LibraryPlaylistsShowIdRouteRoute: typeof LibraryPlaylistsShowIdRouteRouteWithChildren;
   LibraryPlaylistsNewRouteRoute: typeof LibraryPlaylistsNewRouteRouteWithChildren;
   LibraryCustomShowsSplatRoute: typeof LibraryCustomShowsSplatRoute;
+  LibraryRemoteSourcesNewRoute: typeof LibraryRemoteSourcesNewRoute;
   LibrarySmart_collectionsIdRoute: typeof LibrarySmart_collectionsIdRoute;
   MediaProgramTypeProgramIdRoute: typeof MediaProgramTypeProgramIdRoute;
   ProfilesStreamSelectionProfileIdRoute: typeof ProfilesStreamSelectionProfileIdRoute;
@@ -819,6 +858,7 @@ export interface RootRouteChildren {
   LibrarySmart_collectionsIndexRoute: typeof LibrarySmart_collectionsIndexRoute;
   LibraryTrashIndexRoute: typeof LibraryTrashIndexRoute;
   Media_sourcesMediaSourceIdIndexRoute: typeof Media_sourcesMediaSourceIdIndexRoute;
+  LibraryRemoteSourcesSourceIdEditRoute: typeof LibraryRemoteSourcesSourceIdEditRoute;
   Media_sourcesMediaSourceIdLibrariesLibraryIdRoute: typeof Media_sourcesMediaSourceIdLibrariesLibraryIdRoute;
 }
 
@@ -985,6 +1025,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilesStreamSelectionRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/library/remote-sources': {
+      id: '/library/remote-sources';
+      path: '/library/remote-sources';
+      fullPath: '/library/remote-sources';
+      preLoaderRoute: typeof LibraryRemoteSourcesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/library/playlists': {
       id: '/library/playlists';
       path: '/library/playlists';
@@ -1118,6 +1165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibrarySmart_collectionsIdRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/library/remote-sources_/new': {
+      id: '/library/remote-sources_/new';
+      path: '/library/remote-sources/new';
+      fullPath: '/library/remote-sources/new';
+      preLoaderRoute: typeof LibraryRemoteSourcesNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/library/custom-shows_/$': {
       id: '/library/custom-shows_/$';
       path: '/library/custom-shows/$';
@@ -1193,6 +1247,13 @@ declare module '@tanstack/react-router' {
       path: '/media_sources/$mediaSourceId/libraries/$libraryId';
       fullPath: '/media_sources/$mediaSourceId/libraries/$libraryId';
       preLoaderRoute: typeof Media_sourcesMediaSourceIdLibrariesLibraryIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/library/remote-sources_/$sourceId/edit': {
+      id: '/library/remote-sources_/$sourceId/edit';
+      path: '/library/remote-sources/$sourceId/edit';
+      fullPath: '/library/remote-sources/$sourceId/edit';
+      preLoaderRoute: typeof LibraryRemoteSourcesSourceIdEditRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/library/playlists_/new/programming': {
@@ -1417,6 +1478,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryCustomShowsRoute: LibraryCustomShowsRoute,
   LibraryFillersRoute: LibraryFillersRoute,
   LibraryPlaylistsRoute: LibraryPlaylistsRoute,
+  LibraryRemoteSourcesRoute: LibraryRemoteSourcesRoute,
   ProfilesStreamSelectionRoute: ProfilesStreamSelectionRoute,
   ProfilesTranscodeRoute: ProfilesTranscodeRoute,
   ChannelsIndexRoute: ChannelsIndexRoute,
@@ -1429,6 +1491,7 @@ const rootRouteChildren: RootRouteChildren = {
     LibraryPlaylistsShowIdRouteRouteWithChildren,
   LibraryPlaylistsNewRouteRoute: LibraryPlaylistsNewRouteRouteWithChildren,
   LibraryCustomShowsSplatRoute: LibraryCustomShowsSplatRoute,
+  LibraryRemoteSourcesNewRoute: LibraryRemoteSourcesNewRoute,
   LibrarySmart_collectionsIdRoute: LibrarySmart_collectionsIdRoute,
   MediaProgramTypeProgramIdRoute: MediaProgramTypeProgramIdRoute,
   ProfilesStreamSelectionProfileIdRoute: ProfilesStreamSelectionProfileIdRoute,
@@ -1438,6 +1501,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibrarySmart_collectionsIndexRoute: LibrarySmart_collectionsIndexRoute,
   LibraryTrashIndexRoute: LibraryTrashIndexRoute,
   Media_sourcesMediaSourceIdIndexRoute: Media_sourcesMediaSourceIdIndexRoute,
+  LibraryRemoteSourcesSourceIdEditRoute: LibraryRemoteSourcesSourceIdEditRoute,
   Media_sourcesMediaSourceIdLibrariesLibraryIdRoute:
     Media_sourcesMediaSourceIdLibrariesLibraryIdRoute,
 };

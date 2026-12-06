@@ -119,6 +119,11 @@ export const ROUTES: Record<string, RouteTarget> = {
   '/library/fillers/$fillerId/programming': (ids) => [
     `/library/fillers/${ids.fillerListId}/programming`,
   ],
+  '/library/remote-sources': () => ['/library/remote-sources'],
+  '/library/remote-sources/new': () => ['/library/remote-sources/new'],
+  '/library/remote-sources/$sourceId/edit': {
+    skip: 'Fixture does not seed remote stream sources yet',
+  },
   '/library/smart_collections': () => ['/library/smart_collections'],
   '/library/smart_collections/$id': (ids) => [
     `/library/smart_collections/${ids.smartCollectionId}`,
