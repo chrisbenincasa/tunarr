@@ -393,6 +393,13 @@
       "when": 1793564678401,
       "tag": "0055_outstanding_maelstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "6",
+      "when": 1796563745815,
+      "tag": "0056_aromatic_scarlet_witch",
+      "breakpoints": true
     }
   ]
 }
