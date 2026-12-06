@@ -84,6 +84,7 @@ import { isNonEmptyString, isWindows, wait } from '../util/index.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
 import { getAvailablePort } from '../util/net.ts';
+import { replaceLoneSurrogates, reverseByCodePoints } from '../util/strings.ts';
 import throttle from '../util/throttle.ts';
 import { FileSystemService } from './FileSystemService.ts';
 import type { ISearchService } from './ISearchService.ts';
@@ -942,7 +943,7 @@ export class MeilisearchService implements ISearchService {
       plot: show.plot,
       tagline: show.tagline,
       title: show.title,
-      titleReverse: show.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(show.title),
       sortTitle: show.sortTitle,
       rating: show.rating,
       genres: show.genres,
@@ -963,11 +964,7 @@ export class MeilisearchService implements ISearchService {
       addedAt: show.createdAt ?? null,
     };
 
-    await this.client()
-      .index<
-        ProgramGroupingSearchDocument<typeof ProgramGroupingType.Show>
-      >(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexSeason<ShowT extends Show = Show>(
@@ -993,7 +990,7 @@ export class MeilisearchService implements ISearchService {
       plot: season.plot,
       tagline: season.tagline,
       title: season.title,
-      titleReverse: season.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(season.title),
       sortTitle: season.sortTitle,
       director: [],
       rating: null,
@@ -1035,9 +1032,7 @@ export class MeilisearchService implements ISearchService {
       >,
     };
 
-    await this.client()
-      .index<ProgramGroupingDocumentTypes['season']>(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexEpisodes<
@@ -1122,7 +1117,7 @@ export class MeilisearchService implements ISearchService {
       plot: artist.plot,
       tagline: artist.tagline,
       title: artist.title,
-      titleReverse: artist.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(artist.title),
       sortTitle: artist.sortTitle,
       rating: null,
       genres: artist.genres ?? [],
@@ -1142,9 +1137,7 @@ export class MeilisearchService implements ISearchService {
       addedAt: artist.createdAt ?? null,
     };
 
-    await this.client()
-      .index<ProgramGroupingDocumentTypes['artist']>(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexMusicAlbum<ArtistT extends MusicArtist = MusicArtist>(
@@ -1170,7 +1163,7 @@ export class MeilisearchService implements ISearchService {
       plot: album.plot,
       tagline: album.tagline,
       title: album.title,
-      titleReverse: album.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(album.title),
       sortTitle: album.sortTitle,
       director: [],
       rating: null,
@@ -1209,9 +1202,7 @@ export class MeilisearchService implements ISearchService {
       >,
     };
 
-    await this.client()
-      .index<ProgramGroupingDocumentTypes['album']>(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexMusicTracks<
@@ -1439,7 +1430,11 @@ export class MeilisearchService implements ISearchService {
     const batches = chunk(documents, batchSize);
     await Promise.all(
       batches.map((batch) =>
-        this.submitDocumentBatch(indexName, batch, operation),
+        this.submitDocumentBatch(
+          indexName,
+          batch.map((doc) => replaceLoneSurrogates(doc)),
+          operation,
+        ),
       ),
     );
   }
@@ -2020,7 +2015,7 @@ export class MeilisearchService implements ISearchService {
       plot: null,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
-      titleReverse: program.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(program.title),
       sortTitle: program.sortTitle,
       type: program.type,
       index:
@@ -2154,7 +2149,9 @@ export class MeilisearchService implements ISearchService {
       plot: null,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
-      titleReverse: program.title?.split('').reverse().join(''),
+      titleReverse: program.title
+        ? reverseByCodePoints(program.title)
+        : program.title,
       type: program.type,
       index:
         program.type === 'episode'
