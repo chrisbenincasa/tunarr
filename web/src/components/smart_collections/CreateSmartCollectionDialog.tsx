@@ -13,7 +13,7 @@ import {
   TextField,
 } from '@mui/material';
 import { search } from '@tunarr/shared/util';
-import type { SearchFilter } from '@tunarr/types/schemas';
+import type { KeywordSearchField, SearchFilter } from '@tunarr/types/schemas';
 import { isEmpty } from 'lodash-es';
 import { useSnackbar } from 'notistack';
 import { useCallback } from 'react';
@@ -30,6 +30,7 @@ type Props = {
   initialQuery: {
     filter?: SearchFilter;
     keywords?: string;
+    searchFields?: KeywordSearchField[] | null;
   };
 };
 
@@ -38,6 +39,7 @@ type SmartCollectionForm = {
   id: string;
   filter: SearchFilter;
   keywords: string;
+  searchFields: KeywordSearchField[] | null;
 };
 
 export const CreateSmartCollectionDialog = ({
@@ -57,6 +59,7 @@ export const CreateSmartCollectionDialog = ({
       name: '',
       filter: initialQuery?.filter,
       keywords: initialQuery?.keywords ?? '',
+      searchFields: initialQuery?.searchFields ?? null,
       id: 'new',
     },
   });
@@ -82,6 +85,7 @@ export const CreateSmartCollectionDialog = ({
             name: values.name,
             filter: values.filter,
             keywords: values.keywords,
+            searchFields: values.searchFields,
           },
           throwOnError: true,
         });
@@ -93,6 +97,7 @@ export const CreateSmartCollectionDialog = ({
           body: {
             filter: values.filter,
             keywords: values.keywords,
+            searchFields: values.searchFields,
           },
         });
       }

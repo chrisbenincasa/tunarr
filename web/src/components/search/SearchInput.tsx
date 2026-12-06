@@ -87,6 +87,7 @@ function searchFormDefaultValues(
 type InitialQuery = {
   filter?: SearchFilter;
   keywords?: string;
+  searchFields?: KeywordSearchField[] | null;
 };
 
 export const SearchInput = ({
@@ -234,8 +235,16 @@ export const SearchInput = ({
     return {
       keywords: keywords,
       filter: parsedFilter,
+      searchFields: effectiveRestrictSearchTo ?? null,
     };
-  }, [parseToSearchFilterOrNull, filter, keywords, mediaSourceId, libraryId]);
+  }, [
+    parseToSearchFilterOrNull,
+    filter,
+    keywords,
+    mediaSourceId,
+    libraryId,
+    effectiveRestrictSearchTo,
+  ]);
 
   return (
     <Box
