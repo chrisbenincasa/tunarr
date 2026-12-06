@@ -1,6 +1,7 @@
 # Top level ignores
 .github/
 .husky/
+.agents/
 .claude/
 .serena/
 mkdocs.yml

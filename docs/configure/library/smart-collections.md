@@ -4,4 +4,21 @@ Smart Collections are saved searches. They are populated dynamically whenever th
 
 ## Using Smart Collections
 
-Currently, the only way to utilize Smart Collections is to assign them to slots in either Slot Editor or Time Slot Editor. Smart Collection contents are queried at scheduled generation and are used to fill the slot. 
+Currently, the only way to utilize Smart Collections is to assign them to slots in either Slot Editor or Time Slot Editor. Smart Collection contents are queried at scheduled generation and are used to fill the slot.
+
+## Media Server Collections
+
+Tunarr imports collections from Plex, Jellyfin, and Emby, including collections that plugins such as Jellyfin SmartLists maintain. Each collection becomes a tag with the collection's name, applied to every item in it. To schedule a collection, search for that tag and save the search as a Smart Collection.
+
+| Collection holds | Search                        |
+| ---------------- | ----------------------------- |
+| Movies           | `tags:"Christmas Movies"`     |
+| Episodes         | `tags:"Christmas Episodes"`   |
+| Whole shows      | `show_tags:"Christmas Shows"` |
+
+A collection of whole shows tags the shows, not their episodes. Search `show_tags` to get the episodes of those shows.
+
+Collections sync on the [library scan schedule](../media_sources/index.md#scheduled-scans). When you add or remove items in your media server, the next scan updates the tags. The next schedule generation then picks up the change, so you only maintain the collection in one place.
+
+!!! note
+    Tags also include tags set on the item in your media server. If a media server tag has the same name as a collection, the search returns both.

@@ -17,6 +17,7 @@ import {
   filterFn_weakEquals,
   globalFilteringFeature,
   metaHelper,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -40,6 +41,10 @@ export type TunarrColumnMeta = {
   filterVariant?: FilterVariant;
   filterOptions?: readonly string[];
 
+  // The page header draws this column's filter, so the filter row skips it.
+  // The filter value still lives in the table state.
+  filterInHeader?: boolean;
+
   // Right-aligns the column and sets its values in the mono face.
   numeric?: boolean;
   width?: number | string;
@@ -54,6 +59,7 @@ export const tunarrFeatures = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
+  rowExpandingFeature,
   columnVisibilityFeature,
   filteredRowModel: createFilteredRowModel(),
   sortedRowModel: createSortedRowModel(),
@@ -93,6 +99,7 @@ export const { useAppTable: useTunarrTable, createAppColumnHelper } =
 
 export const ActionsColumnId = 'actions';
 export const SelectColumnId = 'select';
+export const ExpandColumnId = 'expand';
 
 export const columnLabel = <TData extends RowData>(
   column: TunarrColumn<TData>,

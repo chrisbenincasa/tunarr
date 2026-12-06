@@ -25,7 +25,6 @@ import fs from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { format } from 'node:util';
-import { match } from 'ts-pattern';
 import { v4 } from 'uuid';
 import z from 'zod/v4';
 import { container } from '../container.ts';
@@ -147,6 +146,12 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
         return res.status(404).send('Channel not found.');
       }
 
+      // Fastify answers HEAD by draining the stream without closing it, so a
+      // viewer registered here would never be removed.
+      if (req.method === 'HEAD') {
+        return res.header('Content-Type', 'video/mp2t').send();
+      }
+
       const lineup = await req.serverCtx.channelDB.loadLineup(channel.uuid);
 
       const mode = req.query.streamMode ?? channel.streamMode;
@@ -173,22 +178,18 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
         );
 
       if (sessionResult.isFailure()) {
-        return match(sessionResult.error.type)
-          .with('channel_not_found', () =>
-            res.status(404).send('Channel not found.'),
-          )
-          .with('generic_error', () =>
-            res.status(500).send('Unable to start session'),
-          )
-          .with('transcode_config_not_found', () =>
-            res.status(404).send('Transcode config not found'),
-          )
-          .with(undefined, () =>
-            res
+        switch (sessionResult.error.type) {
+          case 'channel_not_found':
+            return res.status(404).send('Channel not found.');
+          case 'generic_error':
+            return res.status(500).send('Unable to start session');
+          case 'transcode_config_not_found':
+            return res.status(404).send('Transcode config not found');
+          case undefined:
+            return res
               .status(500)
-              .send(`Unknown error occurred. Check logs for details`),
-          )
-          .exhaustive();
+              .send(`Unknown error occurred. Check logs for details`);
+        }
       }
 
       const session = sessionResult.get();
@@ -207,38 +208,44 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
         new PassThrough({ allowHalfOpen: false }),
       );
 
+      const onSessionEnd = () => {
+        logger.debug(
+          { token, ip: req.ip, channel: req.params.id },
+          'Session end - closing response stream',
+        );
+        piped.end();
+      };
+
+      const onSessionCleanup = () => {
+        logger.debug(
+          { token, ip: req.ip, channel: req.params.id },
+          'Session cleanup - closing response stream',
+        );
+        piped.end();
+      };
+
+      const onSessionError = (error: unknown) => {
+        logger.error(
+          { token, ip: req.ip, channel: req.params.id, error },
+          'Session error - closing response stream',
+        );
+        piped.end();
+      };
+
+      session.on('end', onSessionEnd);
+      session.on('cleanup', onSessionCleanup);
+      session.on('error', onSessionError);
+
       piped.on('close', () => {
         logger.debug(
           { token, ip: req.ip, channel: req.params.id },
           'Concat request closed.',
         );
 
+        session.off('end', onSessionEnd);
+        session.off('cleanup', onSessionCleanup);
+        session.off('error', onSessionError);
         session.removeConnection(token);
-      });
-
-      session.on('end', () => {
-        logger.debug(
-          { token, ip: req.ip, channel: req.params.id },
-          'Session end - closing response stream',
-        );
-        piped.end();
-      });
-
-      session.on('cleanup', () => {
-        logger.debug(
-          { token, ip: req.ip, channel: req.params.id },
-          'Session cleanup - closing response stream',
-        );
-        piped.end();
-      });
-
-      // Close the request on error.
-      session.on('error', (error) => {
-        logger.error(
-          { token, ip: req.ip, channel: req.params.id, error },
-          'Session error - closing response stream',
-        );
-        piped.end();
       });
 
       return res.header('Content-Type', 'video/mp2t').send(piped);

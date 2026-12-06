@@ -2,6 +2,27 @@
 
 Instructions for AI coding agents working in this repository. Project conventions, commands, and architecture are in `CLAUDE.md`.
 
+## Worktrees
+
+Do all code changes in a dedicated git worktree (under `.worktrees/<name>`, e.g. `git worktree add .worktrees/<branch> -b <branch>`) rather than editing the main checkout directly, so parallel agent sessions do not collide. Clean up the worktree once the work is merged or abandoned.
+
+## Skills
+
+- Project skills live in `.agents/skills/<name>/SKILL.md`. Each covers one workflow, such as opening a PR (`pr`), adding a migration (`new-migration`), or reproducing a stream bug (`stream-repro`).
+- `.claude/skills/` holds symlinks to the same folders, because Claude Code reads skills only from there. Add a skill under `.agents/skills/`, then symlink it: `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
+
+## Codebase map
+
+`.claude/.codebase-info/INDEX.md` indexes per-area docs with concrete file paths: streaming, scheduling, media sources, database, and testing. Skim the doc for an area before changing it. A Claude Code plugin maintains these files, so leave them where they are.
+
+## Implementation baseline
+
+- Trace the real flow before editing. Ask whether the change needs to exist at all.
+- Search for an existing helper, repository method, or pipeline step before writing a new one. Prefer dependencies already in the workspace catalog over adding packages.
+- Fix a bug where the bad value is born, not where it surfaces. A Jellyfin or Emby canonicalizer bug gets fixed in the canonicalizer, not patched in the database layer or the UI.
+- Keep Zod validation at trust boundaries: API route inputs, and responses from Plex, Jellyfin, Emby, and local media probes.
+- Name what a test exercised. Never imply that a test against a mocked media server ran against a real one.
+
 ## Contribution policy
 
 Tunarr accepts AI-assisted contributions under the "Pull Request Policy" and "AI Use" sections of `docs/dev/contributing.md`. Follow it on the user's behalf.
@@ -33,6 +54,7 @@ If there is no approved design issue, don't write the implementation. Help the u
 
 ### Opening the PR
 
+- Follow the `pr` skill for the target branch and the PR body.
 - Fill in every section of `.github/pull_request_template.md`.
 - In "AI use", name yourself and say plainly what you did, for example "Claude Code wrote most of the implementation".
 - Link the approved design issue in "Design issue", or write "Not needed".

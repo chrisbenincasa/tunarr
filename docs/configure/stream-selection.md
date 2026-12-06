@@ -22,16 +22,16 @@ A profile can be assigned to:
 
 - a **channel**, under **Channels > Edit > Streaming > Audio & Subtitles**
 - a **filler list**, on the filler list's edit page
-- a **custom show**, on the custom show's edit page
+- a **playlist**, on the playlist's edit page
 
 When a program plays, Tunarr looks for a profile in this order:
 
-1. **Source** — the custom show the program was scheduled from, or the filler list it is playing from. A filler list's profile applies only when the program plays *as filler*. The same episode scheduled normally uses the channel's profile.
+1. **Source** — the playlist the program was scheduled from, or the filler list it is playing from. A filler list's profile applies only when the program plays *as filler*. The same episode scheduled normally uses the channel's profile.
 2. **Channel** — the channel's profile.
 3. **Default** — the profile marked as the default.
 4. **Built-in** — the locked *Tunarr Default* profile.
 
-If a profile has **no rule whose condition matches**, Tunarr moves on to the next profile in the list. This lets a filler list or custom show profile hold only a few special cases, while the channel's profile handles everything else.
+If a profile has **no rule whose condition matches**, Tunarr moves on to the next profile in the list. This lets a filler list or playlist profile hold only a few special cases, while the channel's profile handles everything else.
 
 A channel's fallback clip (see [Flex](channels/flex.md)) always uses the channel's profile.
 
@@ -57,7 +57,7 @@ Playback should be unchanged, with one exception. The old settings could give ea
 | Action | Behavior |
 | ------ | -------- |
 | Default | The track the media marks as selected, then the one marked default, then the first track. |
-| By language | The first track matching a language in the list, in list order. Can prefer the track with the most or fewest channels. Falls back to Default. |
+| By language | The first track matching a language in the list, in list order. Drag languages or use the arrows to change the order. Can prefer the track with the most or fewest channels. Falls back to Default. |
 | By title | The first track whose title contains the given text. Falls back to Default. |
 
 ### Subtitles
@@ -68,7 +68,7 @@ Playback should be unchanged, with one exception. The old settings could give ea
 | Default | The subtitle track marked as default, if any. |
 | By language | The first track matching a language in the list, in list order. Can be limited to forced or default tracks, and can exclude image-based or external subtitles. The **None** filter selects no subtitles. |
 
-Language codes accept ISO 639-1 (`en`) and both ISO 639-2 forms (`ger` and `deu`); they are treated as equivalent.
+Language codes accept ISO 639-1 (`en`) and both ISO 639-2 forms (`ger` and `deu`); they are treated as equivalent. To add a language that isn't in the audio picker, type its 2- or 3-letter code and press Enter.
 
 ## Conditions
 

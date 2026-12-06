@@ -56,6 +56,25 @@ export class StandardFormatFlags extends ConstantGlobalOption {
   }
 }
 
+/**
+ * Sets how large a timestamp jump ffmpeg tolerates before treating it as a
+ * discontinuity and shifting all later timestamps of that stream to close it.
+ *
+ * For inputs flagged as having timestamp discontinuities (MPEG-TS, HLS) the
+ * default is 10 seconds. That is too small for Tunarr's own HLS output: when a
+ * programme's video ends before its scheduled duration (for example, a
+ * commentary track makes the container longer than the video), the audio is
+ * padded to the full duration but the video simply stops. The next programme's
+ * video then starts more than 10 seconds after the last frame, ffmpeg closes
+ * the gap on the video stream only, and the picture runs that many seconds
+ * ahead of the sound for the rest of the session.
+ */
+export class DtsDeltaThresholdOption extends ConstantGlobalOption {
+  constructor(seconds: number) {
+    super(['-dts_delta_threshold', seconds.toString(10)]);
+  }
+}
+
 export function makeConstantGlobalOption(
   ...args: [string, ...string[]]
 ): ConstantGlobalOption {

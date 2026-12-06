@@ -399,7 +399,7 @@ pnpm docker-test down         # Stop and remove the container
 pnpm docker-test repro        # Run the stream-repro script in a throwaway container
 ```
 
-`pnpm docker-test repro` builds the same image and runs `.claude/skills/stream-repro/scripts/repro.mjs` inside a throwaway container with the pipeline's GPU, then copies its report back to a local temp directory. Options after `repro` go to the script; see `.claude/skills/stream-repro/SKILL.md`.
+`pnpm docker-test repro` builds the same image and runs `.agents/skills/stream-repro/scripts/repro.mjs` inside a throwaway container with the pipeline's GPU, then copies its report back to a local temp directory. Options after `repro` go to the script; see `.agents/skills/stream-repro/SKILL.md`.
 
 Any other arguments are passed to `docker compose`. The build includes uncommitted changes. The server listens on port `8001` by default, so the web UI is at `http://<docker-host>:8001/web`.
 
@@ -419,32 +419,39 @@ docs/blog/posts/2026.11.2/
 └── profile-editor.png
 ```
 
-Start `index.md` with this front matter:
+Write the post as a draft. Start `index.md` with this front matter:
 
 ```yaml
 ---
-date: 2026-11-08
-slug: "2026.11.2"
+draft: true
+date: 2026-01-01
 categories:
   - Releases
 ---
 ```
 
-- `slug` is the release version, so the post is published at `https://tunarr.com/blog/2026.11.2/`.
-- The release workflow picks the version when it runs, so write the post as `draft: true` until the release exists, then set the slug to the real version.
+- Name the folder anything, such as `next`. The release fills in the rest.
+- Keep the `date` line. The blog plugin fails the docs build on a post without one, drafts included. Any date works, because the release replaces it.
+- Title the post `# Tunarr <version>: <headline>`. Use the expected version or `next`, and the release replaces it with the real one.
+- Keep only one draft post at a time. The release workflow skips promotion when it finds more than one.
 - Everything above `<!-- more -->` is the excerpt on the Releases page.
 - Link to the full guide pages rather than repeating them. Paths are relative to the post, such as `../../../configure/stream-selection.md`.
 - Preview the site, drafts included, with `pip install mkdocs-material mkdocs-glightbox`, then `mkdocs serve` from the repo root. `mkdocs build` leaves drafts out.
 
-The docs site deploys when the post reaches `main`. Then put the link at the top of the GitHub release notes:
+### Publishing
 
-```bash
-{
-  printf 'Read the announcement: https://tunarr.com/blog/2026.11.2/\n\n'
-  gh release view v2026.11.2 --json body -q .body
-} > notes.md
-gh release edit v2026.11.2 --notes-file notes.md
-```
+Each stable release opens a PR titled `docs(blog): publish the <version> release post` from the `release-post/promote` branch. The PR:
+
+- renames the folder to the version, such as `docs/blog/posts/2026.11.2/`
+- sets `date` to the release date and `slug` to the version, so the post is published at `https://tunarr.com/blog/2026.11.2/`
+- sets the version in a title that starts with `# Tunarr <version>` or `# Tunarr next`
+- removes `draft: true`
+
+Merge the PR if the post describes that release. Close it if the post belongs to a later release. The next release force-pushes the same branch and opens a new PR, so only one promotion PR is ever open.
+
+CI does not run on this PR, because GitHub starts no workflows for PRs opened by `GITHUB_TOKEN`. Preview the post locally if it changed since review.
+
+The docs site deploys when the PR merges. The docs workflow then puts `Read the announcement: <link>` at the top of the GitHub release notes. It skips releases that already contain the link, so a post published by hand gets linked on the next docs deploy too.
 
 ## Architecture Overview
 
