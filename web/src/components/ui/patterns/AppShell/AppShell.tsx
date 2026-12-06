@@ -55,9 +55,8 @@ export const AppShell = ({
           zIndex: theme.zIndex.appBar,
           bgcolor: 'background.default',
 
-          // With a tab row, the divider sits under the tabs instead.
-          borderBottom:
-            section && !phone ? 0 : `1px solid ${theme.palette.divider}`,
+          // With a section nav row, the divider sits under that row instead.
+          borderBottom: section ? 0 : `1px solid ${theme.palette.divider}`,
         }}
       >
         {phone ? (
@@ -78,15 +77,15 @@ export const AppShell = ({
             helpMenu={renderHelpMenu('outlined')}
           />
         )}
-      </Box>
 
-      {section && (
-        <SectionPages
-          section={section}
-          activePageId={active.pageId}
-          variant={phone ? 'chips' : 'tabs'}
-        />
-      )}
+        {section && (
+          <SectionPages
+            section={section}
+            activePageId={active.pageId}
+            variant={phone ? 'chips' : 'tabs'}
+          />
+        )}
+      </Box>
 
       <Box
         component="main"
