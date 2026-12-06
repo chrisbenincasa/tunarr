@@ -33,6 +33,7 @@ import { Controller, useForm } from 'react-hook-form';
 import UnsavedNavigationAlert from '../../components/settings/UnsavedNavigationAlert.tsx';
 
 import { DeleteConfirmationDialog } from '@/components/DeleteConfirmationDialog.tsx';
+import { RemoteStreamToolsStatus } from '@/components/settings/general/RemoteStreamToolsStatus.tsx';
 import type { DeepRequired } from 'ts-essentials';
 import { TranscodeConfigsTable } from '../../components/settings/ffmpeg/TranscodeConfigsTable.tsx';
 import {
@@ -166,232 +167,234 @@ export default function FfmpegSettingsPage() {
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit(updateFfmpegSettings)}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
-        <Trans>Global Options</Trans>
-      </Typography>
-      <Stack spacing={3} useFlexGap sx={{ mb: 2 }}>
-        {!systemState.data.isInContainer && (
-          <>
-            <FormControl fullWidth>
-              <Controller
-                control={control}
-                name="ffmpegExecutablePath"
-                render={({ field }) => (
-                  <TextField
-                    id="ffmpeg-executable-path"
-                    label={t`FFmpeg Executable Path`}
-                    helperText={t`FFmpeg version 7.1+ recommended. Check your current version in the sidebar`}
-                    {...field}
-                  />
-                )}
-              />
-            </FormControl>
-            <FormControl fullWidth>
-              <Controller
-                control={control}
-                name="ffprobeExecutablePath"
-                render={({ field }) => (
-                  <TextField
-                    id="ffprobe-executable-path"
-                    label={t`FFprobe Executable Path`}
-                    helperText={t`FFprobe version 6.0+ recommended. Check your current version in the sidebar`}
-                    {...field}
-                  />
-                )}
-              />
-            </FormControl>
-          </>
-        )}
-        <Stack spacing={2} useFlexGap>
-          <Stack spacing={2} direction={{ sm: 'column', md: 'row' }}>
-            <FormControl sx={{ flexBasis: '50%' }}>
-              <InputLabel id="ffmpeg-logging-label">
-                <Trans>FFMPEG Log Method</Trans>
-              </InputLabel>
-              <Select<(typeof FfmpegLogOptions)[number]>
-                labelId="ffmpeg-logging-label"
-                id="ffmpeg-logging"
-                label={t`FFMPEG Log Method`}
-                value={logSelectValue}
-                onChange={(e: SelectChangeEvent<FfmpegLogOptions>) =>
-                  handleFfmpegLogChange(e.target.value)
-                }
-              >
-                <MenuItem value="disable">
-                  <Trans>Disabled</Trans>
-                </MenuItem>
-                <MenuItem value="console">
-                  <Trans>Console</Trans>
-                </MenuItem>
-                <MenuItem value="file">
-                  <Trans>File</Trans>
-                </MenuItem>
-              </Select>
-
-              <FormHelperText>
-                <Trans>
-                  Enable ffmpeg logging to different sinks. Outputting to a file
-                  will create a new log file for every spawned ffmpeg process in
-                  the Tunarr log directory. These files are automatically
-                  cleaned up by a background process.
-                </Trans>
-              </FormHelperText>
-            </FormControl>
-            {logSelectValue !== 'disable' && (
-              <FormControl sx={{ flex: 1 }}>
-                <InputLabel id="ffmpeg-logging-level">
-                  <Trans>FFMPEG Log Level</Trans>
-                </InputLabel>
+    <>
+      <Box component="form" onSubmit={handleSubmit(updateFfmpegSettings)}>
+        <Typography variant="h5" sx={{ mb: 2 }}>
+          <Trans>Global Options</Trans>
+        </Typography>
+        <Stack spacing={3} useFlexGap sx={{ mb: 2 }}>
+          {!systemState.data.isInContainer && (
+            <>
+              <FormControl fullWidth>
                 <Controller
                   control={control}
-                  name="logLevel"
+                  name="ffmpegExecutablePath"
                   render={({ field }) => (
-                    <Select
-                      labelId="ffmpeg-logging-level"
-                      id="ffmpeg-logging-level"
-                      label={t`FFMPEG Log Level`}
+                    <TextField
+                      id="ffmpeg-executable-path"
+                      label={t`FFmpeg Executable Path`}
+                      helperText={t`FFmpeg version 7.1+ recommended. Check your current version in the sidebar`}
                       {...field}
-                    >
-                      {map(FfmpegLogLevels, (level) => (
-                        <MenuItem key={level} value={level}>
-                          {capitalize(level)}
-                        </MenuItem>
-                      ))}
-                    </Select>
+                    />
                   )}
                 />
+              </FormControl>
+              <FormControl fullWidth>
+                <Controller
+                  control={control}
+                  name="ffprobeExecutablePath"
+                  render={({ field }) => (
+                    <TextField
+                      id="ffprobe-executable-path"
+                      label={t`FFprobe Executable Path`}
+                      helperText={t`FFprobe version 6.0+ recommended. Check your current version in the sidebar`}
+                      {...field}
+                    />
+                  )}
+                />
+              </FormControl>
+            </>
+          )}
+          <Stack spacing={2} useFlexGap>
+            <Stack spacing={2} direction={{ sm: 'column', md: 'row' }}>
+              <FormControl sx={{ flexBasis: '50%' }}>
+                <InputLabel id="ffmpeg-logging-label">
+                  <Trans>FFMPEG Log Method</Trans>
+                </InputLabel>
+                <Select<(typeof FfmpegLogOptions)[number]>
+                  labelId="ffmpeg-logging-label"
+                  id="ffmpeg-logging"
+                  label={t`FFMPEG Log Method`}
+                  value={logSelectValue}
+                  onChange={(e: SelectChangeEvent<FfmpegLogOptions>) =>
+                    handleFfmpegLogChange(e.target.value)
+                  }
+                >
+                  <MenuItem value="disable">
+                    <Trans>Disabled</Trans>
+                  </MenuItem>
+                  <MenuItem value="console">
+                    <Trans>Console</Trans>
+                  </MenuItem>
+                  <MenuItem value="file">
+                    <Trans>File</Trans>
+                  </MenuItem>
+                </Select>
 
                 <FormHelperText>
                   <Trans>
-                    Log level to pass to ffmpeg. Read more about ffmpeg's log
-                    levels{' '}
-                    <MuiLink
-                      target="_blank"
-                      href="https://ffmpeg.org/ffmpeg.html#:~:text=%2Dloglevel%20%5Bflags%2B%5Dloglevel%20%7C%20%2Dv%20%5Bflags%2B%5Dloglevel"
-                    >
-                      here
-                    </MuiLink>
+                    Enable ffmpeg logging to different sinks. Outputting to a
+                    file will create a new log file for every spawned ffmpeg
+                    process in the Tunarr log directory. These files are
+                    automatically cleaned up by a background process.
                   </Trans>
                 </FormHelperText>
               </FormControl>
-            )}
+              {logSelectValue !== 'disable' && (
+                <FormControl sx={{ flex: 1 }}>
+                  <InputLabel id="ffmpeg-logging-level">
+                    <Trans>FFMPEG Log Level</Trans>
+                  </InputLabel>
+                  <Controller
+                    control={control}
+                    name="logLevel"
+                    render={({ field }) => (
+                      <Select
+                        labelId="ffmpeg-logging-level"
+                        id="ffmpeg-logging-level"
+                        label={t`FFMPEG Log Level`}
+                        {...field}
+                      >
+                        {map(FfmpegLogLevels, (level) => (
+                          <MenuItem key={level} value={level}>
+                            {capitalize(level)}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+
+                  <FormHelperText>
+                    <Trans>
+                      Log level to pass to ffmpeg. Read more about ffmpeg's log
+                      levels{' '}
+                      <MuiLink
+                        target="_blank"
+                        href="https://ffmpeg.org/ffmpeg.html#:~:text=%2Dloglevel%20%5Bflags%2B%5Dloglevel%20%7C%20%2Dv%20%5Bflags%2B%5Dloglevel"
+                      >
+                        here
+                      </MuiLink>
+                    </Trans>
+                  </FormHelperText>
+                </FormControl>
+              )}
+            </Stack>
           </Stack>
-        </Stack>
-        <FormControl sx={{ flexBasis: { xs: '100%', md: '50%' } }}>
-          <InputLabel id="hls-direct-output-format-label">
-            <Trans>HLS Direct Output Format</Trans>
-          </InputLabel>
-          <Controller
-            control={control}
-            name="hlsDirectOutputFormat"
-            render={({ field }) => (
-              <Select
-                id="hls-direct-output-format"
-                label={t`HLS Direct Output Format`}
-                labelId="hls-direct-output-format-label"
-                {...field}
-              >
-                <MenuItem value="mkv">MKV</MenuItem>
-                <MenuItem value="mp4">MP4</MenuItem>
-                <MenuItem value="mpegts">MPEG-TS</MenuItem>
-              </Select>
-            )}
-          />
-          <FormHelperText>
-            <Trans>
-              Channels configured to use the HLS Direct stream mode will output
-              in the selected container format.
-            </Trans>
-          </FormHelperText>
-        </FormControl>
-        <FormControl fullWidth>
-          <Controller
-            control={control}
-            name="transcodeDirectory"
-            render={({ field }) => (
-              <TextField
-                id="ffmpeg-transcode-path"
-                label={t`FFmpeg Transcode Path`}
-                helperText={
-                  <Trans>
-                    <span>
-                      Configure the directory where Tunarr writes HLS segment
-                      files when transcoding. Tunarr will create the target
-                      directory (but not intermediate directories) if it doesn't
-                      exist.
-                      <br />
-                      Changing this field will only affect new sessions.
-                      Existing sessions will continue writing to the previous
-                      setting, but will clean out segments when the segment
-                      ends.
-                      <br />
-                      When unset, Tunarr will write segments to its current
-                      working directory.
-                    </span>
-                  </Trans>
-                }
-                {...field}
-              />
-            )}
-          />
-        </FormControl>
-      </Stack>
-      <Divider sx={{ my: 1 }} />
-      <Typography variant="h5" sx={{ mb: 2 }}>
-        <Trans>Audio &amp; Subtitle Options</Trans>
-      </Typography>
-      <Stack spacing={3} sx={{ mb: 2 }}>
-        <Box>
-          <Typography variant="h6">
-            <Trans>Subtitles</Trans>
-          </Typography>
-          <FormControl fullWidth>
+          <FormControl sx={{ flexBasis: { xs: '100%', md: '50%' } }}>
+            <InputLabel id="hls-direct-output-format-label">
+              <Trans>HLS Direct Output Format</Trans>
+            </InputLabel>
             <Controller
               control={control}
-              name="enableSubtitleExtraction"
+              name="hlsDirectOutputFormat"
               render={({ field }) => (
-                <FormControlLabel
-                  control={<Switch {...field} checked={field.value} />}
-                  label={t`Enable embedded subtitle extraction`}
-                />
+                <Select
+                  id="hls-direct-output-format"
+                  label={t`HLS Direct Output Format`}
+                  labelId="hls-direct-output-format-label"
+                  {...field}
+                >
+                  <MenuItem value="mkv">MKV</MenuItem>
+                  <MenuItem value="mp4">MP4</MenuItem>
+                  <MenuItem value="mpegts">MPEG-TS</MenuItem>
+                </Select>
               )}
             />
-
             <FormHelperText>
               <Trans>
-                Enabling embedded subtitle extaction will periodically scan your
-                upcoming programming for embedded text-based subtitle streams
-                and extract them to a local cache. This is necessary in order to
-                enable subtitle burning for text-based subtitles which are not
-                external streams.
+                Channels configured to use the HLS Direct stream mode will
+                output in the selected container format.
               </Trans>
             </FormHelperText>
           </FormControl>
-        </Box>
-      </Stack>
-      <Stack spacing={2} direction="row" justifyContent="right">
-        {(isDirty || (isDirty && !isSubmitting) || restoreTunarrDefaults) && (
+          <FormControl fullWidth>
+            <Controller
+              control={control}
+              name="transcodeDirectory"
+              render={({ field }) => (
+                <TextField
+                  id="ffmpeg-transcode-path"
+                  label={t`FFmpeg Transcode Path`}
+                  helperText={
+                    <Trans>
+                      <span>
+                        Configure the directory where Tunarr writes HLS segment
+                        files when transcoding. Tunarr will create the target
+                        directory (but not intermediate directories) if it
+                        doesn't exist.
+                        <br />
+                        Changing this field will only affect new sessions.
+                        Existing sessions will continue writing to the previous
+                        setting, but will clean out segments when the segment
+                        ends.
+                        <br />
+                        When unset, Tunarr will write segments to its current
+                        working directory.
+                      </span>
+                    </Trans>
+                  }
+                  {...field}
+                />
+              )}
+            />
+          </FormControl>
+        </Stack>
+        <Divider sx={{ my: 1 }} />
+        <Typography variant="h5" sx={{ mb: 2 }}>
+          <Trans>Audio &amp; Subtitle Options</Trans>
+        </Typography>
+        <Stack spacing={3} sx={{ mb: 2 }}>
+          <Box>
+            <Typography variant="h6">
+              <Trans>Subtitles</Trans>
+            </Typography>
+            <FormControl fullWidth>
+              <Controller
+                control={control}
+                name="enableSubtitleExtraction"
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={<Switch {...field} checked={field.value} />}
+                    label={t`Enable embedded subtitle extraction`}
+                  />
+                )}
+              />
+
+              <FormHelperText>
+                <Trans>
+                  Enabling embedded subtitle extaction will periodically scan
+                  your upcoming programming for embedded text-based subtitle
+                  streams and extract them to a local cache. This is necessary
+                  in order to enable subtitle burning for text-based subtitles
+                  which are not external streams.
+                </Trans>
+              </FormHelperText>
+            </FormControl>
+          </Box>
+        </Stack>
+        <Stack spacing={2} direction="row" justifyContent="right">
+          {(isDirty || (isDirty && !isSubmitting) || restoreTunarrDefaults) && (
+            <Button
+              variant="outlined"
+              onClick={() => {
+                reset(ffmpegSettings);
+                setRestoreTunarrDefaults(false);
+              }}
+            >
+              <Trans>Reset Changes</Trans>
+            </Button>
+          )}
           <Button
-            variant="outlined"
-            onClick={() => {
-              reset(ffmpegSettings);
-              setRestoreTunarrDefaults(false);
-            }}
+            variant="contained"
+            disabled={
+              !isValid || isSubmitting || (!isDirty && !restoreTunarrDefaults)
+            }
+            type="submit"
           >
-            <Trans>Reset Changes</Trans>
+            <Trans>Save</Trans>
           </Button>
-        )}
-        <Button
-          variant="contained"
-          disabled={
-            !isValid || isSubmitting || (!isDirty && !restoreTunarrDefaults)
-          }
-          type="submit"
-        >
-          <Trans>Save</Trans>
-        </Button>
-      </Stack>
+        </Stack>
+      </Box>
       <Divider sx={{ mt: 2 }} />
 
       <Typography variant="h5" sx={{ mt: 2, mb: 1 }}>
@@ -404,6 +407,8 @@ export default function FfmpegSettingsPage() {
         </Trans>
       </Typography>
       <TranscodeConfigsTable />
+      <Divider sx={{ mt: 3, mb: 2 }} />
+      <RemoteStreamToolsStatus />
       <UnsavedNavigationAlert isDirty={isDirty} />
       <DeleteConfirmationDialog
         open={!isNull(confirmDeleteTranscodeConfig)}
@@ -420,6 +425,6 @@ export default function FfmpegSettingsPage() {
           fullWidth: true,
         }}
       />
-    </Box>
+    </>
   );
 }

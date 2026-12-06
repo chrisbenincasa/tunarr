@@ -1,4 +1,5 @@
 import { useKnownMedia } from '@/store/programmingSelector/selectors.ts';
+import type { ContentProgram } from '@tunarr/types';
 import { flattenDeep, map } from 'lodash-es';
 import { type MouseEventHandler, useCallback, useState } from 'react';
 import { match, P } from 'ts-pattern';
@@ -55,6 +56,41 @@ export const useAddSelectedItems = () => {
                 program: p,
               })),
             );
+          })
+          .with({ type: 'remote_stream' }, (selected) => {
+            const { program } = selected;
+            const contentProgram: ContentProgram = {
+              type: 'content',
+              id: program.id,
+              duration: program.durationMs,
+              icon: program.thumbnailUrl,
+              program: {
+                uuid: program.id,
+                type: 'remote_stream',
+                sourceType: 'remote_stream',
+                title: program.title,
+                sortTitle: program.title,
+                originalTitle: null,
+                year: null,
+                releaseDate: null,
+                releaseDateString: null,
+                duration: program.durationMs,
+                mediaSourceId: '',
+                libraryId: '',
+                canonicalId: program.id,
+                externalId: program.id,
+                identifiers: [],
+                tags: [],
+                artwork: [],
+                state: 'ok',
+              },
+            };
+            return Promise.resolve([
+              {
+                type: Imported,
+                media: contentProgram,
+              },
+            ]);
           })
           .with({ type: P.select() }, async (typ, selected) => {
             const media = knownMedia.getMediaOfType(

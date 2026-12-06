@@ -27,7 +27,30 @@ const execFileAsync = promisify(execFile);
 
 const PROBE_TIMEOUT_MS = 15_000;
 const VALIDATE_TIMEOUT_MS = 10_000;
+const MAX_STDERR_BYTES = 4096;
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'rtsp:', 'rtmp:']);
+
+export function formatStreamlinkProbeError(opts: {
+  probeCode?: number | null;
+  probeStderr: string;
+  streamlinkStderr: string;
+  timedOut?: boolean;
+}): string {
+  const parts: string[] = [
+    opts.timedOut
+      ? 'Streamlink probe timed out'
+      : `ffprobe exited with code ${opts.probeCode ?? 'unknown'}`,
+  ];
+  const probeMsg = opts.probeStderr.trim();
+  const slMsg = opts.streamlinkStderr.trim();
+  if (probeMsg) {
+    parts.push(`ffprobe: ${probeMsg}`);
+  }
+  if (slMsg) {
+    parts.push(`streamlink: ${slMsg}`);
+  }
+  return parts.join(' | ');
+}
 
 type FfprobeStream = {
   index?: number;
@@ -382,7 +405,7 @@ export class RemoteStreamProbeService {
       this.ffprobePath,
       [
         '-v',
-        'quiet',
+        'error',
         '-print_format',
         'json',
         '-show_format',
@@ -401,13 +424,13 @@ export class RemoteStreamProbeService {
   ): Promise<string> {
     return new Promise((resolve, reject) => {
       const sl = spawn(streamlinkPath, ['--stdout', url, quality], {
-        stdio: ['ignore', 'pipe', 'ignore'],
+        stdio: ['ignore', 'pipe', 'pipe'],
       });
       const probe = spawn(
         this.ffprobePath,
         [
           '-v',
-          'quiet',
+          'error',
           '-print_format',
           'json',
           '-show_format',
@@ -424,7 +447,15 @@ export class RemoteStreamProbeService {
 
       let stdout = '';
       let stderr = '';
+      let slStderr = '';
       let settled = false;
+
+      const appendCapped = (current: string, chunk: Buffer): string => {
+        if (current.length >= MAX_STDERR_BYTES) {
+          return current;
+        }
+        return (current + chunk.toString('utf8')).slice(0, MAX_STDERR_BYTES);
+      };
 
       const cleanup = () => {
         clearTimeout(timer);
@@ -440,13 +471,22 @@ export class RemoteStreamProbeService {
         if (!settled) {
           settled = true;
           cleanup();
-          reject(new Error('Streamlink probe timed out'));
+          const msg = formatStreamlinkProbeError({
+            timedOut: true,
+            probeStderr: stderr,
+            streamlinkStderr: slStderr,
+          });
+          this.logger?.warn('Streamlink probe timed out for %s: %s', url, msg);
+          reject(new Error(msg));
         }
       }, PROBE_TIMEOUT_MS);
 
       sl.stdout.pipe(probe.stdin);
       sl.stdout.on('error', () => {
         // Ignore EPIPE when ffprobe finishes reading before streamlink closes.
+      });
+      sl.stderr.on('data', (chunk: Buffer) => {
+        slStderr = appendCapped(slStderr, chunk);
       });
       probe.stdin.on('error', () => {
         // Ignore EPIPE when ffprobe closes stdin early.
@@ -456,13 +496,18 @@ export class RemoteStreamProbeService {
         stdout += chunk.toString('utf8');
       });
       probe.stderr.on('data', (chunk: Buffer) => {
-        stderr += chunk.toString('utf8');
+        stderr = appendCapped(stderr, chunk);
       });
 
       sl.on('error', (err) => {
         if (!settled) {
           settled = true;
           cleanup();
+          this.logger?.warn(
+            err,
+            'Streamlink spawn error while probing %s',
+            url,
+          );
           reject(err);
         }
       });
@@ -471,6 +516,7 @@ export class RemoteStreamProbeService {
         if (!settled) {
           settled = true;
           cleanup();
+          this.logger?.warn(err, 'ffprobe spawn error while probing %s', url);
           reject(err);
         }
       });
@@ -482,11 +528,13 @@ export class RemoteStreamProbeService {
           if (code === 0 && isNonEmptyString(stdout)) {
             resolve(stdout);
           } else {
-            reject(
-              new Error(
-                `ffprobe exited with code ${code ?? 'unknown'}: ${stderr.trim()}`,
-              ),
-            );
+            const msg = formatStreamlinkProbeError({
+              probeCode: code,
+              probeStderr: stderr,
+              streamlinkStderr: slStderr,
+            });
+            this.logger?.warn('Streamlink probe failed for %s: %s', url, msg);
+            reject(new Error(msg));
           }
         }
       });

@@ -3,7 +3,8 @@ import { serverOptions } from '@/globals.js';
 import { scheduleBackupJobs } from '@/services/Scheduler.js';
 import type { RouterPluginAsyncCallback } from '@/types/serverType.js';
 import { getDefaultLogLevel } from '@/util/defaults.js';
-import { ifDefined, mapToObj } from '@/util/index.js';
+import { ifDefined, isNonEmptyString, mapToObj } from '@/util/index.js';
+import { sanitizeForExec } from '@/util/strings.js';
 import {
   getEnvironmentLogLevel,
   getPrettyStreamOpts,
@@ -15,11 +16,13 @@ import type { LoggingSettings, SystemSettings } from '@tunarr/types';
 import { FeatureFlagMetadata } from '@tunarr/types';
 import type { SystemSettingsResponse } from '@tunarr/types/api';
 import {
+  BaseErrorSchema,
   GetFeatureFlagsResponseSchema,
   RemoteStreamToolsStatusResponseSchema,
   SystemSettingsResponseSchema,
   UpdateBackupSettingsRequestSchema,
   UpdateFeatureFlagsRequestSchema,
+  UpdateRemoteStreamToolsRequestSchema,
   UpdateSystemSettingsRequestSchema,
 } from '@tunarr/types/api';
 import type { BackupSettings } from '@tunarr/types/schemas';
@@ -39,6 +42,7 @@ import { MigrationStateSchema } from '../db/SettingsDB.ts';
 import { NvidiaGpuDetectionHelper } from '../ffmpeg/builder/capabilities/NvidiaHardwareCapabilitiesFactory.ts';
 import { MeilisearchService } from '../services/MeilisearchService.ts';
 import { RemoteStreamToolService } from '../services/RemoteStreamToolService.ts';
+import { containsEtvTemplate } from '../stream/remote/RemoteStreamResolver.ts';
 import { SystemDevicesService } from '../services/SystemDevicesService.ts';
 import { Result } from '../types/result.ts';
 import { TruthyQueryParam } from '../types/schemas.ts';
@@ -102,6 +106,68 @@ export const systemApiRouter: RouterPluginAsyncCallback = async (
     },
     async (_req, res) => {
       const toolService = container.get(RemoteStreamToolService);
+      return res.send(toolService.getStatus());
+    },
+  );
+
+  fastify.put(
+    '/system/remote-stream-tools',
+    {
+      schema: {
+        tags: ['System', 'Settings'],
+        body: UpdateRemoteStreamToolsRequestSchema,
+        response: {
+          200: RemoteStreamToolsStatusResponseSchema,
+          400: BaseErrorSchema,
+        },
+      },
+    },
+    async (req, res) => {
+      const sanitizedStreamlink =
+        'streamlinkExecutablePath' in req.body
+          ? isNonEmptyString(req.body.streamlinkExecutablePath)
+            ? sanitizeForExec(req.body.streamlinkExecutablePath)
+            : ''
+          : undefined;
+      if (
+        isNonEmptyString(sanitizedStreamlink) &&
+        containsEtvTemplate(sanitizedStreamlink)
+      ) {
+        return res.status(400).send({
+          message:
+            'Streamlink executable path cannot contain "{{" template sequences',
+        });
+      }
+
+      const sanitizedYtDlp =
+        'ytDlpExecutablePath' in req.body
+          ? isNonEmptyString(req.body.ytDlpExecutablePath)
+            ? sanitizeForExec(req.body.ytDlpExecutablePath)
+            : ''
+          : undefined;
+
+      await req.serverCtx.settings.directUpdate((file) => {
+        const next = { ...(file.system.remoteStreamTools ?? {}) };
+        if (sanitizedStreamlink !== undefined) {
+          if (isNonEmptyString(sanitizedStreamlink)) {
+            next.streamlinkExecutablePath = sanitizedStreamlink;
+          } else {
+            delete next.streamlinkExecutablePath;
+          }
+        }
+        if (sanitizedYtDlp !== undefined) {
+          if (isNonEmptyString(sanitizedYtDlp)) {
+            next.ytDlpExecutablePath = sanitizedYtDlp;
+          } else {
+            delete next.ytDlpExecutablePath;
+          }
+        }
+        file.system.remoteStreamTools = next;
+        return file;
+      });
+
+      const toolService = container.get(RemoteStreamToolService);
+      await toolService.detectTools();
       return res.send(toolService.getStatus());
     },
   );

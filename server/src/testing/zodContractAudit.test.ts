@@ -41,6 +41,7 @@ const REQUEST_SCHEMA_NAMES = [
   'UpdateFillerListRequestSchema',
   'UpdateMediaSourceLibraryRequest',
   'UpdateMediaSourceRequestSchema',
+  'UpdateRemoteStreamToolsRequestSchema',
   'UpdateStreamSelectionProfileSchema',
   'UpdateSystemSettingsRequestSchema',
   'XmlTvSettingsSchema',
