@@ -61,3 +61,5 @@ plans/pr-*
 !docker/test/.env.example
 docker/test/local.compose.yaml
 .orchestra/
+
+.worktrees/

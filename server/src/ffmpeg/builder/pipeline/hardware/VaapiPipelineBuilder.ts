@@ -631,13 +631,13 @@ export class VaapiPipelineBuilder extends SoftwarePipelineBuilder {
 
     const watermarkInput = this.watermarkInputSource!;
 
-    for (const watermark of watermarkInput.streams ?? []) {
-      if (watermark.inputKind !== 'stillimage') {
-        watermarkInput.addOption(new DoNotIgnoreLoopInputOption());
-      } else if (isDefined(head(watermarkInput.watermark.fadeConfig))) {
-        // TODO: Needs hwaccel option here
-        watermarkInput.addOption(new InfiniteLoopInputOption());
-      }
+    if (watermarkInput.watermark.animated) {
+      // The GIF demuxer rejects `-loop`, so an animated image loops through
+      // its own loop count even when it fades.
+      watermarkInput.addOption(new DoNotIgnoreLoopInputOption());
+    } else if (isDefined(head(watermarkInput.watermark.fadeConfig))) {
+      // TODO: Needs hwaccel option here
+      watermarkInput.addOption(new InfiniteLoopInputOption());
     }
 
     if (!watermarkInput.watermark.fixedSize) {

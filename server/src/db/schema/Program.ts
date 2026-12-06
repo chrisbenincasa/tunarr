@@ -31,6 +31,7 @@ import { ProgramVersion } from './ProgramVersion.ts';
 import { StreamSelectionProfile } from './StreamSelectionProfile.ts';
 import { StudioEntity } from './Studio.ts';
 import { TagRelations } from './Tag.ts';
+import { wholeMs } from './wholeMs.ts';
 
 export const ProgramTypes = [
   'movie',
@@ -59,7 +60,7 @@ export const Program = sqliteTable(
     artistName: text(),
     artistUuid: text().references(() => ProgramGrouping.uuid),
     canonicalId: text(),
-    duration: integer().notNull(),
+    duration: wholeMs().notNull(),
     episode: integer(),
     episodeIcon: text(),
     externalKey: text().notNull(),

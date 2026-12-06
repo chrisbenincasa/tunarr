@@ -1,6 +1,7 @@
 ---
-allowed-tools: Bash(pnpm turbo:*), Bash(pnpm lint-changed:*)
+name: check
 description: Run typechecking, lint, and tests across all packages
+allowed-tools: Bash(pnpm turbo:*), Bash(pnpm lint-changed:*)
 ---
 
 ## Your task

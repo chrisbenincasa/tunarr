@@ -1,16 +1,18 @@
 ---
-allowed-tools: Bash(git log:*), Bash(git diff:*), Bash(git status:*), Bash(git branch:*), Bash(git push:*), Bash(gh pr create:*), Bash(gh pr view:*)
+name: pr
 description: Create a pull request targeting the correct branch per project conventions
-argument-hint: Optional PR title or description hint
+allowed-tools: Bash(git log:*), Bash(git diff:*), Bash(git status:*), Bash(git branch:*), Bash(git push:*), Bash(gh pr create:*), Bash(gh pr view:*)
 ---
 
 ## Context
 
-- Current branch: !`git branch --show-current`
-- Commits ahead of main: !`git log --oneline origin/main..HEAD`
-- Commits ahead of dev: !`git log --oneline origin/dev..HEAD`
-- Changed files: !`git diff --name-only origin/main..HEAD`
-- Git status: !`git status --short`
+Gather this first:
+
+- Current branch: `git branch --show-current`
+- Commits ahead of main: `git log --oneline origin/main..HEAD`
+- Commits ahead of dev: `git log --oneline origin/dev..HEAD`
+- Changed files: `git diff --name-only origin/main..HEAD`
+- Git status: `git status --short`
 
 ## Your task
 
@@ -40,4 +42,4 @@ Tunarr uses CalVer, so a release number says when it shipped, not what changed. 
 5. Create the PR with `gh pr create` targeting the correct branch
 6. Return the PR URL
 
-Hint from arguments: $ARGUMENTS
+If the user gave a title or description hint, use it.

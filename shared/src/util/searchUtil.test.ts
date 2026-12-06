@@ -6,6 +6,7 @@ import {
   makeTitleContainsFilter,
   parsedSearchToRequest,
   SearchClause,
+  searchFilterToPrettyString,
   searchFilterToString,
   SearchParser,
   tokenizeSearchQuery,
@@ -882,6 +883,99 @@ describe('searchFilterToString', () => {
         value: 'comedy',
       },
     } satisfies SearchClause);
+  });
+});
+
+describe('searchFilterToPrettyString', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-06-01T12:00:00Z') });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function parseToFilter(input: string) {
+    return parsedSearchToRequest(parseAndCheckExpression(input));
+  }
+
+  test('puts each grouped clause on its own indented line', () => {
+    const filter = parseToFilter(
+      '(type = "movie" AND genre in ["Sci-Fi", "Space"]) AND (studio !~ "Marvel Studios" OR (title != "Promare" AND title != "Tenchi"))',
+    );
+    expect(searchFilterToPrettyString(filter)).toEqual(
+      [
+        '(',
+        '  type = "movie"',
+        '  AND genre in ["Sci-Fi", "Space"]',
+        ')',
+        'AND (',
+        '  studio !~ "Marvel Studios"',
+        '  OR (',
+        '    title != "Promare"',
+        '    AND title != "Tenchi"',
+        '  )',
+        ')',
+      ].join('\n'),
+    );
+  });
+
+  test('leaves a single clause on one line', () => {
+    expect(searchFilterToPrettyString(parseToFilter('type = "movie"'))).toEqual(
+      'type = "movie"',
+    );
+  });
+
+  test('renders an empty op node as an empty string', () => {
+    expect(
+      searchFilterToPrettyString({ type: 'op', op: 'and', children: [] }),
+    ).toEqual('');
+  });
+
+  test('renders a single-child op node as its child', () => {
+    const child = parseToFilter('title ~ "Alien"');
+    expect(
+      searchFilterToPrettyString({
+        type: 'op',
+        op: 'or',
+        grouped: true,
+        children: [child],
+      }),
+    ).toEqual('title ~ "Alien"');
+  });
+
+  test.each([
+    'type = "movie"',
+    'genre in ["comedy", "horror"] OR title ~ "XYZ"',
+    'type = "movie" AND genre = "comedy" OR title ~ "XYZ"',
+    '(type = "movie" AND genre in ["Sci-Fi", "Space"]) AND (studio !~ "Marvel Studios" OR title != "Promare")',
+    'rating not in ["G", "PG"] AND (studio !~ "Disney" AND (title ~ "a" OR title < "b"))',
+    'type = "episode" AND minutes > 5 AND release_year between [1980, 1989] AND show_tags = "Primetime"',
+    '(release_date inthelast 2 weeks OR added_date notinthelast 1 month) AND release_date = 2025-01-01',
+    '(duration >= 10 AND season >= 1) OR library_id = ddd327c3-aea2-4b27-a2c0-a8ce190d25d0',
+  ])('parses back to the same filter as the one-line form: %s', (input) => {
+    const filter = parseToFilter(input);
+    const pretty = searchFilterToPrettyString(filter);
+    expect(parseToFilter(pretty)).toEqual(
+      parseToFilter(searchFilterToString(filter)),
+    );
+  });
+
+  test('a hand-indented query with tabs and newlines parses like its one-line form', () => {
+    const multiLine = [
+      '(',
+      '\t\ttype = "movie"',
+      '\tAND genre in ["Sci-Fi", "Sci-Fi & Fantasy"])',
+      'AND (',
+      '\t\tstudio !~ "Marvel Studios"',
+      '\tAND title != "The Rocky Horror Picture Show"',
+      ')',
+    ].join('\n');
+    expect(parseToFilter(multiLine)).toEqual(
+      parseToFilter(
+        '(type = "movie" AND genre in ["Sci-Fi", "Sci-Fi & Fantasy"]) AND (studio !~ "Marvel Studios" AND title != "The Rocky Horror Picture Show")',
+      ),
+    );
   });
 });
 
