@@ -39,6 +39,10 @@ msgstr "「{0}」会话"
 msgid "\"Stealth\" channels are hidden from TV guides, spoofed HDHR, the m3u playlist, etc. The channel can still be streamed directly, used as a redirect target, or exported from the Channels page."
 msgstr ""
 
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "\"Use environment settings\" reads the LOG_LEVEL variable, or Info when it isn't set. Debug and Trace log a lot, so use them while you track down a problem."
+msgstr ""
+
 #. placeholder {0}: badge.count
 #: src/components/ui/patterns/AppShell/NavBadge.tsx
 msgid "{0, plural, one {(# health check issue)} other {(# health check issues)}}"
@@ -88,9 +92,8 @@ msgstr "{0, plural, other {# 个已选项}}"
 msgid "{0, plural, one {# watching} other {# watching}}"
 msgstr ""
 
-#. placeholder {0}: currentBackupSchedule!.increment
-#: src/components/settings/general/BackupForm.tsx
-#: src/components/settings/general/LogRollForm.tsx
+#. placeholder {0}: schedule.increment
+#: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "{0, plural, one {Day} other {Days}}"
 msgstr "{0, plural, other {天}}"
 
@@ -109,9 +112,8 @@ msgstr ""
 msgid "{0, plural, one {Duplicated # channel} other {Duplicated # channels}}"
 msgstr ""
 
-#. placeholder {0}: currentBackupSchedule!.increment
-#: src/components/settings/general/BackupForm.tsx
-#: src/components/settings/general/LogRollForm.tsx
+#. placeholder {0}: schedule.increment
+#: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "{0, plural, one {Hour} other {Hours}}"
 msgstr "{0, plural, other {小时}}"
 
@@ -209,6 +211,11 @@ msgstr "{0} 海报"
 msgid "{block} Hours"
 msgstr "{block} 小时"
 
+#: src/components/ui/patterns/Form/SaveBar.tsx
+#: src/components/ui/patterns/Form/SaveBar.tsx
+msgid "{changes, plural, one {unsaved change} other {unsaved changes}}"
+msgstr ""
+
 #. placeholder {0}: <> <MonoText>{count}</MonoText> selected </>
 #. placeholder {1}: <> <MonoText>{count}</MonoText> selected </>
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
@@ -286,6 +293,10 @@ msgstr "{days, plural, other {# 天}}"
 msgid "{enabled} of {total} enabled"
 msgstr ""
 
+#: src/components/ui/patterns/Form/SaveBar.tsx
+msgid "{errors, plural, one {Fix # error to save.} other {Fix # errors to save.}}"
+msgstr ""
+
 #: src/components/ui/table/TablePager.tsx
 msgid "{from}–{to} of {count}"
 msgstr ""
@@ -332,6 +343,10 @@ msgstr ""
 msgid "{remainingTime} left"
 msgstr "剩余 {remainingTime}"
 
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "{set} set"
+msgstr ""
+
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{shownCount, plural, one {Download last # line} other {Download last # lines}}"
 msgstr ""
@@ -376,6 +391,16 @@ msgstr "节目数"
 
 #: src/components/settings/media_source/MediaSourceLocation.tsx
 msgid "+{more} more"
+msgstr ""
+
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#: src/components/ui/patterns/Form/SaveBar.tsx
+msgid "<0>{changes}</0> {0}"
+msgstr ""
+
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#: src/components/ui/patterns/Form/SaveBar.tsx
+msgid "<0>{changes}</0> {0} on <1>{changedSections}</1> tabs"
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
@@ -438,11 +463,11 @@ msgstr "<0>你可以在 Tunarr 数据目录下的 settings.json 中修改此位�
 msgid "0 mins"
 msgstr "0 分钟"
 
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "12-hour"
 msgstr "12 小时制"
 
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "24-hour"
 msgstr "24 小时制"
 
@@ -483,6 +508,11 @@ msgstr "A-Z（降序）"
 #: src/helpers/dayjs.ts
 msgid "about "
 msgstr "约 "
+
+#. placeholder {0}: formatBytes(size)
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "About {0}"
+msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -729,6 +759,10 @@ msgstr "所有使用此配置的频道都将恢复为默认配置。如果这是
 msgid "All folders"
 msgstr ""
 
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "all follow Log Level"
+msgstr ""
+
 #: src/components/channel_config/jellyfin/JellyfinLibrarySelector.tsx
 #~ msgid "All Genres"
 #~ msgstr "All Genres"
@@ -832,8 +866,7 @@ msgstr ""
 msgid "Apply to Program Types (empty = all)"
 msgstr "应用于节目类型（留空表示全部）"
 
-#: src/components/settings/general/BackupForm.tsx
-#: src/components/settings/general/BackupForm.tsx
+#: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Archive Format"
 msgstr "归档格式"
 
@@ -879,6 +912,10 @@ msgstr ""
 #: src/components/fillers/FillerListsView.tsx
 #: src/components/fillers/FillerListsView.tsx
 msgid "Assign to Channels"
+msgstr ""
+
+#: src/components/settings/general/GeneralSettingsFields.tsx
+msgid "at"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -978,7 +1015,7 @@ msgstr "音量"
 msgid "Audio:"
 msgstr ""
 
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Auto"
 msgstr "自动"
 
@@ -990,9 +1027,13 @@ msgstr ""
 msgid "Auto Deinterlace Video"
 msgstr "自动去隔行"
 
+#: src/components/settings/general/BrowserSettingsTab.tsx
+msgid "Auto follows the language you picked."
+msgstr ""
+
 #: src/components/settings/general/WebSettings.tsx
-msgid "Auto uses the time convention for the selected language."
-msgstr "自动模式将采用所选语言的时间习惯。"
+#~ msgid "Auto uses the time convention for the selected language."
+#~ msgstr "自动模式将采用所选语言的时间习惯。"
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Auto-Update Guide"
@@ -1016,7 +1057,8 @@ msgstr "平均节目时长：{0}"
 msgid "Back to Programming"
 msgstr "返回节目编排"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/components/settings/general/BackupSettingsTab.tsx
+#: src/components/settings/general/GeneralSettingsView.tsx
 msgid "Backups"
 msgstr "备份"
 
@@ -1109,8 +1151,8 @@ msgid "Built-in profiles cannot be edited"
 msgstr ""
 
 #: src/components/settings/general/BackupForm.tsx
-msgid "By default, saves backups in the server's run directory, or, if running in Docker, to /config/tunarr/backups"
-msgstr "默认保存在服务器的运行目录中；若在 Docker 中运行，则保存到 /config/tunarr/backups"
+#~ msgid "By default, saves backups in the server's run directory, or, if running in Docker, to /config/tunarr/backups"
+#~ msgstr "默认保存在服务器的运行目录中；若在 Docker 中运行，则保存到 /config/tunarr/backups"
 
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "By default, time slots are time of the day-based, you can change it to time of the day + day of the week. That means scheduling 7x the number of time slots. If you change from daily to weekly, the current schedule will be repeated 7 times. If you change from weekly to daily, many of the slots will be deleted."
@@ -1143,6 +1185,11 @@ msgstr "计算一种所有节目同时结束的排期，从而形成完美循环
 #: src/pages/channels/RandomSlotEditorPage.tsx
 msgid "Calculating Slots..."
 msgstr "正在计算时段…"
+
+#: src/components/settings/general/ServerSettingsTab.tsx
+#: src/components/settings/general/ServerSettingsTab.tsx
+msgid "Can't reach the server"
+msgstr ""
 
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/channels/BulkAssignFillersDialog.tsx
@@ -1203,7 +1250,7 @@ msgstr "频道号不能小于或等于 0"
 msgid "Cast & Crew"
 msgstr "演员与职员"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Category Log Levels"
 msgstr "分类日志级别"
 
@@ -1220,8 +1267,12 @@ msgid "CEL expression. Use \"true\" to always match."
 msgstr ""
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
-msgid "Change the verbosity of specific categories of logs. Useful if debugging a specific feature."
-msgstr "调整特定日志分类的详细程度，便于调试具体功能。"
+#~ msgid "Change the verbosity of specific categories of logs. Useful if debugging a specific feature."
+#~ msgstr "调整特定日志分类的详细程度，便于调试具体功能。"
+
+#: src/components/ui/patterns/Form/FieldRow.tsx
+msgid "Changed"
+msgstr ""
 
 #: src/components/programming_controls/AddRedirectModal.tsx
 #: src/components/programming_controls/AddRedirectModal.tsx
@@ -1402,7 +1453,7 @@ msgstr ""
 msgid "Color"
 msgstr "颜色"
 
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Comfortable"
 msgstr ""
 
@@ -1482,6 +1533,11 @@ msgstr "连接媒体源"
 #~ msgid "Connect Sources"
 #~ msgstr "连接媒体源"
 
+#: src/components/settings/general/ServerSettingsTab.tsx
+#: src/components/settings/general/ServerSettingsTab.tsx
+msgid "Connected"
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Console"
 msgstr "控制台"
@@ -1555,6 +1611,10 @@ msgstr "已复制到剪贴板！"
 
 #: src/components/shell/HelpMenuContainer.tsx
 msgid "Copied XMLTV URL to clipboard"
+msgstr ""
+
+#: src/components/settings/general/BackupSettingsTab.tsx
+msgid "Copies the database and settings to an archive on a schedule. Turning backups on makes the first one right away."
 msgstr ""
 
 #: src/pages/system/SystemDebugPage.tsx
@@ -1731,8 +1791,8 @@ msgid "Daily"
 msgstr "每日"
 
 #: src/components/settings/DarkModeButton.tsx
-msgid "Dark"
-msgstr "深色"
+#~ msgid "Dark"
+#~ msgstr "深色"
 
 #: src/pages/system/StatusPage.tsx
 msgid "Data Directory:"
@@ -1782,6 +1842,10 @@ msgstr ""
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 msgid "Default Config"
 msgstr "默认配置"
+
+#: src/components/settings/general/BackupSettingsTab.tsx
+msgid "Default location"
+msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Default only"
@@ -1919,16 +1983,16 @@ msgstr "删除播放列表将从使用它的频道中移除其节目，此操作
 #~ msgid "Deleting a Plex server will remove all programming from your channels associated with this plex server. Missing programming will be replaced with Flex time. This action cannot be undone."
 #~ msgstr "Deleting a Plex server will remove all programming from your channels associated with this plex server. Missing programming will be replaced with Flex time. This action cannot be undone."
 
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Dense"
 msgstr ""
 
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Dense fits more rows on screen with smaller controls."
 msgstr ""
 
-#: src/components/settings/general/WebSettings.tsx
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Density"
 msgstr ""
 
@@ -2248,13 +2312,13 @@ msgstr "通过 <1>loudnorm</1> FFmpeg 滤镜启用 <0>EBU R 128</0> 响度标准
 msgid "Enable Animation"
 msgstr "启用动画"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Enable Backups"
 msgstr "启用备份"
 
 #: src/components/settings/DarkModeButton.tsx
-msgid "Enable dark Mode"
-msgstr "启用深色模式"
+#~ msgid "Enable dark Mode"
+#~ msgstr "启用深色模式"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Enable embedded subtitle extraction"
@@ -2269,16 +2333,16 @@ msgid "Enable if the watermark is an animated GIF or PNG. The watermark will loo
 msgstr "如果水印是动态 GIF 或 PNG，请启用此项。水印将按图片自身的配置循环播放。若启用此选项但图片并非动态图，会导致播放错误。"
 
 #: src/components/settings/DarkModeButton.tsx
-msgid "Enable light Mode"
-msgstr "启用浅色模式"
+#~ msgid "Enable light Mode"
+#~ msgstr "启用浅色模式"
 
-#: src/components/settings/general/LogRollForm.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Enable Log File Rolling"
 msgstr "启用日志文件轮转"
 
 #: src/components/settings/general/LogRollForm.tsx
-msgid "Enable rolling log files using time and/or size based criteria"
-msgstr "按时间和/或大小条件启用日志文件轮转"
+#~ msgid "Enable rolling log files using time and/or size based criteria"
+#~ msgstr "按时间和/或大小条件启用日志文件轮转"
 
 #: src/pages/settings/HdhrSettingsPage.tsx
 msgid "Enable SSDP server"
@@ -2321,8 +2385,16 @@ msgstr "确保节目有整齐的开始时间，会自动添加弹性时间来填
 msgid "Ensures programs start only at a particular interval within the hour. This makes for nice looking schedules. Flex time is scheduled to facilitate."
 msgstr "确保节目只在每小时的特定间隔点开始，使排期更整齐。系统会安排弹性时间来实现这一点。"
 
+#: src/components/settings/general/generalSettingsForm.ts
+msgid "Enter 0 or a whole number above it."
+msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Enter a cron expression."
+msgstr ""
+
+#: src/components/settings/general/generalSettingsForm.ts
+msgid "Enter a full URL, such as http://192.168.1.10:8000, or leave it empty."
 msgstr ""
 
 #: src/components/LanguagePriorityList.tsx
@@ -2343,6 +2415,19 @@ msgstr "为你的本地媒体源输入名称"
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Enter a number of minutes, 0 or more."
+msgstr ""
+
+#: src/components/settings/general/generalSettingsForm.ts
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
+#: src/components/settings/general/generalSettingsForm.ts
+msgid "Enter a size of at least 1 byte."
+msgstr ""
+
+#: src/components/settings/general/generalSettingsForm.ts
+#: src/components/settings/general/generalSettingsForm.ts
+msgid "Enter a whole number of at least 1."
 msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -2457,7 +2542,7 @@ msgstr "复制到剪贴板时出错，详情请查看浏览器日志"
 msgid "Error while running system fixer {fixerId}. Check server logs for details."
 msgstr "运行系统修复项 {fixerId} 时出错，详情请查看服务器日志。"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/pages/settings/GeneralSettingsPage.tsx
 msgid "Error while saving settings. Please check console for details."
 msgstr "保存设置时出错，详情请查看控制台。"
 
@@ -2492,8 +2577,7 @@ msgstr ""
 msgid "Escape Hatches"
 msgstr "应急选项"
 
-#: src/components/settings/general/BackupForm.tsx
-#: src/components/settings/general/LogRollForm.tsx
+#: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "Every"
 msgstr "每"
 
@@ -2845,6 +2929,10 @@ msgstr "弹性时间样式"
 #~ msgid "Flex..."
 #~ msgstr ""
 
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "Follow Log Level"
+msgstr ""
+
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Follow these steps to set up your first channel. Each step will update upon completion. You can skip setup at any time and do all of this from the menu later."
 msgstr ""
@@ -2889,9 +2977,14 @@ msgstr "频率"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
+#: src/components/settings/general/GeneralSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "General"
 msgstr "常规"
+
+#: src/components/settings/general/GeneralSettingsView.tsx
+msgid "General settings sections"
+msgstr ""
 
 #: src/pages/ErrorPage.tsx
 msgid "Generating Bug Report Link..."
@@ -2954,6 +3047,14 @@ msgstr "硬件加速"
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "Hardware Acceleration"
 msgstr "硬件加速"
+
+#: src/components/ui/patterns/Form/SectionTabs.tsx
+msgid "has an error"
+msgstr ""
+
+#: src/components/ui/patterns/Form/SectionTabs.tsx
+msgid "has changes"
+msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "HDHomeRun Settings"
@@ -3128,8 +3229,8 @@ msgid "Increasing the slot duration."
 msgstr "增加时段时长。"
 
 #: src/components/settings/general/BackupForm.tsx
-msgid "Increment"
-msgstr "增量"
+#~ msgid "Increment"
+#~ msgstr "增量"
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Initial Delay (minutes)"
@@ -3211,9 +3312,7 @@ msgstr "标签"
 
 #: src/components/LanguageAutocomplete.tsx
 #: src/components/LanguageSelect.tsx
-#: src/components/settings/general/WebSettings.tsx
-#: src/components/settings/general/WebSettings.tsx
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Language"
@@ -3258,6 +3357,10 @@ msgstr ""
 msgid "Leave blank to use the channel's icon."
 msgstr "留空则使用频道图标。"
 
+#: src/components/settings/general/BackupSettingsTab.tsx
+msgid "Leave it empty to save backups in the server's run directory, or in /config/tunarr/backups when running in Docker."
+msgstr ""
+
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "Let's get started..."
 #~ msgstr "让我们开始吧…"
@@ -3294,8 +3397,8 @@ msgid "Library: {0}"
 msgstr "媒体库：{0}"
 
 #: src/components/settings/DarkModeButton.tsx
-msgid "Light"
-msgstr "浅色"
+#~ msgid "Light"
+#~ msgstr "浅色"
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
 #~ msgid "Like Random Shuffle, but tries to preserve the sequence of episodes for each TV show. If a TV show has multiple instances of its episodes, they are also cycled appropriately."
@@ -3380,8 +3483,7 @@ msgstr ""
 msgid "Lock Weights"
 msgstr "锁定权重"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Log Level"
 msgstr "日志级别"
 
@@ -3397,7 +3499,8 @@ msgstr "对数"
 msgid "Logarithmic decay, lighter weighting."
 msgstr "对数衰减，权重更小。"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/components/settings/general/GeneralSettingsView.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Logging"
 msgstr "日志记录"
 
@@ -3502,8 +3605,7 @@ msgstr ""
 msgid "Max {label}"
 msgstr ""
 
-#: src/components/settings/general/BackupForm.tsx
-#: src/components/settings/general/BackupForm.tsx
+#: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Max Backups"
 msgstr "最大备份数"
 
@@ -3515,7 +3617,7 @@ msgstr "最大时长"
 msgid "Max Duration (minutes)"
 msgstr "最大时长（分钟）"
 
-#: src/components/settings/general/LogRollForm.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Max file size (bytes)"
 msgstr "最大文件大小（字节）"
 
@@ -3720,8 +3822,8 @@ msgstr "音乐视频"
 #~ msgstr "必须至少指定一种语言偏好"
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
-msgid "Must use a valid URL, or empty."
-msgstr "必须填写有效的 URL，或留空。"
+#~ msgid "Must use a valid URL, or empty."
+#~ msgstr "必须填写有效的 URL，或留空。"
 
 #: src/components/channels/ChannelsView.tsx
 #: src/components/custom-shows/CustomShowsView.tsx
@@ -4136,7 +4238,7 @@ msgstr ""
 msgid "Other Videos"
 msgstr "其他视频"
 
-#: src/components/settings/general/BackupForm.tsx
+#: src/components/settings/general/BackupSettingsTab.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Output Path"
 msgstr "输出路径"
@@ -4782,6 +4884,7 @@ msgstr "重播"
 #: src/components/channel_config/ChannelProgrammingConfig.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
 #: src/components/filler/EditFillerListForm.tsx
+#: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "Reset"
 msgstr "重置"
 
@@ -4799,7 +4902,6 @@ msgstr "重置更改"
 msgid "Reset changes made to the channel's lineup"
 msgstr "重置对频道节目单所做的更改"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Reset Options"
@@ -4819,6 +4921,14 @@ msgstr "重置为当前日期/时间"
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Resolution"
 msgstr "分辨率"
+
+#: src/components/settings/general/ServerSettingsTab.tsx
+msgid "Restart required"
+msgstr ""
+
+#: src/components/settings/general/GeneralSettingsView.tsx
+msgid "Restart Tunarr to use the new port."
+msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 msgid "Restore default logo"
@@ -4862,21 +4972,21 @@ msgstr "复查"
 msgid "Review Selections"
 msgstr "复查所选内容"
 
-#: src/components/settings/general/LogRollForm.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Roll based on size"
 msgstr "按文件大小轮转"
 
-#: src/components/settings/general/LogRollForm.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Roll on Schedule"
 msgstr "按计划轮转"
 
 #: src/components/settings/general/LogRollForm.tsx
-msgid "Roll the log file on a fixed schedule, regardless of file size."
-msgstr "按固定的时间计划轮转日志文件，不受文件大小影响。"
+#~ msgid "Roll the log file on a fixed schedule, regardless of file size."
+#~ msgstr "按固定的时间计划轮转日志文件，不受文件大小影响。"
 
 #: src/components/settings/general/LogRollForm.tsx
-msgid "Roll the log file when it grows past the maximum size."
-msgstr ""
+#~ msgid "Roll the log file when it grows past the maximum size."
+#~ msgstr ""
 
 #: src/components/library/LibraryListViewBreadcrumbs.tsx
 msgid "Root"
@@ -4947,12 +5057,12 @@ msgstr "复制输入音频时无法修改采样率"
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 #: src/components/programming_controls/AdjustWeightsModal.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
-#: src/components/settings/general/GeneralSettingsForm.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 #: src/components/smart_collections/EditSmartCollectionDialog.tsx
+#: src/components/ui/patterns/Form/SaveBar.tsx
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
@@ -4978,6 +5088,10 @@ msgstr "保存智能合集"
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 msgid "Saving..."
+msgstr ""
+
+#: src/components/ui/patterns/Form/SaveBar.tsx
+msgid "Saving…"
 msgstr ""
 
 #: src/components/MediaSourceLibraryTable.tsx
@@ -5014,6 +5128,11 @@ msgstr "扫描中"
 msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
 msgstr ""
 
+#: src/components/settings/general/BackupSettingsTab.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "Schedule"
+msgstr ""
+
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "Schedule programming in blocks that are either count or duration based. Can be used to generate random schedules."
 msgstr "按数量或时长分块编排节目，可用于生成随机排期。"
@@ -5037,6 +5156,10 @@ msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Scheduled scans are off. You can still scan a library by hand from its media source."
+msgstr ""
+
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "Scheduling"
 msgstr ""
 
 #: src/components/ui/table/DataTable.tsx
@@ -5138,8 +5261,8 @@ msgid "Select Shows to Remove"
 msgstr "选择要移除的剧集"
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
-msgid "Select the port the Tunarr server will listen on. This requires a server restart to take effect."
-msgstr "选择 Tunarr 服务器监听的端口。此设置需重启服务器后才能生效。"
+#~ msgid "Select the port the Tunarr server will listen on. This requires a server restart to take effect."
+#~ msgstr "选择 Tunarr 服务器监听的端口。此设置需重启服务器后才能生效。"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Selected Audio"
@@ -5157,13 +5280,18 @@ msgstr "已选字幕"
 msgid "Selection"
 msgstr ""
 
+#: src/components/settings/general/GeneralSettingsView.tsx
+#: src/components/settings/general/ServerSettingsTab.tsx
+msgid "Server"
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Server is unreachable"
 msgstr "服务器无法连接"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/components/settings/general/ServerSettingsTab.tsx
 msgid "Server Listen Port"
 msgstr "服务器监听端口"
 
@@ -5176,8 +5304,8 @@ msgid "Server Path"
 msgstr "服务器路径"
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
-msgid "Server Settings"
-msgstr "服务器设置"
+#~ msgid "Server Settings"
+#~ msgstr "服务器设置"
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -5189,16 +5317,20 @@ msgid "Set by environment variable"
 msgstr "由环境变量设置"
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
-msgid "Set the host of your Tunarr backend. When empty, the web UI will use the current host/port to communicate with the backend."
-msgstr "设置 Tunarr 后端的主机地址。留空时，网页界面将使用当前的主机/端口与后端通信。"
+#~ msgid "Set the host of your Tunarr backend. When empty, the web UI will use the current host/port to communicate with the backend."
+#~ msgstr "设置 Tunarr 后端的主机地址。留空时，网页界面将使用当前的主机/端口与后端通信。"
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
-msgid "Set the log level for the Tunarr server.<0/>Selecting <1>\"Use environment settings\"</1> will instruct the server to use the <2>LOG_LEVEL</2> environment variable, if set, or system default \"info\"."
-msgstr "设置 Tunarr 服务器的日志级别。<0/>选择<1>「使用环境设置」</1>将指示服务器使用 <2>LOG_LEVEL</2> 环境变量（若已设置），否则使用系统默认值「info」。"
+#~ msgid "Set the log level for the Tunarr server.<0/>Selecting <1>\"Use environment settings\"</1> will instruct the server to use the <2>LOG_LEVEL</2> environment variable, if set, or system default \"info\"."
+#~ msgstr "设置 Tunarr 服务器的日志级别。<0/>选择<1>「使用环境设置」</1>将指示服务器使用 <2>LOG_LEVEL</2> 环境变量（若已设置），否则使用系统默认值「info」。"
+
+#: src/components/settings/general/BackupSettingsTab.tsx
+msgid "Set to 0 to keep every backup."
+msgstr ""
 
 #: src/components/settings/general/BackupForm.tsx
-msgid "Set to 0 to never delete backups"
-msgstr "设为 0 表示永不删除备份"
+#~ msgid "Set to 0 to never delete backups"
+#~ msgstr "设为 0 表示永不删除备份"
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 msgid "Sets the number of threads used to decode the input stream. Set to 0 to let ffmpeg automatically decide how many threads to use. Read more about this option <0>here</0>. <1>Note: </1> this option is overridden to 1 when using hardware accelearation for stability reasons."
@@ -5212,8 +5344,8 @@ msgstr "设置用于解码输入流的线程数。设为 0 表示由 ffmpeg 自�
 msgid "Settings"
 msgstr "设置"
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/pages/settings/GeneralSettingsPage.tsx
 #: src/pages/settings/HdhrSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Settings Saved!"
@@ -5500,6 +5632,18 @@ msgstr "已于 {startedAgo} 开始 - 剩余 {remainingTime}"
 msgid "Starting Episode"
 msgstr ""
 
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "Starts a new file at set times, whatever its size."
+msgstr ""
+
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "Starts a new file when the current one passes a size."
+msgstr ""
+
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "Starts a new log file on a schedule or at a size, so one file never grows forever."
+msgstr ""
+
 #: src/components/channels/ChannelsView.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/components/system/tasks/TasksView.tsx
@@ -5577,6 +5721,7 @@ msgstr ""
 
 #: src/components/channel_config/EditChannelForm.tsx
 #: src/components/channels/ChannelsView.tsx
+#: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Streaming"
 msgstr "播放中"
 
@@ -5698,7 +5843,6 @@ msgstr "已与外部播放列表同步"
 msgid "Syncing"
 msgstr ""
 
-#: src/components/settings/DarkModeButton.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/pages/system/SystemLayout.tsx
 msgid "System"
@@ -5789,6 +5933,10 @@ msgstr "当前加载的 Tunarr 界面版本与服务器不匹配。请刷新浏�
 msgid "The media server stopped reporting this library on {since}. Its programs and channel schedules are preserved. Tunarr will not scan it until the server reports it again."
 msgstr ""
 
+#: src/components/settings/general/ServerSettingsTab.tsx
+msgid "The port the Tunarr server listens on."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #~ msgid "The rules changed since this test ran. Run it again."
 #~ msgstr ""
@@ -5800,6 +5948,10 @@ msgstr ""
 #: src/components/LanguagePreferencesList.tsx
 #~ msgid "The selected languages will be considered in order they are selected."
 #~ msgstr "所选语言将按选择的先后顺序依次生效。"
+
+#: src/components/settings/general/ServerSettingsTab.tsx
+msgid "The server address this browser uses. Leave it empty to use the address this page loaded from."
+msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "The streaming mode affects the type of underlying transcoding process used to create the channel's video stream.<0/>Learn more about Tunarr's stream modes <1>here</1>!"
@@ -5818,8 +5970,8 @@ msgid "The watermark fades in, stays for this many minutes, then hides for the s
 msgstr ""
 
 #: src/components/settings/general/WebSettings.tsx
-msgid "Theme Settings"
-msgstr "主题设置"
+#~ msgid "Theme Settings"
+#~ msgstr "主题设置"
 
 #: src/hooks/slot_scheduler/useScheduleSlots.ts
 msgid "There was an error generating slots. {serverMessage}"
@@ -5841,9 +5993,13 @@ msgstr ""
 msgid "There was an error when submitting the form. Please see console logs for details."
 msgstr "提交表单时出错，详情请查看控制台日志。"
 
+#: src/components/settings/general/BrowserSettingsTab.tsx
+msgid "These apply right away and only in this browser. They don't need Save."
+msgstr ""
+
 #: src/components/settings/general/WebSettings.tsx
-msgid "These settings are stored in your browser and are saved automatically when changed."
-msgstr "这些设置保存在你的浏览器中，修改后会自动保存。"
+#~ msgid "These settings are stored in your browser and are saved automatically when changed."
+#~ msgstr "这些设置保存在你的浏览器中，修改后会自动保存。"
 
 #. placeholder {0}: slot.type .split('-') .map((s) => capitalize(s)) .join(' ')
 #: src/components/slot_scheduler/RandomSlotTable.tsx
@@ -5858,6 +6014,11 @@ msgstr "此功能可将特定剧集安排在一天或一周中的特定时段播
 #: src/components/programming_controls/AdjustWeightsModal.tsx
 msgid "This allows you to pick the weights for each of the shows, so you can decide that some shows should be less frequent than other shows."
 msgstr "此功能可让你为每部剧设置权重，从而让某些剧集的播出频率低于其他剧集。"
+
+#: src/components/settings/general/BrowserSettingsTab.tsx
+#: src/components/settings/general/GeneralSettingsView.tsx
+msgid "This browser"
+msgstr ""
 
 #: src/pages/channels/RandomSlotEditorPage.tsx
 msgid "This channel has an existing time slot schedule. A channel can only use one scheduling type at a time. Saving a schedule here will remove the existing time slot schedule."
@@ -6015,15 +6176,20 @@ msgid "Time between subsequent breaks"
 msgstr "后续广告之间的间隔"
 
 #: src/components/settings/general/WebSettings.tsx
-msgid "Time format"
-msgstr "时间格式"
+#~ msgid "Time format"
+#~ msgstr "时间格式"
 
-#: src/components/settings/general/WebSettings.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
+#: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Time Format"
 msgstr "时间格式"
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Time Limit"
+msgstr ""
+
+#: src/components/settings/general/GeneralSettingsFields.tsx
+msgid "Time of day"
 msgstr ""
 
 #: src/hooks/useRouteName.ts
@@ -6178,7 +6344,7 @@ msgstr ""
 msgid "Tunarr {0}"
 msgstr ""
 
-#: src/components/settings/general/GeneralSettingsForm.tsx
+#: src/components/settings/general/ServerSettingsTab.tsx
 msgid "Tunarr Backend URL"
 msgstr "Tunarr 后端地址"
 
@@ -6277,6 +6443,7 @@ msgstr ""
 
 #: src/components/search/DateSearchValueNode.tsx
 #: src/components/search/DateSearchValueNode.tsx
+#: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "Unit"
 msgstr "单位"
 
@@ -6317,6 +6484,10 @@ msgstr "链接"
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Use channel default"
 msgstr "使用频道默认设置"
+
+#: src/components/settings/general/LoggingSettingsTab.tsx
+msgid "Use environment settings"
+msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Use ErsatzTV next Backend (Experimental)"
@@ -6477,8 +6648,8 @@ msgid "Watermark Image URL"
 msgstr "水印图片链接"
 
 #: src/components/settings/general/WebSettings.tsx
-msgid "Web Settings"
-msgstr "网页设置"
+#~ msgid "Web Settings"
+#~ msgstr "网页设置"
 
 #. placeholder {0}: trimStart(__TUNARR_VERSION__, 'v')
 #. placeholder {1}: trimStart(query.data?.tunarr, 'v')
@@ -6533,8 +6704,8 @@ msgid "When enabled, intermittent watermarks fade in immediately when a stream i
 msgstr "启用后，间歇性水印会在流初始化时立即淡入；禁用时，第一次水印淡入会在一个完整周期后才出现。"
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
-msgid "When enabling, Tunarr will generate an initial backup immediately"
-msgstr "启用时，Tunarr 会立即生成一份初始备份"
+#~ msgid "When enabling, Tunarr will generate an initial backup immediately"
+#~ msgstr "启用时，Tunarr 会立即生成一份初始备份"
 
 #: src/components/settings/media_source/EditPathReplacementsForm.tsx
 msgid "When file paths on the remote server differ from the paths Tunarr can see, use Path Replacements to instruct Tunarr how to stream media from disk."
