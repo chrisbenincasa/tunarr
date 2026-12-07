@@ -1429,4 +1429,83 @@ describe('dateValue parser rule', () => {
       );
     },
   );
+
+  test.each(['summary', 'plot', 'tagline'] as const)(
+    'accepts unquoted %s as a search value without shadowing',
+    (word) => {
+      const containsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(`title ~ ${word}`),
+      );
+      expect(containsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: 'title',
+          name: 'title',
+          op: 'contains',
+          type: 'string',
+          value: [word],
+        },
+      } satisfies SearchFilter);
+
+      const eqRequest = parsedSearchToRequest(
+        parseAndCheckExpression(`title = ${word}`),
+      );
+      expect(eqRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: 'title',
+          name: 'title',
+          op: '=',
+          type: 'string',
+          value: [word],
+        },
+      } satisfies SearchFilter);
+    },
+  );
+
+  test('accepts unquoted field names in arrays and alongside implicit-AND clauses', () => {
+    const inRequest = parsedSearchToRequest(
+      parseAndCheckExpression('title in [plot, summary, tagline]'),
+    );
+    expect(inRequest).toEqual({
+      type: 'value',
+      fieldSpec: {
+        key: 'title',
+        name: 'title',
+        op: 'in',
+        type: 'string',
+        value: ['plot', 'summary', 'tagline'],
+      },
+    } satisfies SearchFilter);
+
+    const implicitAndRequest = parsedSearchToRequest(
+      parseAndCheckExpression('title ~ plot summary ~ "Christmas"'),
+    );
+    expect(implicitAndRequest).toEqual({
+      type: 'op',
+      op: 'and',
+      children: [
+        {
+          type: 'value',
+          fieldSpec: {
+            key: 'title',
+            name: 'title',
+            op: 'contains',
+            type: 'string',
+            value: ['plot'],
+          },
+        },
+        {
+          type: 'value',
+          fieldSpec: {
+            key: 'summary',
+            name: 'summary',
+            op: 'contains',
+            type: 'string',
+            value: ['Christmas'],
+          },
+        },
+      ],
+    } satisfies SearchFilter);
+  });
 });
