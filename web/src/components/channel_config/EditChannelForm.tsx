@@ -1,5 +1,8 @@
 import UnsavedNavigationAlert from '@/components/settings/UnsavedNavigationAlert.tsx';
-import { toChannelUpdateRequest } from '@/helpers/channelUpdateRequest.ts';
+import {
+  toChannelUpdateRequest,
+  toSaveableChannel,
+} from '@/helpers/channelUpdateRequest.ts';
 import { DefaultChannel } from '@/helpers/constants.ts';
 import { useLingui } from '@lingui/react/macro';
 import { Badge } from '@mui/material';
@@ -9,12 +12,8 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import type {
-  Channel,
-  SaveableChannel,
-  SubtitlePreference,
-} from '@tunarr/types';
-import { isEmpty, isNil, keys, map, reject, some } from 'lodash-es';
+import type { Channel, SaveableChannel } from '@tunarr/types';
+import { isNil, keys, some } from 'lodash-es';
 import { useCallback, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -23,9 +22,8 @@ import {
   type SubmitErrorHandler,
   type SubmitHandler,
 } from 'react-hook-form';
-import type { DeepRequired, NonEmptyArray } from 'ts-essentials';
+import type { DeepRequired } from 'ts-essentials';
 import { invalidateTaggedQueries } from '../../helpers/queryUtil.ts';
-import { isNonEmptyString } from '../../helpers/util.ts';
 import { useCreateChannel } from '../../hooks/useCreateChannel.ts';
 import { useUpdateChannel } from '../../hooks/useUpdateChannel.ts';
 import ChannelEditActions from './ChannelEditActions.tsx';
@@ -192,44 +190,10 @@ export function EditChannelForm({
   const formIsDirty = formMethods.formState.isDirty;
 
   const onSubmit: SubmitHandler<SaveableChannel> = (data) => {
-    const fadeConfigs = reject(
-      data.watermark?.fadeConfig,
-      (conf) => conf.periodMins <= 0,
+    const dataTransform = toSaveableChannel(
+      data,
+      Boolean(formMethods.formState.dirtyFields.fallbackProgramId),
     );
-
-    const preferences =
-      !data.subtitlePreferences || data.subtitlePreferences.length === 0
-        ? undefined
-        : map(data.subtitlePreferences, (pref, idx) => ({
-            ...pref,
-            priority: idx,
-          }));
-
-    const dataTransform = {
-      ...data,
-      // Transform this to milliseconds before we send it over
-      guideMinimumDuration: data.guideMinimumDuration * 1000,
-      fillerRepeatCooldown: !isNil(data.fillerRepeatCooldown)
-        ? data.fillerRepeatCooldown * 1000
-        : undefined,
-      guideFlexTitle: isNonEmptyString(data.guideFlexTitle)
-        ? data.guideFlexTitle
-        : undefined,
-      fillerCollections: data.fillerCollections,
-      watermark: data.watermark
-        ? {
-            ...data.watermark,
-            enabled: !!data.watermark.enabled,
-            fadeConfig: isEmpty(fadeConfigs) ? undefined : fadeConfigs,
-          }
-        : undefined,
-      subtitlePreferences: preferences as NonEmptyArray<SubtitlePreference>,
-      // Omitted leaves the saved clip alone, so a channel loaded without one
-      // can't clear it by accident.
-      fallbackProgramId: formMethods.formState.dirtyFields.fallbackProgramId
-        ? data.fallbackProgramId
-        : undefined,
-    } satisfies SaveableChannel;
 
     if (isNew) {
       createChannelMutation.mutate({

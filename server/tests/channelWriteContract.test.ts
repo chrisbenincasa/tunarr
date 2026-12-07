@@ -35,7 +35,9 @@ function channelPayload(): Partial<SaveableChannel> {
 }
 
 beforeAll(async () => {
-  app = await initTestApp(await getAvailablePort());
+  app = await initTestApp(await getAvailablePort(), {
+    registerGuideTask: true,
+  });
   const defaultConfig = await container
     .get(TranscodeConfigDB)
     .getDefaultConfig();
@@ -59,6 +61,14 @@ async function put(body: Record<string, unknown>) {
     method: 'PUT',
     url: `/api/channels/${channelId}`,
     payload: body,
+  });
+}
+
+async function postNew(channel: Record<string, unknown>) {
+  return await app.inject({
+    method: 'POST',
+    url: '/api/channels',
+    payload: { type: 'new', channel },
   });
 }
 
@@ -223,6 +233,55 @@ describe('PUT /channels/:id - fallbackProgramId', () => {
 
     const res = await put({
       ...channelPayload(),
+      fallbackProgramId: programId,
+    });
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('POST /channels stores a video program and returns it on 201', async () => {
+    const programId = await createProgram('movie');
+
+    const res = await postNew({
+      ...channelPayload(),
+      id: v4(),
+      number: 902,
+      offline: { mode: 'clip' },
+      fallbackProgramId: programId,
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    const created = res.json<{
+      id: string;
+      fallbackProgramId: string | null;
+    }>();
+    expect(created.fallbackProgramId).toBe(programId);
+
+    const get = await app.inject({
+      method: 'GET',
+      url: `/api/channels/${created.id}`,
+    });
+    expect(get.statusCode).toBe(200);
+    expect(get.json().fallbackProgramId).toBe(programId);
+  });
+
+  test('POST /channels rejects a program that does not exist', async () => {
+    const res = await postNew({
+      ...channelPayload(),
+      id: v4(),
+      number: 903,
+      fallbackProgramId: v4(),
+    });
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('POST /channels rejects a program that is not a video', async () => {
+    const programId = await createProgram('track');
+
+    const res = await postNew({
+      ...channelPayload(),
+      id: v4(),
+      number: 904,
       fallbackProgramId: programId,
     });
 
