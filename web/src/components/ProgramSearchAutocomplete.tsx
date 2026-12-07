@@ -13,9 +13,12 @@ type Props<ProgramT extends ProgramOrFolder> = {
   value: ProgramT | null | undefined;
   includeItem: (result: ProgramOrFolder) => result is ProgramT;
   onChange: (value: ProgramT) => void;
+  onClear?: () => void;
   onQueryChange: (value: string) => void;
   label?: string;
   disabled?: boolean;
+  error?: boolean;
+  helperText?: string;
   renderOptionTitle?: (opt: ProgramT) => string;
 };
 
@@ -29,9 +32,12 @@ export const ProgramSearchAutocomplete = <ProgramT extends ProgramOrFolder>({
   includeItem,
   value,
   onChange,
+  onClear,
   onQueryChange,
   label,
   disabled,
+  error,
+  helperText,
   renderOptionTitle = (program) => program.title,
 }: Props<ProgramT>) => {
   const { t } = useLingui();
@@ -103,12 +109,21 @@ export const ProgramSearchAutocomplete = <ProgramT extends ProgramOrFolder>({
         return <ListItem {...optProps}>{renderOptionTitle(opt)}</ListItem>;
       }}
       onChange={(_, value) => {
-        if (value && value.type !== 'sentinel') {
+        if (!value) {
+          onClear?.();
+          return;
+        }
+        if (value.type !== 'sentinel') {
           onChange(value);
         }
       }}
       renderInput={(params) => (
-        <TextField {...params} label={label ?? defaultLabel} />
+        <TextField
+          {...params}
+          label={label ?? defaultLabel}
+          error={error}
+          helperText={helperText}
+        />
       )}
       autoComplete
       onInputChange={(_, newInputValue) => {
