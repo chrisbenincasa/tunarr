@@ -399,7 +399,7 @@ pnpm docker-test down         # Stop and remove the container
 pnpm docker-test repro        # Run the stream-repro script in a throwaway container
 ```
 
-`pnpm docker-test repro` builds the same image and runs `.claude/skills/stream-repro/scripts/repro.mjs` inside a throwaway container with the pipeline's GPU, then copies its report back to a local temp directory. Options after `repro` go to the script; see `.claude/skills/stream-repro/SKILL.md`.
+`pnpm docker-test repro` builds the same image and runs `.agents/skills/stream-repro/scripts/repro.mjs` inside a throwaway container with the pipeline's GPU, then copies its report back to a local temp directory. Options after `repro` go to the script; see `.agents/skills/stream-repro/SKILL.md`.
 
 Any other arguments are passed to `docker compose`. The build includes uncommitted changes. The server listens on port `8001` by default, so the web UI is at `http://<docker-host>:8001/web`.
 
@@ -424,12 +424,15 @@ Write the post as a draft. Start `index.md` with this front matter:
 ```yaml
 ---
 draft: true
+date: 2026-01-01
 categories:
   - Releases
 ---
 ```
 
 - Name the folder anything, such as `next`. The release fills in the rest.
+- Keep the `date` line. The blog plugin fails the docs build on a post without one, drafts included. Any date works, because the release replaces it.
+- Title the post `# Tunarr <version>: <headline>`. Use the expected version or `next`, and the release replaces it with the real one.
 - Keep only one draft post at a time. The release workflow skips promotion when it finds more than one.
 - Everything above `<!-- more -->` is the excerpt on the Releases page.
 - Link to the full guide pages rather than repeating them. Paths are relative to the post, such as `../../../configure/stream-selection.md`.
@@ -441,6 +444,7 @@ Each stable release opens a PR titled `docs(blog): publish the <version> release
 
 - renames the folder to the version, such as `docs/blog/posts/2026.11.2/`
 - sets `date` to the release date and `slug` to the version, so the post is published at `https://tunarr.com/blog/2026.11.2/`
+- sets the version in a title that starts with `# Tunarr <version>` or `# Tunarr next`
 - removes `draft: true`
 
 Merge the PR if the post describes that release. Close it if the post belongs to a later release. The next release force-pushes the same branch and opens a new PR, so only one promotion PR is ever open.

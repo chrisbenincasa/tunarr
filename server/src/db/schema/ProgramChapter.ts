@@ -5,6 +5,7 @@ import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { Insertable } from 'kysely';
 import type { KyselifyBetter } from './KyselifyBetter.ts';
 import { ProgramVersion } from './ProgramVersion.ts';
+import { wholeMs } from './wholeMs.ts';
 
 export const ProgramChapterType = ['chapter', 'intro', 'outro'] as const;
 export type ProgramChapterType = TupleToUnion<typeof ProgramChapterType>;
@@ -14,8 +15,8 @@ export const ProgramChapter = sqliteTable(
   {
     uuid: text().primaryKey(),
     index: integer().notNull(),
-    startTime: integer().notNull(),
-    endTime: integer().notNull(),
+    startTime: wholeMs().notNull(),
+    endTime: wholeMs().notNull(),
     title: text(),
     chapterType: text({ enum: ProgramChapterType })
       .notNull()

@@ -121,10 +121,18 @@ msgid "{0, plural, one {Path} other {Paths}}"
 msgstr ""
 
 #. placeholder {0}: channel.programCount
-#. placeholder {0}: slot.programCount
+#. placeholder {0}: filler.contentCount
+#. placeholder {0}: show.contentCount
 #: src/components/channels/ChannelCard.tsx
+#: src/components/custom-shows/CustomShowCard.tsx
+#: src/components/fillers/FillerListCard.tsx
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "{0, plural, one {program} other {programs}}"
+msgstr ""
+
+#. placeholder {0}: watch('intervalHours')
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "{0, plural, one {Scans run at this minute every hour.} other {Scans run at this time and every # hours after it, around the clock.}}"
 msgstr ""
 
 #. placeholder {0}: selectedMedia.length
@@ -286,6 +294,10 @@ msgstr ""
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr ""
 
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "{hours, plural, one {Every hour} other {Every # hours}}"
+msgstr ""
+
 #: src/components/channels/ChannelStatusPill.tsx
 msgid "{label}, show sessions"
 msgstr ""
@@ -303,6 +315,14 @@ msgstr ""
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr ""
 
+#: src/components/LanguagePriorityList.tsx
+msgid "{name} is already in the list"
+msgstr ""
+
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
+msgstr ""
+
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "{programCount} program(s)"
@@ -310,6 +330,10 @@ msgstr ""
 
 #: src/components/guide/TvGuide.tsx
 msgid "{remainingTime} left"
+msgstr ""
+
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "{shownCount, plural, one {Download last # line} other {Download last # lines}}"
 msgstr ""
 
 #: src/pages/channels/ChannelsPage.tsx
@@ -345,13 +369,33 @@ msgid "# of Programs"
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/fillers/FillerListsView.tsx
 msgid "# Programs"
+msgstr ""
+
+#: src/components/settings/media_source/MediaSourceLocation.tsx
+msgid "+{more} more"
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
 msgid "<0>{channelCount}</0> {channelCount, plural, one {channel} other {channels}} · <1>{streaming}</1> streaming"
+msgstr ""
+
+#: src/components/smart_collections/SmartCollectionsView.tsx
+msgid "<0>{collectionCount}</0> {collectionCount, plural, one {smart collection} other {smart collections}}"
+msgstr ""
+
+#: src/components/fillers/FillerListsView.tsx
+msgid "<0>{fillerCount}</0> {fillerCount, plural, one {filler list} other {filler lists}}"
+msgstr ""
+
+#: src/components/custom-shows/CustomShowsView.tsx
+msgid "<0>{showCount}</0> {showCount, plural, one {playlist} other {playlists}}"
+msgstr ""
+
+#: src/components/settings/media_source/MediaSourcesView.tsx
+msgid "<0>{sourceCount}</0> {sourceCount, plural, one {media source} other {media sources}}"
 msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
@@ -402,8 +446,20 @@ msgstr ""
 msgid "24-hour"
 msgstr ""
 
+#: src/components/fillers/FillerListsView.tsx
+msgid "A filler list holds videos that play during flex time, the parts of a channel with no program scheduled."
+msgstr ""
+
+#: src/components/custom-shows/CustomShowsView.tsx
+msgid "A playlist is an ordered list of videos that channels schedule as if they were episodes of one TV show."
+msgstr ""
+
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "A root path to scan for media. Local sources can search many different paths."
+msgstr ""
+
+#: src/components/smart_collections/SmartCollectionsView.tsx
+msgid "A smart collection saves a library search. It picks up new items that match as your library grows, but it doesn't change programming already on a channel."
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
@@ -438,7 +494,6 @@ msgid "Access Token"
 msgstr ""
 
 #: src/components/ui/table/ActionsHeader.tsx
-#: src/pages/settings/TaskSettingsPage.tsx
 msgid "Actions"
 msgstr ""
 
@@ -511,6 +566,10 @@ msgstr ""
 #: src/components/profiles/condition/ConditionGroupEditor.tsx
 #: src/components/search/SearchGroupNode.tsx
 msgid "Add group"
+msgstr ""
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Add language"
 msgstr ""
 
 #: src/components/channel_config/ChannelSubtitlePreferencesTable.tsx
@@ -653,6 +712,7 @@ msgid "Albums"
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
+#: src/components/library/TrashView.tsx
 msgid "All"
 msgstr ""
 
@@ -777,8 +837,8 @@ msgstr ""
 msgid "Archive Format"
 msgstr ""
 
-#. placeholder {0}: deletingSmartCollection?.name
-#: src/components/smart_collections/SmartCollectionsTable.tsx
+#. placeholder {0}: pendingDelete?.name
+#: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Are you sure you want to delete Smart Collection \"{0}\"?"
 msgstr ""
 
@@ -794,8 +854,17 @@ msgstr ""
 msgid "Ascending"
 msgstr ""
 
+#: src/components/fillers/FillerListCard.tsx
+msgid "Assign"
+msgstr ""
+
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Assign \"{fillerName}\" to Channels"
+msgstr ""
+
+#. placeholder {0}: filler.name
+#: src/components/fillers/FillerListCard.tsx
+msgid "Assign {0} to channels"
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
@@ -807,8 +876,8 @@ msgstr ""
 msgid "Assign Fillers to {0, plural, one {# Channel} other {# Channels}}"
 msgstr ""
 
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/fillers/FillerListsView.tsx
 msgid "Assign to Channels"
 msgstr ""
 
@@ -911,6 +980,10 @@ msgstr ""
 
 #: src/components/settings/general/WebSettings.tsx
 msgid "Auto"
+msgstr ""
+
+#: src/components/channels/ChannelsView.tsx
+msgid "Auto Create"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
@@ -1023,6 +1096,10 @@ msgstr ""
 msgid "Builder"
 msgstr ""
 
+#: src/components/slot_scheduler/RebuildEachCycleField.tsx
+msgid "Builds new programming before the current programming runs out. Shuffled slots get a new order each cycle, and ordered shows continue where they left off. Days to Precalculate only sets the preview length."
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Built-in"
 msgstr ""
@@ -1071,8 +1148,11 @@ msgstr ""
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/channels/ChannelDeleteDialog.tsx
 #: src/components/channels/ChannelsDeleteDialog.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
 #: src/components/DeleteConfirmationDialog.tsx
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/library/TrashView.tsx
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 #: src/components/programming_controls/AddBreaksModal.tsx
 #: src/components/programming_controls/AddFlexModal.tsx
@@ -1097,10 +1177,11 @@ msgstr ""
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 #: src/components/smart_collections/EditSmartCollectionDialog.tsx
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/library/TrashPage.tsx
 msgid "Cancel"
+msgstr ""
+
+#: src/components/library/TrashView.tsx
+msgid "Cancelling: <0>{count}</0> removed"
 msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -1239,6 +1320,10 @@ msgstr ""
 msgid "Check FFmpeg"
 msgstr ""
 
+#: src/components/settings/media_source/MediaSourceHealthPill.tsx
+msgid "Checking"
+msgstr ""
+
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>FFmpeg settings page</0>."
 msgstr ""
@@ -1265,6 +1350,12 @@ msgstr ""
 #: src/components/filler/EditFillerListForm.tsx
 #: src/components/slot_scheduler/ClearSlotsButton.tsx
 msgid "Clear All"
+msgstr ""
+
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
+msgid "Clear filter"
 msgstr ""
 
 #: src/components/ui/table/DataTable.tsx
@@ -1299,6 +1390,10 @@ msgstr ""
 msgid "Codec"
 msgstr ""
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Collapse to one line"
+msgstr ""
+
 #: src/components/channel_config/plex/PlexProgrammingSelector.tsx
 #~ msgid "Collections"
 #~ msgstr ""
@@ -1320,7 +1415,7 @@ msgstr ""
 msgid "Completely randomizes the order of programs."
 msgstr ""
 
-#: src/pages/system/SystemLogsPage.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Component"
 msgstr ""
 
@@ -1403,6 +1498,10 @@ msgstr ""
 msgid "contains"
 msgstr ""
 
+#: src/components/system/system-logs/LogDetail.tsx
+msgid "Context"
+msgstr ""
+
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "Continue"
 msgstr ""
@@ -1446,6 +1545,10 @@ msgstr ""
 msgid "Copied M3U URL to clipboard"
 msgstr ""
 
+#: src/components/system/system-logs/LogDetail.tsx
+msgid "Copied the log line"
+msgstr ""
+
 #: src/hooks/useCopyToClipboard.ts
 msgid "Copied to clipboard!"
 msgstr ""
@@ -1478,6 +1581,10 @@ msgstr ""
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "Copy of {0}"
+msgstr ""
+
+#: src/components/system/system-logs/LogDetail.tsx
+msgid "Copy raw line"
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
@@ -1513,7 +1620,7 @@ msgstr ""
 #~ msgid "Counted from the start of each program. Set to 0 for no limit."
 #~ msgstr ""
 
-#: src/components/smart_collections/SmartCollectionsTable.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Create"
 msgstr ""
 
@@ -1526,8 +1633,16 @@ msgstr ""
 msgid "Create a Channel"
 msgstr ""
 
+#: src/components/fillers/FillerListsView.tsx
+msgid "Create a Filler List"
+msgstr ""
+
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 msgid "Create a new profile"
+msgstr ""
+
+#: src/components/custom-shows/CustomShowsView.tsx
+msgid "Create a Playlist"
 msgstr ""
 
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
@@ -1540,6 +1655,14 @@ msgstr ""
 
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 msgid "Creates a new collection"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Cron expression"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Custom (cron)"
 msgstr ""
 
 #: src/components/guide/TvGuide.tsx
@@ -1621,6 +1744,11 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
+#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Days"
+msgstr ""
+
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
@@ -1668,27 +1796,42 @@ msgstr ""
 #: src/components/channels/ChannelDeleteDialog.tsx
 #: src/components/channels/ChannelsDeleteDialog.tsx
 #: src/components/channels/ChannelsView.tsx
+#: src/components/custom-shows/CustomShowCard.tsx
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
 #: src/components/DeleteConfirmationDialog.tsx
+#: src/components/fillers/FillerListCard.tsx
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/fillers/FillerListsView.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
-#: src/components/smart_collections/SmartCollectionsTable.tsx
-#: src/components/smart_collections/SmartCollectionsTable.tsx
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#: src/components/settings/media_source/MediaSourceCard.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
+#: src/components/smart_collections/SmartCollectionCard.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Delete"
 msgstr ""
 
-#. placeholder {0}: deletingSmartCollection?.name
-#: src/components/smart_collections/SmartCollectionsTable.tsx
+#. placeholder {0}: pendingDelete?.name
+#: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Delete \"{0}\""
+msgstr ""
+
+#. placeholder {0}: collection.name
+#. placeholder {0}: filler.name
+#. placeholder {0}: show.name
+#: src/components/custom-shows/CustomShowCard.tsx
+#: src/components/fillers/FillerListCard.tsx
+#: src/components/settings/media_source/MediaSourceCard.tsx
+#: src/components/smart_collections/SmartCollectionCard.tsx
+msgid "Delete {0}"
 msgstr ""
 
 #: src/components/channels/ChannelOptionsMenu.tsx
@@ -1704,13 +1847,13 @@ msgstr ""
 #~ msgid "Delete Custom Show \"{0}\"?"
 #~ msgstr ""
 
-#. placeholder {0}: find(fillerLists, { id: deleteConfirmationId })?.name
-#: src/pages/library/FillerListsPage.tsx
+#. placeholder {0}: pendingDelete?.name
+#: src/components/fillers/FillerListsView.tsx
 msgid "Delete Filler List \"{0}\"?"
 msgstr ""
 
-#. placeholder {0}: deletingMediaSource?.name
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#. placeholder {0}: pendingDelete?.name
+#: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Delete Media Source \"{0}\"?"
 msgstr ""
 
@@ -1718,8 +1861,8 @@ msgstr ""
 #~ msgid "Delete Media Source?"
 #~ msgstr ""
 
-#. placeholder {0}: find(customShows, { id: deleteConfirmationId })?.name
-#: src/pages/library/CustomShowsPage.tsx
+#. placeholder {0}: pendingDelete?.name
+#: src/components/custom-shows/CustomShowsView.tsx
 msgid "Delete Playlist \"{0}\"?"
 msgstr ""
 
@@ -1760,15 +1903,15 @@ msgstr ""
 #~ msgid "Deleting a Custom Show will remove its programming from channels that use it. This action cannot be undone."
 #~ msgstr ""
 
-#: src/pages/library/FillerListsPage.tsx
+#: src/components/fillers/FillerListsView.tsx
 msgid "Deleting a Filler will remove all programming from the channel. This action cannot be undone."
 msgstr ""
 
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Deleting a media source will remove all of its associated programs from Tunarr."
 msgstr ""
 
-#: src/pages/library/CustomShowsPage.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
 msgid "Deleting a playlist will remove its programming from channels that use it. This action cannot be undone."
 msgstr ""
 
@@ -1797,7 +1940,7 @@ msgstr ""
 msgid "Descending"
 msgstr ""
 
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/components/system/tasks/TasksView.tsx
 msgid "Description"
 msgstr ""
 
@@ -1806,6 +1949,7 @@ msgid "Deselect All"
 msgstr ""
 
 #: src/components/channels/ChannelNowPlayingCard.tsx
+#: src/components/ui/table/ExpandRowButton.tsx
 msgid "Details"
 msgstr ""
 
@@ -1852,10 +1996,9 @@ msgstr ""
 msgid "Display Watermark on Leading Edge"
 msgstr ""
 
-#. placeholder {0}: logBuf.length
 #: src/pages/system/SystemLogsPage.tsx
-msgid "Displays the last {0} system log events. Use the buttons below to export these logs or download the entire log file for debugging."
-msgstr ""
+#~ msgid "Displays the last {0} system log events. Use the buttons below to export these logs or download the entire log file for debugging."
+#~ msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
@@ -1891,7 +2034,7 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
-#: src/pages/system/SystemLogsPage.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Download all logs"
 msgstr ""
 
@@ -1903,11 +2046,9 @@ msgstr ""
 msgid "Download JSON"
 msgstr ""
 
-#. placeholder {0}: table.getRowCount()
-#. placeholder {1}: table.getRowCount()
 #: src/pages/system/SystemLogsPage.tsx
-msgid "Download last {0} {1, plural, one {# row} other {# rows}}"
-msgstr ""
+#~ msgid "Download last {0} {1, plural, one {# row} other {# rows}}"
+#~ msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -1927,6 +2068,7 @@ msgid "Duplicates"
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
 #: src/components/programming_controls/BalanceProgrammingModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
@@ -1959,21 +2101,32 @@ msgstr ""
 msgid "Eager"
 msgstr ""
 
+#: src/components/custom-shows/CustomShowCard.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/fillers/FillerListCard.tsx
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/fillers/FillerListsView.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/settings/ConnectMediaSources.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
-#: src/components/smart_collections/SmartCollectionsTable.tsx
-#: src/components/smart_collections/SmartCollectionsTable.tsx
+#: src/components/settings/media_source/MediaSourceCard.tsx
+#: src/components/smart_collections/SmartCollectionCard.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
 msgid "Edit"
+msgstr ""
+
+#. placeholder {0}: collection.name
+#. placeholder {0}: source.name
+#: src/components/settings/media_source/MediaSourceCard.tsx
+#: src/components/smart_collections/SmartCollectionCard.tsx
+msgid "Edit {0}"
 msgstr ""
 
 #: src/components/channels/ChannelOptionsMenu.tsx
@@ -1997,13 +2150,19 @@ msgstr ""
 msgid "Edit Flex Time"
 msgstr ""
 
-#: src/pages/settings/MediaSourceSettingsPage.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#: src/components/settings/media_source/MediaSourceCard.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Edit Libraries"
 msgstr ""
 
-#: src/pages/settings/MediaSourceSettingsPage.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#. placeholder {0}: source.name
+#: src/components/settings/media_source/MediaSourceCard.tsx
+msgid "Edit libraries of {0}"
+msgstr ""
+
+#: src/components/settings/media_source/MediaSourcesView.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Edit Media Source"
 msgstr ""
 
@@ -2057,8 +2216,12 @@ msgstr ""
 msgid "Emptied trash. Removed {0} item(s)."
 msgstr ""
 
-#: src/pages/library/TrashPage.tsx
+#: src/components/library/TrashView.tsx
 msgid "Empty Trash"
+msgstr ""
+
+#: src/components/library/TrashView.tsx
+msgid "Empty trash progress"
 msgstr ""
 
 #: src/hooks/useEmptyTrash.ts
@@ -2069,10 +2232,12 @@ msgstr ""
 msgid "Emptying trash in the background. You can keep using Tunarr."
 msgstr ""
 
-#. placeholder {0}: status.deleted
-#. placeholder {1}: status.total
 #: src/pages/library/TrashPage.tsx
-msgid "Emptying trash: {0} / {1}"
+#~ msgid "Emptying trash: {0} / {1}"
+#~ msgstr ""
+
+#: src/components/library/TrashView.tsx
+msgid "Emptying trash: <0>{count}</0>"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
@@ -2156,6 +2321,14 @@ msgstr ""
 msgid "Ensures programs start only at a particular interval within the hour. This makes for nice looking schedules. Flex time is scheduled to facilitate."
 msgstr ""
 
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Enter a cron expression."
+msgstr ""
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Enter a language name or a 2- or 3-letter code"
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter a name for your Emby Server"
 msgstr ""
@@ -2198,9 +2371,13 @@ msgstr ""
 msgid "Episode Order"
 msgstr ""
 
+#: src/components/library/TrashView.tsx
 #: src/components/programs/Episodes.tsx
-#: src/pages/library/TrashPage.tsx
 msgid "Episodes"
+msgstr ""
+
+#: src/components/system/system-logs/LogDetail.tsx
+msgid "Error"
 msgstr ""
 
 #: src/hooks/useBulkAssignFillers.tsx
@@ -2289,9 +2466,14 @@ msgstr ""
 msgid "Error while saving transcode config. See console log for details."
 msgstr ""
 
+#. placeholder {0}: task.id
 #: src/pages/settings/TaskSettingsPage.tsx
-msgid "Error while scheduling {taskId}. Check server logs for details"
+msgid "Error while scheduling {0}. Check server logs for details"
 msgstr ""
+
+#: src/pages/settings/TaskSettingsPage.tsx
+#~ msgid "Error while scheduling {taskId}. Check server logs for details"
+#~ msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Errors"
@@ -2313,6 +2495,10 @@ msgstr ""
 #: src/components/settings/general/BackupForm.tsx
 #: src/components/settings/general/LogRollForm.tsx
 msgid "Every"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Every few hours"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -2381,7 +2567,11 @@ msgid "Failed to save feature flags."
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Failed to update Media Source settings. Please check server and browser logs for details."
+#~ msgid "Failed to update Media Source settings. Please check server and browser logs for details."
+#~ msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Failed to update scanner settings. {message}"
 msgstr ""
 
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
@@ -2551,17 +2741,22 @@ msgstr ""
 msgid "Filler List: {0}"
 msgstr ""
 
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/fillers/FillerListsView.tsx
+#: src/components/fillers/FillerListsView.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/shell/CommandPaletteContainer.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/hooks/useRouteName.ts
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
 msgid "Filler Lists"
 msgstr ""
 
 #: src/pages/library/FillerListsPage.tsx
-msgid "Filler lists are collections of videos that you may want to play during 'flex' time segments. Flex is time within a channel that does not have a program scheduled (usually used for padding)."
+#~ msgid "Filler lists are collections of videos that you may want to play during 'flex' time segments. Flex is time within a channel that does not have a program scheduled (usually used for padding)."
+#~ msgstr ""
+
+#: src/components/fillers/BulkAssignChannelLimitAlert.tsx
+msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
 msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
@@ -2599,8 +2794,20 @@ msgstr ""
 msgid "First Episode"
 msgstr ""
 
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "First scan at"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Fix the errors in the rules above to run a test."
+msgstr ""
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Fix the filter to format it"
 msgstr ""
 
 #: src/components/programming_controls/AddReplicateModal.tsx
@@ -2662,11 +2869,21 @@ msgstr ""
 msgid "Forced only"
 msgstr ""
 
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format as multiple lines"
+msgstr ""
+
+#: src/components/search/SearchFilterBuilder.tsx
+msgid "Format filter"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
 msgstr ""
 
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
+#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Frequency"
 msgstr ""
 
@@ -2754,9 +2971,17 @@ msgstr ""
 msgid "Head"
 msgstr ""
 
-#: src/pages/settings/MediaSourceSettingsPage.tsx
-msgid "Healthy?"
+#: src/components/settings/media_source/MediaSourcesView.tsx
+msgid "Health"
 msgstr ""
+
+#: src/components/settings/media_source/MediaSourceHealthPill.tsx
+msgid "Healthy"
+msgstr ""
+
+#: src/pages/settings/MediaSourceSettingsPage.tsx
+#~ msgid "Healthy?"
+#~ msgstr ""
 
 #: src/components/ui/patterns/AppShell/HelpMenu.tsx
 #: src/components/ui/patterns/AppShell/HelpMenu.tsx
@@ -2765,6 +2990,15 @@ msgstr ""
 
 #: src/pages/profiles/TranscodeConfigPage.tsx
 msgid "Hide Advanced"
+msgstr ""
+
+#. placeholder {0}: line.msg
+#: src/components/system/system-logs/LogEntry.tsx
+msgid "Hide details for {0}"
+msgstr ""
+
+#: src/components/ui/table/ExpandRowButton.tsx
+msgid "Hide details for {label}"
 msgstr ""
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
@@ -2793,8 +3027,8 @@ msgid "How far past its boundary can a slot's content extend? 'One extra item' a
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "How frequently libraries should be scanned (starting from midnight)."
-msgstr ""
+#~ msgid "How frequently libraries should be scanned (starting from midnight)."
+#~ msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "How long each commercial break lasts"
@@ -2941,8 +3175,16 @@ msgstr ""
 msgid "is not"
 msgstr ""
 
+#: src/components/library/TrashView.tsx
+msgid "Item types"
+msgstr ""
+
 #: src/components/channel_config/MediaGridItem.tsx
 msgid "Item was not present during the last scan"
+msgstr ""
+
+#: src/components/library/TrashView.tsx
+msgid "Items a recent scan couldn't find, because the file is missing or the media server no longer returns them. They can't play in channels. Emptying the trash replaces them with flex."
 msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
@@ -2968,6 +3210,7 @@ msgid "Label"
 msgstr ""
 
 #: src/components/LanguageAutocomplete.tsx
+#: src/components/LanguageSelect.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx
 #: src/components/settings/general/WebSettings.tsx
@@ -2977,10 +3220,11 @@ msgid "Language"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Languages"
 msgstr ""
 
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/components/system/tasks/TaskCard.tsx
 msgid "Last run"
 msgstr ""
 
@@ -2989,7 +3233,7 @@ msgstr ""
 msgid "Last Scanned: {0}"
 msgstr ""
 
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/components/system/tasks/TasksView.tsx
 msgid "Last Scheduled Execution"
 msgstr ""
 
@@ -3018,14 +3262,14 @@ msgstr ""
 #~ msgid "Let's get started..."
 #~ msgstr ""
 
-#: src/pages/system/SystemLogsPage.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Level"
 msgstr ""
 
 #: src/components/settings/ConnectMediaSources.tsx
 #: src/components/settings/media_source/EditMediaSourceLibrariesDialog.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 #: src/components/shell/useShellNav.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
 msgid "Libraries"
 msgstr ""
 
@@ -3069,6 +3313,10 @@ msgstr ""
 msgid "Linear"
 msgstr ""
 
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "Lines show here as the server writes them."
+msgstr ""
+
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "Link Mode"
@@ -3085,6 +3333,10 @@ msgstr ""
 #: src/components/base/ProgramViewToggleButton.tsx
 #: src/components/channel_config/ChannelProgrammingConfig.tsx
 msgid "List"
+msgstr ""
+
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "Live"
 msgstr ""
 
 #: src/components/programs/Actors.tsx
@@ -3120,6 +3372,10 @@ msgstr ""
 msgid "Local Path"
 msgstr ""
 
+#: src/components/settings/media_source/MediaSourcesView.tsx
+msgid "Location"
+msgstr ""
+
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 msgid "Lock Weights"
 msgstr ""
@@ -3146,7 +3402,9 @@ msgid "Logging"
 msgstr ""
 
 #: src/components/shell/useShellNav.tsx
-#: src/pages/system/SystemLogsPage.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Logs"
 msgstr ""
 
@@ -3201,6 +3459,10 @@ msgstr ""
 
 #: src/components/programming_controls/AdjustWeightsModal.tsx
 msgid "Manual"
+msgstr ""
+
+#: src/components/system/tasks/TaskStatusPill.tsx
+msgid "Manual only"
 msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -3304,12 +3566,13 @@ msgstr ""
 msgid "Media Source: \"{0}\""
 msgstr ""
 
-#: src/pages/settings/MediaSourceSettingsPage.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Media Sources"
 msgstr ""
 
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Media Sources are where Tunarr sources your content. Media can come from your filesystem or a remote server, like Plex or Jellyfin. At least one Media Source is necessary to create channels and play media in Tunarr."
 msgstr ""
 
@@ -3327,7 +3590,7 @@ msgstr ""
 msgid "Media..."
 msgstr ""
 
-#: src/pages/system/SystemLogsPage.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Message"
 msgstr ""
 
@@ -3392,6 +3655,14 @@ msgstr ""
 msgid "move"
 msgstr ""
 
+#: src/components/LanguagePriorityList.tsx
+msgid "Move {label} down"
+msgstr ""
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Move {label} up"
+msgstr ""
+
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Move down"
@@ -3423,7 +3694,7 @@ msgid "Movie, {0}"
 msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
-#: src/pages/library/TrashPage.tsx
+#: src/components/library/TrashView.tsx
 msgid "Movies"
 msgstr ""
 
@@ -3440,7 +3711,7 @@ msgid "Music Video"
 msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
-#: src/pages/library/TrashPage.tsx
+#: src/components/library/TrashView.tsx
 msgid "Music Videos"
 msgstr ""
 
@@ -3453,8 +3724,10 @@ msgid "Must use a valid URL, or empty."
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
 #: src/components/filler/EditFillerListForm.tsx
+#: src/components/fillers/FillerListsView.tsx
 #: src/components/MediaSourceLibraryTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/settings/ConnectMediaSources.tsx
@@ -3463,14 +3736,12 @@ msgstr ""
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 #: src/components/smart_collections/EditSmartCollectionDialog.tsx
-#: src/components/smart_collections/SmartCollectionsTable.tsx
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/components/system/tasks/TasksView.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Name"
 msgstr ""
@@ -3490,14 +3761,14 @@ msgstr ""
 msgid "never"
 msgstr ""
 
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/fillers/FillerListsView.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/FillerListsPage.tsx
 msgid "New"
 msgstr ""
 
@@ -3553,11 +3824,15 @@ msgstr ""
 #~ msgid "Next"
 #~ msgstr ""
 
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/components/system/tasks/TaskCard.tsx
 msgid "Next run"
 msgstr ""
 
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Next scan: {next} (your time zone)"
+msgstr ""
+
+#: src/components/system/tasks/TasksView.tsx
 msgid "Next Scheduled Execution"
 msgstr ""
 
@@ -3588,12 +3863,20 @@ msgstr ""
 msgid "No filler lists found. Create a filler list first."
 msgstr ""
 
+#: src/components/fillers/FillerListsView.tsx
+msgid "No filler lists match this filter."
+msgstr ""
+
 #: src/pages/welcome/WelcomePage.tsx
 msgid "No libraries are enabled yet. Tunarr only syncs content from enabled libraries, so choose at least one below."
 msgstr ""
 
 #: src/components/settings/media_source/MediaSourceLibrariesChip.tsx
 msgid "No libraries enabled"
+msgstr ""
+
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "No log lines yet"
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
@@ -3606,6 +3889,10 @@ msgstr ""
 
 #: src/components/ui/patterns/AppShell/CommandPalette.tsx
 msgid "No pages or lists match."
+msgstr ""
+
+#: src/components/custom-shows/CustomShowsView.tsx
+msgid "No playlists match this filter."
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -3647,6 +3934,14 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "No rule matched. On a real stream, Tunarr would move on to the next profile: the source, then the channel, then the default profile, then the built-in profile."
+msgstr ""
+
+#: src/components/smart_collections/SmartCollectionsView.tsx
+msgid "No smart collections match this filter."
+msgstr ""
+
+#: src/components/system/tasks/TasksView.tsx
+msgid "No tasks are registered."
 msgstr ""
 
 #: src/components/channels/ChannelStatusPill.tsx
@@ -3741,10 +4036,22 @@ msgstr ""
 msgid "of the following"
 msgstr ""
 
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Off"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "On selected days"
+msgstr ""
+
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 #: src/components/channels/ChannelCard.tsx
 #: src/components/channels/ChannelsView.tsx
 msgid "On-Demand"
+msgstr ""
+
+#: src/components/slot_scheduler/RebuildEachCycleField.tsx
+msgid "On-demand channels replay their saved lineup, so they can't rebuild."
 msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
@@ -3825,7 +4132,7 @@ msgid "Other Video"
 msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
-#: src/pages/library/TrashPage.tsx
+#: src/components/library/TrashView.tsx
 msgid "Other Videos"
 msgstr ""
 
@@ -3920,6 +4227,14 @@ msgstr ""
 msgid "Path Replacements"
 msgstr ""
 
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "Pause"
+msgstr ""
+
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "Paused"
+msgstr ""
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Percentage-Based"
 msgstr ""
@@ -3927,6 +4242,10 @@ msgstr ""
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Period"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Pick at least one day."
 msgstr ""
 
 #: src/components/programming_controls/RemoveShowsModal.tsx
@@ -3984,18 +4303,19 @@ msgid "Playlist: {0}"
 msgstr ""
 
 #: src/components/channel_config/ProgrammingSelector.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/shell/CommandPaletteContainer.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/hooks/useRouteName.ts
-#: src/pages/library/CustomShowsPage.tsx
-#: src/pages/library/CustomShowsPage.tsx
 msgid "Playlists"
 msgstr ""
 
 #: src/pages/library/CustomShowsPage.tsx
-msgid "Playlists are ordered lists of videos that play like the episodes of a single TV show. When you add a playlist to a channel, the scheduling tools treat its videos as if they belonged to one show."
-msgstr ""
+#~ msgid "Playlists are ordered lists of videos that play like the episodes of a single TV show. When you add a playlist to a channel, the scheduling tools treat its videos as if they belonged to one show."
+#~ msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
 #~ msgid "Plays shows in a random order, one episode at a time, keeping each show's episodes in sequence. Each show starts at a random episode. Use Block Shuffle to start every show at its first episode or to loop shorter shows."
@@ -4012,6 +4332,10 @@ msgstr ""
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
 #~ msgid "Plays the channel's programming only between the hours you set. Flex fills the rest of the day. Removes existing Flex first."
 #~ msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Please check server and browser logs for details."
+msgstr ""
 
 #: src/components/programming_controls/AddReplicateModal.tsx
 msgid "Please choose a value greater than 1"
@@ -4044,8 +4368,8 @@ msgid "Prefer Channel Count"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
-msgid "Preferred languages in priority order. Type a code to add custom."
-msgstr ""
+#~ msgid "Preferred languages in priority order. Type a code to add custom."
+#~ msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Preferred subtitle languages"
@@ -4192,6 +4516,10 @@ msgstr ""
 msgid "QSV Device"
 msgstr ""
 
+#: src/components/smart_collections/SmartCollectionsView.tsx
+msgid "Query"
+msgstr ""
+
 #: src/components/MediaSourceLibraryTable.tsx
 #: src/components/MediaSourceLibraryTable.tsx
 msgid "Queued"
@@ -4233,12 +4561,16 @@ msgstr ""
 msgid "Read More"
 msgstr ""
 
+#: src/components/slot_scheduler/RebuildEachCycleField.tsx
+msgid "Rebuild each cycle"
+msgstr ""
+
 #: src/components/programming_controls/AddRedirectModal.tsx
 msgid "Redirect duration"
 msgstr ""
 
-#. placeholder {0}: p.channelName
 #. placeholder {0}: p.name
+#. placeholder {0}: program.channelName
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/useProgramTitleFormatter.ts
 msgid "Redirect to \"{0}\""
@@ -4264,9 +4596,15 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: src/pages/settings/MediaSourceSettingsPage.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
+#: src/components/settings/media_source/MediaSourceCard.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Refresh Libraries"
+msgstr ""
+
+#. placeholder {0}: source.name
+#: src/components/settings/media_source/MediaSourceCard.tsx
+msgid "Refresh libraries of {0}"
 msgstr ""
 
 #: src/pages/ErrorPage.tsx
@@ -4315,6 +4653,10 @@ msgstr ""
 #. placeholder {0}: import { betterHumanize } from '@/helpers/dayjs'; import { isNonEmptyString } from '@/helpers/util'; import { Autocomplete, Box, Checkbox, Chip, DialogContentText, List, ListItem, ListItemText, TextField, } from '@mui/material'; import Button from '@mui/material/Button'; import Dialog from '@mui/material/Dialog'; import DialogActions from '@mui/material/DialogActions'; import DialogContent from '@mui/material/DialogContent'; import DialogTitle from '@mui/material/DialogTitle'; import { seq } from '@tunarr/shared/util'; import dayjs from 'dayjs'; import { every, identity, includes, isEmpty, map, reduce, some, uniqBy, values, } from 'lodash-es'; import { Trans, useLingui } from '@lingui/react/macro'; import { plural } from '@lingui/core/macro'; import type { HTMLAttributes } from 'react'; import { useMemo, useState } from 'react'; import { match, P } from 'ts-pattern'; import { useCounter } from 'usehooks-ts'; import { extractProgramGrandparent } from '../../helpers/programUtil.ts'; import type { RemoveProgrammingRequest } from '../../hooks/programming_controls/useRemoveProgramming'; import { useRemoveProgramming } from '../../hooks/programming_controls/useRemoveProgramming'; import useStore from '../../store'; import { materializedProgramListSelector } from '../../store/selectors'; type RemoveShowsModalProps = { open: boolean; onClose: () => void; }; interface FilmOptionType { id: string; title: string; firstLetter?: string; } const RemoveShowsModalContent = ({ onClose, }: Omit<RemoveShowsModalProps, 'open'>) => { const { t } = useLingui(); const { count, increment, decrement } = useCounter(0); const removeProgramming = useRemoveProgramming(); const [removeRequest, setRemoveRequest] = useState<RemoveProgrammingRequest>( {}, ); const programs = useStore(materializedProgramListSelector); const hasMovies = useMemo(() => { return some( programs, (p) => p.type === 'content' && p.program.type === 'movie', ); }, [programs]); const numAndDurationById = useMemo(() => { return reduce( programs, (acc, curr) => { const key = match(curr) .with( { type: 'content', program: { type: P.select(P.union('movie', 'music_video', 'other_video')), }, }, identity, ) .with( { type: 'content', program: { type: 'episode' } }, ({ program }) => program.show?.uuid ?? program.season?.show?.uuid, ) .with( { type: 'content', program: { type: 'track' } }, ({ program }) => program.artist?.uuid ?? program.album?.artist?.uuid, ) .with({ type: P._ }, () => undefined) .exhaustive(); if (key) { acc[key] ??= { totalDuration: 0, totalPrograms: 0 }; acc[key].totalDuration += curr.duration; acc[key].totalPrograms++; } return acc; }, {} as Record<string, { totalPrograms: number; totalDuration: number }>, ); }, [programs]); // Get the total number of movies from the memoized object const movieCount = numAndDurationById['movie']?.totalPrograms ?? 0; const showList = useMemo(() => { return map( uniqBy( seq.collect(programs, (program) => { if ( program.type === 'content' && program.program.type === 'episode' && isNonEmptyString( program.program.show?.uuid ?? program.program.season?.show?.uuid, ) ) { return program; } return; }), ({ program }) => extractProgramGrandparent(program)?.uuid, ), ({ program }) => ({ // Verified safe above // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain id: extractProgramGrandparent(program)?.uuid!, title: extractProgramGrandparent(program)?.title ?? program.title, }), ); }, [programs]); const artistList = useMemo(() => { return map( uniqBy( seq.collect(programs, (program) => { if ( program.type === 'content' && program.program.type === 'track' && isNonEmptyString(extractProgramGrandparent(program.program)?.uuid) ) { return program; } return; }), ({ program }) => extractProgramGrandparent(program)?.uuid, ), ({ program }) => ({ // Verified safe above // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain id: extractProgramGrandparent(program)?.uuid!, title: extractProgramGrandparent(program)?.title ?? program.title, }), ); }, [programs]); const mapListToGroupedOptions = ( list: Array<{ id: string; title: string }>, ) => { return list.map((option) => { // Get the first letter, use a placeholder if title is empty. const firstLetter = (option.title?.[0] ?? '-').toUpperCase(); return { // Group numbers/digits under '0-9', otherwise use the first letter. firstLetter: /[0-9]/.test(firstLetter) ? '0-9' : firstLetter, ...option, }; }); }; const showOptions = useMemo( () => mapListToGroupedOptions(showList), [showList], ); const artistOptions = useMemo( () => mapListToGroupedOptions(artistList), [artistList], ); const isEmptyRemoveRequest = useMemo(() => { return ( isEmpty(removeRequest) ?? every(values(removeRequest), (value) => { // If it's a boolean (movies: true/false), only check if it's the 'empty' state (false). // We do this because lodash treats booleans as empty regardless of value if (typeof value === 'boolean') { return value === false; } // Otherwise, check if the value is empty. return isEmpty(value); }) ); }, [removeRequest]); const removeShowsProgramming = () => { removeProgramming(removeRequest); onClose(); }; const getProgramCounts = (id: string, type?: string) => { const details = numAndDurationById[id]; if (!details) { return null; } const count = details.totalPrograms; const programLabel = type === 'episode' ? plural(count, { one: 'episode', other: 'episodes' }) : type === 'track' ? plural(count, { one: 'track', other: 'tracks' }) : plural(count, { one: 'program', other: 'programs' }); return t`${count} ${programLabel}, ${betterHumanize( dayjs.duration(details.totalDuration), { style: 'short', }, )}`; }; const getArtistIds = (options: FilmOptionType[]) => map(options, 'id'); return ( <> <DialogTitle> <Trans>Remove Programming</Trans> </DialogTitle> <DialogContent> <DialogContentText> <Trans>Pick specific programming to remove from the channel.</Trans> </DialogContentText> <Autocomplete options={[...showOptions].sort( (a, b) => -b.firstLetter.localeCompare(a.firstLetter), )} groupBy={(option: FilmOptionType) => option.firstLetter ?? '-'} getOptionLabel={(option: FilmOptionType) => option.title} openOnFocus sx={{ my: 2, flex: 1 }} autoComplete includeInputInList multiple={true} getOptionDisabled={(option) => { const selectedIds = removeRequest.showIds ?? []; return includes(selectedIds, option.id); }} onChange={(_, newOptions) => { // Extract the IDs from the selected options const newShowIds = map(newOptions, 'id'); setRemoveRequest((prev) => ({ ...prev, showIds: newShowIds, })); // Update the program counter based on the number of selected shows const countDifference = newShowIds.length - (removeRequest.showIds?.length ?? 0); if (countDifference > 0) { for (let i = 0; i < countDifference; i++) increment(); } else if (countDifference < 0) { for (let i = 0; i < Math.abs(countDifference); i++) decrement(); } }} value={ removeRequest.showIds ? showList.filter((show) => (removeRequest.showIds ?? []).includes(show.id), ) : [] } renderInput={(params) => ( <TextField {...params} label={t`Select Shows to Remove`} /> )} renderOption={( props: HTMLAttributes<HTMLLIElement>, option: FilmOptionType, ) => { const { ...optionProps } = props; return ( <Box key={option.id} component="li" sx={{ width: '100%', flexDirection: ['column', 'row'], }} {...optionProps} > <div style={{ textAlign: 'left', width: '100%', }} > {option.title} </div> <Chip label={getProgramCounts(option.id, 'episode')} size="small" sx={{ width: '100%' }} /> </Box> ); }} /> {artistList.length > 0 && ( <Autocomplete options={[...artistOptions].sort( (a, b) => -b.firstLetter.localeCompare(a.firstLetter), )} groupBy={(option: FilmOptionType) => option.firstLetter ?? '-'} getOptionLabel={(option: FilmOptionType) => option.title} openOnFocus sx={{ my: 2, flex: 1 }} autoComplete includeInputInList multiple={true} getOptionDisabled={(option) => { const selectedIds = removeRequest.artistIds ?? []; return includes(selectedIds, option.id); }} value={ removeRequest.artistIds ? artistList.filter((artist) => (removeRequest.artistIds ?? []).includes(artist.id), ) : [] } onChange={(_, newOptions) => { const newArtistIds = getArtistIds(newOptions); const previousArtistIds = removeRequest.artistIds ?? []; setRemoveRequest((prev) => ({ ...prev, artistIds: newArtistIds, })); // Update the program counter based on the number of selected shows const countDifference = newArtistIds.length - previousArtistIds.length; if (countDifference > 0) { for (let i = 0; i < countDifference; i++) increment(); } else if (countDifference < 0) { for (let i = 0; i < Math.abs(countDifference); i++) decrement(); } }} renderInput={(params) => ( <TextField {...params} label={t`Select Artists to Remove`} /> )} renderOption={( props: HTMLAttributes<HTMLLIElement>, option: FilmOptionType, ) => { const { ...optionProps } = props; return ( <Box key={option.id} component="li" sx={{ width: '100%', flexDirection: ['column', 'row'], }} {...optionProps} > <div style={{ textAlign: 'left', width: '100%', }} > {option.title} </div> <Chip label={getProgramCounts(option.id, 'track')} size="small" sx={{ width: '100%' }} /> </Box> ); }} /> )} <Box key="dynamic-list-container"> <List dense> {hasMovies && ( <ListItem secondaryAction={ <Checkbox edge="end" onChange={(e) => { const isChecked = e.target.checked; setRemoveRequest((prev) => { const newState = { ...prev, movies: isChecked, }; return newState; }); const countDelta = isChecked ? movieCount : -movieCount; for (let i = 0; i < Math.abs(countDelta); i++) { if (countDelta > 0) increment(); else decrement(); } }} checked={!!removeRequest.movies} /> } > <ListItemText primary={t`Remove All ${movieCount} ${plural(movieCount, { one: 'Movie', other: 'Movies' })}`} secondary={getProgramCounts('movies')} /> </ListItem> )} </List> </Box> </DialogContent> <DialogActions> <Button onClick={() => onClose()}> <Trans>Cancel</Trans> </Button> <Button variant="contained" onClick={() => removeShowsProgramming()} disabled={isEmptyRemoveRequest} > <Trans> Remove {count}{' '} {plural(count, { one: 'program', other: 'programs' })} </Trans> </Button> </DialogActions> </> ); }; // The content mounts only while the dialog is open, so it does no work when closed. export const RemoveShowsModal = ({ open, ...props }: RemoveShowsModalProps) => ( <Dialog open={open} scroll={'paper'}> <RemoveShowsModalContent {...props} /> </Dialog> ); 
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "Remove {count} {0}"
+msgstr ""
+
+#: src/components/LanguagePriorityList.tsx
+msgid "Remove {label}"
 msgstr ""
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
@@ -4432,8 +4774,8 @@ msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Rescan Interval (hours)"
-msgstr ""
+#~ msgid "Rescan Interval (hours)"
+#~ msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingConfig.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -4501,6 +4843,10 @@ msgstr ""
 msgid "Results"
 msgstr ""
 
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "Resume"
+msgstr ""
+
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Retry"
@@ -4556,16 +4902,26 @@ msgid "Rules are evaluated in order. The first rule whose condition matches dete
 msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
-#: src/pages/settings/TaskSettingsPage.tsx
 msgid "Run"
 msgstr ""
 
-#: src/pages/settings/TaskSettingsPage.tsx
+#. placeholder {0}: task.name
+#: src/components/system/tasks/TaskCard.tsx
+msgid "Run {0}"
+msgstr ""
+
+#: src/components/system/tasks/TaskCard.tsx
+#: src/components/system/tasks/TasksView.tsx
+#: src/components/system/tasks/TasksView.tsx
 msgid "Run now"
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Run Troubleshooter"
+msgstr ""
+
+#: src/components/system/tasks/TaskStatusPill.tsx
+msgid "Running"
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
@@ -4631,6 +4987,14 @@ msgstr ""
 msgid "Scan {0}"
 msgstr ""
 
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Scan times use the server's time zone, which can differ from yours."
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+#~ msgid "Scan times use the server's time zone, which can differ from yours. The next scan below is shown in your time zone."
+#~ msgstr ""
+
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Scan your libraries"
 msgstr ""
@@ -4644,6 +5008,10 @@ msgstr ""
 msgid "Scanning"
 msgstr ""
 
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
+msgstr ""
+
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "Schedule programming in blocks that are either count or duration based. Can be used to generate random schedules."
 msgstr ""
@@ -4654,6 +5022,19 @@ msgstr ""
 
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "Schedule removed"
+msgstr ""
+
+#: src/components/system/tasks/TaskStatusPill.tsx
+msgid "Scheduled"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Scheduled scans"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Scheduled scans are off. You can still scan a library by hand from its media source."
 msgstr ""
 
 #: src/components/ui/table/DataTable.tsx
@@ -4702,6 +5083,10 @@ msgstr ""
 
 #: src/pages/system/StatusPage.tsx
 msgid "Search Server URL:"
+msgstr ""
+
+#: src/components/smart_collections/SmartCollectionsView.tsx
+msgid "Search the Library"
 msgstr ""
 
 #: src/components/TopBar.tsx
@@ -4780,6 +5165,10 @@ msgstr ""
 msgid "Server Listen Port"
 msgstr ""
 
+#: src/components/system/system-logs/SystemLogsView.tsx
+msgid "Server log lines as they arrive, newest first. Download the log file to attach it to a bug report."
+msgstr ""
+
 #: src/components/settings/media_source/EditPathReplacementsForm.tsx
 msgid "Server Path"
 msgstr ""
@@ -4843,6 +5232,15 @@ msgstr ""
 msgid "Show all channels"
 msgstr ""
 
+#. placeholder {0}: line.msg
+#: src/components/system/system-logs/LogEntry.tsx
+msgid "Show details for {0}"
+msgstr ""
+
+#: src/components/ui/table/ExpandRowButton.tsx
+msgid "Show details for {label}"
+msgstr ""
+
 #: src/components/MediaSourceLibraryTable.tsx
 msgid "Show disabled libraries"
 msgstr ""
@@ -4899,6 +5297,18 @@ msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Shows come up at random, one episode at a time. Each show's episodes stay in order, starting from a random episode."
+msgstr ""
+
+#: src/hooks/slot_scheduler/useScheduleEditNotice.ts
+msgid "Shows start from the beginning, because nothing has aired on this channel yet."
+msgstr ""
+
+#: src/hooks/slot_scheduler/useScheduleEditNotice.ts
+msgid "Shows start from the beginning. The saved lineup no longer matches its schedule, so their places couldn't be recovered."
+msgstr ""
+
+#: src/hooks/slot_scheduler/useScheduleEditNotice.ts
+msgid "Shows start from the beginning. This schedule was saved by an older version of Tunarr, so their places couldn't be recovered."
 msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
@@ -4977,15 +5387,16 @@ msgstr ""
 
 #: src/components/shell/CommandPaletteContainer.tsx
 #: src/components/shell/useShellNav.tsx
-#: src/components/smart_collections/SmartCollectionsTable.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
 #: src/hooks/useRouteName.ts
-#: src/routes/library/smart_collections/index.tsx
 msgid "Smart Collections"
 msgstr ""
 
 #: src/routes/library/smart_collections/index.tsx
-msgid "Smart Collections are self-updating content lists. You set the query and the collection automatically adds any new content from your library that fits those rules. Any newly added content matching query will not modify existing channel programming at this time."
-msgstr ""
+#~ msgid "Smart Collections are self-updating content lists. You set the query and the collection automatically adds any new content from your library that fits those rules. Any newly added content matching query will not modify existing channel programming at this time."
+#~ msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 msgid "Software (No GPU)"
@@ -5089,6 +5500,7 @@ msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
 #: src/components/shell/useShellNav.tsx
+#: src/components/system/tasks/TasksView.tsx
 msgid "Status"
 msgstr ""
 
@@ -5224,12 +5636,21 @@ msgstr ""
 msgid "Successfully saved config!"
 msgstr ""
 
+#. placeholder {0}: task.id
 #: src/pages/settings/TaskSettingsPage.tsx
-msgid "Successfully scheduled {taskId} (running in background)."
+msgid "Successfully scheduled {0} (running in background)."
 msgstr ""
 
+#: src/pages/settings/TaskSettingsPage.tsx
+#~ msgid "Successfully scheduled {taskId} (running in background)."
+#~ msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Successfully updated Media Source settings."
+#~ msgid "Successfully updated Media Source settings."
+#~ msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Successfully updated scanner settings."
 msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
@@ -5262,8 +5683,17 @@ msgstr ""
 msgid "Sync with external playlist"
 msgstr ""
 
-#: src/pages/library/CustomShowsPage.tsx
+#: src/components/custom-shows/CustomShowCard.tsx
+msgid "Synced"
+msgstr ""
+
+#: src/components/custom-shows/CustomShowsView.tsx
+#: src/components/custom-shows/CustomShowsView.tsx
 msgid "Synced with external playlist"
+msgstr ""
+
+#: src/components/custom-shows/CustomShowCard.tsx
+msgid "Syncing"
 msgstr ""
 
 #: src/components/settings/DarkModeButton.tsx
@@ -5298,8 +5728,9 @@ msgid "Take Turns"
 msgstr ""
 
 #: src/components/shell/useShellNav.tsx
-#: src/pages/settings/TaskSettingsPage.tsx
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/components/system/tasks/TasksView.tsx
+#: src/components/system/tasks/TasksView.tsx
+#: src/components/system/tasks/TasksView.tsx
 msgid "Tasks"
 msgstr ""
 
@@ -5326,6 +5757,10 @@ msgstr ""
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 msgid "The channel's regular programming between the specified hours. Flex time will fill up the remaining hours."
+msgstr ""
+
+#: src/components/channel_config/ChannelPropertiesEditor.tsx
+msgid "The channel's schedule didn't load, so the start time can't be changed. Reload the page to try again."
 msgstr ""
 
 #: src/components/channel_config/MediaItemGrid.tsx
@@ -5393,7 +5828,11 @@ msgid "There was an error generating time slots. Check the browser console log f
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "There was an error submitting the request to update Media Source settings. Please check the form and try again"
+#~ msgid "There was an error submitting the request to update Media Source settings. Please check the form and try again"
+#~ msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "There was an error submitting the request to update scanner settings. Please check the form and try again"
 msgstr ""
 
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
@@ -5433,6 +5872,10 @@ msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 msgid "This channel number has already been used"
+msgstr ""
+
+#: src/components/channel_config/ChannelPropertiesEditor.tsx
+msgid "This channel rebuilds its schedule each cycle, so the schedule moves the start time forward as programs air."
 msgstr ""
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
@@ -5555,6 +5998,12 @@ msgstr ""
 msgid "Thumbnail URL"
 msgstr ""
 
+#: src/components/system/system-logs/LogDetail.tsx
+#: src/components/system/system-logs/SystemLogsView.tsx
+#: src/pages/settings/ScannerSettingsPage.tsx
+msgid "Time"
+msgstr ""
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Time before first break"
 msgstr ""
@@ -5588,8 +6037,8 @@ msgid "Time Slots..."
 msgstr ""
 
 #: src/pages/system/SystemLogsPage.tsx
-msgid "Timestamp"
-msgstr ""
+#~ msgid "Timestamp"
+#~ msgstr ""
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
 #: src/pages/system/TroubleshootPage.tsx
@@ -5662,8 +6111,8 @@ msgstr ""
 msgid "Track"
 msgstr ""
 
+#: src/components/library/TrashView.tsx
 #: src/components/programs/Tracks.tsx
-#: src/pages/library/TrashPage.tsx
 msgid "Tracks"
 msgstr ""
 
@@ -5696,15 +6145,15 @@ msgstr ""
 msgid "Transcoding Settings"
 msgstr ""
 
+#: src/components/library/TrashView.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/hooks/useRouteName.ts
-#: src/pages/library/TrashPage.tsx
 msgid "Trash"
 msgstr ""
 
 #: src/pages/library/TrashPage.tsx
-msgid "Trashed items are items that were previously scanned, but not found in a recent scan. This could be due to missing files or a media server no longer returning the item from its API. These items will be unplayable in channels in their current state. When the trash is emptied, their spots in channels will be replaced with flex."
-msgstr ""
+#~ msgid "Trashed items are items that were previously scanned, but not found in a recent scan. This could be due to missing files or a media server no longer returning the item from its API. These items will be unplayable in channels in their current state. When the trash is emptied, their spots in channels will be replaced with flex."
+#~ msgstr ""
 
 #: src/components/shell/useShellNav.tsx
 msgid "Troubleshoot"
@@ -5761,7 +6210,11 @@ msgstr ""
 msgid "Tunarr only syncs content from enabled libraries. Turn on a library's switch to sync it, or manage sources in <0>Media Source Settings.</0>"
 msgstr ""
 
-#: src/pages/settings/TaskSettingsPage.tsx
+#: src/components/system/tasks/TasksView.tsx
+msgid "Tunarr registers its background tasks when the server starts. Check the server logs if this list stays empty."
+msgstr ""
+
+#: src/components/system/tasks/TasksView.tsx
 msgid "Tunarr runs various tasks, sometimes on a schedule, for background operations."
 msgstr ""
 
@@ -5775,6 +6228,10 @@ msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Tunarr uses FFmpeg to transcode streams. Your container image includes it, but Tunarr could not use it."
+msgstr ""
+
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
+msgid "Tunarr uses the highest language in the list that the program has a track for. Drag to reorder."
 msgstr ""
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
@@ -5800,12 +6257,12 @@ msgstr ""
 
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/programming_controls/AddReplicateModal.tsx
+#: src/components/settings/media_source/MediaSourcesView.tsx
 #: src/components/slot_scheduler/EditSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/EditSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Type"
@@ -5833,6 +6290,10 @@ msgstr ""
 #~ msgid "Unlink from group"
 #~ msgstr ""
 
+#: src/components/settings/media_source/MediaSourceHealthPill.tsx
+msgid "Unreachable"
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
@@ -5848,7 +6309,6 @@ msgstr ""
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
-#: src/pages/settings/MediaSourceSettingsPage.tsx
 msgid "URL"
 msgstr ""
 
@@ -5952,11 +6412,12 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
+#: src/components/smart_collections/SmartCollectionCard.tsx
 msgid "View"
 msgstr ""
 
-#: src/components/smart_collections/SmartCollectionsTable.tsx
-#: src/components/smart_collections/SmartCollectionsTable.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "View Collection"
 msgstr ""
 
@@ -5965,7 +6426,7 @@ msgstr ""
 msgid "View Full Details"
 msgstr ""
 
-#. placeholder {0}: capitalize(firstProgram.program.sourceType)
+#. placeholder {0}: capitalize(program.program.sourceType)
 #. placeholder {0}: capitalize(program.sourceType)
 #: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/components/ProgramMetadataDialogContent.tsx
@@ -6120,15 +6581,19 @@ msgid "You can change any setting below before shuffling."
 msgstr ""
 
 #: src/pages/library/FillerListsPage.tsx
-msgid "You have no Filler Lists. Create your first Filler List <0>here.</0>"
-msgstr ""
+#~ msgid "You have no Filler Lists. Create your first Filler List <0>here.</0>"
+#~ msgstr ""
 
 #: src/components/smart_collections/SmartCollectionsTable.tsx
-msgid "You have no smart collections. Smart collections can be created on the <0>search</0> page."
-msgstr ""
+#~ msgid "You have no smart collections. Smart collections can be created on the <0>search</0> page."
+#~ msgstr ""
 
 #: src/components/settings/UnsavedNavigationAlert.tsx
 msgid "You have unsaved changes!"
+msgstr ""
+
+#: src/components/settings/media_source/MediaSourcesView.tsx
+msgid "You haven't added any media sources yet."
 msgstr ""
 
 #: src/components/channel_config/NoChannelsCreated.tsx
@@ -6138,6 +6603,18 @@ msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "You haven't created any filler lists yet! Go to the <0>Filler Lists</0> page to create one."
+msgstr ""
+
+#: src/components/fillers/FillerListsView.tsx
+msgid "You haven't created any filler lists yet."
+msgstr ""
+
+#: src/components/custom-shows/CustomShowsView.tsx
+msgid "You haven't created any playlists yet."
+msgstr ""
+
+#: src/components/smart_collections/SmartCollectionsView.tsx
+msgid "You haven't created any smart collections yet."
 msgstr ""
 
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx

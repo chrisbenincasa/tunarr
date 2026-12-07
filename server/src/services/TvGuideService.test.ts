@@ -1,7 +1,9 @@
 import { zip } from 'lodash-es';
 import { describe, expect, it, vi } from 'vitest';
 import { v4 } from 'uuid';
+import type { TerminalProgram } from '@tunarr/types';
 import type { ChannelOrm } from '../db/schema/Channel.ts';
+import type * as ServerUtil from '../util/serverUtil.ts';
 import type { Lineup, LineupItem } from '../db/derived_types/Lineup.ts';
 import type { MaterializedChannelPrograms } from './XmlTvWriter.ts';
 import type { ChannelPrograms } from './TvGuideService.ts';
@@ -14,8 +16,13 @@ dayjsBase.extend(relativeTime);
 
 // Break the OnDemandChannelService -> Scheduler -> container circular chain
 vi.mock('./Scheduler.ts', () => ({ GlobalScheduler: {} }));
+vi.mock('../util/serverUtil.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof ServerUtil>()),
+  makeLocalUrl: (path: string) => `http://localhost:8000${path}`,
+}));
 
 import { TVGuideService } from './TvGuideService.ts';
+import { ProgramConverter } from '../db/converters/ProgramConverter.ts';
 
 function makeChannelOrm(overrides?: Partial<ChannelOrm>): ChannelOrm {
   return {
@@ -1127,6 +1134,106 @@ describe('TVGuideService', () => {
     });
   });
 
+  describe('getChannelGuides', () => {
+    const HALF_HOUR = 30 * 60_000;
+    const BASE = new Date('2024-01-01T00:00:00Z').getTime();
+
+    async function guideFor(guideFlexTitle: string | null) {
+      const channel = makeChannelOrm({
+        number: 1,
+        name: 'Main',
+        guideFlexTitle,
+        startTime: BASE,
+      });
+      const lineups = {
+        [channel.uuid]: {
+          channel,
+          lineup: makeLineup([
+            { type: 'content', id: 'program-1', durationMs: HALF_HOUR },
+            { type: 'offline', durationMs: HALF_HOUR },
+            { type: 'redirect', channel: v4(), durationMs: HALF_HOUR },
+            { type: 'content', id: 'missing', durationMs: HALF_HOUR },
+            { type: 'offline', durationMs: 20 * HALF_HOUR },
+          ]),
+        },
+      };
+      const program = {
+        uuid: 'program-1',
+        type: 'movie',
+        title: 'Program One',
+        duration: HALF_HOUR,
+      } as unknown as TerminalProgram;
+
+      const service = new TVGuideService(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        { write: vi.fn().mockResolvedValue(undefined) } as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        { push: vi.fn() } as any,
+        {
+          loadAllLineups: vi.fn().mockResolvedValue(lineups),
+          syncChannelDuration: vi.fn().mockResolvedValue(false),
+          getAllChannels: vi.fn().mockResolvedValue([channel]),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } as any,
+        {
+          getGuideProgramsByIds: vi.fn().mockResolvedValue([]),
+          getLineupProgramsByIds: vi.fn().mockResolvedValue([]),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } as any,
+        new ProgramConverter(
+          {} as ConstructorParameters<typeof ProgramConverter>[0],
+        ),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        { featureFlags: () => ({ xmltvCreditImagesEnabled: false }) } as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        {} as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        {} as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        { execute: vi.fn().mockResolvedValue([program]) } as any,
+      );
+
+      await service.buildAllChannels(dayjs.duration({ hours: 12 }), true, BASE);
+      const guides = await service.getChannelGuides(
+        { from: dayjs(BASE), to: dayjs(BASE + 5 * HALF_HOUR) },
+        [channel.uuid],
+      );
+      return guides[0]?.programs.map((p) => ({
+        type: p.type,
+        start: p.start - BASE,
+        title: p.type === 'content' ? p.program.title : p.title,
+        id: p.type === 'content' ? p.id : undefined,
+      }));
+    }
+
+    it('converts each lineup item type to a guide program', async () => {
+      const programs = await guideFor('Off Air');
+
+      // The short offline block after the content melds into it.
+      expect(programs?.slice(0, 4)).toEqual([
+        {
+          type: 'content',
+          start: 0,
+          title: 'Program One',
+          id: 'program-1',
+        },
+        // A redirect to a deleted channel and a program missing from the
+        // database both list as flex.
+        { type: 'flex', start: 2 * HALF_HOUR, title: 'Off Air', id: undefined },
+        { type: 'flex', start: 3 * HALF_HOUR, title: 'Off Air', id: undefined },
+        { type: 'flex', start: 4 * HALF_HOUR, title: 'Off Air', id: undefined },
+      ]);
+    });
+
+    it('titles flex with the channel name when no guide flex title is set', async () => {
+      const programs = await guideFor(null);
+
+      expect(programs?.[3]).toEqual(
+        expect.objectContaining({ type: 'flex', title: 'Main' }),
+      );
+    });
+  });
+
   describe('updateCachedChannel', () => {
     /**
      * A guide item stays a redirect when the redirect can't be followed, for
@@ -1198,6 +1305,61 @@ describe('TVGuideService', () => {
       for (const redirect of redirects) {
         expect([a.uuid, b.uuid]).toContain(redirect.channelId);
       }
+    });
+  });
+
+  describe('now playing', () => {
+    const MIN = 60_000;
+    const BASE = new Date('2024-01-01T00:00:00Z').getTime();
+
+    function makeService(channels: Record<string, unknown>) {
+      return new TVGuideService(
+        { write: vi.fn().mockResolvedValue(undefined) } as any,
+        { push: vi.fn() } as any,
+        {
+          loadAllLineups: vi.fn().mockResolvedValue(channels),
+          syncChannelDuration: vi.fn().mockResolvedValue(false),
+        } as any,
+        { getGuideProgramsByIds: vi.fn().mockResolvedValue([]) } as any,
+        {} as any,
+        { featureFlags: () => ({ xmltvCreditImagesEnabled: false }) } as any,
+        {} as any,
+        {} as any,
+        {} as any,
+      );
+    }
+
+    // The now_playing route reads a 1 ms window of the cached guide, so
+    // during short flex it reports the program the guide melded it into.
+    it('reports the program that short flex is melded into', async () => {
+      const items: LineupItem[] = [];
+      for (let i = 0; i < 10; i++) {
+        items.push({ type: 'content', id: `ep-${i}`, durationMs: 28 * MIN });
+        items.push({ type: 'offline', durationMs: 2 * MIN });
+      }
+      const channel = makeChannelOrm({ startTime: BASE });
+      const service = makeService({
+        [channel.uuid]: { channel, lineup: makeLineup(items) },
+      });
+
+      await service.buildAllChannels(dayjs.duration({ hours: 4 }), true, BASE);
+
+      // One minute into the flex that follows the second episode.
+      const now = BASE + 59 * MIN;
+      const playing = await service.getChannelLineup(
+        channel.uuid,
+        new Date(now),
+        new Date(now + 1),
+      );
+
+      expect(playing).toHaveLength(1);
+      const [first] = playing ?? [];
+      expect(first?.lineupItem).toMatchObject({
+        type: 'content',
+        id: 'ep-1',
+        durationMs: 30 * MIN,
+      });
+      expect(first?.startTimeMs).toBe(BASE + 30 * MIN);
     });
   });
 });

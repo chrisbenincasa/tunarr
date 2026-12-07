@@ -26,7 +26,7 @@ import dayjs from 'dayjs';
 import type { ProcessInfo } from 'find-process';
 import findProcess from 'find-process';
 import { inject, injectable } from 'inversify';
-import { compact, find, isEmpty, uniq } from 'lodash-es';
+import { chunk, compact, find, isEmpty, uniq } from 'lodash-es';
 import type {
   EnqueuedTask,
   FacetDistribution,
@@ -862,13 +862,11 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    return await Promise.all(
-      this.client()
-        .index<ProgramSearchDocument>(ProgramsIndex.name)
-        .addDocumentsInBatches(
-          programs.map((p) => this.convertProgramToSearchDocument(p)),
-          100,
-        ),
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      programs.map((p) => this.convertProgramToSearchDocument(p)),
+      'add',
+      100,
     );
   }
 
@@ -882,15 +880,11 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    return await Promise.all(
-      this.#client!.index<ProgramSearchDocument>(
-        ProgramsIndex.name,
-      ).updateDocumentsInBatches(
-        movies.map((movie) =>
-          this.convertPartialProgramToSearchDocument(movie),
-        ),
-        100,
-      ),
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      movies.map((movie) => this.convertPartialProgramToSearchDocument(movie)),
+      'update',
+      100,
     );
   }
 
@@ -899,10 +893,11 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    return await Promise.all(
-      this.#client!.index<ProgramSearchDocument>(
-        ProgramsIndex.name,
-      ).updateDocumentsInBatches(programs, 20),
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      programs,
+      'update',
+      20,
     );
   }
 
@@ -911,13 +906,11 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    return await Promise.all(
-      this.client()
-        .index<ProgramSearchDocument>(ProgramsIndex.name)
-        .addDocumentsInBatches(
-          programs.map((p) => this.convertProgramToSearchDocument(p)),
-          100,
-        ),
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      programs.map((p) => this.convertProgramToSearchDocument(p)),
+      'add',
+      100,
     );
   }
 
@@ -926,13 +919,11 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    return await Promise.all(
-      this.client()
-        .index<ProgramSearchDocument>(ProgramsIndex.name)
-        .addDocumentsInBatches(
-          programs.map((p) => this.convertProgramToSearchDocument(p)),
-          100,
-        ),
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      programs.map((p) => this.convertProgramToSearchDocument(p)),
+      'add',
+      100,
     );
   }
 
@@ -1108,10 +1099,11 @@ export class MeilisearchService implements ISearchService {
       return document;
     });
 
-    return await Promise.all(
-      this.client()
-        .index<TerminalProgramSearchDocument<'episode'>>(ProgramsIndex.name)
-        .addDocumentsInBatches(episodeDocuments, 100),
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      episodeDocuments,
+      'add',
+      100,
     );
   }
 
@@ -1279,10 +1271,11 @@ export class MeilisearchService implements ISearchService {
       return document;
     });
 
-    return await Promise.all(
-      this.client()
-        .index<TerminalProgramSearchDocument<'track'>>(ProgramsIndex.name)
-        .addDocumentsInBatches(episodeDocuments, 100),
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      episodeDocuments,
+      'add',
+      100,
     );
   }
 
@@ -1351,9 +1344,7 @@ export class MeilisearchService implements ISearchService {
         return document;
       });
       tasks.push(
-        ...this.client()
-          .index<TerminalProgramSearchDocument<'episode'>>(ProgramsIndex.name)
-          .addDocumentsInBatches(docs, 100),
+        this.writeDocumentsInBatches(ProgramsIndex.name, docs, 'add', 100),
       );
     }
 
@@ -1414,9 +1405,7 @@ export class MeilisearchService implements ISearchService {
         return document;
       });
       tasks.push(
-        ...this.client()
-          .index<TerminalProgramSearchDocument<'track'>>(ProgramsIndex.name)
-          .addDocumentsInBatches(docs, 100),
+        this.writeDocumentsInBatches(ProgramsIndex.name, docs, 'add', 100),
       );
     }
 
@@ -1425,16 +1414,115 @@ export class MeilisearchService implements ISearchService {
     );
     if (others.length > 0) {
       tasks.push(
-        ...this.client()
-          .index<ProgramSearchDocument>(ProgramsIndex.name)
-          .addDocumentsInBatches(
-            others.map((p) => this.convertProgramToSearchDocument(p)),
-            100,
-          ),
+        this.writeDocumentsInBatches(
+          ProgramsIndex.name,
+          others.map((p) => this.convertProgramToSearchDocument(p)),
+          'add',
+          100,
+        ),
       );
     }
 
     await Promise.all(tasks);
+  }
+
+  async writeDocumentsInBatches<T extends { id?: string }>(
+    indexName: string,
+    documents: T[],
+    operation: 'add' | 'update',
+    batchSize = 100,
+  ): Promise<void> {
+    if (documents.length === 0) {
+      return;
+    }
+
+    const batches = chunk(documents, batchSize);
+    await Promise.all(
+      batches.map((batch) =>
+        this.submitDocumentBatch(indexName, batch, operation),
+      ),
+    );
+  }
+
+  private async submitDocumentBatch<T extends { id?: string }>(
+    indexName: string,
+    batch: T[],
+    operation: 'add' | 'update',
+  ): Promise<void> {
+    if (batch.length === 0) {
+      return;
+    }
+
+    const client = this.client();
+    const index = client.index<T>(indexName);
+
+    let failureReason: string | undefined;
+    let failureError: unknown;
+
+    try {
+      const enqueued =
+        operation === 'add'
+          ? await index.addDocuments(batch)
+          : await index.updateDocuments(batch);
+      const task = await client.tasks.waitForTask(enqueued.taskUid, {
+        timeout: 0,
+      });
+
+      if (task.status === 'succeeded') {
+        return;
+      }
+
+      if (task.status === 'canceled') {
+        this.logger.warn(
+          { indexName, operation, taskUid: task.uid, batchSize: batch.length },
+          'Meilisearch %s task %d for index %s was canceled',
+          operation,
+          task.uid,
+          indexName,
+        );
+        return;
+      }
+
+      failureError = task.error;
+      failureReason = task.error
+        ? `${task.error.code}: ${task.error.message}`
+        : `task ${task.uid} ended with status ${task.status}`;
+    } catch (err) {
+      if (
+        err instanceof MeilisearchApiError &&
+        err.response.status >= 400 &&
+        err.response.status < 500
+      ) {
+        failureError = err.cause ?? err;
+        failureReason = err.cause
+          ? `${err.cause.code}: ${err.cause.message}`
+          : err.message;
+      } else {
+        throw err;
+      }
+    }
+
+    if (batch.length === 1) {
+      const docId = batch[0]?.id ?? '<unknown>';
+      this.logger.error(
+        {
+          documentId: docId,
+          indexName,
+          operation,
+          error: failureError,
+        },
+        'Failed to %s search document %s in index %s: %s',
+        operation,
+        docId,
+        indexName,
+        failureReason,
+      );
+      return;
+    }
+
+    const mid = Math.floor(batch.length / 2);
+    await this.submitDocumentBatch(indexName, batch.slice(0, mid), operation);
+    await this.submitDocumentBatch(indexName, batch.slice(mid), operation);
   }
 
   async search<
@@ -1738,11 +1826,22 @@ export class MeilisearchService implements ISearchService {
                 )
                   ? encodeCaseSensitiveId(filteredValue[0]!)
                   : filteredValue[0]!;
-                const mappedOp = match(op)
-                  .returnType<StringOperators>()
-                  .with('in', () => '=')
-                  .with('not in', () => '!=')
-                  .otherwise(() => op);
+                let mappedOp: StringOperators;
+                switch (op) {
+                  case 'in':
+                    mappedOp = '=';
+                    break;
+                  case 'not in':
+                    mappedOp = '!=';
+                    break;
+                  case '=':
+                  case '!=':
+                  case 'contains':
+                  case 'not contains':
+                  case 'starts with':
+                    mappedOp = op;
+                    break;
+                }
                 return `${mappedOp.toUpperCase()} '${v.replaceAll(`'`, `\\'`)}'`;
               } else if (op === 'in' || op === 'not in') {
                 const searchOperator = op.toUpperCase();

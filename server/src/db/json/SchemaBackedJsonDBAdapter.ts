@@ -65,13 +65,15 @@ export class SchemaBackedDbAdapter<T extends z.ZodTypeAny>
     }
 
     const parsed: unknown = contents.type === 'parsed' ? contents.value : {};
-    let parseResult = await this.schema.safeParseAsync(parsed);
+    // Use sync safeParse rather than safeParseAsync so zod/compile's JIT fast
+    // path runs (zod/compile bypasses compilation whenever ctx.async is true).
+    let parseResult = this.schema.safeParse(parsed);
     let needsWriteFlush = false;
     let attempts = 0;
     while (!parseResult.success && attempts < 5) {
       if (this.defaultValue !== null) {
         const mergedData = merge({}, this.defaultValue, parsed);
-        parseResult = await this.schema.safeParseAsync(mergedData);
+        parseResult = this.schema.safeParse(mergedData);
         this.logger.debug(
           'Attempting to merge with defaults to obtain valid object',
         );
@@ -103,7 +105,9 @@ export class SchemaBackedDbAdapter<T extends z.ZodTypeAny>
   }
 
   async write(data: z.output<T>): Promise<void> {
-    const parseResult = await this.schema.safeParseAsync(data);
+    // Use sync safeParse rather than safeParseAsync so zod/compile's JIT fast
+    // path runs (zod/compile bypasses compilation whenever ctx.async is true).
+    const parseResult = this.schema.safeParse(data);
     if (!parseResult.success) {
       this.logger.warn(
         parseResult.error,

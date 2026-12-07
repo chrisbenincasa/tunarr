@@ -209,3 +209,65 @@ describe('damaged files', () => {
     expect(file.writes).toEqual([]);
   });
 });
+
+describe('sync zod compilation', () => {
+  test('triggers zod/compile on write instead of bypassing via safeParseAsync', async () => {
+    const freshSchema = z.object({
+      items: z.array(z.object({ id: z.string() })),
+    });
+    expect(freshSchema._zod.bag['validator']).toBeUndefined();
+
+    const file = new FakeTextFile(null);
+    const subject = new SchemaBackedDbAdapter(
+      freshSchema,
+      '/lineup.json',
+      { items: [] },
+      file,
+    );
+
+    await subject.write({ items: [{ id: 'program-1' }] });
+
+    expect(freshSchema._zod.bag['validator']).toBeTypeOf('function');
+    expect(file.writes).toHaveLength(1);
+  });
+
+  test('triggers zod/compile on read instead of bypassing via safeParseAsync', async () => {
+    const freshSchema = z.object({
+      items: z.array(z.object({ id: z.string() })),
+    });
+    expect(freshSchema._zod.bag['validator']).toBeUndefined();
+
+    const file = new FakeTextFile(
+      JSON.stringify({ items: [{ id: 'program-1' }] }),
+    );
+    const subject = new SchemaBackedDbAdapter(
+      freshSchema,
+      '/lineup.json',
+      { items: [] },
+      file,
+    );
+
+    await expect(subject.read()).resolves.toEqual({
+      items: [{ id: 'program-1' }],
+    });
+    expect(freshSchema._zod.bag['validator']).toBeTypeOf('function');
+  });
+
+  test('rejects invalid data on write without touching the underlying file', async () => {
+    const file = new FakeTextFile(null);
+    const subject = new SchemaBackedDbAdapter(
+      LineupSchema,
+      '/lineup.json',
+      emptyLineup,
+      file,
+    );
+
+    await expect(
+      subject.write({
+        items: [{ id: 123 as unknown as string }],
+        startTimeOffsets: [],
+      }),
+    ).rejects.toThrow(/Could not verify schema before saving to DB/);
+    expect(file.writes).toEqual([]);
+  });
+});

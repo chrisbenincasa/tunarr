@@ -18,7 +18,7 @@ describe('ApiProgramConverters.convertProgram with other_video', () => {
       tagline: 'A tagline',
     });
 
-    const result = ApiProgramConverters.convertProgram(program, null);
+    const result = ApiProgramConverters.convertProgram(program, undefined);
 
     expect(result).toMatchObject({
       type: 'other_video',
