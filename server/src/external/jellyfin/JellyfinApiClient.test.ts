@@ -305,18 +305,22 @@ describe('JellyfinApiClient library scans with Jellyfin collections', () => {
 });
 
 // Jellyfin 12 answers /Artists/AlbumArtists with a total of 0 and no items when
-// the request sends includeItemTypes=MusicArtist.
+// the request sends includeItemTypes=MusicArtist. Only that endpoint lists
+// artists, so any other path gets no items.
 function mockJellyfinAlbumArtists(
   client: JellyfinApiClient,
   artists: unknown[],
 ) {
   return vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
-    _path: string,
+    path: string,
     _schema: unknown,
     config: { params: Record<string, unknown> },
   ) => {
     const matching =
-      config.params['includeItemTypes'] === undefined ? artists : [];
+      path === '/Artists/AlbumArtists' &&
+      config.params['includeItemTypes'] === undefined
+        ? artists
+        : [];
     const start = (config.params['startIndex'] as number | undefined) ?? 0;
     const limit = (config.params['limit'] as number | undefined) ?? 50;
     return Promise.resolve(
