@@ -936,7 +936,10 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
         startIndex: 0,
         limit: 0,
         recursive: true,
-        includeItemTypes: itemType,
+        // /Artists/AlbumArtists only returns artists. Jellyfin 12 answers it
+        // with a total of 0 when includeItemTypes is also sent, which cut
+        // music scans to one page. getAlbumArtists does not send it either.
+        includeItemTypes: itemType === 'MusicArtist' ? undefined : itemType,
         // Must match getRawItems, or pagination undercounts libraries that
         // contain collections. See JellyfinGetItemsQuery#collapseBoxSetItems.
         collapseBoxSetItems: false,

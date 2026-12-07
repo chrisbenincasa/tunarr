@@ -304,6 +304,55 @@ describe('JellyfinApiClient library scans with Jellyfin collections', () => {
   });
 });
 
+// Jellyfin 12 answers /Artists/AlbumArtists with a total of 0 and no items when
+// the request sends includeItemTypes=MusicArtist. Only that endpoint lists
+// artists, so any other path gets no items.
+function mockJellyfinAlbumArtists(
+  client: JellyfinApiClient,
+  artists: unknown[],
+) {
+  return vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
+    path: string,
+    _schema: unknown,
+    config: { params: Record<string, unknown> },
+  ) => {
+    const matching =
+      path === '/Artists/AlbumArtists' &&
+      config.params['includeItemTypes'] === undefined
+        ? artists
+        : [];
+    const start = (config.params['startIndex'] as number | undefined) ?? 0;
+    const limit = (config.params['limit'] as number | undefined) ?? 50;
+    return Promise.resolve(
+      Result.success({
+        Items: matching.slice(start, start + limit),
+        TotalRecordCount: matching.length,
+        StartIndex: start,
+      }),
+    );
+  }) as never);
+}
+
+describe('JellyfinApiClient music library scans', () => {
+  it('returns every album artist, not only the first page', async () => {
+    const client = makeMinimalJellyfinClient();
+    mockJellyfinAlbumArtists(
+      client,
+      Array.from({ length: 120 }, (_, i) => ({
+        Id: `artist-${i}`,
+        Name: `Artist ${i}`,
+        Type: 'MusicArtist',
+      })),
+    );
+
+    const artists = await collect(
+      client.getMusicLibraryContents('library-1', 50),
+    );
+
+    expect(artists).toHaveLength(120);
+  });
+});
+
 describe('JellyfinApiClient whole-millisecond duration flooring', () => {
   // 14,781,257,330 ticks = 1,478,125.733 ms -> must floor to 1,478,125 ms.
   const fractionalTicks = 14_781_257_330;
