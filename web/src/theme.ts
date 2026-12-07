@@ -208,6 +208,9 @@ export const createTunarrTheme = (density: Density = 'comfortable') => {
       MuiFormControl: {
         defaultProps: { size: small },
       },
+      MuiSelect: {
+        defaultProps: { size: small },
+      },
       MuiOutlinedInput: {
         styleOverrides: {
           root: ({ theme }) => ({
@@ -221,6 +224,61 @@ export const createTunarrTheme = (density: Density = 'comfortable') => {
       },
       MuiCheckbox: {
         defaultProps: { size: small },
+      },
+
+      // A 44x26 pill with the thumb inside the track, as in the forms mock.
+      // Small is 36x20. Its rules restate MUI's own size="small" selectors,
+      // which would otherwise win on specificity.
+      MuiSwitch: {
+        defaultProps: { disableRipple: true },
+        styleOverrides: {
+          root: {
+            width: 44,
+            height: 26,
+            padding: 0,
+            overflow: 'visible',
+            variants: [
+              {
+                props: { size: 'small' },
+                style: {
+                  width: 36,
+                  height: 20,
+                  '& .MuiSwitch-thumb': { width: 14, height: 14 },
+                  '& .MuiSwitch-switchBase': {
+                    padding: 3,
+                    '&.Mui-checked': { transform: 'translateX(16px)' },
+                  },
+                },
+              },
+            ],
+          },
+          switchBase: ({ theme }) => ({
+            padding: 3,
+            color:
+              theme.palette.mode === 'dark'
+                ? theme.palette.tokens.text
+                : theme.palette.tokens.surface,
+            '&.Mui-checked': {
+              transform: 'translateX(18px)',
+              color: theme.palette.tokens.accentInk,
+            },
+            '&.Mui-checked + .MuiSwitch-track': {
+              backgroundColor: theme.palette.tokens.accent,
+              opacity: 1,
+            },
+            '&.Mui-focusVisible + .MuiSwitch-track': {
+              outline: `2px solid ${theme.palette.tokens.accent}`,
+              outlineOffset: 2,
+            },
+            '&.Mui-disabled + .MuiSwitch-track': { opacity: 0.45 },
+          }),
+          thumb: { width: 20, height: 20, boxShadow: 'none' },
+          track: ({ theme }) => ({
+            borderRadius: radiusPill,
+            opacity: 1,
+            backgroundColor: alpha(theme.palette.tokens.textMuted, 0.4),
+          }),
+        },
       },
 
       MuiTabs: {
