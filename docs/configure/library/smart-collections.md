@@ -2,6 +2,12 @@
 
 Smart Collections are saved searches. They are populated dynamically whenever their contents are queried, as opposed to other types of collections whose contents are static. Smart Collections are created by clicking the save button on the search input.
 
+## Before saving a collection
+
+Smart Collections search the media Tunarr has indexed. If a library is missing from your results, open **Sources** and click the **Libraries** badge for the server that contains it. Enable the library and wait for its first scan to finish, then try the search again under **Library → Smart Collections**.
+
+If you use more than one server, repeat this for each library you want to search. See the [Plex](../media_sources/plex.md#synchronization) and [Jellyfin](../media_sources/jellyfin.md#synchronization) guides for the library controls.
+
 ## Using Smart Collections
 
 Currently, the only way to utilize Smart Collections is to assign them to slots in either Slot Editor or Time Slot Editor. Smart Collection contents are queried at scheduled generation and are used to fill the slot.
