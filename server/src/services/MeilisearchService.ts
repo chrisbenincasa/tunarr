@@ -873,7 +873,9 @@ export class MeilisearchService implements ISearchService {
 
     await this.writeDocumentsInBatches(
       ProgramsIndex.name,
-      programs.map((p) => this.convertProgramToSearchDocument(p)),
+      programs.map((p) =>
+        MeilisearchService.convertProgramToSearchDocument(p, this.logger),
+      ),
       'add',
       100,
     );
@@ -891,7 +893,12 @@ export class MeilisearchService implements ISearchService {
 
     await this.writeDocumentsInBatches(
       ProgramsIndex.name,
-      movies.map((movie) => this.convertPartialProgramToSearchDocument(movie)),
+      movies.map((movie) =>
+        MeilisearchService.convertPartialProgramToSearchDocument(
+          movie,
+          this.logger,
+        ),
+      ),
       'update',
       100,
     );
@@ -917,7 +924,9 @@ export class MeilisearchService implements ISearchService {
 
     await this.writeDocumentsInBatches(
       ProgramsIndex.name,
-      programs.map((p) => this.convertProgramToSearchDocument(p)),
+      programs.map((p) =>
+        MeilisearchService.convertProgramToSearchDocument(p, this.logger),
+      ),
       'add',
       100,
     );
@@ -930,7 +939,9 @@ export class MeilisearchService implements ISearchService {
 
     await this.writeDocumentsInBatches(
       ProgramsIndex.name,
-      programs.map((p) => this.convertProgramToSearchDocument(p)),
+      programs.map((p) =>
+        MeilisearchService.convertProgramToSearchDocument(p, this.logger),
+      ),
       'add',
       100,
     );
@@ -1050,7 +1061,10 @@ export class MeilisearchService implements ISearchService {
     if (isEmpty(programs)) return;
 
     const episodeDocuments = programs.map((program) => {
-      const document = this.convertProgramToSearchDocument(program);
+      const document = MeilisearchService.convertProgramToSearchDocument(
+        program,
+        this.logger,
+      );
       const seasonEids = program.season.identifiers.map((eid) => ({
         id: eid.id,
         source: eid.type,
@@ -1220,7 +1234,10 @@ export class MeilisearchService implements ISearchService {
     if (isEmpty(tracks)) return;
 
     const episodeDocuments = tracks.map((program) => {
-      const document = this.convertProgramToSearchDocument(program);
+      const document = MeilisearchService.convertProgramToSearchDocument(
+        program,
+        this.logger,
+      );
       const seasonEids = program.album.identifiers.map((eid) => ({
         id: eid.id,
         source: eid.type,
@@ -1290,7 +1307,10 @@ export class MeilisearchService implements ISearchService {
     );
     if (episodes.length > 0) {
       const docs = episodes.map((ep) => {
-        const document = this.convertProgramToSearchDocument(ep);
+        const document = MeilisearchService.convertProgramToSearchDocument(
+          ep,
+          this.logger,
+        );
         const season = ep.season;
         const show = season?.show ?? ep.show;
         if (season) {
@@ -1353,7 +1373,10 @@ export class MeilisearchService implements ISearchService {
     );
     if (tracks.length > 0) {
       const docs = tracks.map((track) => {
-        const document = this.convertProgramToSearchDocument(track);
+        const document = MeilisearchService.convertProgramToSearchDocument(
+          track,
+          this.logger,
+        );
         const album = track.album;
         const artist = album?.artist;
         if (album) {
@@ -1415,7 +1438,9 @@ export class MeilisearchService implements ISearchService {
       tasks.push(
         this.writeDocumentsInBatches(
           ProgramsIndex.name,
-          others.map((p) => this.convertProgramToSearchDocument(p)),
+          others.map((p) =>
+            MeilisearchService.convertProgramToSearchDocument(p, this.logger),
+          ),
           'add',
           100,
         ),
@@ -1918,7 +1943,7 @@ export class MeilisearchService implements ISearchService {
     return buf;
   }
 
-  private getUniqueStreamLanguages(
+  private static getUniqueStreamLanguages(
     streams:
       | {
           streamType: MediaStream['streamType'];
@@ -1936,10 +1961,11 @@ export class MeilisearchService implements ISearchService {
     );
   }
 
-  private convertProgramToSearchDocument<
+  static convertProgramToSearchDocument<
     ProgramT extends TerminalProgram & HasMediaSourceAndLibraryId,
   >(
     program: ProgramT,
+    logger?: Logger,
   ): TerminalProgramSearchDocument<NoInfer<ProgramT['type']>> {
     const validEids = program.identifiers
       .map((eid) => ({
@@ -1965,7 +1991,7 @@ export class MeilisearchService implements ISearchService {
       });
 
     if (isEmpty(validEids) && program.sourceType !== 'local') {
-      this.logger.warn('No external ids for item id %s', program.uuid);
+      logger?.warn('No external ids for item id %s', program.uuid);
     }
 
     const mergedExternalIds = validEids.map(
@@ -2057,11 +2083,11 @@ export class MeilisearchService implements ISearchService {
         : undefined,
       audioCodec: audioStream?.codec,
       audioChannels: nullToUndefined(audioStream?.channels),
-      audioLanguages: this.getUniqueStreamLanguages(
+      audioLanguages: MeilisearchService.getUniqueStreamLanguages(
         program.mediaItem?.streams,
         'audio',
       ),
-      subtitleLanguages: this.getUniqueStreamLanguages(
+      subtitleLanguages: MeilisearchService.getUniqueStreamLanguages(
         program.mediaItem?.streams,
         'subtitles',
       ),
@@ -2069,13 +2095,14 @@ export class MeilisearchService implements ISearchService {
     } satisfies TerminalProgramSearchDocument<typeof program.type>;
   }
 
-  private convertPartialProgramToSearchDocument<
+  static convertPartialProgramToSearchDocument<
     ProgramT extends MarkRequired<
       Partial<TerminalProgram & HasMediaSourceAndLibraryId>,
       'uuid' | 'type'
     >,
   >(
     program: ProgramT,
+    logger?: Logger,
   ): Partial<TerminalProgramSearchDocument<NoInfer<ProgramT['type']>>> {
     const validEids = program.identifiers
       ?.map((eid) => ({
@@ -2101,7 +2128,7 @@ export class MeilisearchService implements ISearchService {
       });
 
     if (isEmpty(validEids)) {
-      this.logger.warn('No external ids for item id %s', program.uuid);
+      logger?.warn('No external ids for item id %s', program.uuid);
     }
 
     const mergedExternalIds = validEids?.map(
@@ -2187,11 +2214,11 @@ export class MeilisearchService implements ISearchService {
       videoBitDepth: nullToUndefined(videoStream?.bitDepth),
       audioCodec: audioStream?.codec,
       audioChannels: nullToUndefined(audioStream?.channels),
-      audioLanguages: this.getUniqueStreamLanguages(
+      audioLanguages: MeilisearchService.getUniqueStreamLanguages(
         program.mediaItem?.streams,
         'audio',
       ),
-      subtitleLanguages: this.getUniqueStreamLanguages(
+      subtitleLanguages: MeilisearchService.getUniqueStreamLanguages(
         program.mediaItem?.streams,
         'subtitles',
       ),

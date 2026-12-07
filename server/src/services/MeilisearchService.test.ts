@@ -1,3 +1,6 @@
+import type { Movie, OtherVideo } from '@/types/Media.ts';
+import type { HasMediaSourceAndLibraryId } from '@/types/Media.ts';
+import { tag } from '@tunarr/types';
 import { SearchFilter } from '@tunarr/types/api';
 import { describe, expect, test } from 'vitest';
 import { MeilisearchService } from './MeilisearchService.js';
@@ -1137,5 +1140,93 @@ describe('MeilisearchService.buildFilterableAttributes', () => {
         },
       },
     ]);
+  });
+});
+
+describe('MeilisearchService.convertProgramToSearchDocument', () => {
+  const baseMovie: Movie & HasMediaSourceAndLibraryId = {
+    type: 'movie',
+    uuid: 'movie-1',
+    sourceType: 'jellyfin',
+    externalId: 'jf-1',
+    title: 'Die Hard',
+    sortTitle: 'die hard',
+    originalTitle: null,
+    summary: 'A short summary.',
+    plot: 'A New York cop battles terrorists at Nakatomi Plaza on Christmas Eve.',
+    tagline: '40 stories of sheer adventure!',
+    rating: 'R',
+    year: 1988,
+    releaseDate: new Date('1988-07-15T00:00:00Z'),
+    releaseDateString: '1988-07-15',
+    duration: 7920000,
+    artwork: [],
+    identifiers: [],
+    tags: [],
+    canonicalId: 'canon-1',
+    mediaSourceId: tag('ms-1'),
+    libraryId: 'lib-1',
+    externalKey: 'jf-1',
+    externalSourceId: tag('ms-1'),
+    createdAt: null,
+    updatedAt: null,
+  };
+
+  test('indexes movie plot, summary, and tagline', () => {
+    const doc = MeilisearchService.convertProgramToSearchDocument(baseMovie);
+
+    expect(doc.summary).toBe('A short summary.');
+    expect(doc.plot).toBe(
+      'A New York cop battles terrorists at Nakatomi Plaza on Christmas Eve.',
+    );
+    expect(doc.tagline).toBe('40 stories of sheer adventure!');
+  });
+
+  test('sets plot and tagline to null for non-movie programs', () => {
+    const otherVideo: OtherVideo & HasMediaSourceAndLibraryId = {
+      type: 'other_video',
+      uuid: 'other-1',
+      sourceType: 'local',
+      externalId: 'local-1',
+      title: 'Clip',
+      sortTitle: 'clip',
+      originalTitle: null,
+      year: null,
+      releaseDate: null,
+      releaseDateString: null,
+      duration: 60000,
+      artwork: [],
+      identifiers: [],
+      tags: [],
+      canonicalId: 'canon-2',
+      mediaSourceId: tag('ms-1'),
+      libraryId: 'lib-1',
+      externalKey: 'local-1',
+      externalSourceId: tag('ms-1'),
+      createdAt: null,
+      updatedAt: null,
+    };
+
+    const doc = MeilisearchService.convertProgramToSearchDocument(otherVideo);
+
+    expect(doc.summary).toBeNull();
+    expect(doc.plot).toBeNull();
+    expect(doc.tagline).toBeNull();
+  });
+
+  test('indexes movie plot, summary, and tagline on partial updates', () => {
+    const partialDoc = MeilisearchService.convertPartialProgramToSearchDocument(
+      {
+        uuid: 'movie-1',
+        type: 'movie',
+        summary: 'Updated summary',
+        plot: 'Updated plot',
+        tagline: 'Updated tagline',
+      },
+    );
+
+    expect(partialDoc.summary).toBe('Updated summary');
+    expect(partialDoc.plot).toBe('Updated plot');
+    expect(partialDoc.tagline).toBe('Updated tagline');
   });
 });
