@@ -182,7 +182,13 @@ export class ProgramConverter {
         typed = { ...base, type: 'music_video' };
         break;
       case 'other_video':
-        typed = { ...base, type: 'other_video' };
+        typed = {
+          ...base,
+          type: 'other_video',
+          summary: program.summary,
+          plot: program.plot,
+          tagline: program.tagline,
+        };
         break;
     }
 
