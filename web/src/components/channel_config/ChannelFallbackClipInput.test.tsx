@@ -15,15 +15,22 @@ vi.mock('../ProgramSearchAutocomplete.tsx', () => ({
   ProgramSearchAutocomplete: ({
     value,
     onChange,
+    onClear,
     helperText,
   }: {
     value: TerminalProgram | null;
     onChange: (program: TerminalProgram) => void;
+    onClear?: () => void;
     helperText?: string;
   }) => (
     <div>
       <output aria-label="Selected clip">{value?.title ?? ''}</output>
       {helperText && <p>{helperText}</p>}
+      {onClear && (
+        <button type="button" onClick={onClear}>
+          Clear
+        </button>
+      )}
       {mocks.programs.map((program) => (
         <button
           key={program.uuid}
@@ -52,13 +59,15 @@ const otherClip = makeMovie({ uuid: 'other-clip', title: 'Station ID' });
 
 function Harness({
   fallbackProgramId,
+  mode = 'clip',
   onSubmit,
 }: {
   fallbackProgramId: string | null;
+  mode?: 'clip' | 'pic';
   onSubmit: (values: SaveableChannel) => void;
 }) {
   const methods = useForm<SaveableChannel>({
-    defaultValues: { offline: { mode: 'clip' }, fallbackProgramId },
+    defaultValues: { offline: { mode }, fallbackProgramId },
   });
   return (
     <FormProvider {...methods}>
@@ -115,5 +124,23 @@ describe('ChannelFallbackClipInput', () => {
       await screen.findByText('Choose a clip to play during flex time.'),
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test('clears a saved clip', async () => {
+    const onSubmit = vi.fn();
+    const { user } = renderWithProviders(
+      <Harness fallbackProgramId="saved-clip" mode="pic" onSubmit={onSubmit} />,
+    );
+
+    expect(await screen.findByText('Test Pattern')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(screen.getByLabelText('Selected clip')).toHaveTextContent('');
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ fallbackProgramId: null }),
+      expect.anything(),
+    );
   });
 });

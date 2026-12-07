@@ -13,6 +13,7 @@ type Props<ProgramT extends ProgramOrFolder> = {
   value: ProgramT | null | undefined;
   includeItem: (result: ProgramOrFolder) => result is ProgramT;
   onChange: (value: ProgramT) => void;
+  onClear?: () => void;
   onQueryChange: (value: string) => void;
   label?: string;
   disabled?: boolean;
@@ -31,6 +32,7 @@ export const ProgramSearchAutocomplete = <ProgramT extends ProgramOrFolder>({
   includeItem,
   value,
   onChange,
+  onClear,
   onQueryChange,
   label,
   disabled,
@@ -107,7 +109,11 @@ export const ProgramSearchAutocomplete = <ProgramT extends ProgramOrFolder>({
         return <ListItem {...optProps}>{renderOptionTitle(opt)}</ListItem>;
       }}
       onChange={(_, value) => {
-        if (value && value.type !== 'sentinel') {
+        if (!value) {
+          onClear?.();
+          return;
+        }
+        if (value.type !== 'sentinel') {
           onChange(value);
         }
       }}

@@ -65,6 +65,10 @@ export function ChannelFallbackClipInput() {
             setSelected(program);
             field.onChange(program.uuid);
           }}
+          onClear={() => {
+            setSelected(null);
+            field.onChange(null);
+          }}
           onQueryChange={(query) => setSearchQuery({ ...searchQuery, query })}
           label={t`Fallback Clip`}
           renderOptionTitle={formatTerminalProgramTitle}
