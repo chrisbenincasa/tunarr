@@ -1,26 +1,34 @@
-import { describe, expect, test, vi } from 'vitest';
-import type { CommandRunner } from './RemoteStreamToolService.ts';
+import { Container } from 'inversify';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { ChildProcessHelper } from '../util/ChildProcessHelper.ts';
 import {
   DEFAULT_YT_DLP_FORMAT,
   RemoteStreamToolService,
   buildYtDlpResolveArgs,
+  firstNonEmptyLine,
   parseResolvedUrls,
-  parseToolVersion,
 } from './RemoteStreamToolService.ts';
+import { DetectRemoteStreamToolsStartupTask } from './startup/DetectRemoteStreamToolsStartupTask.ts';
 
 describe('RemoteStreamToolService helpers', () => {
-  test('parseToolVersion extracts first non-empty trimmed line', () => {
-    expect(parseToolVersion('\n  2026.11.23 \nextra info')).toBe('2026.11.23');
-    expect(parseToolVersion('streamlink 8.6.3\n')).toBe('streamlink 8.6.3');
-    expect(parseToolVersion('   \n  ')).toBeUndefined();
+  test('firstNonEmptyLine extracts first non-empty trimmed line', () => {
+    expect(firstNonEmptyLine('\n  2026.11.23 \nextra info')).toBe('2026.11.23');
+    expect(firstNonEmptyLine('streamlink 8.6.3\n')).toBe('streamlink 8.6.3');
+    expect(firstNonEmptyLine('   \n  ')).toBeUndefined();
   });
 
-  test('parseResolvedUrls splits and trims non-empty lines', () => {
+  test('parseResolvedUrls splits, trims, and keeps only URL lines', () => {
     expect(
       parseResolvedUrls(
         'https://video.example.com/1\nhttps://audio.example.com/2\n',
       ),
     ).toEqual(['https://video.example.com/1', 'https://audio.example.com/2']);
+    expect(
+      parseResolvedUrls(
+        'WARNING: [youtube] Falling back to generic\nhttps://video.example.com/1\n',
+      ),
+    ).toEqual(['https://video.example.com/1']);
+    expect(parseResolvedUrls('WARNING: no formats found\n')).toEqual([]);
     expect(parseResolvedUrls('\n  \n')).toEqual([]);
   });
 
@@ -53,27 +61,37 @@ describe('RemoteStreamToolService helpers', () => {
 });
 
 describe('RemoteStreamToolService', () => {
+  let getStdout: ReturnType<typeof vi.spyOn<ChildProcessHelper, 'getStdout'>>;
+
+  beforeEach(() => {
+    getStdout = vi.spyOn(ChildProcessHelper.prototype, 'getStdout');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   test('detectTools populates available tools, paths, and versions', async () => {
-    const service = new RemoteStreamToolService();
-    const runner: CommandRunner = vi.fn(async (cmd, args) => {
+    const helper = new ChildProcessHelper();
+    const service = new RemoteStreamToolService(helper);
+    getStdout.mockImplementation(async (cmd, args) => {
       if (cmd === 'which' || cmd === 'where') {
         if (args[0] === 'yt-dlp') {
-          return { stdout: '/usr/local/bin/yt-dlp\n', stderr: '' };
+          return '/usr/local/bin/yt-dlp\n';
         }
         if (args[0] === 'streamlink') {
-          return { stdout: '/usr/bin/streamlink\n', stderr: '' };
+          return '/usr/bin/streamlink\n';
         }
       }
       if (cmd === '/usr/local/bin/yt-dlp' && args[0] === '--version') {
-        return { stdout: '2026.11.23\n', stderr: '' };
+        return '2026.11.23\n';
       }
       if (cmd === '/usr/bin/streamlink' && args[0] === '--version') {
-        return { stdout: 'streamlink 8.6.3\n', stderr: '' };
+        return 'streamlink 8.6.3\n';
       }
       throw new Error(`Unexpected command: ${cmd} ${args.join(' ')}`);
     });
 
-    service.setCommandRunnerForTesting(runner);
     await service.detectTools();
 
     expect(service.isAvailable('yt-dlp')).toBe(true);
@@ -84,15 +102,22 @@ describe('RemoteStreamToolService', () => {
       streamlink: { available: true, version: 'streamlink 8.6.3' },
       ytDlp: { available: true, version: '2026.11.23' },
     });
+    expect(getStdout).toHaveBeenCalledWith(
+      expect.stringMatching(/^(which|where)$/),
+      ['yt-dlp'],
+      expect.objectContaining({ isPath: false }),
+    );
+    expect(getStdout).toHaveBeenCalledWith(
+      '/usr/local/bin/yt-dlp',
+      ['--version'],
+      expect.objectContaining({ isPath: true }),
+    );
   });
 
   test('detectTools marks missing tools as unavailable', async () => {
-    const service = new RemoteStreamToolService();
-    const runner: CommandRunner = vi.fn(async () => {
-      throw new Error('not found');
-    });
+    const service = new RemoteStreamToolService(new ChildProcessHelper());
+    getStdout.mockRejectedValue(new Error('not found'));
 
-    service.setCommandRunnerForTesting(runner);
     await service.detectTools();
 
     expect(service.isAvailable('yt-dlp')).toBe(false);
@@ -105,28 +130,23 @@ describe('RemoteStreamToolService', () => {
   });
 
   test('resolveUrls returns resolved URLs when yt-dlp is available', async () => {
-    const service = new RemoteStreamToolService();
-    const runner: CommandRunner = vi.fn(async (cmd, args) => {
+    const service = new RemoteStreamToolService(new ChildProcessHelper());
+    getStdout.mockImplementation(async (cmd, args) => {
       if (cmd === 'which' || cmd === 'where') {
         if (args[0] === 'yt-dlp') {
-          return { stdout: '/usr/local/bin/yt-dlp\n', stderr: '' };
+          return '/usr/local/bin/yt-dlp\n';
         }
         throw new Error('not found');
       }
       if (cmd === '/usr/local/bin/yt-dlp' && args[0] === '--version') {
-        return { stdout: '2026.11.23\n', stderr: '' };
+        return '2026.11.23\n';
       }
       if (cmd === '/usr/local/bin/yt-dlp' && args[0] === '-g') {
-        return {
-          stdout:
-            'https://rr1.googlevideo.com/videoplayback?v=1\nhttps://rr1.googlevideo.com/videoplayback?a=2\n',
-          stderr: '',
-        };
+        return 'https://rr1.googlevideo.com/videoplayback?v=1\nhttps://rr1.googlevideo.com/videoplayback?a=2\n';
       }
       throw new Error('unexpected');
     });
 
-    service.setCommandRunnerForTesting(runner);
     await service.detectTools();
 
     const result = await service.resolveUrls(
@@ -140,28 +160,68 @@ describe('RemoteStreamToolService', () => {
     ]);
   });
 
-  test('resolveUrls returns failure when yt-dlp is unavailable or returns empty output', async () => {
-    const service = new RemoteStreamToolService();
+  test('resolveUrls returns failure when yt-dlp is unavailable, returns empty output, or only stderr', async () => {
+    const service = new RemoteStreamToolService(new ChildProcessHelper());
     const unavailableResult = await service.resolveUrls(
       'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
     );
     expect(unavailableResult.isFailure()).toBe(true);
 
-    const runner: CommandRunner = vi.fn(async (cmd, args) => {
+    getStdout.mockImplementation(async (cmd, args) => {
       if (cmd === 'which' || cmd === 'where') {
-        return { stdout: '/usr/local/bin/yt-dlp\n', stderr: '' };
+        return '/usr/local/bin/yt-dlp\n';
       }
       if (args[0] === '--version') {
-        return { stdout: '2026.11.23\n', stderr: '' };
+        return '2026.11.23\n';
       }
-      return { stdout: '   \n', stderr: '' };
+      return '   \n';
     });
-    service.setCommandRunnerForTesting(runner);
     await service.detectTools();
 
     const emptyResult = await service.resolveUrls(
       'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
     );
     expect(emptyResult.isFailure()).toBe(true);
+    expect(emptyResult.error.cause?.message).toBe(
+      'yt-dlp returned no stream URLs for https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+    );
+
+    getStdout.mockResolvedValueOnce(
+      'WARNING: Requested format is not available\n',
+    );
+    const stderrResult = await service.resolveUrls(
+      'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+    );
+    expect(stderrResult.isFailure()).toBe(true);
+    expect(stderrResult.error.cause?.message).toContain(
+      'WARNING: Requested format is not available',
+    );
+  });
+
+  test('DetectRemoteStreamToolsStartupTask resolves via Inversify and runs detection', async () => {
+    getStdout.mockImplementation(async (cmd, args) => {
+      if (cmd === 'which' || cmd === 'where') {
+        return `/usr/local/bin/${args[0]}\n`;
+      }
+      if (args[0] === '--version') {
+        return cmd.endsWith('yt-dlp') ? '2026.11.23\n' : 'streamlink 8.6.3\n';
+      }
+      throw new Error(`Unexpected command: ${cmd}`);
+    });
+
+    const container = new Container();
+    container.bind(ChildProcessHelper).toSelf().inSingletonScope();
+    container.bind(RemoteStreamToolService).toSelf().inSingletonScope();
+    container.bind(DetectRemoteStreamToolsStartupTask).toSelf();
+
+    const task = container.get(DetectRemoteStreamToolsStartupTask);
+    const service = container.get(RemoteStreamToolService);
+
+    await task.wait();
+
+    expect(service.getStatus()).toEqual({
+      streamlink: { available: true, version: 'streamlink 8.6.3' },
+      ytDlp: { available: true, version: '2026.11.23' },
+    });
   });
 });

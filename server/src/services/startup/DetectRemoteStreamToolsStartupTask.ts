@@ -1,7 +1,8 @@
-import { inject } from 'inversify';
+import { inject, injectable } from 'inversify';
 import { RemoteStreamToolService } from '../RemoteStreamToolService.ts';
 import { SimpleStartupTask } from './IStartupTask.ts';
 
+@injectable()
 export class DetectRemoteStreamToolsStartupTask extends SimpleStartupTask {
   constructor(
     @inject(RemoteStreamToolService)
