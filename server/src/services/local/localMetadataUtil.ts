@@ -23,11 +23,12 @@ import { parseReleaseDate, titleToSortTitle } from '../../util/programs.ts';
 // but not things like S01E03 or "blah blah blah 02"
 const SeasonNameRegex = /s(?:eason)?\s?(\d+)(?![e\d])/i;
 
-// Match S01E02, S01 E02, S01.E02, s2016.e100761, S01E02E03, S01E02-03, S01x02.
-// The season takes its whole digit run. Only "e" may follow a dot, underscore,
-// or dash, so release tags like "S01.x264" stay unmatched.
+// Match S01E02, S01 E02, S01.E02, s2016.e100761, S01E02E03, S01E02-03, S01x02,
+// and S01 02. The season takes its whole digit run. Only "e" may follow a dot,
+// underscore, or dash, so release tags like "S01.x264" stay unmatched. A bare
+// space-separated episode can't run into letters, so "S01 1080p" stays unmatched.
 const SeasonAndEpisodeNameRegex1 =
-  /s(?:eason)?\s?(\d+)(?!\d)((?:\s?x|[\s._-]?e)\d+(?:-?e?\d+)*)/i;
+  /s(?:eason)?\s?(\d+)(?!\d)((?:\s?x|[\s._-]?e)\d+(?:-?e?\d+)*|\s\d+(?:-\d+)*(?![\da-z]))/i;
 const SeasonAndEpisodeNameRegex2 = /(\d+)\s?x(\d+)/i;
 
 // Match a bare episode with no season, like ".E259."

@@ -47,6 +47,8 @@ describe('extractSeasonAndEpisodeNumber', () => {
     ['Show.S01E01-E02.mkv', 1, [1, 2]],
     ['Show.S01E01-02.mkv', 1, [1, 2]],
     ['Show - E3 Expo 2019 - S05E02.mkv', 5, [2]],
+    ['Show S04 12.mkv', 4, [12]],
+    ['Show S04 12-13 - Title.mkv', 4, [12, 13]],
   ])('parse %s', (fileName, season, episodes) => {
     expect(extractSeasonAndEpisodeNumber(fileName)).toEqual({
       season,
@@ -64,6 +66,12 @@ describe('extractSeasonAndEpisodeNumber', () => {
   test('ignore a codec tag after a season', () => {
     expect(
       extractSeasonAndEpisodeNumber('Title.S01.x264.1080p.mkv'),
+    ).toBeUndefined();
+  });
+
+  test('ignore a resolution tag after a season', () => {
+    expect(
+      extractSeasonAndEpisodeNumber('Title S01 1080p.mkv'),
     ).toBeUndefined();
   });
 });
