@@ -2063,11 +2063,7 @@ export class MeilisearchService implements ISearchService {
         program.mediaItem?.streams,
         'subtitles',
       ),
-      audioTitles: getUniqueStreamTitles(program.mediaItem?.streams, ['audio']),
-      subtitleTitles: getUniqueStreamTitles(program.mediaItem?.streams, [
-        'subtitles',
-        'external_subtitles',
-      ]),
+      ...getStreamTitleFields(program.mediaItem?.streams),
       state: 'ok',
     } satisfies TerminalProgramSearchDocument<typeof program.type>;
   }
@@ -2198,11 +2194,7 @@ export class MeilisearchService implements ISearchService {
         program.mediaItem?.streams,
         'subtitles',
       ),
-      audioTitles: getUniqueStreamTitles(program.mediaItem?.streams, ['audio']),
-      subtitleTitles: getUniqueStreamTitles(program.mediaItem?.streams, [
-        'subtitles',
-        'external_subtitles',
-      ]),
+      ...getStreamTitleFields(program.mediaItem?.streams),
     }; // satisfies TerminalProgramSearchDocument<typeof program.type>;
   }
 
@@ -2274,6 +2266,21 @@ function encodeCaseSensitiveId(id: string): SingleCaseString {
 
 export function decodeCaseSensitiveId(id: SingleCaseString): string {
   return base32.decode(id);
+}
+
+export function getStreamTitleFields(
+  streams: Pick<MediaStream, 'streamType' | 'title'>[] | undefined,
+): Pick<
+  TerminalProgramSearchDocument<ProgramType>,
+  'audioTitles' | 'subtitleTitles'
+> {
+  return {
+    audioTitles: getUniqueStreamTitles(streams, ['audio']),
+    subtitleTitles: getUniqueStreamTitles(streams, [
+      'subtitles',
+      'external_subtitles',
+    ]),
+  };
 }
 
 export function getUniqueStreamTitles(
