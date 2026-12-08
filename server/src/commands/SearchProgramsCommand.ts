@@ -163,6 +163,7 @@ export class SearchProgramsCommand {
               case 'movie':
               case 'music_video':
               case 'other_video':
+              case 'remote_stream':
                 break;
             }
           }
