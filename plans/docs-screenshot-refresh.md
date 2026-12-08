@@ -1,6 +1,6 @@
 # Docs screenshot refresh
 
-> **Status (12/07/2026):** Implemented on branch `docs/screenshot-refresh`, uncommitted. `pnpm docs:screenshots` passes 26 shot tests from an empty database. Next: maintainer review, then commit and open a docs PR to `main`.
+> **Status (12/07/2026):** PR #2644 open against `main`. `pnpm docs:screenshots` passes 26 shot tests from an empty database. Next: review and merge, then move this plan to `plans/complete/`.
 
 ## Goal
 
