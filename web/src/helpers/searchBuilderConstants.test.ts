@@ -29,10 +29,12 @@ describe('SearchFieldSpecs', () => {
   });
 
   test.each(['audio_language', 'subtitle_language'])(
-    'the builder offers %s with value suggestions',
+    'the builder lists %s as a faceted field for all library types',
     (field) => {
-      const spec = facetedFields.find((spec) => spec.name === field);
-      expect(spec?.uiVisible).toBe(true);
+      const spec = SearchFieldSpecs.find((spec) => spec.name === field);
+      expect(spec).toBeDefined();
+      expect(spec?.type).toBe('faceted_string');
+      expect(spec?.visibleForLibraryTypes).toBe('all');
     },
   );
 
