@@ -1,6 +1,6 @@
 # Block Shuffle
 
-Block Shuffle will play a specific number of episodes from a show, proceed to the next show, play that same number of episodes, proceed to the next show, etc.
+Block Shuffle will play a specific number of episodes from a show, proceed to the next show, play that same number of episodes, proceed to the next show, etc. Open it from **Sort > Block Shuffle** on the Programming page.
 
 ## Options
 
@@ -16,12 +16,10 @@ With Show Order set to Random, a show with more episodes comes up more often. Tu
 
 Block Shuffle and [Cyclic Shuffle](cyclic-shuffle.md) open the same settings with different presets. The Preset menu at the top switches between them and fills in that preset's options.
 
-By default, when a show completes airing, it will be absent from your schedule until all of the remaining shows complete airing, where the schedule will then be repeated. This means that as you reach the end of your schedule, it may be dominated by one or two shows that have a longer runtime or more episodes than others.
+With Loop Short Programs off, when a show completes airing, it will be absent from your schedule until all of the remaining shows complete airing, where the schedule will then be repeated. This means that as you reach the end of your schedule, it may be dominated by one or two shows that have a longer runtime or more episodes than others.
 
-To get around this, select `Make perfect schedule loop`. This will attempt to have all shows complete airing at the same time.
+To get around this, turn on **Experimental: Make perfect schedule loop**. This will attempt to have all shows complete airing at the same time.
 
-![Block shuffle](/assets/programming-blockshuffle.png)
+![The Block Shuffle dialog](/assets/programming-blockshuffle.png)
 
-Please note the perfect schedule loop option does not currently support larger channels. If you see the below error, your channel has too many episodes to use this feature. In this case, the "Loop Short Programs" option can be used.
-
-![Block shuffle loop error](/assets/programming-blockshuffle-noloop.png)
+Please note the perfect schedule loop option does not currently support larger channels. When a channel has too many episodes, the option is grayed out with the note *This option is disabled because it would calculate a schedule that is too long.* In this case, the **Loop Short Programs** option can be used.

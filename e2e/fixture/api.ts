@@ -4,7 +4,7 @@ import { SERVER_URL } from './env.ts';
 // seed imports only the generated types and calls the API with fetch.
 
 export async function api<T = unknown>(
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: unknown,
 ): Promise<T> {

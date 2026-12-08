@@ -2,6 +2,8 @@
 
 Transcode Configurations provide Tunarr with a set of parameters to produce a normalized output stream for a given channel. These configurations are responsible for options like hardware acceleration, output video/audio formats, bit rates, and more. Transcode configurations are applied per-channel and can be shared across multiple channels. This page explores each option in detail.
 
+Transcode configs live under **Profiles > Transcode Configs**. Click a config to edit it, or click **New** to create one.
+
 !!! warning "Performance: Hardware Acceleration Strongly Recommended"
     Software transcoding (Hardware Acceleration = **None**) is **extremely CPU-intensive**. Transcoding even a single 1080p stream can saturate multiple CPU cores, and on modest or low-power hardware (NAS devices, Raspberry Pi, older PCs) it will cause dropped frames, stuttering, or an inability to keep up with real-time playback.
 
@@ -22,8 +24,7 @@ Transcode Configurations provide Tunarr with a set of parameters to produce a no
 Configure output video parameters including hardware acceleration, format, resolution, and bitrate.
 
 <figure markdown="span">
-    ![](../../assets/transcode_configs_video.png)
-    <figcaption>Video Options as of 0.22.11</figcaption>
+    ![The Video Options section of a transcode config](../../assets/transcode_configs_video.png)
 </figure>
 
 ### Hardware Acceleration
@@ -131,8 +132,7 @@ Tonemapping is only applied to content Tunarr identifies as HDR (HDR10 or HLG). 
 Configure output audio parameters including codec, channels, bitrate, and volume.
 
 <figure markdown="span">
-    ![](../../assets/transcode_configs_audio.png)
-    <figcaption>Audio Options as of 0.22.11</figcaption>
+    ![The Audio Options section of a transcode config](../../assets/transcode_configs_audio.png)
 </figure>
 
 ### Audio Format
@@ -217,8 +217,7 @@ Configure how Tunarr responds when a transcoding error occurs — for example, w
     More configurable error options are tracked in [chrisbenincasa/tunarr#1292](https://github.com/chrisbenincasa/tunarr/issues/1292)
 
 <figure markdown="span">
-    ![](../../assets/transcode_configs_error.png)
-    <figcaption>Error Options as of 0.22.11</figcaption>
+    ![The Error Options section of a transcode config](../../assets/transcode_configs_error.png)
 </figure>
 
 ### Error Video Mode
