@@ -78,22 +78,31 @@ export default function ChannelProgrammingPage() {
             </Button>
           }
         >
-          <Trans>
-            This channel is set up to use{' '}
-            <RouterLink
-              to={
-                schedule.type === 'time'
-                  ? '/channels/$channelId/programming/time-slot-editor'
-                  : '/channels/$channelId/programming/slot-editor'
-              }
-              params={{ channelId }}
-            >
-              {schedule.type === 'time' ? 'Time ' : ' '}
-              Slots
-            </RouterLink>{' '}
-            for programming. Any manual changes on this page will likely make
-            this channel stop adhering to that schedule.
-          </Trans>
+          {schedule.type === 'time' ? (
+            <Trans>
+              This channel is set up to use{' '}
+              <RouterLink
+                to="/channels/$channelId/programming/time-slot-editor"
+                params={{ channelId }}
+              >
+                Time Slots
+              </RouterLink>{' '}
+              for programming. Any manual changes on this page will likely make
+              this channel stop adhering to that schedule.
+            </Trans>
+          ) : (
+            <Trans>
+              This channel is set up to use{' '}
+              <RouterLink
+                to="/channels/$channelId/programming/slot-editor"
+                params={{ channelId }}
+              >
+                Slots
+              </RouterLink>{' '}
+              for programming. Any manual changes on this page will likely make
+              this channel stop adhering to that schedule.
+            </Trans>
+          )}
         </Alert>
       )}
       <DeleteConfirmationDialog
