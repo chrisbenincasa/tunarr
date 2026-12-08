@@ -2064,11 +2064,7 @@ export class MeilisearchService implements ISearchService {
         program.mediaItem?.streams,
         'subtitles',
       ),
-      audioTitles: getUniqueStreamTitles(program.mediaItem?.streams, ['audio']),
-      subtitleTitles: getUniqueStreamTitles(program.mediaItem?.streams, [
-        'subtitles',
-        'external_subtitles',
-      ]),
+      ...getStreamTitleFields(program.mediaItem?.streams),
       state: 'ok',
     } satisfies TerminalProgramSearchDocument<typeof program.type>;
   }
@@ -2187,11 +2183,7 @@ export class MeilisearchService implements ISearchService {
         program.mediaItem?.streams,
         'subtitles',
       ),
-      audioTitles: getUniqueStreamTitles(program.mediaItem?.streams, ['audio']),
-      subtitleTitles: getUniqueStreamTitles(program.mediaItem?.streams, [
-        'subtitles',
-        'external_subtitles',
-      ]),
+      ...getStreamTitleFields(program.mediaItem?.streams),
     }; // satisfies TerminalProgramSearchDocument<typeof program.type>;
   }
 
@@ -2326,6 +2318,20 @@ export function extractPartialProgramSummaryAndPlot(
   }
 }
 
+export function getStreamTitleFields(
+  streams: Pick<MediaStream, 'streamType' | 'title'>[] | undefined,
+): Pick<
+  TerminalProgramSearchDocument<ProgramType>,
+  'audioTitles' | 'subtitleTitles'
+> {
+  return {
+    audioTitles: getUniqueStreamTitles(streams, ['audio']),
+    subtitleTitles: getUniqueStreamTitles(streams, [
+      'subtitles',
+      'external_subtitles',
+    ]),
+  };
+}
 export function getUniqueStreamTitles(
   streams: Pick<MediaStream, 'streamType' | 'title'>[] | undefined,
   types: MediaStream['streamType'][],

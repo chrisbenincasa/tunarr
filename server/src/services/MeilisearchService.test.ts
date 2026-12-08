@@ -4,6 +4,7 @@ import {
   buildMeilisearchIndexSettings,
   extractPartialProgramSummaryAndPlot,
   extractProgramSummaryAndPlot,
+  getStreamTitleFields,
   MeilisearchService,
   ProgramsIndex,
 } from './MeilisearchService.js';
@@ -1158,6 +1159,33 @@ describe('ProgramsIndex settings and movie plot indexing', () => {
     ).toEqual({
       summary: undefined,
       plot: 'Updated plot',
+    });
+  });
+});
+
+describe('getStreamTitleFields', () => {
+  test('puts audio and subtitle track titles on the search document fields', () => {
+    expect(
+      getStreamTitleFields([
+        { streamType: 'video', title: 'Main video' },
+        { streamType: 'audio', title: 'English' },
+        { streamType: 'audio', title: 'Commentary' },
+        { streamType: 'audio', title: 'English' },
+        { streamType: 'subtitles', title: 'English SDH' },
+        { streamType: 'external_subtitles', title: 'Signs & Songs' },
+        { streamType: 'subtitles', title: '' },
+        { streamType: 'audio' },
+      ]),
+    ).toEqual({
+      audioTitles: ['English', 'Commentary'],
+      subtitleTitles: ['English SDH', 'Signs & Songs'],
+    });
+  });
+
+  test('returns empty lists when the program has no streams', () => {
+    expect(getStreamTitleFields(undefined)).toEqual({
+      audioTitles: [],
+      subtitleTitles: [],
     });
   });
 });
