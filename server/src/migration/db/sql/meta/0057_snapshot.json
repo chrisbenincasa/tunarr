@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "e660b5f6-c396-4633-9302-8177a959c12b",
+  "id": "d11a8e9d-1919-42f3-960e-569fa9ece148",
   "prevId": "d0266057-ec2e-406a-bffc-273654ec39ed",
   "tables": {
     "artwork": {
@@ -4286,32 +4286,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {
-        "transcode_config_hardware_accel_check": {
-          "name": "transcode_config_hardware_accel_check",
-          "value": "\"transcode_config\".\"hardware_acceleration_mode\" in ('none', 'cuda', 'vaapi', 'qsv', 'videotoolbox', 'amf', 'rkmpp', 'vulkan')"
-        },
-        "transcode_config_vaapi_driver_check": {
-          "name": "transcode_config_vaapi_driver_check",
-          "value": "\"transcode_config\".\"vaapi_driver\" in ('system', 'ihd', 'i965', 'radeonsi', 'nouveau')"
-        },
-        "transcode_config_video_format_check": {
-          "name": "transcode_config_video_format_check",
-          "value": "\"transcode_config\".\"video_format\" in ('h264', 'hevc', 'mpeg2video')"
-        },
-        "transcode_config_audio_format_check": {
-          "name": "transcode_config_audio_format_check",
-          "value": "\"transcode_config\".\"audio_format\" in ('aac', 'ac3', 'copy', 'mp3', 'libopus', 'eac3')"
-        },
-        "transcode_config_error_screen_check": {
-          "name": "transcode_config_error_screen_check",
-          "value": "\"transcode_config\".\"error_screen\" in ('static', 'pic', 'blank', 'testsrc', 'text', 'kill')"
-        },
-        "transcode_config_error_screen_audio_check": {
-          "name": "transcode_config_error_screen_audio_check",
-          "value": "\"transcode_config\".\"error_screen_audio\" in ('silent', 'sine', 'whitenoise')"
-        }
-      }
+      "checkConstraints": {}
     }
   },
   "views": {},

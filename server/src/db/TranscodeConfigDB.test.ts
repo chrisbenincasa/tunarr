@@ -189,6 +189,14 @@ describe('TranscodeConfigDB', () => {
         expect(migrated?.disableHardwareDecoder).toBe(true);
         expect(migrated?.disableHardwareEncoding).toBe(false);
         expect(migrated?.disableHardwareFilters).toBe(true);
+
+        const tableDdl = conn.sqlite
+          .prepare(
+            `SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'transcode_config'`,
+          )
+          .get() as { sql: string } | undefined;
+        expect(tableDdl?.sql).toBeDefined();
+        expect(tableDdl?.sql).not.toMatch(/CHECK\s*\(/i);
       } finally {
         await DBAccess.instance.closeConnection(dbPath);
         await dir.cleanup();

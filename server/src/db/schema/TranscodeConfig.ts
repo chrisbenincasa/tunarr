@@ -1,8 +1,7 @@
 import type { LoudnormConfig } from '@tunarr/types';
 import { type Resolution, type TupleToUnion } from '@tunarr/types';
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm';
-import { inArray } from 'drizzle-orm';
-import { check, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { Insertable, Selectable, Updateable } from 'kysely';
 import { v4 } from 'uuid';
 import { VideoFormats } from '../../ffmpeg/builder/constants.ts';
@@ -203,38 +202,6 @@ export const TranscodeConfig = sqliteTable(
     disableHardwareEncoding: integer({ mode: 'boolean' }).default(false),
     disableHardwareFilters: integer({ mode: 'boolean' }).default(false),
   },
-  (table) => [
-    check(
-      'transcode_config_hardware_accel_check',
-      inArray(
-        table.hardwareAccelerationMode,
-        table.hardwareAccelerationMode.enumValues,
-      ).inlineParams(),
-    ),
-    check(
-      'transcode_config_vaapi_driver_check',
-      inArray(table.vaapiDriver, table.vaapiDriver.enumValues).inlineParams(),
-    ),
-    check(
-      'transcode_config_video_format_check',
-      inArray(table.videoFormat, table.videoFormat.enumValues).inlineParams(),
-    ),
-    check(
-      'transcode_config_audio_format_check',
-      inArray(table.audioFormat, table.audioFormat.enumValues).inlineParams(),
-    ),
-    check(
-      'transcode_config_error_screen_check',
-      inArray(table.errorScreen, table.errorScreen.enumValues).inlineParams(),
-    ),
-    check(
-      'transcode_config_error_screen_audio_check',
-      inArray(
-        table.errorScreenAudio,
-        table.errorScreenAudio.enumValues,
-      ).inlineParams(),
-    ),
-  ],
 );
 
 export type TranscodeConfigTable = KyselifyBetter<typeof TranscodeConfig>;
