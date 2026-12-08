@@ -11,9 +11,11 @@ import { Program } from '../../db/schema/Program.ts';
 import { ProgramMediaStream } from '../../db/schema/ProgramMediaStream.ts';
 import { ProgramVersion } from '../../db/schema/ProgramVersion.ts';
 import {
-  getUniqueStreamTitles,
+  getStreamTitleFields,
   MeilisearchService,
 } from '../../services/MeilisearchService.ts';
+
+type TrackTitles = ReturnType<typeof getStreamTitleFields>;
 
 /**
  * Matches the search service's document lookup page size, so each page of
@@ -73,8 +75,8 @@ export class BackfillTrackTitleSearchFixer extends Fixer {
 
       const partials = indexedIds.map((id) => ({
         id,
-        audioTitles: titles.get(id)?.audio ?? [],
-        subtitleTitles: titles.get(id)?.subtitles ?? [],
+        audioTitles: titles.get(id)?.audioTitles ?? [],
+        subtitleTitles: titles.get(id)?.subtitleTitles ?? [],
       }));
       await this.searchService.updatePrograms(partials);
       updated += partials.length;
@@ -87,10 +89,8 @@ export class BackfillTrackTitleSearchFixer extends Fixer {
     });
   }
 
-  private getTrackTitles(
-    programIds: string[],
-  ): Map<string, { audio: string[]; subtitles: string[] }> {
-    const result = new Map<string, { audio: string[]; subtitles: string[] }>();
+  private getTrackTitles(programIds: string[]): Map<string, TrackTitles> {
+    const result = new Map<string, TrackTitles>();
     if (programIds.length === 0) {
       return result;
     }
@@ -147,13 +147,7 @@ export class BackfillTrackTitleSearchFixer extends Fixer {
       if (!programId) {
         continue;
       }
-      result.set(programId, {
-        audio: getUniqueStreamTitles(programStreams, ['audio']),
-        subtitles: getUniqueStreamTitles(programStreams, [
-          'subtitles',
-          'external_subtitles',
-        ]),
-      });
+      result.set(programId, getStreamTitleFields(programStreams));
     }
     return result;
   }

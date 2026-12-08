@@ -1,6 +1,9 @@
 import { SearchFilter } from '@tunarr/types/api';
 import { describe, expect, test } from 'vitest';
-import { MeilisearchService } from './MeilisearchService.js';
+import {
+  getStreamTitleFields,
+  MeilisearchService,
+} from './MeilisearchService.js';
 
 // Mock index configuration for testing
 const mockIndex = {
@@ -1072,6 +1075,33 @@ describe('MeilisearchService.buildFilterExpression', () => {
       expect(result).toBe(
         "type = 'movie' AND genres.name NOT IN ['horror', 'thriller']",
       );
+    });
+  });
+});
+
+describe('getStreamTitleFields', () => {
+  test('puts audio and subtitle track titles on the search document fields', () => {
+    expect(
+      getStreamTitleFields([
+        { streamType: 'video', title: 'Main video' },
+        { streamType: 'audio', title: 'English' },
+        { streamType: 'audio', title: 'Commentary' },
+        { streamType: 'audio', title: 'English' },
+        { streamType: 'subtitles', title: 'English SDH' },
+        { streamType: 'external_subtitles', title: 'Signs & Songs' },
+        { streamType: 'subtitles', title: '' },
+        { streamType: 'audio' },
+      ]),
+    ).toEqual({
+      audioTitles: ['English', 'Commentary'],
+      subtitleTitles: ['English SDH', 'Signs & Songs'],
+    });
+  });
+
+  test('returns empty lists when the program has no streams', () => {
+    expect(getStreamTitleFields(undefined)).toEqual({
+      audioTitles: [],
+      subtitleTitles: [],
     });
   });
 });
