@@ -159,50 +159,47 @@ type TranscodeConfigFields<Alias extends string = 'transcodeConfig'> =
 export const AllTranscodeConfigColumns: TranscodeConfigFields =
   TranscodeConfigColumns.map((key) => `transcodeConfig.${key}` as const);
 
-export const TranscodeConfig = sqliteTable(
-  'transcode_config',
-  {
-    uuid: text().primaryKey(),
-    name: text().notNull(),
-    threadCount: integer().notNull(),
-    hardwareAccelerationMode: text({
-      enum: HardwareAccelerationModes,
-    }).notNull(),
-    vaapiDriver: text({ enum: VaapiDrivers }).notNull().default('system'),
-    vaapiDevice: text(),
-    amfDevice: integer(),
-    resolution: text({ mode: 'json' }).$type<Resolution>().notNull(),
-    videoFormat: text({ enum: TranscodeVideoOutputFormats }).notNull(),
-    videoProfile: text(),
-    videoPreset: text(),
-    videoBitDepth: integer().$type<8 | 10>().default(8), // TODO: See if we want to represent this differently
-    videoBitRate: integer().notNull(),
-    videoBufferSize: integer().notNull(),
+export const TranscodeConfig = sqliteTable('transcode_config', {
+  uuid: text().primaryKey(),
+  name: text().notNull(),
+  threadCount: integer().notNull(),
+  hardwareAccelerationMode: text({
+    enum: HardwareAccelerationModes,
+  }).notNull(),
+  vaapiDriver: text({ enum: VaapiDrivers }).notNull().default('system'),
+  vaapiDevice: text(),
+  amfDevice: integer(),
+  resolution: text({ mode: 'json' }).$type<Resolution>().notNull(),
+  videoFormat: text({ enum: TranscodeVideoOutputFormats }).notNull(),
+  videoProfile: text(),
+  videoPreset: text(),
+  videoBitDepth: integer().$type<8 | 10>().default(8), // TODO: See if we want to represent this differently
+  videoBitRate: integer().notNull(),
+  videoBufferSize: integer().notNull(),
 
-    audioChannels: integer().notNull(),
-    audioFormat: text({ enum: TranscodeAudioOutputFormats }).notNull(),
-    audioBitRate: integer().notNull(),
-    audioBufferSize: integer().notNull(),
-    audioSampleRate: integer().notNull(),
-    audioVolumePercent: integer().notNull().default(100), // Default 100
-    audioLoudnormConfig: text({ mode: 'json' }).$type<LoudnormConfig>(),
+  audioChannels: integer().notNull(),
+  audioFormat: text({ enum: TranscodeAudioOutputFormats }).notNull(),
+  audioBitRate: integer().notNull(),
+  audioBufferSize: integer().notNull(),
+  audioSampleRate: integer().notNull(),
+  audioVolumePercent: integer().notNull().default(100), // Default 100
+  audioLoudnormConfig: text({ mode: 'json' }).$type<LoudnormConfig>(),
 
-    normalizeFrameRate: integer({ mode: 'boolean' }).default(false),
-    deinterlaceVideo: integer({ mode: 'boolean' }).default(true),
-    disableChannelOverlay: integer({ mode: 'boolean' }).default(false),
+  normalizeFrameRate: integer({ mode: 'boolean' }).default(false),
+  deinterlaceVideo: integer({ mode: 'boolean' }).default(true),
+  disableChannelOverlay: integer({ mode: 'boolean' }).default(false),
 
-    errorScreen: text({ enum: ErrorScreenTypes }).default('pic').notNull(),
-    errorScreenAudio: text({ enum: ErrorScreenAudioTypes })
-      .default('silent')
-      .notNull(),
+  errorScreen: text({ enum: ErrorScreenTypes }).default('pic').notNull(),
+  errorScreenAudio: text({ enum: ErrorScreenAudioTypes })
+    .default('silent')
+    .notNull(),
 
-    isDefault: integer({ mode: 'boolean' }).default(false).notNull(),
+  isDefault: integer({ mode: 'boolean' }).default(false).notNull(),
 
-    disableHardwareDecoder: integer({ mode: 'boolean' }).default(false),
-    disableHardwareEncoding: integer({ mode: 'boolean' }).default(false),
-    disableHardwareFilters: integer({ mode: 'boolean' }).default(false),
-  },
-);
+  disableHardwareDecoder: integer({ mode: 'boolean' }).default(false),
+  disableHardwareEncoding: integer({ mode: 'boolean' }).default(false),
+  disableHardwareFilters: integer({ mode: 'boolean' }).default(false),
+});
 
 export type TranscodeConfigTable = KyselifyBetter<typeof TranscodeConfig>;
 export type TranscodeConfig = Selectable<TranscodeConfigTable>;
