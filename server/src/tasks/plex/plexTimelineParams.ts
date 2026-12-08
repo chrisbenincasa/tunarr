@@ -17,6 +17,18 @@ const StaticPlexHeaders = {
   'X-Plex-Device-Name': 'Tunarr',
 };
 
+export function buildPlexTimelineHeaders(
+  sessionId: string,
+  clientIdentifier: string,
+) {
+  return {
+    ...StaticPlexHeaders,
+    'X-Plex-Version': getTunarrVersion(),
+    'X-Plex-Client-Identifier': clientIdentifier,
+    'X-Plex-Session-Identifier': sessionId,
+  };
+}
+
 /**
  * Plex registers one device per client identifier, so the identifier is the
  * install's persisted ID. The session identifier tells concurrent playbacks
@@ -28,14 +40,11 @@ export function buildPlexTimelineParams(
   clientIdentifier: string,
 ) {
   return {
-    ...StaticPlexHeaders,
+    ...buildPlexTimelineHeaders(report.sessionId, clientIdentifier),
     ratingKey: report.ratingKey,
     state: report.playState,
     key: `/library/metadata/${report.ratingKey}`,
     time: report.startTime,
     duration: report.duration,
-    'X-Plex-Version': getTunarrVersion(),
-    'X-Plex-Client-Identifier': clientIdentifier,
-    'X-Plex-Session-Identifier': report.sessionId,
   };
 }

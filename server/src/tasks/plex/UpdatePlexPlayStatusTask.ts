@@ -9,7 +9,10 @@ import z from 'zod';
 import type { MediaSourceWithRelations } from '../../db/schema/derivedTypes.js';
 import { MediaSourceApiFactory } from '../../external/MediaSourceApiFactory.js';
 import { taskDef } from '../TaskRegistry.ts';
-import { buildPlexTimelineParams } from './plexTimelineParams.ts';
+import {
+  buildPlexTimelineHeaders,
+  buildPlexTimelineParams,
+} from './plexTimelineParams.ts';
 
 export type UpdatePlexPlayStatusScheduleRequest = {
   ratingKey: string;
@@ -132,7 +135,7 @@ export class UpdatePlexPlayStatusScheduledTask extends ScheduledTask<
   schema: UpdatePlexPlayStatusScheduleRequest,
   hidden: true,
 })
-class UpdatePlexPlayStatusTask extends Task2<
+export class UpdatePlexPlayStatusTask extends Task2<
   typeof UpdatePlexPlayStatusTaskInvocation,
   boolean
 > {
@@ -161,9 +164,13 @@ class UpdatePlexPlayStatusTask extends Task2<
       );
 
     const params = buildPlexTimelineParams(request, this.clientIdentifier);
+    const headers = buildPlexTimelineHeaders(
+      request.sessionId,
+      this.clientIdentifier,
+    );
 
     try {
-      await plex.doPost({ url: '/:/timeline', params });
+      await plex.doPost({ url: '/:/timeline', params, headers });
     } catch (error) {
       this.logger.warn(
         error,
