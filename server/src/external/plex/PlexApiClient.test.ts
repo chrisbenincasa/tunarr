@@ -665,5 +665,33 @@ describe('PlexApiClient', () => {
         'English',
       );
     });
+
+    it('falls back to the generated label when the track title is empty', () => {
+      const streams = streamsOf([
+        video,
+        {
+          streamType: 2,
+          codec: 'aac',
+          index: 1,
+          channels: 2,
+          title: '',
+          displayTitle: 'English (AAC Stereo)',
+        },
+        {
+          streamType: 3,
+          codec: 'srt',
+          index: 2,
+          title: '',
+          displayTitle: 'English (SRT)',
+        },
+      ]);
+
+      expect(streams.find((s) => s.streamType === 'audio')?.title).toBe(
+        'English (AAC Stereo)',
+      );
+      expect(streams.find((s) => s.streamType === 'subtitles')?.title).toBe(
+        'English (SRT)',
+      );
+    });
   });
 });

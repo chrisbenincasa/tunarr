@@ -141,6 +141,33 @@ describe('EmbyApiClient stream titles', () => {
       'English (SRT)',
     );
   });
+
+  it('falls back to the display title when the track title is empty', async () => {
+    const streams = await canonicalizedStreams([
+      {
+        Type: 'Audio',
+        Index: 1,
+        Codec: 'aac',
+        Channels: 2,
+        Title: '',
+        DisplayTitle: 'English AAC stereo',
+      },
+      {
+        Type: 'Subtitle',
+        Index: 2,
+        Codec: 'srt',
+        Title: '',
+        DisplayTitle: 'English (SRT)',
+      },
+    ]);
+
+    expect(streams.find((s) => s.streamType === 'audio')?.title).toBe(
+      'English AAC stereo',
+    );
+    expect(streams.find((s) => s.streamType === 'subtitles')?.title).toBe(
+      'English (SRT)',
+    );
+  });
 });
 
 describe('EmbyApiClient whole-millisecond duration flooring', () => {
