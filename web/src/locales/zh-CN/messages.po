@@ -833,6 +833,14 @@ msgstr "将剧集按集数分块交替排列。你可以设置每部剧在每个
 msgid "Always match"
 msgstr ""
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "AMD AMF (ErsatzTV next only)"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "AMF Device"
+msgstr ""
+
 #: src/components/search/DateSearchValueNode.tsx
 msgid "Amount"
 msgstr "数量"
@@ -3249,6 +3257,10 @@ msgstr "在节目时长的这些百分比位置插入广告"
 #~ msgid "Install FFMPEG"
 #~ msgstr "安装 FFmpeg"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Intel QuickSync"
+msgstr ""
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Interval (minutes)"
 msgstr "间隔（分钟）"
@@ -4130,6 +4142,10 @@ msgstr "XMLTV 文件包含的小时数"
 msgid "Number of Replications"
 msgstr "复制份数"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Nvidia (CUDA)"
+msgstr ""
+
 #: src/pages/system/SystemDebugPage.tsx
 msgid "Nvidia Capabilities"
 msgstr "Nvidia 支持能力"
@@ -4199,6 +4215,10 @@ msgstr ""
 #: src/components/search/SearchValueNode.tsx
 msgid "Operator"
 msgstr "运算符"
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "Optional AMF adapter index (Windows only). Leave blank to automatically select the discrete AMD adapter."
+msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Optional friendly name for this rule"
@@ -4972,6 +4992,10 @@ msgstr "复查"
 msgid "Review Selections"
 msgstr "复查所选内容"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Rockchip MPP (ErsatzTV next only)"
+msgstr ""
+
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Roll based on size"
 msgstr "按文件大小轮转"
@@ -5532,6 +5556,10 @@ msgstr "智能合集"
 #~ msgid "Smart Collections are self-updating content lists. You set the query and the collection automatically adds any new content from your library that fits those rules. Any newly added content matching query will not modify existing channel programming at this time."
 #~ msgstr "智能合集是会自动更新的内容列表。你只需设置查询条件，合集就会自动把媒体库中符合规则的新内容加入进来。目前，新加入的匹配内容不会修改频道已有的节目编排。"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Software (no GPU)"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 msgid "Software (No GPU)"
 msgstr "软件（无 GPU）"
@@ -5949,6 +5977,11 @@ msgstr ""
 #~ msgid "The selected languages will be considered in order they are selected."
 #~ msgstr "所选语言将按选择的先后顺序依次生效。"
 
+#. placeholder {0}: selectedConfig.hardwareAccelerationMode
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "The selected transcode config uses <0>{0}</0> hardware acceleration, which is only supported by the ErsatzTV next backend. This channel will fall back to software transcoding unless it streams through ErsatzTV next."
+msgstr ""
+
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "The server address this browser uses. Leave it empty to use the address this page loaded from."
 msgstr ""
@@ -6067,6 +6100,14 @@ msgstr ""
 
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "This filler list has no programs and will be ignored."
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "This hardware acceleration mode is only supported by the ErsatzTV next backend. Channels using Tunarr's built-in pipeline will fall back to software transcoding."
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "This hardware acceleration mode requires the ErsatzTV next backend, which is not currently enabled. Channels using this config will fall back to software transcoding on Tunarr's built-in pipeline."
 msgstr ""
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -6558,6 +6599,10 @@ msgstr ""
 msgid "Video"
 msgstr "视频"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Video Acceleration API (VA-API)"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "Video Bitrate"
 msgstr "视频码率"
@@ -6582,6 +6627,10 @@ msgstr "视频流"
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Videos from the filler list will be randomly picked to play unless there are cooldown restrictions to place or if no videos are short enough for the remaining Flex time.<0/>Each filler can be assigned a cooldown, which restricts how frequently the list will be chosen during flex time."
 msgstr "垫片列表中的视频会被随机选取播放，除非存在冷却时间限制，或者没有足够短的视频能填入剩余的弹性时间。<0/>每个垫片都可设置冷却时间，用于限制该列表在弹性时间内被选中的频率。"
+
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "VideoToolbox"
+msgstr ""
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -6620,6 +6669,10 @@ msgstr ""
 
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "View Stream Selection Profile"
+msgstr ""
+
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Vulkan (ErsatzTV next only)"
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx

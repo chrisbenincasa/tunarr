@@ -833,6 +833,14 @@ msgstr "Alternates TV shows in blocks of episodes. You can pick the number of ep
 msgid "Always match"
 msgstr "Always match"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "AMD AMF (ErsatzTV next only)"
+msgstr "AMD AMF (ErsatzTV next only)"
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "AMF Device"
+msgstr "AMF Device"
+
 #: src/components/search/DateSearchValueNode.tsx
 msgid "Amount"
 msgstr "Amount"
@@ -3249,6 +3257,10 @@ msgstr "Insert breaks at these percentages of the program duration"
 #~ msgid "Install FFMPEG"
 #~ msgstr "Install FFMPEG"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Intel QuickSync"
+msgstr "Intel QuickSync"
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Interval (minutes)"
 msgstr "Interval (minutes)"
@@ -4130,6 +4142,10 @@ msgstr "Number of hours to include in the XMLTV file"
 msgid "Number of Replications"
 msgstr "Number of Replications"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Nvidia (CUDA)"
+msgstr "Nvidia (CUDA)"
+
 #: src/pages/system/SystemDebugPage.tsx
 msgid "Nvidia Capabilities"
 msgstr "Nvidia Capabilities"
@@ -4199,6 +4215,10 @@ msgstr "Opens Search"
 #: src/components/search/SearchValueNode.tsx
 msgid "Operator"
 msgstr "Operator"
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "Optional AMF adapter index (Windows only). Leave blank to automatically select the discrete AMD adapter."
+msgstr "Optional AMF adapter index (Windows only). Leave blank to automatically select the discrete AMD adapter."
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Optional friendly name for this rule"
@@ -4972,6 +4992,10 @@ msgstr "Review"
 msgid "Review Selections"
 msgstr "Review Selections"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Rockchip MPP (ErsatzTV next only)"
+msgstr "Rockchip MPP (ErsatzTV next only)"
+
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Roll based on size"
 msgstr "Roll based on size"
@@ -5532,6 +5556,10 @@ msgstr "Smart Collections"
 #~ msgid "Smart Collections are self-updating content lists. You set the query and the collection automatically adds any new content from your library that fits those rules. Any newly added content matching query will not modify existing channel programming at this time."
 #~ msgstr "Smart Collections are self-updating content lists. You set the query and the collection automatically adds any new content from your library that fits those rules. Any newly added content matching query will not modify existing channel programming at this time."
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Software (no GPU)"
+msgstr "Software (no GPU)"
+
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 msgid "Software (No GPU)"
 msgstr "Software (No GPU)"
@@ -5949,6 +5977,11 @@ msgstr "The rules, program, or channel changed since this test ran. Run it again
 #~ msgid "The selected languages will be considered in order they are selected."
 #~ msgstr "The selected languages will be considered in order they are selected."
 
+#. placeholder {0}: selectedConfig.hardwareAccelerationMode
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "The selected transcode config uses <0>{0}</0> hardware acceleration, which is only supported by the ErsatzTV next backend. This channel will fall back to software transcoding unless it streams through ErsatzTV next."
+msgstr "The selected transcode config uses <0>{0}</0> hardware acceleration, which is only supported by the ErsatzTV next backend. This channel will fall back to software transcoding unless it streams through ErsatzTV next."
+
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "The server address this browser uses. Leave it empty to use the address this page loaded from."
 msgstr "The server address this browser uses. Leave it empty to use the address this page loaded from."
@@ -6068,6 +6101,14 @@ msgstr "This expression can't be represented in Basic mode. Edit it in CEL mode 
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "This filler list has no programs and will be ignored."
 msgstr "This filler list has no programs and will be ignored."
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "This hardware acceleration mode is only supported by the ErsatzTV next backend. Channels using Tunarr's built-in pipeline will fall back to software transcoding."
+msgstr "This hardware acceleration mode is only supported by the ErsatzTV next backend. Channels using Tunarr's built-in pipeline will fall back to software transcoding."
+
+#: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
+msgid "This hardware acceleration mode requires the ErsatzTV next backend, which is not currently enabled. Channels using this config will fall back to software transcoding on Tunarr's built-in pipeline."
+msgstr "This hardware acceleration mode requires the ErsatzTV next backend, which is not currently enabled. Channels using this config will fall back to software transcoding on Tunarr's built-in pipeline."
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "This is the default profile. The built-in profile will become the default."
@@ -6558,6 +6599,10 @@ msgstr "Version unknown"
 msgid "Video"
 msgstr "Video"
 
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Video Acceleration API (VA-API)"
+msgstr "Video Acceleration API (VA-API)"
+
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "Video Bitrate"
 msgstr "Video Bitrate"
@@ -6582,6 +6627,10 @@ msgstr "Video Streams"
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Videos from the filler list will be randomly picked to play unless there are cooldown restrictions to place or if no videos are short enough for the remaining Flex time.<0/>Each filler can be assigned a cooldown, which restricts how frequently the list will be chosen during flex time."
 msgstr "Videos from the filler list will be randomly picked to play unless there are cooldown restrictions to place or if no videos are short enough for the remaining Flex time.<0/>Each filler can be assigned a cooldown, which restricts how frequently the list will be chosen during flex time."
+
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "VideoToolbox"
+msgstr "VideoToolbox"
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -6621,6 +6670,10 @@ msgstr "View profile"
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "View Stream Selection Profile"
 msgstr "View Stream Selection Profile"
+
+#: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
+msgid "Vulkan (ErsatzTV next only)"
+msgstr "Vulkan (ErsatzTV next only)"
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Waiting for the first scan to finish..."
