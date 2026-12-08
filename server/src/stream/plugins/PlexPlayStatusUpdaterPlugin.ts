@@ -26,6 +26,9 @@ export class PlexPlayStatusUpdaterPlugin implements ProgramStreamPlugin {
   ) {}
 
   async run(context: PluginContext): Promise<Result<void>> {
+    this.updatePlexStatusTask?.stop();
+    this.updatePlexStatusTask = undefined;
+
     const lineupItem = context.playerContext.lineupItem;
     if (!isContentBackedLineupItem(lineupItem)) {
       return Result.void();
@@ -66,6 +69,7 @@ export class PlexPlayStatusUpdaterPlugin implements ProgramStreamPlugin {
 
   shutdown(): Promise<Result<void>> {
     this.updatePlexStatusTask?.stop();
+    this.updatePlexStatusTask = undefined;
     return Promise.resolve(Result.void());
   }
 }
