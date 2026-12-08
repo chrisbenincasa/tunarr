@@ -539,6 +539,7 @@ export const getSlotIdForProgram = (
             case 'music_video':
             case 'other_video':
             case 'track':
+            case 'remote_stream':
               return;
           }
         }
@@ -555,3 +556,21 @@ export const getSlotIdForProgram = (
       return 'flex';
   }
 };
+
+/**
+ * Counts how many slots in `slots` share an iteration group with `slot`.
+ * Unlinked slots (or non-linkable slots like flex/redirect) return 1.
+ */
+export function linkedSlotCountFor(
+  slots: readonly BaseSlot[],
+  slot: BaseSlot,
+): number {
+  const group = 'iterationGroup' in slot ? slot.iterationGroup : undefined;
+  if (!group) {
+    return 1;
+  }
+  return slots.filter(
+    (candidate) =>
+      'iterationGroup' in candidate && candidate.iterationGroup === group,
+  ).length;
+}

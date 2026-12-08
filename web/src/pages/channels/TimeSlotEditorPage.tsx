@@ -1,6 +1,7 @@
 import { RotatingLoopIcon } from '@/components/base/LoadingIcon.tsx';
 import ChannelLineupList from '@/components/channel_config/ChannelLineupList.tsx';
 import { RebuildEachCycleField } from '@/components/slot_scheduler/RebuildEachCycleField.tsx';
+import { ResetScheduleDialog } from '@/components/slot_scheduler/ResetScheduleDialog.tsx';
 import { TimeSlotFormProvider } from '@/components/slot_scheduler/TimeSlotFormProvider.tsx';
 import { TimeSlotTable } from '@/components/slot_scheduler/TimeSlotTable.tsx';
 import {
@@ -24,7 +25,12 @@ import type {
 import { useChannelEditorLazy } from '@/store/selectors.ts';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { ArrowBack, Autorenew, ExpandMore } from '@mui/icons-material';
+import {
+  ArrowBack,
+  Autorenew,
+  ExpandMore,
+  RestartAlt,
+} from '@mui/icons-material';
 import type { SelectChangeEvent } from '@mui/material';
 import {
   Alert,
@@ -81,6 +87,7 @@ import { toggle } from '../../helpers/util.ts';
 import { useScheduleEditNotice } from '../../hooks/slot_scheduler/useScheduleEditNotice.ts';
 import { useScheduleSlots } from '../../hooks/slot_scheduler/useScheduleSlots.ts';
 import { useChannelSchedule } from '../../hooks/useChannelSchedule.ts';
+import { useResetChannelSchedule } from '../../hooks/useResetChannelSchedule.ts';
 import { useUpdateLineup } from '../../hooks/useUpdateLineup.ts';
 import { resetLineup } from '../../store/channelEditor/actions.ts';
 import type { Maybe } from '../../types/util.ts';
@@ -130,6 +137,12 @@ export default function TimeSlotEditorPage() {
     useState<Maybe<{ seed?: number[]; discardCount?: number }>>();
 
   const [settingsOpen, setSettingsOpen] = useState(true);
+  const [confirmResetSchedule, setConfirmResetSchedule] = useState(false);
+
+  const canResetRebuildingSchedule =
+    Boolean(channelSchedule.rebuildEachCycle) &&
+    channelSchedule.schedule?.type === 'time' &&
+    !(channel?.onDemand.enabled ?? false);
 
   const theme = useTheme();
   const smallViewport = useMediaQuery(theme.breakpoints.down('sm'));
@@ -185,6 +198,33 @@ export default function TimeSlotEditorPage() {
     onError(error) {
       const message = getApiErrorMessage(error) ?? error.message;
       snackbar.enqueueSnackbar(t`Error saving schedule. ${message}`, {
+        variant: 'error',
+      });
+    },
+  });
+
+  const resetScheduleMutation = useResetChannelSchedule({
+    onSuccess(data, variables) {
+      if (variables.body?.slotIndex !== undefined) {
+        const count = data.resetSlotIndexes?.length ?? 1;
+        snackbar.enqueueSnackbar(
+          plural(count, {
+            one: 'Slot reset. Rebuilding after the program currently on air.',
+            other:
+              '# linked slots reset. Rebuilding after the program currently on air.',
+          }),
+          { variant: 'success' },
+        );
+      } else {
+        snackbar.enqueueSnackbar(
+          t`Schedule reset. Rebuilding after the program currently on air.`,
+          { variant: 'success' },
+        );
+      }
+    },
+    onError(error) {
+      const message = getApiErrorMessage(error) ?? error.message;
+      snackbar.enqueueSnackbar(t`Error resetting schedule. ${message}`, {
         variant: 'error',
       });
     },
@@ -308,13 +348,51 @@ export default function TimeSlotEditorPage() {
             <Typography sx={{ flexGrow: 1, fontWeight: 600 }}>
               <Trans>Time Slots</Trans>
             </Typography>
+            {canResetRebuildingSchedule && (
+              <Button
+                variant="outlined"
+                color="warning"
+                size="small"
+                startIcon={<RestartAlt />}
+                disabled={resetScheduleMutation.isPending}
+                onClick={() => setConfirmResetSchedule(true)}
+              >
+                <Trans>Reset schedule</Trans>
+              </Button>
+            )}
           </Stack>
           <Divider sx={{ my: 2 }} />
           <TimeSlotFormProvider {...formMethods} slotArray={slotArray}>
             <SlotProgrammingOptionsProvider>
-              <TimeSlotTable />
+              <TimeSlotTable
+                canResetSlots={canResetRebuildingSchedule}
+                resetDisabledReason={
+                  isDirty
+                    ? t`Save or discard changes before starting a slot over`
+                    : undefined
+                }
+                isResettingSlot={resetScheduleMutation.isPending}
+                onResetSlot={(slotIndex) =>
+                  resetScheduleMutation.mutate({
+                    path: { id: channel!.id },
+                    body: { slotIndex },
+                  })
+                }
+              />
             </SlotProgrammingOptionsProvider>
           </TimeSlotFormProvider>
+          <ResetScheduleDialog
+            open={confirmResetSchedule}
+            mode="channel"
+            isPending={resetScheduleMutation.isPending}
+            onConfirm={() =>
+              resetScheduleMutation.mutate({
+                path: { id: channel!.id },
+                body: {},
+              })
+            }
+            onClose={() => setConfirmResetSchedule(false)}
+          />
           <Divider sx={{ my: 2 }} />
           <Stack direction="row">
             <Typography sx={{ flexGrow: 1, fontWeight: '600' }}>

@@ -6469,6 +6469,41 @@ export type GetApiChannelsByIdScheduleResponses = {
 
 export type GetApiChannelsByIdScheduleResponse = GetApiChannelsByIdScheduleResponses[keyof GetApiChannelsByIdScheduleResponses];
 
+export type ResetChannelScheduleData = {
+    body?: {
+        slotIndex?: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/channels/{id}/schedule/reset';
+};
+
+export type ResetChannelScheduleErrors = {
+    /**
+     * Default Response
+     */
+    400: string;
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type ResetChannelScheduleError = ResetChannelScheduleErrors[keyof ResetChannelScheduleErrors];
+
+export type ResetChannelScheduleResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        resetSlotIndexes?: Array<number>;
+    };
+};
+
+export type ResetChannelScheduleResponse = ResetChannelScheduleResponses[keyof ResetChannelScheduleResponses];
+
 export type GetChannelFallbacksData = {
     body?: never;
     path: {

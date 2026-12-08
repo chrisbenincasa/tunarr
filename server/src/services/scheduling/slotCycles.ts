@@ -59,7 +59,7 @@ export type CycleOptions = {
 
 // The state a fresh build starts from. Equivalent to passing no snapshot at
 // all: the schedulers treat an empty iterator record as "start over".
-const freshSnapshot = (): CycleSnapshot => ({
+export const freshSnapshot = (): CycleSnapshot => ({
   discardCount: 0,
   iteratorState: { iterators: {} },
 });
