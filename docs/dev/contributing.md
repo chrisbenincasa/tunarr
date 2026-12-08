@@ -436,7 +436,7 @@ categories:
 - Keep only one draft post at a time. The release workflow skips promotion when it finds more than one.
 - Everything above `<!-- more -->` is the excerpt on the Releases page.
 - Link to the full guide pages rather than repeating them. Paths are relative to the post, such as `../../../configure/stream-selection.md`.
-- Preview the site, drafts included, with `pip install mkdocs-material mkdocs-glightbox`, then `mkdocs serve` from the repo root. `mkdocs build` leaves drafts out.
+- Preview the site, drafts included, with `pip install mkdocs-material mkdocs-glightbox mkdocs-static-i18n`, then `mkdocs serve` from the repo root. `mkdocs build` leaves drafts out.
 
 ### Publishing
 
