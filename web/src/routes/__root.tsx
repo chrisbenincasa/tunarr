@@ -5,33 +5,14 @@ import type { RouterContext } from '@/types/RouterContext';
 import { Trans } from '@lingui/react/macro';
 import { createRootRouteWithContext } from '@tanstack/react-router';
 import { zodValidator } from '@tanstack/zod-adapter';
-import { isNonEmptyString, search as tunarrSearch } from '@tunarr/shared/util';
-import type { KeywordSearchField, SearchRequest } from '@tunarr/types/schemas';
-import { KeywordSearchFieldSchema } from '@tunarr/types/schemas';
 import { z } from 'zod/v4';
 import { RouterLink } from '../components/base/RouterLink.tsx';
-import { toRestrictSearchRequestParam } from '../components/search/searchFieldRestrict.ts';
+import type { RootSearchLocationSnapshot } from '../helpers/rootSearchSync.ts';
+import { syncRootSearchState } from '../helpers/rootSearchSync.ts';
 import { programSearchQueryOpts } from '../hooks/useProgramSearchQuery.ts';
-import { parseSearchQuery } from '../hooks/useSearchQueryParser.ts';
 import useStore from '../store/index.ts';
 
-function parseFieldsParam(
-  raw: string | undefined,
-): KeywordSearchField[] | undefined {
-  if (!isNonEmptyString(raw)) {
-    return;
-  }
-
-  const validFields = raw
-    .split(',')
-    .map((part) => part.trim())
-    .filter(
-      (part): part is KeywordSearchField =>
-        KeywordSearchFieldSchema.safeParse(part).success,
-    );
-
-  return validFields.length > 0 ? validFields : undefined;
-}
+let previousRootSearchLocation: RootSearchLocationSnapshot | null = null;
 
 const searchQuerySchema = z.object({
   query: z.string().optional().catch(undefined),
@@ -47,61 +28,31 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     location: { search, pathname },
   }) => {
     const parsed = search as RootSearchQueryParams;
-    const parsedFields = parseFieldsParam(parsed.fields);
-    if (parsedFields) {
-      useStore.setState((s) => {
-        s.searchRestrictFields = parsedFields;
+    let result: ReturnType<typeof syncRootSearchState> | undefined;
+
+    useStore.setState((s) => {
+      result = syncRootSearchState(s, {
+        pathname,
+        query: parsed.query,
+        fields: parsed.fields,
+        previousLocation: previousRootSearchLocation,
       });
+    });
+
+    if (result) {
+      previousRootSearchLocation = result.nextLocation;
     }
 
-    const activeFields =
-      parsedFields ?? useStore.getState().searchRestrictFields;
-    const restrictSearchTo = toRestrictSearchRequestParam(
-      new Set(activeFields),
-    );
-
-    if (!isNonEmptyString(parsed.query)) {
-      useStore.setState((s) => {
-        if (s.currentSearchRequest) {
-          delete s.currentSearchRequest.query;
-          delete s.currentSearchRequest.filter;
-          s.currentSearchRequest.restrictSearchTo = restrictSearchTo;
-        }
-      });
+    if (!result?.searchRequest) {
       return;
     }
 
-    const parseResult = parseSearchQuery(parsed.query);
-
-    const searchRequest: SearchRequest = {
-      query: '',
-      filter: null,
-      sort: null,
-      restrictSearchTo,
-    };
-
-    if (parseResult?.type === 'success') {
-      searchRequest.filter = tunarrSearch.parsedSearchToRequest(
-        parseResult.query,
-      );
-      searchRequest.query = null;
-    } else {
-      searchRequest.query = parsed.query;
-    }
-
-    console.log(pathname);
     await queryClient.prefetchInfiniteQuery(
-      programSearchQueryOpts(undefined, undefined, searchRequest),
+      programSearchQueryOpts(undefined, undefined, result.searchRequest),
     );
-    useStore.setState((s) => {
-      s.currentSearchRequest = {
-        ...s.currentSearchRequest,
-        ...searchRequest,
-      };
-    });
 
     return {
-      searchRequest,
+      searchRequest: result.searchRequest,
     };
   },
   component: RootPage,

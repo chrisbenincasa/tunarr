@@ -12,7 +12,8 @@ import { useMemo } from 'react';
 import type { Nullable } from '../../types/util.ts';
 import type { SearchRestrictGroup } from './searchFieldRestrict.ts';
 import {
-  getVisibleDefaultSearchRestrictKeys,
+  AllSearchRestrictKeys,
+  DefaultSearchRestrictKeys,
   getVisibleSearchRestrictGroups,
   isSearchRestrictGroupSelected,
 } from './searchFieldRestrict.ts';
@@ -45,11 +46,6 @@ export const SearchFieldRestrictMenu = ({
           .map((group) => group.id),
       ),
     [visibleGroups, searchFields],
-  );
-
-  const visibleDefaultKeys = useMemo(
-    () => getVisibleDefaultSearchRestrictKeys(mediaType),
-    [mediaType],
   );
 
   const isDefaultSelection = useMemo(() => {
@@ -95,17 +91,15 @@ export const SearchFieldRestrictMenu = ({
     >
       <MenuItem
         disabled={isDefaultSelection}
-        onClick={() => onSearchFieldsChanged(new Set(visibleDefaultKeys))}
+        onClick={() =>
+          onSearchFieldsChanged(new Set(DefaultSearchRestrictKeys))
+        }
       >
         <Trans>Reset</Trans>
       </MenuItem>
       <MenuItem
         disabled={isAllSelected}
-        onClick={() =>
-          onSearchFieldsChanged(
-            new Set(visibleGroups.flatMap((group) => group.keys)),
-          )
-        }
+        onClick={() => onSearchFieldsChanged(new Set(AllSearchRestrictKeys))}
       >
         <Trans>Select All</Trans>
       </MenuItem>

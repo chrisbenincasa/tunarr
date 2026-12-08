@@ -161,9 +161,9 @@ export const SearchInput = ({
   const handleSearchFieldsChanged = useCallback(
     (newFields: ReadonlySet<KeywordSearchField>) => {
       const nextList = [...newFields];
-      setSearchRestrictFields(nextList);
+      const nextParam = toRestrictSearchRequestParam(newFields, mediaType);
+      setSearchRestrictFields(nextList, nextParam);
       if (pathname === '/search') {
-        const nextParam = toRestrictSearchRequestParam(newFields, mediaType);
         void navigate({
           to: '/search',
           search: (prev: Record<string, unknown>) => ({
