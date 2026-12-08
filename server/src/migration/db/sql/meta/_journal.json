@@ -400,6 +400,13 @@
       "when": 1795387942545,
       "tag": "0056_silent_glorian",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "6",
+      "when": 1796697008058,
+      "tag": "0057_curvy_omega_sentinel",
+      "breakpoints": true
     }
   ]
 }
