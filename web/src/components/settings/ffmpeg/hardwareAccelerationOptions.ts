@@ -1,41 +1,49 @@
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { i18n as defaultI18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import {
   isEtvNextOnlyHardwareAccel,
   type SupportedHardwareAccels,
 } from '@tunarr/types/schemas';
 import type { DropdownOption } from '../../../helpers/DropdownOption.ts';
 
-export const VideoHardwareAccelerationOptions: DropdownOption<SupportedHardwareAccels>[] =
+export type HardwareAccelerationOption = {
+  value: SupportedHardwareAccels;
+  description: MessageDescriptor;
+};
+
+export const VideoHardwareAccelerationOptions: readonly HardwareAccelerationOption[] =
   [
     {
-      description: 'Software (no GPU)',
+      description: msg`Software (no GPU)`,
       value: 'none',
     },
     {
-      description: 'Nvidia (CUDA)',
+      description: msg`Nvidia (CUDA)`,
       value: 'cuda',
     },
     {
-      description: 'Video Acceleration API (VA-API)',
+      description: msg`Video Acceleration API (VA-API)`,
       value: 'vaapi',
     },
     {
-      description: 'Intel QuickSync',
+      description: msg`Intel QuickSync`,
       value: 'qsv',
     },
     {
-      description: 'VideoToolbox',
+      description: msg`VideoToolbox`,
       value: 'videotoolbox',
     },
     {
-      description: 'AMD AMF (ErsatzTV next only)',
+      description: msg`AMD AMF (ErsatzTV next only)`,
       value: 'amf',
     },
     {
-      description: 'Rockchip MPP (ErsatzTV next only)',
+      description: msg`Rockchip MPP (ErsatzTV next only)`,
       value: 'rkmpp',
     },
     {
-      description: 'Vulkan (ErsatzTV next only)',
+      description: msg`Vulkan (ErsatzTV next only)`,
       value: 'vulkan',
     },
   ] as const;
@@ -76,11 +84,13 @@ export function buildHardwareAccelerationOptions({
   videoEncoders,
   etvNextEnabled,
   currentMode,
+  i18n = defaultI18n,
 }: {
   hardwareAccelerationTypes: readonly string[];
   videoEncoders: readonly { ffmpegName: string }[];
   etvNextEnabled: boolean;
   currentMode?: SupportedHardwareAccels;
+  i18n?: I18n;
 }): DropdownOption<SupportedHardwareAccels>[] {
   return VideoHardwareAccelerationOptions.filter(
     ({ value }) =>
@@ -91,7 +101,8 @@ export function buildHardwareAccelerationOptions({
         videoEncoders,
       ),
   ).map((option) => ({
-    ...option,
+    value: option.value,
+    description: i18n.t(option.description),
     disabled: isEtvNextOnlyHardwareAccel(option.value) && !etvNextEnabled,
   }));
 }

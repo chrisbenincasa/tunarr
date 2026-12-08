@@ -55,7 +55,7 @@ const resolutionConverter: Converter<Resolution, string> = {
 export const TranscodeConfigVideoSettingsForm = ({
   initialConfig,
 }: BaseTranscodeConfigProps) => {
-  const { t } = useLingui();
+  const { i18n, t } = useLingui();
   const ffmpegInfo = useSuspenseQuery({
     ...getApiFfmpegInfoOptions(),
   });
@@ -80,12 +80,14 @@ export const TranscodeConfigVideoSettingsForm = ({
       videoEncoders: ffmpegInfo.data.videoEncoders,
       etvNextEnabled,
       currentMode: hardwareAccelerationMode,
+      i18n,
     });
   }, [
     ffmpegInfo.data.hardwareAccelerationTypes,
     ffmpegInfo.data.videoEncoders,
     etvNextEnabled,
     hardwareAccelerationMode,
+    i18n,
   ]);
 
   return (
