@@ -15,6 +15,11 @@ test('search field restrict menu opens cleanly and toggles defaults', async ({
   });
 
   await page.goto('/web/search');
+
+  const keywordsInput = page.getByLabel('Keywords');
+  await keywordsInput.fill('matrix');
+  await keywordsInput.press('Enter');
+
   await page.getByRole('button', { name: 'Restrict search fields' }).click();
 
   await expect(page.getByRole('checkbox', { name: 'Title' })).toBeChecked();
@@ -34,11 +39,13 @@ test('search field restrict menu opens cleanly and toggles defaults', async ({
 
   await page.getByRole('checkbox', { name: 'Summary' }).check();
   await expect(page.getByRole('checkbox', { name: 'Summary' })).toBeChecked();
+  await expect(keywordsInput).toHaveValue('matrix');
 
   await page.getByRole('menuitem', { name: 'Reset' }).click();
   await expect(
     page.getByRole('checkbox', { name: 'Summary' }),
   ).not.toBeChecked();
+  await expect(keywordsInput).toHaveValue('matrix');
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);

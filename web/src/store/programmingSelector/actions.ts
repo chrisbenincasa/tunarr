@@ -195,7 +195,11 @@ export const setSearchRequest = (request: Nullable<SearchRequest>) =>
 
 export const setSearchRestrictFields = (
   fields: ReadonlyArray<KeywordSearchField>,
+  restrictSearchTo?: Maybe<KeywordSearchField[]>,
 ) =>
   useStore.setState((state) => {
     state.searchRestrictFields = [...fields];
+    if (state.currentSearchRequest) {
+      state.currentSearchRequest.restrictSearchTo = restrictSearchTo;
+    }
   });

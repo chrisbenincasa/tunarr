@@ -112,6 +112,39 @@ describe('SearchFieldRestrictMenu', () => {
     ).toBeInTheDocument();
   });
 
+  test('Reset and Select All in a movie library preserve hidden show/season fields', async () => {
+    const onChanged = vi.fn();
+    const { user } = renderWithProviders(
+      <MenuHarness
+        initial={new Set<KeywordSearchField>(['title'])}
+        mediaType="movies"
+        onChanged={onChanged}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+
+    await user.click(screen.getByRole('menuitem', { name: 'Reset' }));
+    expect(onChanged).toHaveBeenLastCalledWith(
+      new Set(DefaultSearchRestrictKeys),
+    );
+    const resetFields = onChanged.mock.calls.at(
+      -1,
+    )?.[0] as ReadonlySet<KeywordSearchField>;
+    expect(resetFields.has('show_title')).toBe(true);
+    expect(resetFields.has('season_title')).toBe(true);
+
+    await user.click(screen.getByRole('menuitem', { name: 'Select All' }));
+    expect(onChanged).toHaveBeenLastCalledWith(new Set(AllSearchRestrictKeys));
+    const allFields = onChanged.mock.calls.at(
+      -1,
+    )?.[0] as ReadonlySet<KeywordSearchField>;
+    expect(allFields.has('show_title')).toBe(true);
+    expect(allFields.has('season_title')).toBe(true);
+    expect(allFields.has('summary')).toBe(true);
+    expect(allFields.has('plot')).toBe(true);
+  });
+
   test('toRestrictSearchRequestParam returns undefined only when all visible groups are checked', () => {
     expect(toRestrictSearchRequestParam(AllSearchRestrictKeys)).toBeUndefined();
     expect(toRestrictSearchRequestParam(DefaultSearchRestrictKeys)).toEqual([
