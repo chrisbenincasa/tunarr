@@ -151,8 +151,77 @@ extra:
       name: Sponsor Tunarr on GitHub
 
 plugins:
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: zh
+          name: 简体中文
+          build: true
+          nav_translations:
+            Home: 首页
+            Releases: 发布说明
+            API Docs: API 文档
+            Getting Started: 快速开始
+            Install: 安装
+            Run: 运行
+            Setup: 设置
+            Migration: 迁移
+            Migrate to 1.0: 迁移到 1.0
+            Configure: 配置
+            Media Sources: 媒体来源
+            Local: 本地文件
+            Movies: 电影
+            Shows: 剧集
+            Other Video: 其他视频
+            Music: 音乐
+            Music Videos: 音乐视频
+            Transcode Configs: 转码配置
+            Stream Selection: 串流选择
+            Search: 搜索
+            Channels: 频道
+            Properties: 属性
+            Auto Create: 自动创建
+            Flex: Flex
+            EPG: 节目单
+            Transcoding: 转码
+            Watermarks: 水印
+            Programming: 节目编排
+            Library: 媒体库
+            Filler: 填充内容
+            How Filler Is Chosen: 填充内容的选取方式
+            Playlists: 播放列表
+            Smart Collections: 智能集合
+            Trash: 回收站
+            Scheduling: 排期
+            Concepts: 概念
+            Slot Editor: 时间槽编辑器
+            Time Slots: 时间槽
+            Cyclic Shuffle: 循环随机
+            Block Shuffle: 分块随机
+            Mid-Roll Breaks: 中插广告
+            Replicate: 复制
+            Consolidate: 合并
+            Clients: 客户端
+            System: 系统
+            Backup: 备份
+            Logging: 日志
+            Misc.: 其他
+            FAQ: 常见问题
+            Common Issues: 常见问题排查
+            Stream Troubleshooter: 串流问题排查
+            Development: 开发
+            Contributing: 贡献指南
   - blog:
       post_url_format: "{slug}"
+      archive: false
+      categories: false
       categories_allowed:
         - Releases
   - glightbox
@@ -160,3 +229,4 @@ plugins:
 
 watch:
   - docs-extras/includes
+
