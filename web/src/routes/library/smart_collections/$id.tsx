@@ -5,6 +5,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { isNonEmptyString } from '@tunarr/shared/util';
 import type { SearchRequest } from '@tunarr/types/schemas';
 import { LibraryProgramGrid } from '../../../components/library/LibraryProgramGrid.tsx';
+import { AllSearchRestrictKeys } from '../../../components/search/searchFieldRestrict.ts';
 import { SearchInput } from '../../../components/search/SearchInput.tsx';
 import { getApiSmartCollectionsByIdOptions } from '../../../generated/@tanstack/react-query.gen.ts';
 import { programSearchQueryOpts } from '../../../hooks/useProgramSearchQuery.ts';
@@ -25,6 +26,7 @@ export const Route = createFileRoute('/library/smart_collections/$id')({
       query: isNonEmptyString(smartCollection.keywords)
         ? smartCollection.keywords
         : undefined,
+      restrictSearchTo: smartCollection.searchFields ?? undefined,
     };
     await queryClient.prefetchInfiniteQuery(
       programSearchQueryOpts(undefined, undefined, searchRequest),
@@ -32,6 +34,9 @@ export const Route = createFileRoute('/library/smart_collections/$id')({
 
     useStore.setState((s) => {
       s.currentSearchRequest = searchRequest;
+      s.searchRestrictFields = smartCollection.searchFields
+        ? [...smartCollection.searchFields]
+        : [...AllSearchRestrictKeys];
     });
 
     return searchRequest satisfies SearchRequest;

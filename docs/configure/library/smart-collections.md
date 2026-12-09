@@ -44,4 +44,5 @@ Use the filter icon inside the **Keywords** input to choose which text fields ke
 
 - At least one option must stay selected. Use **Reset** to return to the defaults or **Select All** to search every option.
 - When all available options are selected, keyword search also falls back to lower-ranked matches in genres, studios, and tags.
+- Saving a search as a Smart Collection saves the active keyword search fields alongside the keywords and filter. Existing Smart Collections created before this change have no saved field restriction and continue to search all searchable fields.
 - `season_title` can also be used directly in structured filter expressions (for example, `season_title:"Season 1"`).
