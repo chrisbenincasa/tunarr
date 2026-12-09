@@ -170,10 +170,10 @@ export class RemoteProgramSourceDB {
         programUpdates.title = data.title;
       }
       if (data.description !== undefined) {
-        programUpdates.summary = data.description;
+        programUpdates.summary = data.description ?? null;
       }
       if (data.thumbnailUrl !== undefined) {
-        programUpdates.icon = data.thumbnailUrl;
+        programUpdates.icon = data.thumbnailUrl ?? null;
       }
       if (data.durationMs !== undefined) {
         programUpdates.duration = Math.max(1, Math.floor(data.durationMs));
@@ -199,10 +199,10 @@ export class RemoteProgramSourceDB {
         sourceUpdates.durationBehavior = data.durationBehavior;
       }
       if (data.qualityPreference !== undefined) {
-        sourceUpdates.qualityPreference = data.qualityPreference;
+        sourceUpdates.qualityPreference = data.qualityPreference ?? null;
       }
       if (data.thumbnailUrl !== undefined) {
-        sourceUpdates.thumbnailUrl = data.thumbnailUrl;
+        sourceUpdates.thumbnailUrl = data.thumbnailUrl ?? null;
       }
 
       const streamIdentityChanged =

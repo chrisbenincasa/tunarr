@@ -30,6 +30,7 @@ import { Imported } from '../../helpers/constants.ts';
 import { useMediaSourceLibraries } from '../../hooks/media-sources/useMediaSourceLibraries.ts';
 import { useMediaSources } from '../../hooks/settingsHooks.ts';
 import { useCustomShows } from '../../hooks/useCustomShows.ts';
+import { useRemotePrograms } from '../../hooks/useRemotePrograms.ts';
 import { useProgrammingSelectionContext } from '../../hooks/useProgrammingSelectionContext.ts';
 import useStore from '../../store/index.ts';
 import {
@@ -100,6 +101,8 @@ export const ProgrammingSelector = ({
    * Load custom shows
    */
   const { data: customShows } = useCustomShows();
+  const { data: remoteProgramsData } = useRemotePrograms(1, 1);
+  const hasRemoteStreams = (remoteProgramsData?.total ?? 0) > 0;
 
   const handleMediaSourceChange = useCallback(
     (newMediaSourceId: string) => {
@@ -251,7 +254,8 @@ export const ProgrammingSelector = ({
     return <ImportedLibrarySelector initialLibraryId={initialLibraryId} />;
   };
 
-  const hasAnySources = true;
+  const hasAnySources =
+    !isEmpty(mediaSources) || !isEmpty(customShows) || hasRemoteStreams;
 
   return (
     <Box>

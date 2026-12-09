@@ -1,3 +1,4 @@
+import { DeleteConfirmationDialog } from '@/components/DeleteConfirmationDialog.tsx';
 import {
   RouterButtonLink,
   RouterIconButtonLink,
@@ -31,7 +32,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { RemoteProgram } from '@tunarr/types';
 import dayjs from 'dayjs';
 import { useSnackbar } from 'notistack';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 const columnHelper = createAppColumnHelper<RemoteProgram>();
 
@@ -40,6 +41,7 @@ export default function RemoteSourcesPage() {
   const queryClient = useQueryClient();
   const snackbar = useSnackbar();
   const { data, isPending } = useRemotePrograms(1, 200);
+  const [deleteTarget, setDeleteTarget] = useState<RemoteProgram | null>(null);
 
   const deleteMutation = useMutation({
     ...deleteApiRemoteProgramsByIdMutation(),
@@ -158,9 +160,7 @@ export default function RemoteSourcesPage() {
                   size="small"
                   aria-label={t`Delete`}
                   disabled={deleteMutation.isPending}
-                  onClick={() =>
-                    deleteMutation.mutate({ path: { id: item.id } })
-                  }
+                  onClick={() => setDeleteTarget(item)}
                 >
                   <Delete fontSize="small" />
                 </IconButton>
@@ -218,6 +218,22 @@ export default function RemoteSourcesPage() {
       ) : (
         <DataTable table={table} />
       )}
+
+      <DeleteConfirmationDialog
+        open={!!deleteTarget}
+        title={t`Delete Remote Stream?`}
+        body={
+          deleteTarget
+            ? t`Delete "${deleteTarget.title}"? This will permanently remove the stream and remove it from any channel lineups that reference it.`
+            : undefined
+        }
+        onConfirm={() => {
+          if (deleteTarget) {
+            deleteMutation.mutate({ path: { id: deleteTarget.id } });
+          }
+        }}
+        onClose={() => setDeleteTarget(null)}
+      />
     </Box>
   );
 }

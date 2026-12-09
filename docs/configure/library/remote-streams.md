@@ -37,8 +37,8 @@ Go to **Library → Remote Streams** and click **New Remote Stream**.
 
 After creating a remote stream, you can probe it from the **Remote Streams** table (the **Probe stream** icon) or by clicking **Probe Stream** on its edit page:
 
-- For **Finite** streams, probing fills in missing metadata (title, description, thumbnail) and detects the video's duration.
-- For **Streamlink** live streams, probing inspects the live stream via `ffprobe` and caches the detected video/audio codec, resolution, and pixel format as a probe hint. This lets the ErsatzTV next worker start playback faster without running an extra probe at tune time.
+- Probing from the **Remote Streams** table inspects the stream, caches the detected video/audio codec, resolution, and pixel format as a probe hint (allowing the ErsatzTV next worker to start playback faster without an extra probe at tune time), and updates the **Last Probed** timestamp.
+- Clicking **Probe Stream** on the edit page runs the same probe and also fills in any empty title, description, or thumbnail fields — and updates the duration for **Finite** streams — in the form so you can review and save them.
 
 ## Adding Remote Streams to a Channel
 
