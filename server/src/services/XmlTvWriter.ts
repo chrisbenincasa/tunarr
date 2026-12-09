@@ -275,6 +275,7 @@ export class XmlTvWriter {
           case 'movie':
           case 'music_video':
           case 'other_video':
+          case 'remote_stream':
             title = guideItem.title ?? program.title;
             break;
           case 'episode':
@@ -307,6 +308,7 @@ export class XmlTvWriter {
         case 'movie':
         case 'music_video':
         case 'other_video':
+        case 'remote_stream':
           break;
       }
     }
@@ -443,6 +445,7 @@ export class XmlTvWriter {
         case 'movie':
         case 'music_video':
         case 'other_video':
+        case 'remote_stream':
           break;
       }
 

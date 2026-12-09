@@ -82,6 +82,10 @@ import {
   ProgramSubtitlesRelations,
 } from './ProgramSubtitles.ts';
 import { ProgramVersion, ProgramVersionRelations } from './ProgramVersion.ts';
+import {
+  RemoteProgramSource,
+  RemoteProgramSourceRelations,
+} from './RemoteProgramSource.ts';
 import { SmartCollection } from './SmartCollection.ts';
 import { Studio, StudioEntity, StudioRelations } from './Studio.ts';
 import {
@@ -116,6 +120,8 @@ export const schema = {
   programVersion: ProgramVersion,
   programRelations: ProgramRelations,
   programVersionRelations: ProgramVersionRelations,
+  remoteProgramSource: RemoteProgramSource,
+  remoteProgramSourceRelations: RemoteProgramSourceRelations,
   programGrouping: ProgramGrouping,
   programGroupingRelations: ProgramGroupingRelations,
   programExternalId: ProgramExternalId,

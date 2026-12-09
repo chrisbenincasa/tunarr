@@ -6,6 +6,7 @@ const Nouns: Record<ContentProgramType, [singular: string, plural: string]> = {
   track: ['track', 'tracks'],
   music_video: ['music video', 'music videos'],
   other_video: ['other video', 'other videos'],
+  remote_stream: ['remote stream', 'remote streams'],
 };
 
 export type ProgramTypeCount = {
