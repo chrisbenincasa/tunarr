@@ -1,6 +1,7 @@
 import { isNonEmptyString, search } from '@tunarr/shared/util';
 import type { SmartCollection as SmartCollectionDto } from '@tunarr/types';
-import type { SearchFilter } from '@tunarr/types/schemas';
+import type { KeywordSearchField, SearchFilter } from '@tunarr/types/schemas';
+import { KeywordSearchFieldSchema } from '@tunarr/types/schemas';
 import { Mutex } from 'async-mutex';
 import dayjs from 'dayjs';
 import { eq } from 'drizzle-orm';
@@ -17,8 +18,27 @@ import { Result } from '../types/result.ts';
 import type { Maybe } from '../types/util.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
+import { resolveRestrictSearchFields } from '../util/search.ts';
 import type { DrizzleDBAccess } from './schema/index.ts';
 import { SmartCollection } from './schema/SmartCollection.ts';
+
+const StoredSearchFieldsSchema = KeywordSearchFieldSchema.array().min(1);
+
+export function parseSmartCollectionSearchFields(
+  raw: string | null | undefined,
+): Maybe<KeywordSearchField[]> {
+  if (!isNonEmptyString(raw)) {
+    return;
+  }
+
+  const parsedJson = Result.attempt(() => JSON.parse(raw) as unknown);
+  if (parsedJson.isFailure()) {
+    return;
+  }
+
+  const validated = StoredSearchFieldsSchema.safeParse(parsedJson.get());
+  return validated.success ? validated.data : undefined;
+}
 
 @injectable()
 export class SmartCollectionsDB {
@@ -86,6 +106,18 @@ export class SmartCollectionsDB {
       }
     }
 
+    const searchFields = parseSmartCollectionSearchFields(
+      smartCollection.searchFields,
+    );
+    if (isNonEmptyString(smartCollection.searchFields) && !searchFields) {
+      this.logger.warn(
+        'Smart collection ID %s (%s) has invalid search_fields (%s). Falling back to all searchable fields.',
+        smartCollection.uuid,
+        smartCollection.name,
+        smartCollection.searchFields,
+      );
+    }
+
     return {
       ...smartCollection,
       filter: searchFilter,
@@ -95,6 +127,7 @@ export class SmartCollectionsDB {
       keywords: isNonEmptyString(smartCollection.keywords)
         ? smartCollection.keywords
         : '',
+      searchFields: searchFields ?? null,
     };
   }
 
@@ -131,6 +164,9 @@ export class SmartCollectionsDB {
           filter: collection.filter
             ? search.searchFilterToString(collection.filter)
             : null,
+          searchFields: collection.searchFields
+            ? JSON.stringify(collection.searchFields)
+            : null,
         })
         .returning(),
     ).then((_) => _.map((r) => head(r)!));
@@ -154,6 +190,12 @@ export class SmartCollectionsDB {
               ? search.searchFilterToString(collection.filter)
               : undefined,
             keywords: collection.keywords,
+            searchFields:
+              collection.searchFields === undefined
+                ? undefined
+                : collection.searchFields
+                  ? JSON.stringify(collection.searchFields)
+                  : null,
           })
           .where(eq(SmartCollection.uuid, id))
           .returning(),
@@ -197,6 +239,11 @@ export class SmartCollectionsDB {
       }
     }
 
+    const parsedSearchFields = parseSmartCollectionSearchFields(
+      maybeCollection.searchFields,
+    );
+    const restrictSearchTo = resolveRestrictSearchFields(parsedSearchFields);
+
     let page = isNonEmptyString(maybeCollection.keywords) ? 1 : 0;
     const results: ProgramSearchDocument[] = [];
     for (;;) {
@@ -204,6 +251,7 @@ export class SmartCollectionsDB {
         paging: { page, limit: 100 },
         query: maybeCollection.keywords,
         filter: searchFilter,
+        restrictSearchTo,
       });
       if (pageResult.results.length === 0) {
         break;
