@@ -3,7 +3,10 @@ import {
   RemoteProgramSourceDB,
   toRemoteProgramDto,
 } from '@/db/RemoteProgramSourceDB.js';
-import { RemoteStreamProbeService } from '@/services/RemoteStreamProbeService.js';
+import {
+  RemoteStreamProbeService,
+  validateRemoteUrlSyntax,
+} from '@/services/RemoteStreamProbeService.js';
 import { RemoteStreamToolService } from '@/services/RemoteStreamToolService.js';
 import { containsEtvTemplate } from '@/stream/remote/RemoteStreamResolver.js';
 import { RemoteUrlCache } from '@/stream/remote/RemoteUrlCache.js';
@@ -90,6 +93,13 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
     },
     async (req, res) => {
       const body = req.body;
+      const syntax = validateRemoteUrlSyntax(body.streamUrl, body.provider);
+      if (!syntax.valid) {
+        return res
+          .status(400)
+          .send({ message: syntax.error ?? 'Invalid stream URL' });
+      }
+
       const toolService = container.get(RemoteStreamToolService);
 
       if (body.provider === 'yt-dlp' && !toolService.isAvailable('yt-dlp')) {
@@ -169,6 +179,13 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
       }
 
       const nextUrl = req.body.streamUrl ?? existing.source.streamUrl;
+      const syntax = validateRemoteUrlSyntax(nextUrl, nextProvider);
+      if (!syntax.valid) {
+        return res
+          .status(400)
+          .send({ message: syntax.error ?? 'Invalid stream URL' });
+      }
+
       const nextQuality =
         req.body.qualityPreference ?? existing.source.qualityPreference;
       if (
@@ -240,7 +257,10 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
       const probeResult = await probeService.probe(existing.source);
       if (probeResult.isFailure()) {
         return res.status(502).send({
-          message: probeResult.error.message,
+          message:
+            probeResult.error.cause?.message ||
+            probeResult.error.message ||
+            'Probe failed',
         });
       }
 
