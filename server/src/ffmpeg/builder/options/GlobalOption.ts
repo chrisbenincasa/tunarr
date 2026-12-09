@@ -75,6 +75,26 @@ export class DtsDeltaThresholdOption extends ConstantGlobalOption {
   }
 }
 
+/**
+ * Format flags for the HLS wrapper remux, which stream-copies the HLS Tunarr
+ * is remuxing (its own segments, or the ErsatzTV next worker's).
+ *
+ * Same as {@link StandardFormatFlags} without `igndts`. Ignoring input DTS is
+ * harmless when the video is decoded and re-encoded: the encoder writes new
+ * DTS and nothing in the output depends on the input's. On a stream copy the
+ * DTS ffmpeg holds for each packet goes straight to the output. With `igndts`
+ * ffmpeg throws away the correct DTS the encoder just wrote and rebuilds
+ * them heuristically; when the rebuilt values are not valid (not increasing,
+ * or later than the PTS) the muxer rewrites the packet's PTS to make it legal,
+ * which moves B-frames to the previous P-frame's display time and leaves the
+ * picture late until the remux restarts.
+ */
+export class CopyFormatFlags extends ConstantGlobalOption {
+  constructor() {
+    super(['-fflags', '+genpts+discardcorrupt']);
+  }
+}
+
 export function makeConstantGlobalOption(
   ...args: [string, ...string[]]
 ): ConstantGlobalOption {
