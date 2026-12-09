@@ -276,6 +276,11 @@ msgstr "{count, plural, one {program} other {programs}}"
 msgid "{count, plural, one {second} other {seconds}}"
 msgstr "{count, plural, one {second} other {seconds}}"
 
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "{count, plural, one {Slot reset. Rebuilding after the program currently on air.} other {# linked slots reset. Rebuilding after the program currently on air.}}"
+msgstr "{count, plural, one {Slot reset. Rebuilding after the program currently on air.} other {# linked slots reset. Rebuilding after the program currently on air.}}"
+
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {track} other {tracks}}"
 msgstr "{count, plural, one {track} other {tracks}}"
@@ -333,6 +338,10 @@ msgstr "{name} is already in the list"
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
 msgstr "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "{otherLinkedCount, plural, one {This slot shares its place with # other linked slot. All linked slots will start over together after the program currently on air. Other slots keep their places.} other {This slot shares its place with # other linked slots. All linked slots will start over together after the program currently on air. Other slots keep their places.}}"
+msgstr "{otherLinkedCount, plural, one {This slot shares its place with # other linked slot. All linked slots will start over together after the program currently on air. Other slots keep their places.} other {This slot shares its place with # other linked slots. All linked slots will start over together after the program currently on air. Other slots keep their places.}}"
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -1228,6 +1237,7 @@ msgstr "Can't reach the server"
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
 #: src/components/slot_scheduler/RandomSlotsWeightAdjustDialog.tsx
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
@@ -2504,6 +2514,12 @@ msgstr "Error querying Plex. Check console log and consider reporting a bug!"
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "Error removing schedule. {message}"
 msgstr "Error removing schedule. {message}"
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Error resetting schedule. {message}"
+msgstr "Error resetting schedule. {message}"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Error saving new Emby server. See browser console and server logs for details"
@@ -4935,6 +4951,17 @@ msgstr "Reset Options"
 msgid "Reset programming to most recently saved state"
 msgstr "Reset programming to most recently saved state"
 
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+#: src/pages/channels/ChannelProgrammingPage.tsx
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Reset schedule"
+msgstr "Reset schedule"
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "Reset schedule?"
+msgstr "Reset schedule?"
+
 #: src/pages/guide/GuidePage.tsx
 msgid "Reset to current date/time"
 msgstr "Reset to current date/time"
@@ -5110,6 +5137,11 @@ msgstr "Save as new collection…"
 msgid "Save as Smart Collection"
 msgstr "Save as Smart Collection"
 
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Save or discard changes before starting a slot over"
+msgstr "Save or discard changes before starting a slot over"
+
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 msgid "Save Smart Collection"
 msgstr "Save Smart Collection"
@@ -5172,6 +5204,12 @@ msgstr "Schedule programming using slots assigned a start time and duration."
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "Schedule removed"
 msgstr "Schedule removed"
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Schedule reset. Rebuilding after the program currently on air."
+msgstr "Schedule reset. Rebuilding after the program currently on air."
 
 #: src/components/system/tasks/TaskStatusPill.tsx
 msgid "Scheduled"
@@ -5648,6 +5686,18 @@ msgstr "Specials"
 #: src/components/programming_controls/AddRerunBlockModal.tsx
 msgid "Start"
 msgstr "Start"
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "Start over"
+msgstr "Start over"
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "Start slot over?"
+msgstr "Start slot over?"
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
@@ -6159,6 +6209,10 @@ msgstr "This profile is built into Tunarr and cannot be changed. Duplicate it to
 msgid "This removes every filler list currently assigned to {0, plural, one {# channel} other {# channels}} and assigns only the selected lists."
 msgstr "This removes every filler list currently assigned to {0, plural, one {# channel} other {# channels}} and assigns only the selected lists."
 
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "This resets every slot back to the beginning and picks a new random seed. The program currently on air stays, and everything after it is rebuilt."
+msgstr "This resets every slot back to the beginning and picks a new random seed. The program currently on air stays, and everything after it is rebuilt."
+
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 msgid "This show is marked as missing in the database."
@@ -6181,6 +6235,10 @@ msgstr "This slot is linked with {0} other {1, plural, one {slot} other {slots}}
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "This slot replays content aired by continue slots earlier in the period."
 msgstr "This slot replays content aired by continue slots earlier in the period."
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "This slot will start over from the beginning after the program currently on air. Other slots keep their places."
+msgstr "This slot will start over from the beginning after the program currently on air. Other slots keep their places."
 
 #: src/components/slot_scheduler/SlotUnavailableCustomShowWarningDetails.tsx
 #~ msgid "This slot's custom show has no programs, so the slot cannot be scheduled. Add programs to the show, choose another show, or remove the slot."
