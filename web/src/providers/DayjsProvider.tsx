@@ -1,6 +1,6 @@
 import {
-  getLinguiToDayjsLocale,
-  registerDayjsLocale,
+  getEffectiveDayjsLocale,
+  registerEffectiveDayjsLocale,
 } from '@/helpers/localeLoader.ts';
 import useStore from '@/store';
 import { LocalizationProvider } from '@mui/x-date-pickers';
@@ -18,32 +18,31 @@ export const DayjsProvider = ({ children }: Props) => {
   const locale = useStore((store) => store.settings.ui.i18n.locale);
   const timeFormat = useStore((store) => store.settings.ui.i18n.timeFormat);
 
-  const effectiveDayjsLocale = useMemo(() => {
-    if (timeFormat === '12h') return 'en';
-    if (timeFormat === '24h') return 'en-gb';
-    return getLinguiToDayjsLocale(locale);
-  }, [locale, timeFormat]);
+  const effectiveDayjsLocale = useMemo(
+    () => getEffectiveDayjsLocale(locale, timeFormat),
+    [locale, timeFormat],
+  );
 
   // The date pickers read their formats from the dayjs locale passed as
   // `adapterLocale`, so only hand it over once the module has loaded.
   const [loadedDayjsLocale, setLoadedDayjsLocale] = useState('en');
 
-  // Async-load the dayjs locale module if needed (handles stored locale on startup
-  // and the 'en-gb' module for 24h format)
+  // Load the language's locale module and register the time format variant,
+  // which also covers the stored settings on startup.
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      await registerDayjsLocale(effectiveDayjsLocale);
-      originalDayjs.locale(effectiveDayjsLocale);
+      const name = await registerEffectiveDayjsLocale(locale, timeFormat);
       if (!cancelled) {
-        setLoadedDayjsLocale(effectiveDayjsLocale);
+        originalDayjs.locale(name);
+        setLoadedDayjsLocale(name);
       }
     };
     void load();
     return () => {
       cancelled = true;
     };
-  }, [effectiveDayjsLocale]);
+  }, [locale, timeFormat]);
 
   const value = useMemo(() => {
     originalDayjs.locale(effectiveDayjsLocale);

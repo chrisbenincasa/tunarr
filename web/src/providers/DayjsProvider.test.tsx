@@ -56,12 +56,23 @@ describe('DayjsProvider', () => {
     expect(screen.getByLabelText('Time')).toHaveValue('01:30 PM');
   });
 
-  test('the 24-hour setting switches English pickers to 24-hour time', async () => {
+  test('the 24-hour setting switches English pickers to 24-hour time and keeps the date order', async () => {
     setLocale('en', '24h');
     renderFields();
 
     await waitFor(() => {
       expect(screen.getByLabelText('Time')).toHaveValue('13:30');
     });
+    expect(screen.getByLabelText('Date')).toHaveValue('11/26/2026');
+  });
+
+  test('the 12-hour setting switches Italian pickers to 12-hour time and keeps the date order', async () => {
+    setLocale('it', '12h');
+    renderFields();
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Time')).toHaveValue('01:30 PM');
+    });
+    expect(screen.getByLabelText('Date')).toHaveValue('26/11/2026');
   });
 });

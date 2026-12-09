@@ -1,7 +1,4 @@
-import {
-  loadDayjsLocale,
-  registerDayjsLocale,
-} from '@/helpers/localeLoader.ts';
+import { registerEffectiveDayjsLocale } from '@/helpers/localeLoader.ts';
 import { loadCatalog } from '@/i18n.ts';
 import type { SupportedLocales, TimeFormat } from '@/store/settings/store.ts';
 import type { PaginationState, SortingState } from '@tanstack/react-table';
@@ -54,7 +51,10 @@ export const setChannelPaginationState = (p: PaginationState) =>
   });
 
 export const setUiLocale = async (locale: SupportedLocales) => {
-  await loadDayjsLocale(locale);
+  await registerEffectiveDayjsLocale(
+    locale,
+    useStore.getState().settings.ui.i18n.timeFormat,
+  );
   await loadCatalog(locale);
   useStore.setState(({ settings }) => {
     settings.ui.i18n.locale = locale;
@@ -62,9 +62,10 @@ export const setUiLocale = async (locale: SupportedLocales) => {
 };
 
 export const setTimeFormat = async (format: TimeFormat) => {
-  if (format === '24h') {
-    await registerDayjsLocale('en-gb');
-  }
+  await registerEffectiveDayjsLocale(
+    useStore.getState().settings.ui.i18n.locale,
+    format,
+  );
   useStore.setState(({ settings }) => {
     settings.ui.i18n.timeFormat = format;
   });
