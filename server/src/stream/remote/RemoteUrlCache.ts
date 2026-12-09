@@ -52,17 +52,18 @@ export function computeUrlsExpiryMs(
 export class RemoteUrlCache {
   private readonly entries = new Map<string, CacheEntry>();
 
-  private key(programId: string, format: string): string {
-    return `${programId}::${format}`;
+  private key(programId: string, format: string, streamUrl: string): string {
+    return `${programId}::${format}::${streamUrl}`;
   }
 
   get(
     programId: string,
     format: string,
+    streamUrl: string,
     remainingDurationMs: number,
     nowMs: number = Date.now(),
   ): string[] | undefined {
-    const cacheKey = this.key(programId, format);
+    const cacheKey = this.key(programId, format, streamUrl);
     const entry = this.entries.get(cacheKey);
     if (!entry) {
       return;
@@ -81,10 +82,11 @@ export class RemoteUrlCache {
   set(
     programId: string,
     format: string,
+    streamUrl: string,
     urls: readonly string[],
     nowMs: number = Date.now(),
   ): void {
-    const cacheKey = this.key(programId, format);
+    const cacheKey = this.key(programId, format, streamUrl);
     this.entries.set(cacheKey, {
       urls: [...urls],
       expiresAtMs: computeUrlsExpiryMs(urls, nowMs),

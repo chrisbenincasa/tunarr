@@ -1,5 +1,7 @@
 import events from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
+import { REMOTE_MEDIA_SOURCE_ID } from '../db/derived_types/StreamLineup.ts';
+import { ProgramSourceType } from '../db/schema/base.ts';
 import type { ISettingsDB } from '../db/interfaces/ISettingsDB.ts';
 import type { MediaSourceDB } from '../db/mediaSourceDB.ts';
 import {
@@ -96,5 +98,58 @@ describe('ProgramStream', () => {
     fakeSession.emit('end');
 
     expect(plugin.shutdown).toHaveBeenCalledTimes(1);
+  });
+
+  it('degrades a remote-backed program to an error placeholder on the built-in backend', async () => {
+    const fakeSession = {
+      id: 'error-session',
+      on: vi.fn(),
+    } as unknown as TranscodeSessionResult['session'];
+    const createPlaceholderSession = vi.fn(() =>
+      Promise.resolve({ session: fakeSession } as TranscodeSessionResult),
+    );
+    const ffmpegFactory = vi.fn(() => ({
+      createPlaceholderSession,
+    })) as unknown as FFmpegAssistedFactory;
+    const mediaSourceDB = {
+      getById: vi.fn(),
+    } as unknown as MediaSourceDB;
+
+    const context = {
+      lineupItem: {
+        type: 'program',
+        duration: 60_000,
+        streamDuration: 60_000,
+        programBeginMs: 1_700_000_000_000,
+        startOffset: 0,
+        infiniteLoop: false,
+        program: {
+          uuid: 'remote-prog-1',
+          sourceType: ProgramSourceType.RemoteStream,
+          mediaSourceId: REMOTE_MEDIA_SOURCE_ID,
+        },
+      },
+      transcodeConfig: {},
+      targetChannel: {},
+    } as unknown as PlayerContext;
+
+    const stream = new ProgramStream(
+      {} as ISettingsDB,
+      {} as CacheImageService,
+      ffmpegFactory,
+      mediaSourceDB,
+      {} as ProgramStreamDetailsFetcher,
+      [],
+      context,
+      HlsOutputFormat(defaultHlsOptions),
+    );
+
+    const result = await stream.setup();
+
+    expect(result.isSuccess()).toBe(true);
+    expect(createPlaceholderSession).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'error', title: 'Error' }),
+    );
+    expect(mediaSourceDB.getById).not.toHaveBeenCalled();
   });
 });
