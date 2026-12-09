@@ -3,6 +3,7 @@ import { ClearSlotsButton } from '@/components/slot_scheduler/ClearSlotsButton.t
 import { EditRandomSlotDialogContent } from '@/components/slot_scheduler/EditRandomSlotDialogContent';
 import { RandomSlotPresetButton } from '@/components/slot_scheduler/RandomSlotPresetButton.tsx';
 import { RandomSlotWarningsDialog } from '@/components/slot_scheduler/RandomSlotWarningsDialog';
+import { ResetScheduleDialog } from '@/components/slot_scheduler/ResetScheduleDialog.tsx';
 import {
   RandomSlotsWeightAdjustDialog,
   UnlockedWeightScale,
@@ -11,18 +12,20 @@ import { betterHumanize } from '@/helpers/dayjs';
 import {
   customShowAvailability,
   getRandomSlotId,
+  linkedSlotCountFor,
 } from '@/helpers/slotSchedulerUtil.ts';
 import { useSlotProgramOptionsContext } from '@/hooks/programming_controls/useSlotProgramOptions';
 
 import { useScheduledSlotProgramDetails } from '@/hooks/slot_scheduler/useScheduledSlotProgramDetails';
 import { useRandomSlotFormContext } from '@/hooks/useRandomSlotFormContext.ts';
-import type {
-  RandomSlotTableRowType,
-  SlotWarning,
+import {
+  slotIsLinkable,
+  type RandomSlotTableRowType,
+  type SlotWarning,
 } from '@/model/CommonSlotModels';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Balance, Warning } from '@mui/icons-material';
+import { Balance, RestartAlt, Warning } from '@mui/icons-material';
 import Delete from '@mui/icons-material/Delete';
 import Edit from '@mui/icons-material/Edit';
 import {
@@ -71,7 +74,19 @@ import {
 import type { SlotViewModel } from '../../model/SlotModels.ts';
 import type { Nullable } from '../../types/util.ts';
 
-export const RandomSlotTable = () => {
+type Props = {
+  canResetSlots?: boolean;
+  resetDisabledReason?: string;
+  isResettingSlot?: boolean;
+  onResetSlot?: (rowIndex: number) => void;
+};
+
+export const RandomSlotTable = ({
+  canResetSlots = false,
+  resetDisabledReason,
+  isResettingSlot = false,
+  onResetSlot,
+}: Props) => {
   const { t } = useLingui();
   const { slotArray, getValues, watch, setValue } = useRandomSlotFormContext();
   const getSlotName = useSlotName();
@@ -110,6 +125,11 @@ export const RandomSlotTable = () => {
   const [currentSlotWarningsIndex, setCurrentSlotWarningsIndex] = useState<
     number | null
   >(null);
+
+  const [resettingSlot, setResettingSlot] = useState<{
+    rowIndex: number;
+    linkedSlotCount: number;
+  } | null>(null);
 
   const [currentSlots, distributionType, lockWeights] = watch([
     'slots',
@@ -447,6 +467,28 @@ export const RandomSlotTable = () => {
             <Edit />
           </IconButton>
         </Tooltip>
+        {canResetSlots && slotIsLinkable(row.original) && (
+          <Tooltip title={resetDisabledReason ?? t`Start over`} placement="top">
+            <span>
+              <IconButton
+                aria-label={t`Start over`}
+                disabled={!!resetDisabledReason || isResettingSlot}
+                onClick={() => {
+                  const allSlots = getValues('slots');
+                  const originalSlot = allSlots[row.index];
+                  setResettingSlot({
+                    rowIndex: row.index,
+                    linkedSlotCount: originalSlot
+                      ? linkedSlotCountFor(allSlots, originalSlot)
+                      : 1,
+                  });
+                }}
+              >
+                <RestartAlt />
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
         <Tooltip title={t`Delete Slot`} placement="top">
           <IconButton onClick={() => onDeleteSlot(row.index)}>
             <Delete />
@@ -609,6 +651,18 @@ export const RandomSlotTable = () => {
       <RandomSlotsWeightAdjustDialog
         open={weightAdjustDialogOpen}
         onClose={() => toggleWeightAdjustDialogOpen()}
+      />
+      <ResetScheduleDialog
+        open={!!resettingSlot}
+        mode="slot"
+        linkedSlotCount={resettingSlot?.linkedSlotCount}
+        isPending={isResettingSlot}
+        onConfirm={() => {
+          if (resettingSlot) {
+            onResetSlot?.(resettingSlot.rowIndex);
+          }
+        }}
+        onClose={() => setResettingSlot(null)}
       />
     </>
   );

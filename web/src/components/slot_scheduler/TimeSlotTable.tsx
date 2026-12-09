@@ -2,6 +2,7 @@ import { OneDayMillis } from '@/helpers/constants.ts';
 import {
   customShowAvailability,
   getTimeSlotId,
+  linkedSlotCountFor,
   OneWeekMillis,
 } from '@/helpers/slotSchedulerUtil.ts';
 import { useSlotProgramOptionsContext } from '@/hooks/programming_controls/useSlotProgramOptions';
@@ -9,7 +10,7 @@ import { useScheduledSlotProgramDetails } from '@/hooks/slot_scheduler/useSchedu
 import type { TimeSlotViewModel } from '@/model/TimeSlotModels.ts';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Delete, Edit, Warning } from '@mui/icons-material';
+import { Delete, Edit, RestartAlt, Warning } from '@mui/icons-material';
 import {
   Box,
   type BoxProps,
@@ -62,6 +63,7 @@ import {
 import { AddTimeSlotButton } from './AddTimeSlotButton.tsx';
 import { ClearSlotsButton } from './ClearSlotsButton.tsx';
 import { EditTimeSlotDialogContent } from './EditTimeSlotDialogContent.tsx';
+import { ResetScheduleDialog } from './ResetScheduleDialog.tsx';
 import { TimeSlotTableProgramCell } from './TimeSlotTableProgramCell.tsx';
 import { TimeSlotWarningsDialog } from './TimeSlotWarningsDialog.tsx';
 
@@ -101,7 +103,19 @@ type CurrentEditingSlot =
       index: number;
     };
 
-export const TimeSlotTable = () => {
+type Props = {
+  canResetSlots?: boolean;
+  resetDisabledReason?: string;
+  isResettingSlot?: boolean;
+  onResetSlot?: (slotIndex: number) => void;
+};
+
+export const TimeSlotTable = ({
+  canResetSlots = false,
+  resetDisabledReason,
+  isResettingSlot = false,
+  onResetSlot,
+}: Props) => {
   const { t } = useLingui();
   const providedDjs = useDayjs();
   const localeData = useMemo(() => providedDjs().localeData(), [providedDjs]);
@@ -130,6 +144,11 @@ export const TimeSlotTable = () => {
   const [currentSlotWarningsIndex, setCurrentSlotWarningsIndex] = useState<
     number | null
   >(null);
+
+  const [resettingSlot, setResettingSlot] = useState<{
+    index: number;
+    linkedSlotCount: number;
+  } | null>(null);
 
   const rows = useMemo(() => {
     return map(
@@ -464,6 +483,28 @@ export const TimeSlotTable = () => {
             <Edit />
           </IconButton>
         </Tooltip>
+        {canResetSlots && slotIsLinkable(row.original) && (
+          <Tooltip title={resetDisabledReason ?? t`Start over`} placement="top">
+            <span>
+              <IconButton
+                aria-label={t`Start over`}
+                disabled={!!resetDisabledReason || isResettingSlot}
+                onClick={() => {
+                  const allSlots = getValues('slots');
+                  const originalSlot = allSlots[row.original.originalIndex];
+                  setResettingSlot({
+                    index: row.original.originalIndex,
+                    linkedSlotCount: originalSlot
+                      ? linkedSlotCountFor(allSlots, originalSlot)
+                      : 1,
+                  });
+                }}
+              >
+                <RestartAlt />
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
         <Tooltip title={t`Delete Slot`} placement="top">
           <IconButton onClick={() => handleDeleteSlot(row)}>
             <Delete />
@@ -557,6 +598,18 @@ export const TimeSlotTable = () => {
             : undefined
         }
         onClose={() => setCurrentSlotWarningsIndex(null)}
+      />
+      <ResetScheduleDialog
+        open={!!resettingSlot}
+        mode="slot"
+        linkedSlotCount={resettingSlot?.linkedSlotCount}
+        isPending={isResettingSlot}
+        onConfirm={() => {
+          if (resettingSlot) {
+            onResetSlot?.(resettingSlot.index);
+          }
+        }}
+        onClose={() => setResettingSlot(null)}
       />
     </>
   );
