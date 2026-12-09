@@ -2,11 +2,13 @@ ARG base_image=ghcr.io/ersatztv/ersatztv-ffmpeg
 ARG base_image_tag=8.1.2-9
 ARG STREAMLINK_VERSION=8.6.3
 ARG YT_DLP_VERSION=2026.11.23
+ARG YT_DLP_SHA256=e8665ed64d6b9172773e812f891fb707a0cb1ee8d9ef4fc1acb00cabee4c5256
 
 # Setup a node + ffmpeg + nvidia base
 FROM ${base_image}:${base_image_tag} AS ffmpeg-base
 ARG STREAMLINK_VERSION
 ARG YT_DLP_VERSION
+ARG YT_DLP_SHA256
 ENV NODE_MAJOR=22
 ENV TUNARR_BIND_ADDR=0.0.0.0
 # Expose Tunarr server default port
@@ -27,11 +29,13 @@ EOF
 
 # Install Streamlink and pinned yt-dlp for remote stream sources
 RUN <<EOF
+set -eux
 apt-get install -y --no-install-recommends python3 python3-pip
 pip3 install --no-cache-dir --break-system-packages "streamlink==${STREAMLINK_VERSION}"
 streamlink --version
 curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/download/${YT_DLP_VERSION}/yt-dlp" \
     -o /usr/local/bin/yt-dlp
+echo "${YT_DLP_SHA256}  /usr/local/bin/yt-dlp" | sha256sum -c -
 chmod +x /usr/local/bin/yt-dlp
 yt-dlp --version
 rm -rf /var/lib/apt/lists/*
