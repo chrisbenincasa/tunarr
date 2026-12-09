@@ -4770,6 +4770,10 @@ msgstr "Release Date (desc)"
 msgid "Reload Stream"
 msgstr "Reload Stream"
 
+#: src/components/channels/ChannelPrograms.tsx
+msgid "Remote Streams"
+msgstr "Remote Streams"
+
 #: src/components/library/ProgramListItem.tsx
 msgid "Remove"
 msgstr "Remove"

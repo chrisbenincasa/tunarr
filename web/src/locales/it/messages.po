@@ -4342,6 +4342,10 @@ msgstr "Data di uscita (decrescente)"
 msgid "Reload Stream"
 msgstr "Ricarica il flusso"
 
+#: src/components/channels/ChannelPrograms.tsx
+msgid "Remote Streams"
+msgstr ""
+
 #: src/components/library/ProgramListItem.tsx
 msgid "Remove"
 msgstr "Rimuovi"

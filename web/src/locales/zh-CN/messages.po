@@ -4770,6 +4770,10 @@ msgstr "上映日期（降序）"
 msgid "Reload Stream"
 msgstr "重新加载流"
 
+#: src/components/channels/ChannelPrograms.tsx
+msgid "Remote Streams"
+msgstr ""
+
 #: src/components/library/ProgramListItem.tsx
 msgid "Remove"
 msgstr "移除"

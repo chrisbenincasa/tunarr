@@ -4768,6 +4768,10 @@ msgstr ""
 msgid "Reload Stream"
 msgstr ""
 
+#: src/components/channels/ChannelPrograms.tsx
+msgid "Remote Streams"
+msgstr ""
+
 #: src/components/library/ProgramListItem.tsx
 msgid "Remove"
 msgstr ""
