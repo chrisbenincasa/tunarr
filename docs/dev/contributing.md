@@ -407,6 +407,24 @@ Any other arguments are passed to `docker compose`. The build includes uncommitt
 
 Add `docker/test/pipelines/<name>.compose.yaml` containing only the settings that pipeline needs. `TUNARR_TEST_PIPELINE=<name>` then selects it.
 
+## Docs Screenshots
+
+The Tunarr UI screenshots in `docs/assets/` and the README come from a script. It boots a throwaway server, seeds demo channels built from generated public-domain titles, and captures each image with Playwright.
+
+```bash
+cd e2e
+pnpm e2e:install-browsers  # first time only
+pnpm docs:screenshots
+```
+
+The run needs `ffmpeg` on the PATH and the Meilisearch binary (`cd server && pnpm install-meilisearch`). The first run spends about two minutes generating demo media. After that a full run takes under two minutes.
+
+- Each shot is one test in `e2e/docs-screenshots/screenshots.spec.ts`, named after its image file
+- Retake some shots with `pnpm docs:screenshots --grep <name>`
+- Add a screenshot by adding a test there, then reference the image from the page
+- Demo content lives in `e2e/docs-screenshots/media.ts` and `seed.ts`
+- Plex and Jellyfin dialogs use display-only servers from `remoteSources.ts`. Screenshots of the Plex and Jellyfin apps themselves are taken by hand
+
 ## Release Announcements
 
 Feature releases get a post on the docs site under **Releases**. Bug-fix releases don't need one, because GitHub Releases already lists every change.

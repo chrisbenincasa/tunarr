@@ -2,15 +2,15 @@
 
 Slots Editor allows you to schedule programming in "slots". This tool is powerful and flexible and allows building various schedule types.
 
-To use Slots Editor for your channel programming, select "TOOLS", then "Slots Editor".
+To use Slots Editor for your channel programming, click **Tools**, then **Slots Editor...** on the Programming page.
 
-![Slots Editor](../../assets/scheduling-tools-random_slots.png)
+![The Tools menu with Slots Editor](../../assets/scheduling-tools-random_slots.png)
 
 ## Slot Configuration
 
 Each slot is configured with a few parameters.
 
-![Add/Edit Slot Dialog](../../assets/slot-editor-dialog.png)
+![The Edit Slot dialog](../../assets/slot-editor-dialog.png)
 
 When creating a programming slot, you choose between "Fixed" and "Dynamic" length.
 
@@ -103,23 +103,21 @@ This is an implementation of the original "cyclic shuffle" dizqueTV programming 
 
 ## Example
 
-In this example, we want "30 Rock and "Arrested Development" to air in 30 minute blocks. We have Pad Times set to 00:00 and 00:30, so the episodes will always try to air right at those times by using [Flex](/configure/channels/flex) to fill the empty time. 
+In this example, we want "The Beverly Hillbillies" and "The Lone Ranger" to air in 30 minute blocks. We have Pad Times set to 0:00 and 0:30, so the episodes will always try to air right at those times by using [Flex](/configure/channels/flex) to fill the empty time.
 
-![Random Slots example](../../assets/scheduling-tools-random_slots_example.png)
+![Two fixed 30 minute slots with uniform distribution](../../assets/scheduling-tools-random_slots_example.png)
 
-Below is a generated schedule with this configuration. A few things to note:
-
-* 
+Below is a generated schedule with this configuration. Each episode runs 25 minutes, so Flex fills the last few minutes of every block, and the next episode starts on the hour or half hour.
 
 <figure markdown="span">
-  ![Random Slots preview](../../assets/scheduling-tools-random_slots_preview.png)
+  ![The generated schedule, alternating the two shows at random](../../assets/scheduling-tools-random_slots_preview.png)
   <figcaption>Example generated schedule</figcaption>
 </figure>
 
-In this example, one of our shows has far more episodes than the other but by default the episode Distribution is Uniform so the shows will be ordered with equal priority. If we instead wanted "Yu-Gi-Oh! Duel Monsters" to air 70% of the time, and "Batman Beyond" to air 30% of the time, we would set Distribution to Weighted and adjust the sliders. 
+By default, the Distribution is Uniform, so each slot has an equal chance to be picked. If we instead wanted "The Beverly Hillbillies" to air 70% of the time, and "The Lone Ranger" to air 30% of the time, we would set Distribution to **Weighted** and click **Adjust Weights** to set each slot's share.
 
-![Random Slots example with weighting](../../assets/scheduling-tools-random_slots_example_weighted.png)
+![The same slots with weighted distribution](../../assets/scheduling-tools-random_slots_example_weighted.png)
 
-See below for an example of our schedule now that "Yu-Gi-Oh! Duel Monsters" is Weighted to air 70% of the time. 
+See below for an example of our schedule now that "The Beverly Hillbillies" is weighted to air 70% of the time.
 
-![Random Slots preview with weighting](../../assets/scheduling-tools-random_slots_preview_weighted.png)
+![The generated schedule, with The Beverly Hillbillies picked more often](../../assets/scheduling-tools-random_slots_preview_weighted.png)

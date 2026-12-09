@@ -4,16 +4,16 @@ Tunarr can source content from Jellyfin servers. All metadata is provided from t
 
 ## Connect
 
-Connect Tunarr to Jellyfin servers by navigating to Settings > Sources. There are two methods of authentication that can be used to connect a Jellyfin server.
+Connect Tunarr to Jellyfin servers from **Settings > Sources**. Open Settings with the gear icon in the top bar, then click **Add**. There are two methods of authentication that can be used to connect a Jellyfin server.
 
 <figure markdown="span">
-    ![](../../assets/media_sources_add_dropdown.png)
+    ![The Add menu on the Sources settings page](../../assets/media_sources_add_dropdown.png)
 </figure>
 
-After clicking "Jellyfin" you will be presented with a dialog to configure the connection.
+After clicking **Jellyfin** you will be presented with a dialog to configure the connection.
 
 <figure markdown="span">
-    ![](../../assets/add_jellyfin_media_source_dialog.png)
+    ![The New Media Source dialog for Jellyfin](../../assets/add_jellyfin_media_source_dialog.png)
 </figure>
 
 ### API Key
@@ -35,21 +35,18 @@ If you cannot (i.e. you are not an Admin), or would not like to, use an API Key,
 
 ## Synchronization
 
-!!! info
-    This is an alpha-only feature that will be available in v1.0
-
 Tunarr will periodically synchronize chosen Jellyfin libraries. Synchronizing is a one-way import of Jellyfin metadata into Tunarr. Tunarr **never** mutates Jellyfin data. Importing metadata from Jellyfin allows for a richer search and scheduling experience.
 
-Tunarr only syncs libraries you enable, and a new Jellyfin server starts with none enabled. After you connect the server, Tunarr opens the library list so you can choose. To change your choice later, click the server's **Libraries** badge in the Media Sources table, or click the "Edit Libraries" button:
+Tunarr only syncs libraries you enable, and a new Jellyfin server starts with none enabled. After you connect the server, Tunarr opens the library list so you can choose. To change your choice later, click the **enabled** badge on the server's card, such as **2 of 5 enabled**, or click the **Edit Libraries** button:
 
 <figure markdown="span">
-    ![](../../assets/media_sources_edit_libraries.png)
+    ![A media source card with the Edit Libraries button](../../assets/media_sources_edit_libraries.png)
 </figure>
 
 You will be presented with the Jellyfin libraries that Tunarr is able to sync:
 
 <figure markdown="span">
-    ![](../../assets/media_sources_enable_libraries.png)
+    ![The Manage Libraries dialog](../../assets/media_sources_enable_libraries.png)
 </figure>
 
 Upon selecting libraries, they will be queued for synchronization. You can also turn libraries on and off from the Libraries page, which lists disabled libraries grayed out with a **Sync** switch. Tunarr will only sync one library per-source at a time. By default, Media Source libraries are all synchronized once every 6 hours. This period can be configured on the Media Source settings page.
@@ -67,11 +64,8 @@ Option 1 is simpler and requires no additional configuration within Tunarr.
 
 ### Configuring Path Replacements
 
-!!! info
-    Alpha versions allow configuring path replacements per-media-source.
-
-To configure path replacements (Option 2), click on the "Edit" button on the Media Source row. From here, you can add one or more path replace patterns to potentially apply to incoming media.
+To configure path replacements (Option 2), click **Edit** on the server's card. From here, you can add one or more path replace patterns to potentially apply to incoming media.
 
 <figure markdown="span">
-    ![](../../assets/media_source_path_replace.png)
+    ![A path replacement mapping /data/media to /media](../../assets/media_source_path_replace.png)
 </figure>

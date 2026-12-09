@@ -12,7 +12,11 @@ export const WEB_URL = `http://localhost:${WEB_PORT}`;
 
 export const E2E_ROOT = path.resolve(import.meta.dirname, '..');
 export const REPO_ROOT = path.resolve(E2E_ROOT, '..');
-export const DATA_DIR = path.join(E2E_ROOT, '.data');
+// The docs screenshot run sets E2E_DATA_DIR so it never shares a database
+// with the test suite.
+export const DATA_DIR = process.env.E2E_DATA_DIR
+  ? path.resolve(E2E_ROOT, process.env.E2E_DATA_DIR)
+  : path.join(E2E_ROOT, '.data');
 export const DB_DIR = path.join(DATA_DIR, 'db');
 export const MEDIA_DIR = path.join(DATA_DIR, 'media');
 

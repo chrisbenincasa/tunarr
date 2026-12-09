@@ -145,15 +145,16 @@ Voice:
 
 ## 5. Screenshots
 
-The 2026.11.2 screenshots came from the e2e fixture server:
+Use the docs screenshot tool ("Docs Screenshots" in `docs/dev/contributing.md`):
 
-- Start the server with `cd e2e && pnpm e2e:serve` (port 18000, empty database). Start the web
-  with the Vite command in `e2e/playwright.config.ts`, with `VITE_TUNARR_BACKEND_URI` pointed at
-  the server.
-- Seed it by calling `seed()` from `e2e/fixture/seed.ts` in a scratch `tsx` script, then add
-  whatever demo data the feature needs through the API, such as renamed channels or a show with
-  several audio languages.
-- Capture with a scratch Playwright script, dark theme, 1440px wide, cropped to the feature.
+- Add a test to `e2e/docs-screenshots/screenshots.spec.ts` whose name is a repo-relative path,
+  such as `docs/blog/posts/next/profile-editor`. The helpers in `capture.ts` crop to an element
+  or a region of the page.
+- Add whatever demo data the feature needs in `e2e/docs-screenshots/seed.ts`, or through the API
+  inside the test, such as a show with several audio languages.
+- Run it with `cd e2e && pnpm docs:screenshots --grep <name>`. It captures in dark theme at
+  1440px wide.
+- Once the post merges, delete the test, because the post records what the release looked like.
 - Palette-compress the PNGs if `pngquant` or `oxipng` is installed. Aim for under 50 KB each.
 - Give every image alt text that says what it shows.
 

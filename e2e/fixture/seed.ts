@@ -20,15 +20,15 @@ import { api } from './api.ts';
 import { FIXTURE_IDS_FILE } from './env.ts';
 import { FILLER_DIR, MOVIES_DIR, SHOWS_DIR } from './media.ts';
 
-type NewChannel = Extract<
+export type NewChannel = Extract<
   NonNullable<CreateChannelV2Data['body']>,
   { type: 'new' }
 >['channel'];
-type LineupItem = Extract<
+export type LineupItem = Extract<
   NonNullable<PostApiChannelsByIdProgrammingData['body']>,
   { type: 'manual' }
 >['lineup'][number];
-type LibraryProgram =
+export type LibraryProgram =
   GetApiMediaLibrariesByLibraryIdProgramsResponse['result'][number];
 
 export type FixtureIds = {
@@ -47,7 +47,7 @@ export type FixtureIds = {
 const SCAN_TIMEOUT_MS = 60_000;
 const LIBRARY_PAGE_SIZE = 1000;
 
-async function addLocalSource(
+export async function addLocalSource(
   name: string,
   mediaType: 'movies' | 'shows' | 'other_videos',
   dir: string,
@@ -67,7 +67,7 @@ async function addLocalSource(
   return id;
 }
 
-async function listLibraryPrograms(libraryId: string) {
+export async function listLibraryPrograms(libraryId: string) {
   const programs: LibraryProgram[] = [];
   for (;;) {
     const page = await api<GetApiMediaLibrariesByLibraryIdProgramsResponse>(
@@ -83,7 +83,7 @@ async function listLibraryPrograms(libraryId: string) {
 
 // Creating a local source starts its scan. Poll until each library reports
 // the expected number of programs.
-async function waitForPrograms(sourceId: string, expected: number) {
+export async function waitForPrograms(sourceId: string, expected: number) {
   const deadline = Date.now() + SCAN_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const sources = await api<GetApiMediaSourcesResponse>(
@@ -108,7 +108,7 @@ async function waitForPrograms(sourceId: string, expected: number) {
   );
 }
 
-function newChannel(
+export function newChannel(
   number: number,
   name: string,
   transcodeConfigId: string,
@@ -137,7 +137,7 @@ function newChannel(
 }
 
 // The server assigns its own channel ID, so callers use the returned one.
-async function createChannel(channel: NewChannel, lineup: LineupItem[]) {
+export async function createChannel(channel: NewChannel, lineup: LineupItem[]) {
   const created = await api<CreateChannelV2Response>('POST', '/channels', {
     type: 'new',
     channel,
@@ -149,7 +149,7 @@ async function createChannel(channel: NewChannel, lineup: LineupItem[]) {
   return created;
 }
 
-function contentItem(program: LibraryProgram): LineupItem {
+export function contentItem(program: LibraryProgram): LineupItem {
   return { type: 'content', id: program.id, duration: program.duration };
 }
 
