@@ -209,6 +209,7 @@ export class RemoteStreamResolver {
         resolvedUrls = this.urlCache.get(
           lineupItem.program.uuid,
           format,
+          source.streamUrl,
           lineupItem.streamDuration,
         );
 
@@ -226,7 +227,12 @@ export class RemoteStreamResolver {
             return;
           }
           resolvedUrls = result.get();
-          this.urlCache.set(lineupItem.program.uuid, format, resolvedUrls);
+          this.urlCache.set(
+            lineupItem.program.uuid,
+            format,
+            source.streamUrl,
+            resolvedUrls,
+          );
         }
         break;
       }

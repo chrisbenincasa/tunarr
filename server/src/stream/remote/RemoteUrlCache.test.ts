@@ -46,37 +46,56 @@ describe('RemoteUrlCache', () => {
     const expireSec = Math.floor((now + 20 * 60 * 1000) / 1000); // +20 min
     const urls = [`https://rr1.googlevideo.com/v?expire=${expireSec}`];
 
-    cache.set('prog-1', '298+140', urls, now);
+    const streamUrl = 'https://www.youtube.com/watch?v=abc';
+    cache.set('prog-1', '298+140', streamUrl, urls, now);
 
     // Remaining 10 min + 5 min margin = 15 min <= 20 min -> hit
-    expect(cache.get('prog-1', '298+140', 10 * 60 * 1000, now)).toEqual(urls);
+    expect(
+      cache.get('prog-1', '298+140', streamUrl, 10 * 60 * 1000, now),
+    ).toEqual(urls);
+
+    // Different streamUrl -> miss (stale URL after source edit)
+    expect(
+      cache.get(
+        'prog-1',
+        '298+140',
+        'https://www.youtube.com/watch?v=def',
+        10 * 60 * 1000,
+        now,
+      ),
+    ).toBeUndefined();
 
     // Remaining 16 min + 5 min margin = 21 min > 20 min -> miss & evict
     expect(
       cache.get(
         'prog-1',
         '298+140',
+        streamUrl,
         20 * 60 * 1000 - REMOTE_URL_EXPIRY_MARGIN_MS + 1000,
         now,
       ),
     ).toBeUndefined();
 
     // Evicted, so even a short duration now misses
-    expect(cache.get('prog-1', '298+140', 1000, now)).toBeUndefined();
+    expect(
+      cache.get('prog-1', '298+140', streamUrl, 1000, now),
+    ).toBeUndefined();
   });
 
   test('invalidate removes all cached formats for a program', () => {
     const cache = new RemoteUrlCache();
     const now = 1_700_000_000_000;
-    cache.set('prog-1', 'best', ['https://a.example/1'], now);
-    cache.set('prog-1', '720p', ['https://a.example/2'], now);
-    cache.set('prog-2', 'best', ['https://b.example/1'], now);
+    const urlA = 'https://example.com/a';
+    const urlB = 'https://example.com/b';
+    cache.set('prog-1', 'best', urlA, ['https://a.example/1'], now);
+    cache.set('prog-1', '720p', urlA, ['https://a.example/2'], now);
+    cache.set('prog-2', 'best', urlB, ['https://b.example/1'], now);
 
     cache.invalidate('prog-1');
 
-    expect(cache.get('prog-1', 'best', 1000, now)).toBeUndefined();
-    expect(cache.get('prog-1', '720p', 1000, now)).toBeUndefined();
-    expect(cache.get('prog-2', 'best', 1000, now)).toEqual([
+    expect(cache.get('prog-1', 'best', urlA, 1000, now)).toBeUndefined();
+    expect(cache.get('prog-1', '720p', urlA, 1000, now)).toBeUndefined();
+    expect(cache.get('prog-2', 'best', urlB, 1000, now)).toEqual([
       'https://b.example/1',
     ]);
   });
