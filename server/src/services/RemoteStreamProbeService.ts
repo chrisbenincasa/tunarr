@@ -1,10 +1,11 @@
 import type { ISettingsDB } from '@/db/interfaces/ISettingsDB.js';
 import type { RemoteProgramSourceOrm } from '@/db/schema/RemoteProgramSource.js';
+import { secondsToWholeMs } from '@/stream/FfprobeStreamDetails.js';
+import type { ProbeHint } from '@/stream/etv/generated/playout.js';
 import {
   DEFAULT_STREAMLINK_QUALITY,
   containsEtvTemplate,
 } from '@/stream/remote/RemoteStreamResolver.js';
-import type { ProbeHint } from '@/stream/etv/generated/playout.js';
 import { KEYS } from '@/types/inject.js';
 import { Result } from '@/types/result.js';
 import { isNonEmptyString } from '@/util/index.js';
@@ -18,6 +19,7 @@ import type {
 import { inject, injectable } from 'inversify';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
+import { z } from 'zod/v4';
 import {
   DEFAULT_YT_DLP_FORMAT,
   RemoteStreamToolService,
@@ -25,27 +27,46 @@ import {
 
 const execFileAsync = promisify(execFile);
 
+export type ProbeExecFileFn = (
+  file: string,
+  args: readonly string[],
+  options: { timeout: number; maxBuffer: number },
+) => Promise<{ stdout: string; stderr: string }>;
+
+export type ProbeSpawnFn = typeof spawn;
+
 const PROBE_TIMEOUT_MS = 15_000;
 const VALIDATE_TIMEOUT_MS = 10_000;
+const MAX_STDERR_BYTES = 4096;
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'rtsp:', 'rtmp:']);
+const HEAD_FALLBACK_STATUSES = new Set([403, 405, 501]);
 
-type FfprobeStream = {
-  index?: number;
-  codec_type?: string;
-  codec_name?: string;
-  width?: number;
-  height?: number;
-  pix_fmt?: string;
-  channels?: number;
-};
+const RemoteFfprobeStreamSchema = z.object({
+  index: z.number().optional(),
+  codec_type: z.string().optional(),
+  codec_name: z.string().optional(),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  pix_fmt: z.string().optional(),
+  channels: z.number().optional(),
+});
 
-type FfprobeJson = {
-  streams?: FfprobeStream[];
-  format?: {
-    duration?: string;
-    format_name?: string;
-  };
-};
+const RemoteFfprobeOutputSchema = z.object({
+  streams: z.array(RemoteFfprobeStreamSchema).optional(),
+  format: z
+    .object({
+      duration: z.string().optional(),
+      format_name: z.string().optional(),
+    })
+    .optional(),
+});
+
+const YtDlpMetadataSchema = z.object({
+  title: z.string().nullish(),
+  description: z.string().nullish(),
+  thumbnail: z.string().nullish(),
+  duration: z.number().nullish(),
+});
 
 export type ParsedProbeOutput = {
   result: Omit<RemoteProgramProbeResult, 'probedAt'>;
@@ -53,7 +74,7 @@ export type ParsedProbeOutput = {
 };
 
 export function parseFfprobeJson(rawJson: string): ParsedProbeOutput {
-  const parsed = JSON.parse(rawJson) as FfprobeJson;
+  const parsed = RemoteFfprobeOutputSchema.parse(JSON.parse(rawJson));
   const streams = parsed.streams ?? [];
 
   const videoStream = streams.find((s) => s.codec_type === 'video');
@@ -64,7 +85,7 @@ export function parseFfprobeJson(rawJson: string): ParsedProbeOutput {
     : Number.NaN;
   const durationMs =
     Number.isFinite(durationSec) && durationSec > 0
-      ? Math.floor(durationSec * 1000)
+      ? secondsToWholeMs(durationSec)
       : undefined;
 
   const videoHints: NonNullable<ProbeHint['video']> = [];
@@ -169,11 +190,27 @@ export function validateRemoteUrlSyntax(
 export class RemoteStreamProbeService {
   @InjectLogger() declare private readonly logger: Logger;
 
+  private execFileRunner: ProbeExecFileFn = (file, args, options) =>
+    execFileAsync(file, [...args], options);
+  private spawnRunner: ProbeSpawnFn = spawn;
+
   constructor(
     @inject(KEYS.SettingsDB) private settingsDB: ISettingsDB,
     @inject(RemoteStreamToolService)
     private toolService: RemoteStreamToolService,
   ) {}
+
+  setRunnersForTesting(runners: {
+    execFile?: ProbeExecFileFn;
+    spawn?: ProbeSpawnFn;
+  }): void {
+    if (runners.execFile) {
+      this.execFileRunner = runners.execFile;
+    }
+    if (runners.spawn) {
+      this.spawnRunner = runners.spawn;
+    }
+  }
 
   private get ffprobePath(): string {
     return this.settingsDB.ffmpegSettings().ffprobeExecutablePath;
@@ -205,32 +242,40 @@ export class RemoteStreamProbeService {
       };
     }
 
-    if (provider === 'raw') {
-      const parsed = new URL(streamUrl);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), VALIDATE_TIMEOUT_MS);
-        try {
-          const response = await fetch(streamUrl, {
-            method: 'HEAD',
+    const parsed = new URL(streamUrl);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), VALIDATE_TIMEOUT_MS);
+      try {
+        let response = await fetch(streamUrl, {
+          method: 'HEAD',
+          signal: controller.signal,
+          redirect: 'follow',
+        });
+        if (!response.ok && HEAD_FALLBACK_STATUSES.has(response.status)) {
+          await response.body?.cancel();
+          response = await fetch(streamUrl, {
+            method: 'GET',
+            headers: { Range: 'bytes=0-0' },
             signal: controller.signal,
             redirect: 'follow',
           });
-          if (!response.ok && response.status !== 405) {
-            return {
-              valid: false,
-              error: `URL returned HTTP ${response.status}`,
-            };
-          }
-        } catch (err) {
+        }
+        await response.body?.cancel();
+        if (!response.ok && response.status !== 206) {
           return {
             valid: false,
-            error:
-              err instanceof Error ? err.message : 'Unable to reach stream URL',
+            error: `URL returned HTTP ${response.status}`,
           };
-        } finally {
-          clearTimeout(timer);
         }
+      } catch (err) {
+        return {
+          valid: false,
+          error:
+            err instanceof Error ? err.message : 'Unable to reach stream URL',
+        };
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -248,6 +293,11 @@ export class RemoteStreamProbeService {
       cacheJson: string;
     }>
   > {
+    const syntax = validateRemoteUrlSyntax(source.streamUrl, source.provider);
+    if (!syntax.valid) {
+      return Result.failure(syntax.error ?? 'Invalid stream URL');
+    }
+
     const probedAt = Date.now();
 
     switch (source.provider) {
@@ -275,17 +325,12 @@ export class RemoteStreamProbeService {
             throw new Error('yt-dlp is not available');
           }
 
-          const { stdout: metaJson } = await execFileAsync(
+          const { stdout: metaJson } = await this.execFileRunner(
             ytDlpPath,
             ['-J', '--no-playlist', '--', source.streamUrl],
             { timeout: PROBE_TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 },
           );
-          const meta = JSON.parse(metaJson) as {
-            title?: string;
-            description?: string;
-            thumbnail?: string;
-            duration?: number;
-          };
+          const meta = YtDlpMetadataSchema.parse(JSON.parse(metaJson));
 
           const format = isNonEmptyString(source.qualityPreference)
             ? source.qualityPreference
@@ -313,7 +358,7 @@ export class RemoteStreamProbeService {
 
           const durationMs =
             typeof meta.duration === 'number' && meta.duration > 0
-              ? Math.floor(meta.duration * 1000)
+              ? secondsToWholeMs(meta.duration)
               : ffprobeParsed?.result.durationMs;
 
           const result: RemoteProgramProbeResult = {
@@ -378,11 +423,11 @@ export class RemoteStreamProbeService {
   }
 
   private async runFfprobeUrl(url: string): Promise<string> {
-    const { stdout } = await execFileAsync(
+    const { stdout } = await this.execFileRunner(
       this.ffprobePath,
       [
         '-v',
-        'quiet',
+        'error',
         '-print_format',
         'json',
         '-show_format',
@@ -400,14 +445,14 @@ export class RemoteStreamProbeService {
     quality: string,
   ): Promise<string> {
     return new Promise((resolve, reject) => {
-      const sl = spawn(streamlinkPath, ['--stdout', url, quality], {
-        stdio: ['ignore', 'pipe', 'ignore'],
+      const sl = this.spawnRunner(streamlinkPath, ['--stdout', url, quality], {
+        stdio: ['ignore', 'pipe', 'pipe'],
       });
-      const probe = spawn(
+      const probe = this.spawnRunner(
         this.ffprobePath,
         [
           '-v',
-          'quiet',
+          'error',
           '-print_format',
           'json',
           '-show_format',
@@ -424,6 +469,7 @@ export class RemoteStreamProbeService {
 
       let stdout = '';
       let stderr = '';
+      let slStderr = '';
       let settled = false;
 
       const cleanup = () => {
@@ -444,19 +490,32 @@ export class RemoteStreamProbeService {
         }
       }, PROBE_TIMEOUT_MS);
 
-      sl.stdout.pipe(probe.stdin);
-      sl.stdout.on('error', () => {
+      if (sl.stdout && probe.stdin) {
+        sl.stdout.pipe(probe.stdin);
+      }
+      sl.stdout?.on('error', () => {
         // Ignore EPIPE when ffprobe finishes reading before streamlink closes.
       });
-      probe.stdin.on('error', () => {
+      sl.stderr?.on('data', (chunk: Buffer) => {
+        if (slStderr.length < MAX_STDERR_BYTES) {
+          slStderr += chunk
+            .toString('utf8')
+            .slice(0, MAX_STDERR_BYTES - slStderr.length);
+        }
+      });
+      probe.stdin?.on('error', () => {
         // Ignore EPIPE when ffprobe closes stdin early.
       });
 
-      probe.stdout.on('data', (chunk: Buffer) => {
+      probe.stdout?.on('data', (chunk: Buffer) => {
         stdout += chunk.toString('utf8');
       });
-      probe.stderr.on('data', (chunk: Buffer) => {
-        stderr += chunk.toString('utf8');
+      probe.stderr?.on('data', (chunk: Buffer) => {
+        if (stderr.length < MAX_STDERR_BYTES) {
+          stderr += chunk
+            .toString('utf8')
+            .slice(0, MAX_STDERR_BYTES - stderr.length);
+        }
       });
 
       sl.on('error', (err) => {
@@ -482,9 +541,14 @@ export class RemoteStreamProbeService {
           if (code === 0 && isNonEmptyString(stdout)) {
             resolve(stdout);
           } else {
+            const detail = [slStderr.trim(), stderr.trim()]
+              .filter(isNonEmptyString)
+              .join('; ');
             reject(
               new Error(
-                `ffprobe exited with code ${code ?? 'unknown'}: ${stderr.trim()}`,
+                detail
+                  ? `Streamlink probe failed (ffprobe exit ${code ?? 'unknown'}): ${detail}`
+                  : `ffprobe exited with code ${code ?? 'unknown'}`,
               ),
             );
           }
