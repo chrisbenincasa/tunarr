@@ -19,6 +19,7 @@ import {
   Select,
   Stack,
   TextField,
+  Tooltip,
 } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import type {
@@ -26,6 +27,7 @@ import type {
   RemoteDurationBehavior,
   RemoteProgram,
   RemoteStreamProvider,
+  UpdateRemoteProgramRequest,
 } from '@tunarr/types';
 import { useState, type FormEvent } from 'react';
 import {
@@ -38,21 +40,24 @@ import {
   secondsToDurationMs,
 } from './remoteSourceFormHelpers.ts';
 
-type Props = {
-  initial?: RemoteProgram;
-  submitting?: boolean;
-  errorMessage?: string;
-  onSubmit: (values: CreateRemoteProgramRequest) => void;
-  onCancel: () => void;
-};
+type Props =
+  | {
+      initial?: undefined;
+      submitting?: boolean;
+      errorMessage?: string;
+      onSubmit: (values: CreateRemoteProgramRequest) => void;
+      onCancel: () => void;
+    }
+  | {
+      initial: RemoteProgram;
+      submitting?: boolean;
+      errorMessage?: string;
+      onSubmit: (values: UpdateRemoteProgramRequest) => void;
+      onCancel: () => void;
+    };
 
-export function RemoteSourceForm({
-  initial,
-  submitting,
-  errorMessage,
-  onSubmit,
-  onCancel,
-}: Props) {
+export function RemoteSourceForm(props: Props) {
+  const { initial, submitting, errorMessage, onCancel } = props;
   const { t } = useLingui();
   const { data: toolsStatus } = useRemoteStreamToolsStatus();
 
@@ -69,6 +74,9 @@ export function RemoteSourceForm({
     initial
       ? durationMsToSeconds(initial.durationMs)
       : DEFAULT_LIVE_DURATION_MINS * 60,
+  );
+  const [exactDurationMs, setExactDurationMs] = useState<number | null>(
+    initial?.durationMs ?? null,
   );
   const [qualityPreference, setQualityPreference] = useState<string>(
     initial?.qualityPreference ?? defaultQualityPreferenceForProvider(provider),
@@ -102,6 +110,7 @@ export function RemoteSourceForm({
     onSuccess: (res) => {
       if (res.durationMs && durationBehavior === 'finite') {
         setDurationSeconds(durationMsToSeconds(res.durationMs));
+        setExactDurationMs(res.durationMs);
       }
       if (res.title && !title) {
         setTitle(res.title);
@@ -144,23 +153,46 @@ export function RemoteSourceForm({
     setValidationState(null);
   };
 
+  const probeInputsDirty =
+    !!initial &&
+    (streamUrl.trim() !== initial.streamUrl ||
+      provider !== initial.provider ||
+      (qualityPreference.trim() || '') !== (initial.qualityPreference ?? ''));
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const durationMs = secondsToDurationMs(durationSeconds);
+    const durationMs =
+      exactDurationMs !== null &&
+      durationSeconds === durationMsToSeconds(exactDurationMs)
+        ? exactDurationMs
+        : secondsToDurationMs(durationSeconds);
     if (durationMs <= 0) {
       return;
     }
 
-    onSubmit({
-      title: title.trim(),
-      description: description.trim() || undefined,
-      thumbnailUrl: thumbnailUrl.trim() || undefined,
-      streamUrl: streamUrl.trim(),
-      provider,
-      durationBehavior,
-      durationMs,
-      qualityPreference: qualityPreference.trim() || undefined,
-    });
+    if (props.initial) {
+      props.onSubmit({
+        title: title.trim(),
+        description: description.trim() || null,
+        thumbnailUrl: thumbnailUrl.trim() || null,
+        streamUrl: streamUrl.trim(),
+        provider,
+        durationBehavior,
+        durationMs,
+        qualityPreference: qualityPreference.trim() || null,
+      });
+    } else {
+      props.onSubmit({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        thumbnailUrl: thumbnailUrl.trim() || undefined,
+        streamUrl: streamUrl.trim(),
+        provider,
+        durationBehavior,
+        durationMs,
+        qualityPreference: qualityPreference.trim() || undefined,
+      });
+    }
   };
 
   return (
@@ -263,7 +295,10 @@ export function RemoteSourceForm({
             }
             type="number"
             value={durationSeconds}
-            onChange={(e) => setDurationSeconds(Number(e.target.value))}
+            onChange={(e) => {
+              setDurationSeconds(Number(e.target.value));
+              setExactDurationMs(null);
+            }}
             required
             fullWidth
             slotProps={{ htmlInput: { min: 1 } }}
@@ -274,18 +309,28 @@ export function RemoteSourceForm({
             }
           />
           {initial && (
-            <Button
-              variant="outlined"
-              disabled={probeMutation.isPending}
-              onClick={() =>
-                probeMutation.mutate({
-                  path: { id: initial.id },
-                })
+            <Tooltip
+              title={
+                probeInputsDirty
+                  ? t`Save changes before probing the updated stream settings.`
+                  : ''
               }
-              sx={{ whiteSpace: 'nowrap', alignSelf: 'flex-start', mt: 1 }}
             >
-              <Trans>Probe Stream</Trans>
-            </Button>
+              <span>
+                <Button
+                  variant="outlined"
+                  disabled={probeMutation.isPending || probeInputsDirty}
+                  onClick={() =>
+                    probeMutation.mutate({
+                      path: { id: initial.id },
+                    })
+                  }
+                  sx={{ whiteSpace: 'nowrap', alignSelf: 'flex-start', mt: 1 }}
+                >
+                  <Trans>Probe Stream</Trans>
+                </Button>
+              </span>
+            </Tooltip>
           )}
         </Stack>
 

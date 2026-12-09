@@ -8950,13 +8950,13 @@ export type GetApiRemoteProgramsByIdResponse = GetApiRemoteProgramsByIdResponses
 export type PutApiRemoteProgramsByIdData = {
     body?: {
         title?: string;
-        description?: string;
-        thumbnailUrl?: string;
+        description?: string | null;
+        thumbnailUrl?: string | null;
         streamUrl?: string;
         provider?: 'raw' | 'yt-dlp' | 'streamlink';
         durationBehavior?: 'finite' | 'live';
         durationMs?: number;
-        qualityPreference?: string;
+        qualityPreference?: string | null;
     };
     path: {
         id: string;

@@ -50,7 +50,12 @@ export const CreateRemoteProgramSchema =
     }
   });
 
-export const UpdateRemoteProgramSchema = BaseRemoteProgramInputSchema.partial();
+export const UpdateRemoteProgramSchema =
+  BaseRemoteProgramInputSchema.partial().extend({
+    description: z.string().nullable().optional(),
+    thumbnailUrl: z.string().url().nullable().optional(),
+    qualityPreference: z.string().nullable().optional(),
+  });
 
 export const RemoteProgramSchema = z.object({
   id: z.string(),
