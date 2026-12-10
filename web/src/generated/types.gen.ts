@@ -9017,6 +9017,12 @@ export type PostApiRemoteProgramsByIdProbeErrors = {
     /**
      * Default Response
      */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
     404: {
         message: string;
     };

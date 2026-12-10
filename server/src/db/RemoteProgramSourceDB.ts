@@ -205,6 +205,19 @@ export class RemoteProgramSourceDB {
         sourceUpdates.thumbnailUrl = data.thumbnailUrl;
       }
 
+      const streamIdentityChanged =
+        (data.streamUrl !== undefined &&
+          data.streamUrl !== existing.source.streamUrl) ||
+        (data.provider !== undefined &&
+          data.provider !== existing.source.provider) ||
+        (data.qualityPreference !== undefined &&
+          data.qualityPreference !== existing.source.qualityPreference);
+
+      if (streamIdentityChanged) {
+        sourceUpdates.lastProbeResult = null;
+        sourceUpdates.lastProbeAt = null;
+      }
+
       const [source] = tx
         .update(RemoteProgramSource)
         .set(sourceUpdates)

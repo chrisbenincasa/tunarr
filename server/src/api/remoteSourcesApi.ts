@@ -241,6 +241,7 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
         params: BasicIdParamSchema,
         response: {
           200: RemoteProgramProbeResultSchema,
+          400: BaseErrorSchema,
           404: BaseErrorSchema,
           502: BaseErrorSchema,
         },
@@ -251,6 +252,16 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
       const existing = await db.getByProgramId(req.params.id);
       if (!existing) {
         return res.status(404).send({ message: 'Remote program not found' });
+      }
+
+      const syntax = validateRemoteUrlSyntax(
+        existing.source.streamUrl,
+        existing.source.provider,
+      );
+      if (!syntax.valid) {
+        return res
+          .status(400)
+          .send({ message: syntax.error ?? 'Invalid stream URL' });
       }
 
       const probeService = container.get(RemoteStreamProbeService);
