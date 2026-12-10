@@ -147,6 +147,7 @@ export function resolveRemoteStreamShape(
       return {
         source: new ScriptStreamSource(streamlinkPath, [
           '--stdout',
+          '--',
           source.streamUrl,
           quality,
         ]),
