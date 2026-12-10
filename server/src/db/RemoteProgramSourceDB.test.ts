@@ -239,4 +239,76 @@ describe('RemoteProgramSourceDB', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.title).toBe('Regular Movie');
   });
+
+  test('update clears stored probe result when streamUrl, provider, or qualityPreference changes', async ({
+    remoteSourceDB,
+  }) => {
+    const created = remoteSourceDB.create({
+      title: 'Live Stream',
+      streamUrl: 'https://www.twitch.tv/test',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+      qualityPreference: '720p',
+    });
+
+    const probeJson = JSON.stringify({
+      probeHint: {
+        video: [
+          {
+            stream_index: 0,
+            codec: 'h264',
+            width: 1280,
+            height: 720,
+            pix_fmt: 'yuv420p',
+          },
+        ],
+      },
+    });
+    const probedAt = Date.now();
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+
+    // Metadata-only update preserves the cached probe hint.
+    const titleOnly = remoteSourceDB.update(created.program.uuid, {
+      title: 'Renamed Live Stream',
+      durationMs: 3_600_000,
+    });
+    expect(titleOnly?.source.lastProbeResult).toBe(probeJson);
+    expect(titleOnly?.source.lastProbeAt).toBe(probedAt);
+
+    // Changing qualityPreference invalidates the probe hint.
+    const afterQuality = remoteSourceDB.update(created.program.uuid, {
+      qualityPreference: '1080p',
+    });
+    expect(afterQuality?.source.lastProbeResult).toBeNull();
+    expect(afterQuality?.source.lastProbeAt).toBeNull();
+
+    // Re-populate and verify streamUrl change clears it too.
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+    const afterUrl = remoteSourceDB.update(created.program.uuid, {
+      streamUrl: 'https://www.twitch.tv/other',
+    });
+    expect(afterUrl?.source.lastProbeResult).toBeNull();
+    expect(afterUrl?.source.lastProbeAt).toBeNull();
+
+    // Re-populate and verify provider change clears it too.
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+    const afterProvider = remoteSourceDB.update(created.program.uuid, {
+      provider: 'raw',
+    });
+    expect(afterProvider?.source.lastProbeResult).toBeNull();
+    expect(afterProvider?.source.lastProbeAt).toBeNull();
+  });
 });

@@ -262,7 +262,7 @@ export class RemoteStreamProbeService {
           });
         }
         await response.body?.cancel();
-        if (!response.ok && response.status !== 206) {
+        if (!response.ok) {
           return {
             valid: false,
             error: `URL returned HTTP ${response.status}`,
@@ -445,9 +445,13 @@ export class RemoteStreamProbeService {
     quality: string,
   ): Promise<string> {
     return new Promise((resolve, reject) => {
-      const sl = this.spawnRunner(streamlinkPath, ['--stdout', url, quality], {
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
+      const sl = this.spawnRunner(
+        streamlinkPath,
+        ['--stdout', '--', url, quality],
+        {
+          stdio: ['ignore', 'pipe', 'pipe'],
+        },
+      );
       const probe = this.spawnRunner(
         this.ffprobePath,
         [
