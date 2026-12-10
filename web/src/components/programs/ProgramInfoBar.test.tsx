@@ -30,7 +30,13 @@ function makeProgram(
 }
 
 describe('ProgramInfoBar', () => {
-  test.each(['episode', 'movie', 'track', 'other_video', 'music_video'] as const)(
+  test.each([
+    'episode',
+    'movie',
+    'track',
+    'other_video',
+    'music_video',
+  ] as const)(
     'renders scheduled time for %s programs when provided',
     (type) => {
       const program = makeProgram({ type });
