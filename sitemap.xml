@@ -1,0 +1,815 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://tunarr.com/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/blog/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/blog/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/blog/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/stream-selection/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/stream-selection/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/stream-selection/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/transcoding/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/transcoding/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/transcoding/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/auto-create/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/auto-create/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/auto-create/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/epg/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/epg/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/epg/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/flex/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/flex/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/flex/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/programming/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/programming/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/programming/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/properties/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/properties/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/properties/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/transcoding/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/transcoding/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/transcoding/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/channels/watermarks/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/watermarks/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/watermarks/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/clients/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/clients/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/clients/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/clients/jellyfin/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/clients/jellyfin/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/clients/jellyfin/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/clients/plex/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/clients/plex/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/clients/plex/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/ffmpeg/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/ffmpeg/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/ffmpeg/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/ffmpeg/ersatztv-next/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/ffmpeg/ersatztv-next/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/ffmpeg/ersatztv-next/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/ffmpeg/transcode_config/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/ffmpeg/transcode_config/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/ffmpeg/transcode_config/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/library/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/library/custom-shows/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/custom-shows/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/custom-shows/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/library/filler-selection/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/filler-selection/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/filler-selection/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/library/filler/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/filler/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/filler/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/library/playlists/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/playlists/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/playlists/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/library/smart-collections/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/smart-collections/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/smart-collections/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/library/trash/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/trash/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/trash/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/emby/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/emby/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/emby/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/jellyfin/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/jellyfin/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/jellyfin/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/plex/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/plex/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/plex/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/local/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/local/movies/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/movies/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/movies/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/local/music/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/music/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/music/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/local/music_videos/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/music_videos/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/music_videos/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/local/other_videos/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/other_videos/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/other_videos/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/media_sources/local/shows/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/shows/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/shows/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/balance/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/balance/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/balance/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/block-shuffle/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/block-shuffle/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/block-shuffle/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/concepts/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/concepts/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/concepts/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/consolidate/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/consolidate/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/consolidate/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/cyclic-shuffle/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/cyclic-shuffle/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/cyclic-shuffle/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/mid-roll-breaks/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/mid-roll-breaks/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/mid-roll-breaks/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/random-slots/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/random-slots/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/random-slots/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/replicate/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/replicate/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/replicate/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/slot-linking/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/slot-linking/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/slot-linking/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/scheduling/time-slots/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/time-slots/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/time-slots/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/system/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/system/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/system/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/system/backup/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/system/backup/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/system/backup/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/configure/system/logging/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/system/logging/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/system/logging/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/dev/contributing/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/dev/contributing/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/dev/contributing/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/getting-started/installation/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/installation/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/installation/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/getting-started/run/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/run/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/run/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/getting-started/setup/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/setup/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/setup/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/getting-started/migration/migrate-to-1/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/migration/migrate-to-1/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/migration/migrate-to-1/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/misc/common-issues/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/common-issues/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/common-issues/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/misc/faq/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/faq/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/faq/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/misc/troubleshooting/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/troubleshooting/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/troubleshooting/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/misc/search/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/search/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/search/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/blog/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/blog/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/blog/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/stream-selection/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/stream-selection/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/stream-selection/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/transcoding/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/transcoding/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/transcoding/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/auto-create/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/auto-create/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/auto-create/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/epg/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/epg/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/epg/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/flex/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/flex/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/flex/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/programming/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/programming/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/programming/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/properties/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/properties/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/properties/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/transcoding/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/transcoding/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/transcoding/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/channels/watermarks/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/channels/watermarks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/channels/watermarks/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/clients/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/clients/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/clients/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/clients/jellyfin/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/clients/jellyfin/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/clients/jellyfin/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/clients/plex/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/clients/plex/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/clients/plex/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/ffmpeg/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/ffmpeg/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/ffmpeg/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/ffmpeg/ersatztv-next/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/ffmpeg/ersatztv-next/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/ffmpeg/ersatztv-next/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/ffmpeg/transcode_config/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/ffmpeg/transcode_config/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/ffmpeg/transcode_config/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/library/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/library/custom-shows/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/custom-shows/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/custom-shows/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/library/filler-selection/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/filler-selection/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/filler-selection/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/library/filler/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/filler/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/filler/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/library/playlists/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/playlists/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/playlists/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/library/smart-collections/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/smart-collections/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/smart-collections/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/library/trash/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/library/trash/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/library/trash/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/emby/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/emby/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/emby/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/jellyfin/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/jellyfin/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/jellyfin/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/plex/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/plex/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/plex/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/local/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/local/movies/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/movies/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/movies/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/local/music/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/music/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/music/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/local/music_videos/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/music_videos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/music_videos/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/local/other_videos/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/other_videos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/other_videos/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/media_sources/local/shows/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/media_sources/local/shows/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/media_sources/local/shows/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/balance/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/balance/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/balance/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/block-shuffle/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/block-shuffle/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/block-shuffle/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/concepts/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/concepts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/concepts/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/consolidate/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/consolidate/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/consolidate/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/cyclic-shuffle/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/cyclic-shuffle/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/cyclic-shuffle/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/mid-roll-breaks/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/mid-roll-breaks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/mid-roll-breaks/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/random-slots/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/random-slots/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/random-slots/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/replicate/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/replicate/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/replicate/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/slot-linking/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/slot-linking/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/slot-linking/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/scheduling/time-slots/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/scheduling/time-slots/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/scheduling/time-slots/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/system/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/system/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/system/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/system/backup/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/system/backup/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/system/backup/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/configure/system/logging/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/configure/system/logging/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/configure/system/logging/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/dev/contributing/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/dev/contributing/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/dev/contributing/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/getting-started/installation/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/installation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/installation/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/getting-started/run/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/run/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/run/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/getting-started/setup/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/setup/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/setup/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/getting-started/migration/migrate-to-1/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/getting-started/migration/migrate-to-1/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/getting-started/migration/migrate-to-1/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/misc/common-issues/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/common-issues/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/common-issues/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/misc/faq/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/faq/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/faq/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/misc/troubleshooting/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/troubleshooting/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/troubleshooting/"/>
+    </url>
+    <url>
+        <loc>https://tunarr.com/zh/misc/search/</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://tunarr.com/zh/misc/search/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tunarr.com/misc/search/"/>
+    </url>
+</urlset>
