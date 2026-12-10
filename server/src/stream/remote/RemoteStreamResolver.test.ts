@@ -152,6 +152,7 @@ describe('RemoteStreamResolver pure helpers', () => {
     );
     expect((slLive?.source as ScriptStreamSource).args).toEqual([
       '--stdout',
+      '--',
       'https://www.youtube.com/watch?v=4xDzrJKXOOY',
       '720p',
     ]);
@@ -241,6 +242,187 @@ describe('RemoteStreamResolver caching & EtvNextPlayoutItemMapper integration', 
     expect(first?.source.path).toContain('/v?');
     expect(second?.audioSource?.path).toContain('/a?');
     expect(resolveUrls).toHaveBeenCalledTimes(1);
+  });
+
+  test('returns undefined when remote_program_source row is missing', async () => {
+    const mockDb = {
+      getByProgramId: vi.fn(async () => undefined),
+    } as unknown as RemoteProgramSourceDB;
+    const mockTools = {
+      resolveUrls: vi.fn(),
+      isAvailable: vi.fn(() => true),
+      getToolPath: vi.fn(() => '/usr/bin/streamlink'),
+    } as unknown as RemoteStreamToolService;
+
+    const resolver = new RemoteStreamResolver(
+      mockDb,
+      mockTools,
+      new RemoteUrlCache(),
+    );
+
+    const result = await resolver.resolve(makeRemoteLineupItem());
+    expect(result).toBeUndefined();
+    expect(mockTools.resolveUrls).not.toHaveBeenCalled();
+  });
+
+  test('returns undefined for unsupported yt-dlp + live combination without calling yt-dlp', async () => {
+    const mockDb = {
+      getByProgramId: vi.fn(async () => ({
+        program: { uuid: 'prog-remote-1' },
+        source: {
+          provider: 'yt-dlp',
+          durationBehavior: 'live',
+          streamUrl: 'https://www.youtube.com/watch?v=4xDzrJKXOOY',
+          qualityPreference: null,
+          lastProbeResult: null,
+        },
+      })),
+    } as unknown as RemoteProgramSourceDB;
+    const mockTools = {
+      resolveUrls: vi.fn(),
+      isAvailable: vi.fn(() => true),
+      getToolPath: vi.fn(() => '/usr/local/bin/yt-dlp'),
+    } as unknown as RemoteStreamToolService;
+
+    const resolver = new RemoteStreamResolver(
+      mockDb,
+      mockTools,
+      new RemoteUrlCache(),
+    );
+
+    const result = await resolver.resolve(makeRemoteLineupItem());
+    expect(result).toBeUndefined();
+    expect(mockTools.resolveUrls).not.toHaveBeenCalled();
+  });
+
+  test('returns undefined when yt-dlp resolveUrls fails and does not cache the failure', async () => {
+    const resolveUrls = vi.fn(async () =>
+      Result.failure(new Error('yt-dlp exited with code 1')),
+    );
+    const mockDb = {
+      getByProgramId: vi.fn(async () => ({
+        program: { uuid: 'prog-remote-1' },
+        source: {
+          provider: 'yt-dlp',
+          durationBehavior: 'finite',
+          streamUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          qualityPreference: '298+140',
+          lastProbeResult: null,
+        },
+      })),
+    } as unknown as RemoteProgramSourceDB;
+    const mockTools = {
+      resolveUrls,
+      isAvailable: vi.fn(() => true),
+      getToolPath: vi.fn(() => '/usr/local/bin/yt-dlp'),
+    } as unknown as RemoteStreamToolService;
+
+    const resolver = new RemoteStreamResolver(
+      mockDb,
+      mockTools,
+      new RemoteUrlCache(),
+    );
+    const item = makeRemoteLineupItem();
+
+    expect(await resolver.resolve(item)).toBeUndefined();
+    expect(await resolver.resolve(item)).toBeUndefined();
+    expect(resolveUrls).toHaveBeenCalledTimes(2);
+  });
+
+  test('returns undefined for unsupported streamlink + finite combination', async () => {
+    const mockDb = {
+      getByProgramId: vi.fn(async () => ({
+        program: { uuid: 'prog-remote-1' },
+        source: {
+          provider: 'streamlink',
+          durationBehavior: 'finite',
+          streamUrl: 'https://www.twitch.tv/test',
+          qualityPreference: 'best',
+          lastProbeResult: null,
+        },
+      })),
+    } as unknown as RemoteProgramSourceDB;
+    const mockTools = {
+      resolveUrls: vi.fn(),
+      isAvailable: vi.fn(() => true),
+      getToolPath: vi.fn(() => '/usr/bin/streamlink'),
+    } as unknown as RemoteStreamToolService;
+
+    const resolver = new RemoteStreamResolver(
+      mockDb,
+      mockTools,
+      new RemoteUrlCache(),
+    );
+
+    const result = await resolver.resolve(makeRemoteLineupItem());
+    expect(result).toBeUndefined();
+    expect(mockTools.isAvailable).not.toHaveBeenCalled();
+  });
+
+  test('returns undefined when streamlink is unavailable', async () => {
+    const mockDb = {
+      getByProgramId: vi.fn(async () => ({
+        program: { uuid: 'prog-remote-1' },
+        source: {
+          provider: 'streamlink',
+          durationBehavior: 'live',
+          streamUrl: 'https://www.twitch.tv/test',
+          qualityPreference: '720p',
+          lastProbeResult: null,
+        },
+      })),
+    } as unknown as RemoteProgramSourceDB;
+    const mockTools = {
+      resolveUrls: vi.fn(),
+      isAvailable: vi.fn(() => false),
+      getToolPath: vi.fn(() => undefined),
+    } as unknown as RemoteStreamToolService;
+
+    const resolver = new RemoteStreamResolver(
+      mockDb,
+      mockTools,
+      new RemoteUrlCache(),
+    );
+
+    const result = await resolver.resolve(makeRemoteLineupItem());
+    expect(result).toBeUndefined();
+    expect(mockTools.isAvailable).toHaveBeenCalledWith('streamlink');
+  });
+
+  test('resolves streamlink live source with -- option terminator', async () => {
+    const mockDb = {
+      getByProgramId: vi.fn(async () => ({
+        program: { uuid: 'prog-remote-1' },
+        source: {
+          provider: 'streamlink',
+          durationBehavior: 'live',
+          streamUrl: 'https://www.twitch.tv/test',
+          qualityPreference: '720p',
+          lastProbeResult: null,
+        },
+      })),
+    } as unknown as RemoteProgramSourceDB;
+    const mockTools = {
+      resolveUrls: vi.fn(),
+      isAvailable: vi.fn(() => true),
+      getToolPath: vi.fn(() => '/usr/bin/streamlink'),
+    } as unknown as RemoteStreamToolService;
+
+    const resolver = new RemoteStreamResolver(
+      mockDb,
+      mockTools,
+      new RemoteUrlCache(),
+    );
+
+    const result = await resolver.resolve(makeRemoteLineupItem());
+    expect(result?.isLive).toBe(true);
+    expect(result?.source).toBeInstanceOf(ScriptStreamSource);
+    expect((result?.source as ScriptStreamSource).args).toEqual([
+      '--stdout',
+      '--',
+      'https://www.twitch.tv/test',
+      '720p',
+    ]);
   });
 
   test('toPlayoutItem maps split HTTP tracks, live HTTP, and script sources', () => {

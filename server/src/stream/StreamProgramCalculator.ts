@@ -540,7 +540,6 @@ export class StreamProgramCalculator {
             `Expected program with media source ID when querying program ID ${filler.uuid}`,
           );
         }
-        // TODO: Remote programs as filler content is untested in v1.
         const mediaSourceId =
           fillerProgram.mediaSourceId ?? REMOTE_MEDIA_SOURCE_ID;
         let fillerstart = 0;
