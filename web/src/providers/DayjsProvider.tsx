@@ -1,7 +1,12 @@
-import { getLinguiToDayjsLocale } from '@/helpers/localeLoader.ts';
+import {
+  getLinguiToDayjsLocale,
+  registerDayjsLocale,
+} from '@/helpers/localeLoader.ts';
 import useStore from '@/store';
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import originalDayjs from 'dayjs';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { ContextType } from './DayjsContext.tsx';
 import { DayjsContext } from './DayjsContext.tsx';
 
@@ -19,16 +24,25 @@ export const DayjsProvider = ({ children }: Props) => {
     return getLinguiToDayjsLocale(locale);
   }, [locale, timeFormat]);
 
+  // The date pickers read their formats from the dayjs locale passed as
+  // `adapterLocale`, so only hand it over once the module has loaded.
+  const [loadedDayjsLocale, setLoadedDayjsLocale] = useState('en');
+
   // Async-load the dayjs locale module if needed (handles stored locale on startup
   // and the 'en-gb' module for 24h format)
   useEffect(() => {
+    let cancelled = false;
     const load = async () => {
-      if (effectiveDayjsLocale !== 'en') {
-        await import(`dayjs/locale/${effectiveDayjsLocale}.js`);
-      }
+      await registerDayjsLocale(effectiveDayjsLocale);
       originalDayjs.locale(effectiveDayjsLocale);
+      if (!cancelled) {
+        setLoadedDayjsLocale(effectiveDayjsLocale);
+      }
     };
     void load();
+    return () => {
+      cancelled = true;
+    };
   }, [effectiveDayjsLocale]);
 
   const value = useMemo(() => {
@@ -41,6 +55,13 @@ export const DayjsProvider = ({ children }: Props) => {
   }, [effectiveDayjsLocale]);
 
   return (
-    <DayjsContext.Provider value={value}>{children}</DayjsContext.Provider>
+    <DayjsContext.Provider value={value}>
+      <LocalizationProvider
+        dateAdapter={AdapterDayjs}
+        adapterLocale={loadedDayjsLocale}
+      >
+        {children}
+      </LocalizationProvider>
+    </DayjsContext.Provider>
   );
 };

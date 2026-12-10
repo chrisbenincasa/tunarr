@@ -287,10 +287,23 @@ export const TimeSlotTable = ({
               },
               (slot) => (
                 <Tooltip
-                  title={t`This ${slot.type
-                    .split('-')
-                    .map((s) => capitalize(s))
-                    .join(' ')} is marked as missing in the database.`}
+                  title={match(slot.type)
+                    .with(
+                      'custom-show',
+                      () =>
+                        t`This playlist is marked as missing in the database.`,
+                    )
+                    .with(
+                      'filler',
+                      () =>
+                        t`This filler list is marked as missing in the database.`,
+                    )
+                    .with(
+                      'smart-collection',
+                      () =>
+                        t`This smart collection is marked as missing in the database.`,
+                    )
+                    .exhaustive()}
                 >
                   <Warning sx={{ fontSize: 'inherit' }} color="warning" />
                 </Tooltip>

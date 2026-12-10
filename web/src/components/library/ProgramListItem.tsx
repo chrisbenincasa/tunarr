@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Info } from '@mui/icons-material';
 import {
   Button,
@@ -18,6 +18,7 @@ import { useToggle } from '@uidotdev/usehooks';
 import { map } from 'lodash-es';
 import type { MouseEvent } from 'react';
 import { Fragment, useCallback } from 'react';
+import { ProgramTypeLabels } from '../../helpers/programTypeLabels.ts';
 import { typedProperty } from '../../helpers/util.ts';
 import {
   addSelectedMedia,
@@ -46,6 +47,7 @@ export const ProgramListItem = ({
   onPushParent,
   disableSelection,
 }: ProgramListItemProps) => {
+  const { t } = useLingui();
   const selectedServer = useCurrentMediaSource();
   const selectedMedia = useSelectedMedia();
   const selectedMediaIds = map(selectedMedia, typedProperty('id'));
@@ -126,7 +128,7 @@ export const ProgramListItem = ({
               variant="contained"
             >
               {!isTerminalItemType(item) && (item.childCount ?? 0) > 0 ? (
-                <Trans>Add {item.type}</Trans>
+                <Trans>Add {t(ProgramTypeLabels[item.type])}</Trans>
               ) : selectedMediaIds.includes(item.uuid) ? (
                 <Trans>Remove</Trans>
               ) : (

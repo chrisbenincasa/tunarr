@@ -20,7 +20,7 @@ import { compact, isNull, isUndefined, round } from 'lodash-es';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { match, P } from 'ts-pattern';
 import { useInterval, useResizeObserver } from 'usehooks-ts';
-import { betterHumanize } from '../../helpers/dayjs.ts';
+import { betterHumanize, formatMonthDay } from '../../helpers/dayjs.ts';
 import { extractProgramGrandparent } from '../../helpers/programUtil.ts';
 import { alternateColors, isNonEmptyString } from '../../helpers/util';
 import { useRandomProgramBackgroundColor } from '../../hooks/colorHooks.ts';
@@ -68,7 +68,7 @@ type Props = {
 };
 
 export function TvGuide({ channelId, start, end, showStealth = true }: Props) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const theme = useTheme();
   // Workaround for issue with page jumping on-zoom or nav caused by collapsing
   // div when loading new guide data
@@ -527,7 +527,7 @@ export function TvGuide({ channelId, start, end, showStealth = true }: Props) {
                 fontWeight: 'bold',
               }}
             >
-              {start.format('MMMM D')}
+              {formatMonthDay(start, i18n.locale)}
             </Box>
             <GridParent
               sx={{
