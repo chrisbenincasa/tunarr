@@ -64,7 +64,7 @@ The maintainer cannot approve their own PRs on GitHub, so review agents record t
 - A reviewer sets exactly one of these labels and removes the other.
 - A reviewer also leaves a comment with the findings. The label carries the verdict and the comment carries the reasons.
 - Whoever pushes new commits to an `approved` PR removes the label, because nobody has reviewed the new code.
-- An author who addresses the findings removes `changes requested` so the PR returns to review.
+- An author who addresses the findings removes `changes requested` so the PR returns to review. Outside contributors can't edit labels, so they comment `/ready` and the Review Labels workflow (`.github/workflows/review-labels.yml`) removes it.
 - Only merge a PR labeled `approved`.
 - Commands: `gh pr edit <n> --add-label approved --remove-label "changes requested"` and the reverse.
 

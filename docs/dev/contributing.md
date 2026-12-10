@@ -577,6 +577,7 @@ Each outside contributor may have up to 5 PRs open for review at once. When you 
 ### During review
 
 - Address each comment with a change scoped to that comment. Don't regenerate or rewrite unrelated code, because that forces the reviewer to start over.
+- When a review finds issues, the PR is labeled `changes requested`. Once you have addressed every finding, comment `/ready` on the PR. A bot removes the label, which puts the PR back in the review queue. Pushing commits alone doesn't, because a push may hold only part of the fixes.
 - If you don't know why your code does something, say so. Then find out before you change it.
 - A PR whose author can't answer questions about their own code will be closed.
 - A PR that doesn't follow this policy or the [AI use](#ai-use) rules is labeled `needs policy fix`. The bot applies it when the "AI use" section is missing or contradicted by the commits, and removes it once that's fixed. A maintainer applies it by hand for anything else and comments with what to change.
