@@ -23,6 +23,13 @@ Do all code changes in a dedicated git worktree (under `.worktrees/<name>`, e.g.
 - Keep Zod validation at trust boundaries: API route inputs, and responses from Plex, Jellyfin, Emby, and local media probes.
 - Name what a test exercised. Never imply that a test against a mocked media server ran against a real one.
 
+## Before pushing or opening a PR
+
+- Git worktrees do not have the gitignored `.husky/_` directory, so `git commit` in a worktree silently skips `pre-commit` (`lint-staged`: Prettier + oxlint) and `commit-msg` (`commitlint`). Never rely on commit hooks to format or lint your changes.
+- Run `pnpm preflight` before every `git push` and before opening a PR. It runs the CI presubmit gates (`oxlint` on branch changes, `pnpm exec prettier --check .`, `commitlint`, `pnpm turbo typecheck --filter=@tunarr/server`, `pnpm turbo build --filter=@tunarr/web`, and `pnpm turbo test -- run`).
+- Do not substitute a narrowed test command (such as `vitest run --project unit` or a single test file) for `pnpm turbo test -- run` before pushing.
+- If you changed server API routes or `@tunarr/types` schemas, also regenerate and commit the OpenAPI spec and web client (`pnpm --filter @tunarr/server generate-openapi && pnpm --filter @tunarr/web generate-client`), which CI checks for drift.
+
 ## Contribution policy
 
 Tunarr accepts AI-assisted contributions under the "Pull Request Policy" and "AI Use" sections of `docs/dev/contributing.md`. Follow it on the user's behalf.

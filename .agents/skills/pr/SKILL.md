@@ -1,7 +1,7 @@
 ---
 name: pr
 description: Create a pull request targeting the correct branch per project conventions
-allowed-tools: Bash(git log:*), Bash(git diff:*), Bash(git status:*), Bash(git branch:*), Bash(git push:*), Bash(gh pr create:*), Bash(gh pr view:*)
+allowed-tools: Bash(git log:*), Bash(git diff:*), Bash(git status:*), Bash(git branch:*), Bash(git push:*), Bash(gh pr create:*), Bash(gh pr view:*), Bash(pnpm preflight:*)
 ---
 
 ## Context
@@ -34,12 +34,13 @@ Tunarr uses CalVer, so a release number says when it shipped, not what changed. 
 **Steps:**
 1. Determine the correct target branch using the rules above
 2. If there are uncommitted changes, stop and tell the user to commit first
-3. Push the current branch to origin if not already pushed
-4. Draft a PR title and body based on the commits and diff:
+3. Run `pnpm preflight` and confirm every gate passes (oxlint, Prettier, commitlint, server typecheck, web build, and full tests). Git worktrees skip Husky pre-commit hooks, so do not assume committed files are formatted or linted. If any gate fails, stop and fix it before pushing.
+4. Push the current branch to origin if not already pushed
+5. Draft a PR title and body based on the commits and diff:
    - Title: concise, follows conventional commit style
    - Body: read `.github/pull_request_template.md` and fill in every section, as `AGENTS.md` requires. Put what changed and why under "What this changes", link the approved design issue or write "Not needed" under "Design issue", name yourself and say what you did under "AI use", and put a test plan checklist under "Testing".
    - If the PR fully fixes an issue, add a line `Closes-on-release: #N`. The release workflow closes the issue when a stable release ships the PR. Don't use `Fixes #N` or `Closes #N`, because those close the issue at merge, before the fix ships. If the PR is only part of the fix, write `Refs #N` instead.
-5. Create the PR with `gh pr create` targeting the correct branch
-6. Return the PR URL
+6. Create the PR with `gh pr create` targeting the correct branch
+7. Return the PR URL
 
 If the user gave a title or description hint, use it.
