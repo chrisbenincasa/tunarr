@@ -235,7 +235,7 @@ describe('remoteSourcesApi', () => {
     expect(missing.statusCode).toBe(404);
   });
 
-  test('POST /remote-programs/:id/probe handles 200, 404, and 502', async () => {
+  test('POST /remote-programs/:id/probe handles 200, 400, 404, and 502', async () => {
     const { app, db, probeService } = await buildApp({});
 
     const ok = await app.inject({
@@ -250,6 +250,25 @@ describe('remoteSourcesApi', () => {
       url: '/remote-programs/missing/probe',
     });
     expect(missing.statusCode).toBe(404);
+
+    vi.mocked(db.getByProgramId).mockResolvedValueOnce({
+      ...makeRow('prog-bad-url'),
+      source: {
+        ...makeRow('prog-bad-url').source,
+        streamUrl: 'file:///etc/passwd',
+      },
+    } as unknown as Awaited<
+      ReturnType<RemoteProgramSourceDB['getByProgramId']>
+    >);
+    const badUrl = await app.inject({
+      method: 'POST',
+      url: '/remote-programs/prog-bad-url/probe',
+    });
+    expect(badUrl.statusCode).toBe(400);
+    expect(badUrl.json()).toMatchObject({
+      message: expect.stringContaining("Unsupported protocol 'file:'"),
+    });
+    expect(probeService.probe).toHaveBeenCalledTimes(1);
 
     vi.mocked(probeService.probe).mockResolvedValueOnce(
       Result.failure('stream offline'),
