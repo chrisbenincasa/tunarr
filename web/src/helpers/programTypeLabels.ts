@@ -20,4 +20,5 @@ export const ProgramTypeLabels = {
   folder: msg`Folder`,
   collection: msg`Collection`,
   playlist: msg`Playlist`,
+  remote_stream: msg`Remote Stream`,
 } satisfies Record<ProgramOrFolder['type'], MessageDescriptor>;
