@@ -96,6 +96,9 @@ pnpm fmt
 # Lint changed files only
 pnpm lint-changed
 
+# Run all CI presubmit checks before pushing
+pnpm preflight
+
 # Run the typechecker
 pnpm turbo typecheck
 
