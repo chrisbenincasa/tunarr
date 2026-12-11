@@ -103,6 +103,14 @@ describe('extractSeasonNumberFromFolder', () => {
     expect(result).toEqual(1);
   });
 
+  test.each([
+    ['Season_1', 1],
+    ['Season_01', 1],
+    ['Season_12', 12],
+  ])('parse "%s"', (folder, seasonNumber) => {
+    expect(extractSeasonNumberFromFolder(folder)).toBe(seasonNumber);
+  });
+
   test('parse "S1992"', () => {
     const result = extractSeasonNumberFromFolder('S1992');
     expect(result).toEqual(1992);
