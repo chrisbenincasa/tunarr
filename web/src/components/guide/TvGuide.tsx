@@ -306,21 +306,21 @@ export function TvGuide({ channelId, start, end, showStealth = true }: Props) {
                 <Box sx={{ fontSize: '13px', fontStyle: 'italic' }}>
                   {episodeTitle}
                 </Box>
-                {(smallViewport && pct > 20) ||
-                  (!smallViewport && pct > 8 && (
-                    <>
-                      {!program.isPaused && (
-                        <Box sx={{ fontSize: '12px' }}>
-                          {`${programStart.format('LT')} - ${programEnd.format('LT')}`}
-                        </Box>
-                      )}
+                {((smallViewport && pct > 20) ||
+                  (!smallViewport && pct > 8)) && (
+                  <>
+                    {!program.isPaused && (
                       <Box sx={{ fontSize: '12px' }}>
-                        {remainingTime ? (
-                          <Trans>{remainingTime} left</Trans>
-                        ) : null}
+                        {`${programStart.format('LT')} - ${programEnd.format('LT')}`}
                       </Box>
-                    </>
-                  ))}
+                    )}
+                    <Box sx={{ fontSize: '12px' }}>
+                      {remainingTime ? (
+                        <Trans>{remainingTime} left</Trans>
+                      ) : null}
+                    </Box>
+                  </>
+                )}
               </>
             )}
           </TvGuideItem>
