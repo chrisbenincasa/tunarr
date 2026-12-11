@@ -245,7 +245,7 @@ const TABLES: Record<string, TableTarget> = {
     url: () => '/system/tasks',
     // Stays on the first page unsorted at 5 rows and sorted by name
     // descending at 10.
-    ready: 'ScanLibrariesTask',
+    ready: 'RefreshMediaSourceLibraryTask',
     dense: true,
     persisted: true,
     ported: true,
