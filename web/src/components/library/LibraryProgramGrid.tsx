@@ -52,6 +52,7 @@ function childSort(parentType: ProgramOrFolder['type']): Maybe<SearchSort[]> {
     case 'collection':
     case 'folder':
     case 'playlist':
+    case 'remote_stream':
       return;
   }
 }

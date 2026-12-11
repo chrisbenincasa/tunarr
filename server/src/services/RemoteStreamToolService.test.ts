@@ -246,16 +246,26 @@ describe('RemoteStreamToolService', () => {
     await task.wait();
 
     expect(service.getStatus()).toEqual({
-      streamlink: { available: true, version: 'streamlink 8.6.3' },
-      ytDlp: { available: true, version: '2026.11.23' },
+      streamlink: {
+        available: true,
+        version: 'streamlink 8.6.3',
+        executablePath: '/usr/local/bin/streamlink',
+        configuredPath: undefined,
+        envOverride: false,
+      },
+      ytDlp: {
+        available: true,
+        version: '2026.11.23',
+        executablePath: '/usr/local/bin/yt-dlp',
+        configuredPath: undefined,
+        envOverride: false,
+      },
     });
   });
 });
 
 describe('RemoteStreamToolService custom executable paths', () => {
-  let getStdout: ReturnType<
-    typeof vi.spyOn<ChildProcessHelper, 'getStdout'>
-  >;
+  let getStdout: ReturnType<typeof vi.spyOn<ChildProcessHelper, 'getStdout'>>;
 
   beforeEach(() => {
     getStdout = vi.spyOn(ChildProcessHelper.prototype, 'getStdout');

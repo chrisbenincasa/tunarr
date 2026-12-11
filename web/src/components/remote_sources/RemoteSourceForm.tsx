@@ -32,12 +32,12 @@ import type {
 import { useState, type FormEvent } from 'react';
 import {
   DEFAULT_LIVE_DURATION_MINS,
-  STREAMLINK_QUALITY_OPTIONS,
   allowedDurationBehaviorsForProvider,
   coerceDurationBehaviorForProvider,
   defaultQualityPreferenceForProvider,
   durationMsToSeconds,
-  secondsToDurationMs,
+  resolveSubmittedDurationMs,
+  streamlinkQualityOptionsForValue,
 } from './remoteSourceFormHelpers.ts';
 
 type Props =
@@ -161,11 +161,10 @@ export function RemoteSourceForm(props: Props) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const durationMs =
-      exactDurationMs !== null &&
-      durationSeconds === durationMsToSeconds(exactDurationMs)
-        ? exactDurationMs
-        : secondsToDurationMs(durationSeconds);
+    const durationMs = resolveSubmittedDurationMs(
+      durationSeconds,
+      exactDurationMs,
+    );
     if (durationMs <= 0) {
       return;
     }
@@ -369,7 +368,7 @@ export function RemoteSourceForm(props: Props) {
               value={qualityPreference || 'best'}
               onChange={(e) => setQualityPreference(e.target.value)}
             >
-              {STREAMLINK_QUALITY_OPTIONS.map((q) => (
+              {streamlinkQualityOptionsForValue(qualityPreference).map((q) => (
                 <MenuItem key={q} value={q}>
                   {q}
                 </MenuItem>

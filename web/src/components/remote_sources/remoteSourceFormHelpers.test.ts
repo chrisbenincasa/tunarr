@@ -5,7 +5,9 @@ import {
   coerceDurationBehaviorForProvider,
   defaultQualityPreferenceForProvider,
   durationMsToSeconds,
+  resolveSubmittedDurationMs,
   secondsToDurationMs,
+  streamlinkQualityOptionsForValue,
 } from './remoteSourceFormHelpers.ts';
 
 describe('remoteSourceFormHelpers', () => {
@@ -41,5 +43,24 @@ describe('remoteSourceFormHelpers', () => {
     expect(secondsToDurationMs(-5)).toBe(0);
     expect(durationMsToSeconds(90_000)).toBe(90);
     expect(durationMsToSeconds(0)).toBe(0);
+  });
+
+  test('resolveSubmittedDurationMs preserves exact sub-second duration when seconds input is unchanged', () => {
+    // 90_420 ms rounds to 90 s; saving without changing the field keeps 90_420 ms
+    expect(resolveSubmittedDurationMs(90, 90_420)).toBe(90_420);
+    // Changing the seconds input recomputes from seconds
+    expect(resolveSubmittedDurationMs(95, 90_420)).toBe(95_000);
+    // Without an exact duration, computes from seconds
+    expect(resolveSubmittedDurationMs(90, null)).toBe(90_000);
+  });
+
+  test('streamlinkQualityOptionsForValue includes 1080p60, 720p60, and preserves custom values', () => {
+    const standard = streamlinkQualityOptionsForValue('best');
+    expect(standard).toContain('1080p60');
+    expect(standard).toContain('720p60');
+
+    const withCustom = streamlinkQualityOptionsForValue('audio_only');
+    expect(withCustom).toContain('audio_only');
+    expect(withCustom).toHaveLength(standard.length + 1);
   });
 });

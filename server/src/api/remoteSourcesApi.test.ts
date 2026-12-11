@@ -210,6 +210,22 @@ describe('remoteSourcesApi', () => {
     expect(ok.statusCode).toBe(200);
     expect(urlCache.invalidate).toHaveBeenCalledWith('prog-1');
 
+    const clearNullable = await app.inject({
+      method: 'PUT',
+      url: '/remote-programs/prog-1',
+      payload: {
+        description: null,
+        thumbnailUrl: null,
+        qualityPreference: null,
+      },
+    });
+    expect(clearNullable.statusCode).toBe(200);
+    expect(db.update).toHaveBeenLastCalledWith('prog-1', {
+      description: null,
+      thumbnailUrl: null,
+      qualityPreference: null,
+    });
+
     const missing = await app.inject({
       method: 'PUT',
       url: '/remote-programs/missing',
