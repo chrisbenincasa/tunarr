@@ -294,6 +294,7 @@ export class ProgramExternalIdRepository {
                 ],
                 targetWhere: dbIsNull(ProgramExternalId.mediaSourceId),
                 set: {
+                  externalKey: sql`excluded.external_key`,
                   updatedAt: sql`excluded.updated_at`,
                   externalFilePath: sql`excluded.external_file_path`,
                   directFilePath: sql`excluded.direct_file_path`,
