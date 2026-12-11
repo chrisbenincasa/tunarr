@@ -6088,6 +6088,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     filter?: SearchFilter;
                     filterString?: string;
                     keywords: string;
+                    searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
                 } | null;
                 isMissing: boolean;
             }>;
@@ -8313,14 +8314,13 @@ export type PostApiProgramsSearchData = {
     body: {
         query: {
             query?: string | null;
-            restrictSearchTo?: Array<string>;
+            restrictSearchTo?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'>;
             filter?: SearchFilterInput | null;
             sort?: Array<{
                 field: 'title' | 'sortTitle' | 'duration' | 'originalReleaseDate' | 'originalReleaseYear' | 'addedAt' | 'index';
                 direction: 'asc' | 'desc';
             }> | null;
         };
-        restrictSeachTo?: Array<string>;
         mediaSourceId?: string;
         libraryId?: string;
         page?: number;
@@ -14128,6 +14128,7 @@ export type GetApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     }>;
 };
 
@@ -14139,6 +14140,7 @@ export type PostApiSmartCollectionsData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path?: never;
     query?: never;
@@ -14164,6 +14166,7 @@ export type PostApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -14218,6 +14221,7 @@ export type GetApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -14229,6 +14233,7 @@ export type PutApiSmartCollectionsByIdData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords?: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path: {
         id: string;
@@ -14254,6 +14259,7 @@ export type PutApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 

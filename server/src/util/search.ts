@@ -1,9 +1,41 @@
+import { search as tunarrSearch } from '@tunarr/shared/util';
 import { isTerminalItemType } from '@tunarr/types';
+import type { KeywordSearchField } from '@tunarr/types/schemas';
+import { uniq } from 'lodash-es';
 import type {
   ProgramGroupingSearchDocument,
+  ProgramSearchableAttribute,
   ProgramSearchDocument,
   TerminalProgramSearchDocument,
 } from '../services/MeilisearchService.ts';
+import { ProgramsSearchableAttributes } from '../services/MeilisearchService.ts';
+import type { Maybe } from '../types/util.ts';
+
+const SearchableAttributeSet: ReadonlySet<string> = new Set(
+  ProgramsSearchableAttributes,
+);
+
+function isProgramSearchableAttribute(
+  value: string,
+): value is ProgramSearchableAttribute {
+  return SearchableAttributeSet.has(value);
+}
+
+export function resolveRestrictSearchFields(
+  fields?: readonly KeywordSearchField[],
+): Maybe<ProgramSearchableAttribute[]> {
+  if (!fields || fields.length === 0) {
+    return;
+  }
+
+  const resolved = uniq(
+    fields
+      .map((field) => tunarrSearch.virtualFieldToIndexField[field] ?? field)
+      .filter(isProgramSearchableAttribute),
+  );
+
+  return resolved.length > 0 ? resolved : undefined;
+}
 
 export function isTerminalProgramDocument(
   doc: ProgramSearchDocument,

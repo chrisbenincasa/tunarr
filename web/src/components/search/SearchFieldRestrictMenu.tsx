@@ -1,81 +1,81 @@
 import { Trans } from '@lingui/react/macro';
-import { Checkbox, FormControlLabel, Menu, MenuItem } from '@mui/material';
+import {
+  Checkbox,
+  FormControlLabel,
+  ListItemText,
+  Menu,
+  MenuItem,
+} from '@mui/material';
 import type { MediaSourceContentType } from '@tunarr/types';
-import { reject } from 'lodash-es';
+import type { KeywordSearchField } from '@tunarr/types/schemas';
 import { useMemo } from 'react';
-import { difference } from '../../helpers/util.ts';
 import type { Nullable } from '../../types/util.ts';
+import type { SearchRestrictGroup } from './searchFieldRestrict.ts';
+import {
+  AllSearchRestrictKeys,
+  DefaultSearchRestrictKeys,
+  getVisibleSearchRestrictGroups,
+  isSearchRestrictGroupSelected,
+} from './searchFieldRestrict.ts';
 
 type Props = {
   anchor: Nullable<HTMLElement>;
   onClose: () => void;
-  searchFields: ReadonlySet<SearchRestrictKeys>;
-  onSearchFieldsChanged: (newFields: ReadonlySet<SearchRestrictKeys>) => void;
+  searchFields: ReadonlySet<KeywordSearchField>;
+  onSearchFieldsChanged: (newFields: ReadonlySet<KeywordSearchField>) => void;
   mediaType?: MediaSourceContentType;
 };
-
-type SearchRestrictOption = {
-  key: string;
-  name: string;
-  libraryTypes: 'all' | MediaSourceContentType[];
-  selectedDefault: boolean;
-};
-
-const SearchRestrictOptions: SearchRestrictOption[] = [
-  {
-    key: 'title',
-    name: 'Title',
-    libraryTypes: ['movies', 'music_videos', 'other_videos'],
-    selectedDefault: true,
-  },
-  {
-    key: 'title',
-    name: 'Show Title',
-    libraryTypes: ['shows'],
-    selectedDefault: true,
-  },
-  {
-    key: 'plot',
-    name: 'Summary',
-    libraryTypes: 'all',
-    selectedDefault: false,
-  },
-];
-
-export type SearchRestrictKeys = (typeof SearchRestrictOptions)[number]['key'];
-
-export const AllSearchRestrictKeys = new Set(
-  SearchRestrictOptions.map((opt) => opt.key),
-) as ReadonlySet<SearchRestrictKeys>;
 
 export const SearchFieldRestrictMenu = ({
   anchor,
   onClose,
   searchFields,
   onSearchFieldsChanged,
-  mediaType: libraryType,
+  mediaType,
 }: Props) => {
-  const searchRestrictOptions = useMemo(() => {
-    return SearchRestrictOptions.filter(
-      (opt) =>
-        opt.libraryTypes === 'all' ||
-        (libraryType && opt.libraryTypes.includes(libraryType)),
-    );
-  }, [libraryType]);
-
-  const searchRestrictOptionKeys = useMemo(
-    () => new Set(searchRestrictOptions.map((opt) => opt.key)),
-    [searchRestrictOptions],
+  const visibleGroups = useMemo(
+    () => getVisibleSearchRestrictGroups(mediaType),
+    [mediaType],
   );
 
-  const handleSetSearchRestrict = (
-    key: SearchRestrictKeys,
-    checked: boolean,
-  ) => {
-    const newFields = checked
-      ? new Set([...searchFields.values(), key])
-      : new Set(reject([...searchFields.values()], (v) => v === key));
-    onSearchFieldsChanged(newFields);
+  const selectedVisibleGroupIds = useMemo(
+    () =>
+      new Set(
+        visibleGroups
+          .filter((group) => isSearchRestrictGroupSelected(group, searchFields))
+          .map((group) => group.id),
+      ),
+    [visibleGroups, searchFields],
+  );
+
+  const isDefaultSelection = useMemo(() => {
+    const defaultGroupIds = visibleGroups
+      .filter((group) => group.defaultSelected)
+      .map((group) => group.id);
+    return (
+      defaultGroupIds.length === selectedVisibleGroupIds.size &&
+      defaultGroupIds.every((id) => selectedVisibleGroupIds.has(id))
+    );
+  }, [visibleGroups, selectedVisibleGroupIds]);
+
+  const isAllSelected = selectedVisibleGroupIds.size === visibleGroups.length;
+
+  const handleToggleGroup = (group: SearchRestrictGroup, checked: boolean) => {
+    if (!checked && selectedVisibleGroupIds.size <= 1) {
+      return;
+    }
+
+    const next = new Set(searchFields);
+    if (checked) {
+      for (const key of group.keys) {
+        next.add(key);
+      }
+    } else {
+      for (const key of group.keys) {
+        next.delete(key);
+      }
+    }
+    onSearchFieldsChanged(next);
   };
 
   return (
@@ -90,30 +90,36 @@ export const SearchFieldRestrictMenu = ({
       }}
     >
       <MenuItem
-        disabled={searchFields.size === 0}
-        onClick={() => onSearchFieldsChanged(new Set())}
+        disabled={isDefaultSelection}
+        onClick={() =>
+          onSearchFieldsChanged(new Set(DefaultSearchRestrictKeys))
+        }
       >
-        <Trans>Clear</Trans>
+        <Trans>Reset</Trans>
       </MenuItem>
       <MenuItem
-        disabled={difference(searchRestrictOptionKeys, searchFields).size === 0}
-        onClick={() =>
-          onSearchFieldsChanged(new Set([...searchRestrictOptionKeys]))
-        }
+        disabled={isAllSelected}
+        onClick={() => onSearchFieldsChanged(new Set(AllSearchRestrictKeys))}
       >
         <Trans>Select All</Trans>
       </MenuItem>
-      {searchRestrictOptions.map(({ key, name, selectedDefault }) => (
-        <MenuItem dense disableRipple disableTouchRipple key={key}>
-          <FormControlLabel
-            label={name}
-            defaultChecked={selectedDefault}
-            checked={searchFields.has(key)}
-            onChange={(_, checked) => handleSetSearchRestrict(key, checked)}
-            control={<Checkbox size="small" />}
-          />
-        </MenuItem>
-      ))}
+      {visibleGroups.map((group) => {
+        const checked = selectedVisibleGroupIds.has(group.id);
+        const isLastSelected = checked && selectedVisibleGroupIds.size <= 1;
+        return (
+          <MenuItem dense disableRipple disableTouchRipple key={group.id}>
+            <FormControlLabel
+              label={<ListItemText>{group.label}</ListItemText>}
+              checked={checked}
+              disabled={isLastSelected}
+              onChange={(_, nextChecked) =>
+                handleToggleGroup(group, nextChecked)
+              }
+              control={<Checkbox sx={{ py: 0 }} size="small" />}
+            />
+          </MenuItem>
+        );
+      })}
     </Menu>
   );
 };
