@@ -43,6 +43,7 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
 
   private outStream?: PassThrough;
   private hadError: boolean = false;
+  private pluginsShutdown: boolean = false;
   private _transcodeSession: Maybe<FfmpegTranscodeSession>;
   private _renditions?: StreamRenditions;
 
@@ -266,7 +267,34 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
     this.shutdownInternal();
   }
 
-  protected shutdownInternal(): void {}
+  protected shutdownInternal(): void {
+    this.shutdownPlugins();
+  }
+
+  private shutdownPlugins(): void {
+    if (this.pluginsShutdown) {
+      return;
+    }
+    this.pluginsShutdown = true;
+
+    for (const plugin of this.streamPlugins) {
+      try {
+        void Promise.resolve(plugin.shutdown()).catch((e: unknown) => {
+          this.logger.error(
+            e,
+            'Error shutting down stream plugin %s',
+            plugin.constructor.name,
+          );
+        });
+      } catch (e) {
+        this.logger.error(
+          e,
+          'Error shutting down stream plugin %s',
+          plugin.constructor.name,
+        );
+      }
+    }
+  }
 
   get renditions(): StreamRenditions | undefined {
     return this._renditions;
@@ -287,6 +315,7 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
         this.emit('error');
       } else {
         this.hadError = true;
+        this.shutdownPlugins();
         const failedStream = this._transcodeSession;
         failedStream?.kill();
         if (!this.opts?.disableErrorStream) {
