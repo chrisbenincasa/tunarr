@@ -66,3 +66,27 @@ export const RemoteProgramSchema = z.object({
   createdAt: z.number(),
   updatedAt: z.number(),
 });
+
+export const RemoteProgramProbeResultSchema = z.object({
+  title: z.string().optional(),
+  description: z.string().optional(),
+  thumbnailUrl: z.string().optional(),
+  durationMs: z.number().positive().optional(),
+  videoCodec: z.string().optional(),
+  audioCodec: z.string().optional(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+  pixFmt: z.string().optional(),
+  audioChannels: z.number().int().positive().optional(),
+  probedAt: z.number(),
+});
+
+export const ValidateRemoteUrlRequestSchema = z.object({
+  streamUrl: z.string().min(1),
+  provider: RemoteStreamProviderSchema,
+});
+
+export const ValidateRemoteUrlResponseSchema = z.object({
+  valid: z.boolean(),
+  error: z.string().optional(),
+});

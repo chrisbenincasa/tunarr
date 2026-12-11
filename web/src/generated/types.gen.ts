@@ -8792,6 +8792,293 @@ export type PostApiProgramsByIdScanResponses = {
     202: unknown;
 };
 
+export type GetApiRemoteProgramsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/remote-programs';
+};
+
+export type GetApiRemoteProgramsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        total: number;
+        result: Array<{
+            id: string;
+            title: string;
+            description?: string;
+            thumbnailUrl?: string;
+            streamUrl: string;
+            provider: 'raw' | 'yt-dlp' | 'streamlink';
+            durationBehavior: 'finite' | 'live';
+            durationMs: number;
+            qualityPreference?: string;
+            lastProbeAt?: number;
+            createdAt: number;
+            updatedAt: number;
+        }>;
+        size: number;
+        offset?: number;
+    };
+};
+
+export type GetApiRemoteProgramsResponse = GetApiRemoteProgramsResponses[keyof GetApiRemoteProgramsResponses];
+
+export type PostApiRemoteProgramsData = {
+    body: {
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/remote-programs';
+};
+
+export type PostApiRemoteProgramsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+};
+
+export type PostApiRemoteProgramsError = PostApiRemoteProgramsErrors[keyof PostApiRemoteProgramsErrors];
+
+export type PostApiRemoteProgramsResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type PostApiRemoteProgramsResponse = PostApiRemoteProgramsResponses[keyof PostApiRemoteProgramsResponses];
+
+export type DeleteApiRemoteProgramsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type DeleteApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type DeleteApiRemoteProgramsByIdError = DeleteApiRemoteProgramsByIdErrors[keyof DeleteApiRemoteProgramsByIdErrors];
+
+export type DeleteApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    204: unknown;
+};
+
+export type GetApiRemoteProgramsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type GetApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type GetApiRemoteProgramsByIdError = GetApiRemoteProgramsByIdErrors[keyof GetApiRemoteProgramsByIdErrors];
+
+export type GetApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type GetApiRemoteProgramsByIdResponse = GetApiRemoteProgramsByIdResponses[keyof GetApiRemoteProgramsByIdResponses];
+
+export type PutApiRemoteProgramsByIdData = {
+    body?: {
+        title?: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl?: string;
+        provider?: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior?: 'finite' | 'live';
+        durationMs?: number;
+        qualityPreference?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type PutApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type PutApiRemoteProgramsByIdError = PutApiRemoteProgramsByIdErrors[keyof PutApiRemoteProgramsByIdErrors];
+
+export type PutApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type PutApiRemoteProgramsByIdResponse = PutApiRemoteProgramsByIdResponses[keyof PutApiRemoteProgramsByIdResponses];
+
+export type PostApiRemoteProgramsByIdProbeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}/probe';
+};
+
+export type PostApiRemoteProgramsByIdProbeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        message: string;
+    };
+};
+
+export type PostApiRemoteProgramsByIdProbeError = PostApiRemoteProgramsByIdProbeErrors[keyof PostApiRemoteProgramsByIdProbeErrors];
+
+export type PostApiRemoteProgramsByIdProbeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        title?: string;
+        description?: string;
+        thumbnailUrl?: string;
+        durationMs?: number;
+        videoCodec?: string;
+        audioCodec?: string;
+        width?: number;
+        height?: number;
+        pixFmt?: string;
+        audioChannels?: number;
+        probedAt: number;
+    };
+};
+
+export type PostApiRemoteProgramsByIdProbeResponse = PostApiRemoteProgramsByIdProbeResponses[keyof PostApiRemoteProgramsByIdProbeResponses];
+
+export type PostApiRemoteProgramsValidateUrlData = {
+    body: {
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/remote-programs/validate-url';
+};
+
+export type PostApiRemoteProgramsValidateUrlResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        valid: boolean;
+        error?: string;
+    };
+};
+
+export type PostApiRemoteProgramsValidateUrlResponse = PostApiRemoteProgramsValidateUrlResponses[keyof PostApiRemoteProgramsValidateUrlResponses];
+
 export type GetApiMediaSourcesData = {
     body?: never;
     path?: never;
