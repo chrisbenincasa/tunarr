@@ -33,6 +33,8 @@ import { ProgramStreamDetailsFetcher } from './ProgramStreamDetailsFetcher.ts';
 import type { ProgramStreamFactory } from './ProgramStreamFactory.ts';
 import { JellyfinPlayStatusUpdaterPlugin } from './plugins/JellyfinPlayStatusUpdaterPlugin.ts';
 import { PlexPlayStatusUpdaterPlugin } from './plugins/PlexPlayStatusUpdaterPlugin.ts';
+import { RemoteStreamResolver } from './remote/RemoteStreamResolver.ts';
+import { RemoteUrlCache } from './remote/RemoteUrlCache.ts';
 
 const configure = ({ bind }: ContainerModuleLoadOptions) => {
   bind(SessionManager).toSelf().inSingletonScope();
@@ -70,6 +72,8 @@ const configure = ({ bind }: ContainerModuleLoadOptions) => {
 
   bind(EtvNextBinaryResolver).toSelf().inSingletonScope();
   bind(EtvNextHardwareProbe).toSelf().inSingletonScope();
+  bind(RemoteUrlCache).toSelf().inSingletonScope();
+  bind(RemoteStreamResolver).toSelf().inSingletonScope();
 
   // EtvNextPlayoutWriter is left to autobind. Its import chain reaches back
   // into container.ts, so binding it here would read the class while it is

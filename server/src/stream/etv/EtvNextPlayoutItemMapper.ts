@@ -26,6 +26,7 @@ import type {
   PlayoutItem,
   PlayoutItemSource,
   PlayoutItemTracks,
+  ProbeHint,
 } from './generated/playout.ts';
 import { PlayoutItemSchema } from './generated/playout.ts';
 
@@ -330,15 +331,22 @@ function errorVideo(
   }
 }
 
+type ToSourceOpts = {
+  isLive?: boolean;
+  probeHint?: ProbeHint;
+};
+
 /**
  * Turns Tunarr's stream source into the playout equivalent.
  *
- * Only `local` and `http` read `in_point_ms`/`out_point_ms` upstream, so a
- * seekable range is attached to those two and nothing else.
+ * Only finite `local` and `http` sources read `in_point_ms`/`out_point_ms`
+ * upstream, so a seekable range is attached to those and omitted for `script`
+ * and live HTTP sources.
  */
 function toSource(
   streamSource: StreamSource,
   range: MediaRange,
+  opts?: ToSourceOpts,
 ): PlayoutItemSource {
   switch (streamSource.type) {
     case 'file':
@@ -352,14 +360,32 @@ function toSource(
       const headers = Object.entries(streamSource.extraHeaders).map(
         ([name, value]) => `${name}: ${value}`,
       );
+      if (opts?.isLive) {
+        return {
+          source_type: 'http',
+          uri: streamSource.path,
+          is_live: true,
+          ...(headers.length > 0 ? { headers } : {}),
+          ...(opts.probeHint ? { probe_hint: opts.probeHint } : {}),
+        };
+      }
       return {
         source_type: 'http',
         uri: streamSource.path,
         in_point_ms: range.inPointMs,
         out_point_ms: range.outPointMs,
         ...(headers.length > 0 ? { headers } : {}),
+        ...(opts?.probeHint ? { probe_hint: opts.probeHint } : {}),
       };
     }
+    case 'script':
+      return {
+        source_type: 'script',
+        command: streamSource.command,
+        args: streamSource.args,
+        ...(opts?.isLive ? { is_live: true } : {}),
+        ...(opts?.probeHint ? { probe_hint: opts.probeHint } : {}),
+      };
     case 'offline':
     case 'error':
       throw new MissingStreamSourceError(streamSource.type);
@@ -372,6 +398,9 @@ export type ToPlayoutItemArgs = {
   lineupItem: StreamLineupItem;
   stream?: {
     source: StreamSource;
+    audioSource?: StreamSource;
+    isLive?: boolean;
+    probeHint?: ProbeHint;
     details?: StreamDetails;
     selection?: PlayoutTrackSelection;
     /** Error and flex items never carry one. */
@@ -500,11 +529,31 @@ export function toPlayoutItem({
   }
 
   const range = { inPointMs, outPointMs };
+  const sourceOpts: ToSourceOpts = {
+    isLive: stream.isLive,
+    probeHint: stream.probeHint,
+  };
+
+  if (stream.audioSource) {
+    const item = PlayoutItemSchema.parse({
+      ...base,
+      tracks: asTracks(
+        toSource(stream.source, range, sourceOpts),
+        toSource(stream.audioSource, range, sourceOpts),
+      ),
+      ...(stream.watermark
+        ? { watermark: toWatermarkLayer(stream.watermark) }
+        : {}),
+    });
+
+    return { item, ignored };
+  }
+
   const tracks = contentTracks(stream.selection, range);
 
   const item = PlayoutItemSchema.parse({
     ...base,
-    source: toSource(stream.source, range),
+    source: toSource(stream.source, range, sourceOpts),
     ...(tracks ? { tracks } : {}),
     ...(stream.watermark
       ? { watermark: toWatermarkLayer(stream.watermark) }

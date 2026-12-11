@@ -6,13 +6,16 @@ import { DeepPartial } from 'ts-essentials';
 import { anything, instance, mock, verify, when } from 'ts-mockito';
 import { test as baseTest } from 'vitest';
 import { Lineup, LineupItem } from '../db/derived_types/Lineup.ts';
-import { StreamLineupItem } from '../db/derived_types/StreamLineup.ts';
+import {
+  REMOTE_MEDIA_SOURCE_ID,
+  StreamLineupItem,
+} from '../db/derived_types/StreamLineup.ts';
 import { IChannelDB } from '../db/interfaces/IChannelDB.ts';
 import { IFillerListDB } from '../db/interfaces/IFillerListDB.ts';
 import { IProgramDB } from '../db/interfaces/IProgramDB.ts';
 import { calculateStartTimeOffsets } from '../db/lineupUtil.ts';
 import { ProgramPlayHistoryDB } from '../db/ProgramPlayHistoryDB.ts';
-import { MediaSourceId } from '../db/schema/base.ts';
+import { MediaSourceId, ProgramSourceType } from '../db/schema/base.ts';
 import { IFillerPicker } from '../services/interfaces/IFillerPicker.ts';
 import {
   createChannelOrm,
@@ -967,5 +970,194 @@ describe('StreamProgramCalculator', () => {
       }
       expect(played).toEqual([0, 1, 2, 3, 0, 1, 2, 3]);
     });
+  });
+
+  describe('remote stream programs', () => {
+    baseTest(
+      'accepts a remote_stream content program with null mediaSourceId',
+      async () => {
+        const fillerDB = mock<IFillerListDB>();
+        const channelDB = mock<IChannelDB>();
+        const programDB = mock<IProgramDB>();
+        const fillerPicker = mock<IFillerPicker>();
+        const playHistoryDB = mock<ProgramPlayHistoryDB>();
+
+        const startTime = dayjs(new Date(2025, 8, 17, 8));
+        const channelId = faker.string.uuid();
+        const programId = faker.string.uuid();
+
+        const lineup: LineupItem[] = [
+          {
+            type: 'content',
+            durationMs: +dayjs.duration({ minutes: 30 }),
+            id: programId,
+          },
+        ];
+
+        when(programDB.getStreamProgramById(programId)).thenReturn(
+          Promise.resolve(
+            createFakeProgram({
+              uuid: programId,
+              duration: lineup[0].durationMs,
+              sourceType: ProgramSourceType.RemoteStream,
+              mediaSourceId: null,
+            }),
+          ),
+        );
+
+        const channel = createChannelOrm({
+          uuid: channelId,
+          number: 1,
+          startTime: +startTime.subtract(10, 'minutes'),
+          duration: lineup[0].durationMs,
+        });
+
+        when(channelDB.getChannelOrm(1)).thenReturn(Promise.resolve(channel));
+        when(channelDB.loadLineup(channelId)).thenReturn(
+          Promise.resolve({
+            version: 1,
+            items: lineup,
+            startTimeOffsets: calculateStartTimeOffsets(lineup),
+            lastUpdated: now(),
+          }),
+        );
+        when(
+          playHistoryDB.isProgramCurrentlyPlaying(
+            anything(),
+            anything(),
+            anything(),
+          ),
+        ).thenReturn(Promise.resolve(false));
+        when(playHistoryDB.create(anything())).thenReturn(
+          Promise.resolve(undefined),
+        );
+
+        const calc = new StreamProgramCalculator(
+          instance(fillerDB),
+          instance(channelDB),
+          instance(programDB),
+          instance(fillerPicker),
+          instance(playHistoryDB),
+        );
+
+        const out = (
+          await calc.getCurrentLineupItem({
+            allowSkip: false,
+            channelId: 1,
+            startTime: +startTime,
+          })
+        ).get();
+
+        expect(out.lineupItem).toMatchObject<DeepPartial<StreamLineupItem>>({
+          type: 'program',
+          program: {
+            uuid: programId,
+            mediaSourceId: REMOTE_MEDIA_SOURCE_ID,
+          },
+        });
+      },
+    );
+
+    baseTest(
+      'accepts a remote_stream filler program with null mediaSourceId',
+      async () => {
+        const fillerDB = mock<IFillerListDB>();
+        const channelDB = mock<IChannelDB>();
+        const programDB = mock<IProgramDB>();
+        const fillerPicker = mock<IFillerPicker>();
+        const playHistoryDB = mock<ProgramPlayHistoryDB>();
+
+        const startTime = dayjs(new Date(2025, 8, 17, 8));
+        const channelId = faker.string.uuid();
+        const fillerId = faker.string.uuid();
+        const fillerListId = faker.string.uuid();
+
+        const lineup: LineupItem[] = [
+          {
+            type: 'offline',
+            durationMs: +dayjs.duration({ minutes: 10 }),
+          },
+        ];
+
+        const fillerProgram = createFakeProgram({
+          uuid: fillerId,
+          duration: +dayjs.duration({ minutes: 5 }),
+          sourceType: ProgramSourceType.RemoteStream,
+          mediaSourceId: null,
+        });
+
+        when(programDB.getStreamProgramById(fillerId)).thenReturn(
+          Promise.resolve(fillerProgram),
+        );
+
+        const channel = createChannelOrm({
+          uuid: channelId,
+          number: 1,
+          startTime: +startTime.subtract(1, 'minute'),
+          duration: lineup[0].durationMs,
+        });
+
+        when(channelDB.getChannelOrm(1)).thenReturn(Promise.resolve(channel));
+        when(channelDB.loadLineup(channelId)).thenReturn(
+          Promise.resolve({
+            version: 1,
+            items: lineup,
+            startTimeOffsets: calculateStartTimeOffsets(lineup),
+            lastUpdated: now(),
+          }),
+        );
+        when(fillerDB.getFillersFromChannel(channelId)).thenReturn(
+          Promise.resolve([]),
+        );
+        when(
+          fillerPicker.pickFiller(
+            anything(),
+            anything(),
+            anything(),
+            anything(),
+            anything(),
+          ),
+        ).thenReturn({
+          filler: fillerProgram,
+          fillerListId,
+          minimumWait: 0,
+        });
+        when(
+          playHistoryDB.isProgramCurrentlyPlaying(
+            anything(),
+            anything(),
+            anything(),
+          ),
+        ).thenReturn(Promise.resolve(false));
+        when(playHistoryDB.create(anything())).thenReturn(
+          Promise.resolve(undefined),
+        );
+
+        const calc = new StreamProgramCalculator(
+          instance(fillerDB),
+          instance(channelDB),
+          instance(programDB),
+          instance(fillerPicker),
+          instance(playHistoryDB),
+        );
+
+        const out = (
+          await calc.getCurrentLineupItem({
+            allowSkip: false,
+            channelId: 1,
+            startTime: +startTime,
+          })
+        ).get();
+
+        expect(out.lineupItem).toMatchObject<DeepPartial<StreamLineupItem>>({
+          type: 'commercial',
+          fillerListId,
+          program: {
+            uuid: fillerId,
+            mediaSourceId: REMOTE_MEDIA_SOURCE_ID,
+          },
+        });
+      },
+    );
   });
 });
