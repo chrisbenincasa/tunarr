@@ -1107,6 +1107,31 @@ describe('VaapiPipelineBuilder tonemap', () => {
     expect(hasSoftwareTonemapFilter(pipeline)).to.eq(true);
   });
 
+  test('uses even dimensions for aspect-fit scaling before software tonemap', () => {
+    process.env[TONEMAP_ENABLED] = 'true';
+
+    const videoStream = VideoStream.create({
+      ...createHdrVideoStream(),
+      frameSize: FrameSize.create({ width: 3840, height: 1600 }),
+      displayAspectRatio: '12:5',
+    });
+    const paddedSize = FrameSize.SevenTwenty;
+    const pipeline = buildWithTonemap({
+      videoStream,
+      pipelineOptions: { disableHardwareFilters: true },
+      desiredState: {
+        scaledSize: videoStream.squarePixelFrameSize(paddedSize).ensureEven(),
+        paddedSize,
+      },
+    });
+
+    const args = pipeline.getCommandArgs().join(' ');
+    expect(args).toMatch(
+      /scale=1280:720:flags=[^:,]+:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1,zscale=/,
+    );
+    expect(args).toContain('pad=1280:720:');
+  });
+
   test('tonemap filter appears after scale in the filter chain', () => {
     process.env[TONEMAP_ENABLED] = 'true';
 
