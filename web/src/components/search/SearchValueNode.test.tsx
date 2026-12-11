@@ -90,4 +90,17 @@ describe('SearchValueNode operator dropdown', () => {
     expect(operatorSelect()).toHaveTextContent('=');
     expect(operatorSelect()).not.toHaveTextContent('contains');
   });
+
+  test.each(['Summary', 'Plot', 'Tagline'])(
+    'allows selecting %s as a string field with contains',
+    async (fieldLabel) => {
+      const { user } = renderWithProviders(<Harness />);
+
+      await choose(user, fieldSelect(), fieldLabel);
+      expect(fieldSelect()).toHaveTextContent(fieldLabel);
+
+      await choose(user, operatorSelect(), 'contains');
+      expect(operatorSelect()).toHaveTextContent('contains');
+    },
+  );
 });

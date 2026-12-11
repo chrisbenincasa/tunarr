@@ -1390,4 +1390,122 @@ describe('dateValue parser rule', () => {
     const query = searchFilterToString(makeTitleContainsFilter('a"b}c'));
     expect(query).toEqual('title ~ "a b c"');
   });
+
+  test.each(['summary', 'plot', 'tagline'] as const)(
+    'parses and round-trips %s field with contains and not contains',
+    (field) => {
+      const containsInput = `${field} ~ "Christmas"`;
+      const containsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(containsInput),
+      );
+      expect(containsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: field,
+          name: field,
+          op: 'contains',
+          type: 'string',
+          value: ['Christmas'],
+        },
+      } satisfies SearchFilter);
+      expect(searchFilterToString(containsRequest)).toEqual(containsInput);
+
+      const notContainsInput = `${field} !~ "spoiler"`;
+      const notContainsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(notContainsInput),
+      );
+      expect(notContainsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: field,
+          name: field,
+          op: 'not contains',
+          type: 'string',
+          value: ['spoiler'],
+        },
+      } satisfies SearchFilter);
+      expect(searchFilterToString(notContainsRequest)).toEqual(
+        notContainsInput,
+      );
+    },
+  );
+
+  test.each(['summary', 'plot', 'tagline'] as const)(
+    'accepts unquoted %s as a search value without shadowing',
+    (word) => {
+      const containsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(`title ~ ${word}`),
+      );
+      expect(containsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: 'title',
+          name: 'title',
+          op: 'contains',
+          type: 'string',
+          value: [word],
+        },
+      } satisfies SearchFilter);
+
+      const eqRequest = parsedSearchToRequest(
+        parseAndCheckExpression(`title = ${word}`),
+      );
+      expect(eqRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: 'title',
+          name: 'title',
+          op: '=',
+          type: 'string',
+          value: [word],
+        },
+      } satisfies SearchFilter);
+    },
+  );
+
+  test('accepts unquoted field names in arrays and alongside implicit-AND clauses', () => {
+    const inRequest = parsedSearchToRequest(
+      parseAndCheckExpression('title in [plot, summary, tagline]'),
+    );
+    expect(inRequest).toEqual({
+      type: 'value',
+      fieldSpec: {
+        key: 'title',
+        name: 'title',
+        op: 'in',
+        type: 'string',
+        value: ['plot', 'summary', 'tagline'],
+      },
+    } satisfies SearchFilter);
+
+    const implicitAndRequest = parsedSearchToRequest(
+      parseAndCheckExpression('title ~ plot summary ~ "Christmas"'),
+    );
+    expect(implicitAndRequest).toEqual({
+      type: 'op',
+      op: 'and',
+      children: [
+        {
+          type: 'value',
+          fieldSpec: {
+            key: 'title',
+            name: 'title',
+            op: 'contains',
+            type: 'string',
+            value: ['plot'],
+          },
+        },
+        {
+          type: 'value',
+          fieldSpec: {
+            key: 'summary',
+            name: 'summary',
+            op: 'contains',
+            type: 'string',
+            value: ['Christmas'],
+          },
+        },
+      ],
+    } satisfies SearchFilter);
+  });
 });
