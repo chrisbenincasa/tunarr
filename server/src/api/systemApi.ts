@@ -26,7 +26,7 @@ import type { BackupSettings } from '@tunarr/types/schemas';
 import { BackupSettingsSchema, HealthCheckSchema } from '@tunarr/types/schemas';
 import { identity, isError, isNil, isUndefined, map } from 'lodash-es';
 import fs from 'node:fs/promises';
-import { Readable } from 'node:stream';
+import { Readable, pipeline } from 'node:stream';
 import { join } from 'path/posix';
 import type { PrettyOptions } from 'pino-pretty';
 import pretty from 'pino-pretty';
@@ -502,14 +502,20 @@ export const systemApiRouter: RouterPluginAsyncCallback = async (
         const gen = req.query.lineLimit
           ? take(streamFileBackwards(logFilePath), req.query.lineLimit)
           : streamFileBackwards(logFilePath);
-        let stream = Readable.from(gen).pipe(
-          new PassThrough({
-            transform(chunk: Buffer, _, callback) {
-              this.push(chunk.toString('utf-8') + '\n');
-              callback();
-            },
-          }),
-        );
+        // pipeline() forwards a read failure (e.g. the log file is missing)
+        // to the response stream. .pipe() does not, which leaves the
+        // download hanging and the error uncaught.
+        let stream = new PassThrough({
+          transform(chunk: Buffer, _, callback) {
+            this.push(chunk.toString('utf-8') + '\n');
+            callback();
+          },
+        });
+        pipeline(Readable.from(gen), stream, (err) => {
+          if (err) {
+            logger.error(err, 'Error streaming log file download');
+          }
+        });
 
         if (req.query.pretty) {
           const out = new PassThrough();
@@ -518,7 +524,11 @@ export const systemApiRouter: RouterPluginAsyncCallback = async (
             colorize: false,
             destination: out,
           };
-          stream.pipe(pretty.build(prettyStream));
+          pipeline(stream, pretty.build(prettyStream), (err) => {
+            if (err) {
+              out.destroy(err);
+            }
+          });
           stream = out;
         }
         return res
