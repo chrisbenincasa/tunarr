@@ -7,6 +7,7 @@ import {
   MusicVideo,
   Person,
   PlaylistAdd,
+  Sensors,
   Tv,
   VideoFile,
 } from '@mui/icons-material';
@@ -42,5 +43,7 @@ export const ProgramTypeIcon = ({ programType }: Props) => {
       return <Folder />;
     case 'playlist':
       return <PlaylistAdd />;
+    case 'remote_stream':
+      return <Sensors />;
   }
 };

@@ -7,6 +7,7 @@ import { PassThrough } from 'node:stream';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   RemoteStreamProbeService,
+  formatStreamlinkProbeError,
   parseFfprobeJson,
   validateRemoteUrlSyntax,
 } from './RemoteStreamProbeService.ts';
@@ -174,6 +175,28 @@ describe('RemoteStreamProbeService helpers', () => {
       validateRemoteUrlSyntax('https://twitch.tv/{{channel}}', 'streamlink')
         .valid,
     ).toBe(false);
+  });
+
+  test('formatStreamlinkProbeError includes both ffprobe and streamlink stderr', () => {
+    expect(
+      formatStreamlinkProbeError({
+        probeCode: 1,
+        probeStderr: 'pipe:0: Invalid data found when processing input\n',
+        streamlinkStderr: 'error: No playable streams found on this URL\n',
+      }),
+    ).toBe(
+      'ffprobe exited with code 1 | ffprobe: pipe:0: Invalid data found when processing input | streamlink: error: No playable streams found on this URL',
+    );
+
+    expect(
+      formatStreamlinkProbeError({
+        timedOut: true,
+        probeStderr: '',
+        streamlinkStderr: '[cli][info] Opening stream: 1080p\n',
+      }),
+    ).toBe(
+      'Streamlink probe timed out | streamlink: [cli][info] Opening stream: 1080p',
+    );
   });
 });
 

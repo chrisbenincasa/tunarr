@@ -8950,13 +8950,13 @@ export type GetApiRemoteProgramsByIdResponse = GetApiRemoteProgramsByIdResponses
 export type PutApiRemoteProgramsByIdData = {
     body?: {
         title?: string;
-        description?: string;
-        thumbnailUrl?: string;
+        description?: string | null;
+        thumbnailUrl?: string | null;
         streamUrl?: string;
         provider?: 'raw' | 'yt-dlp' | 'streamlink';
         durationBehavior?: 'finite' | 'live';
         durationMs?: number;
-        qualityPreference?: string;
+        qualityPreference?: string | null;
     };
     path: {
         id: string;
@@ -10945,15 +10945,66 @@ export type GetApiSystemRemoteStreamToolsResponses = {
         streamlink: {
             available: boolean;
             version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
         };
         ytDlp: {
             available: boolean;
             version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
         };
     };
 };
 
 export type GetApiSystemRemoteStreamToolsResponse = GetApiSystemRemoteStreamToolsResponses[keyof GetApiSystemRemoteStreamToolsResponses];
+
+export type PutApiSystemRemoteStreamToolsData = {
+    body?: {
+        streamlinkExecutablePath?: string | null;
+        ytDlpExecutablePath?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/system/remote-stream-tools';
+};
+
+export type PutApiSystemRemoteStreamToolsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+};
+
+export type PutApiSystemRemoteStreamToolsError = PutApiSystemRemoteStreamToolsErrors[keyof PutApiSystemRemoteStreamToolsErrors];
+
+export type PutApiSystemRemoteStreamToolsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        streamlink: {
+            available: boolean;
+            version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
+        };
+        ytDlp: {
+            available: boolean;
+            version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
+        };
+    };
+};
+
+export type PutApiSystemRemoteStreamToolsResponse = PutApiSystemRemoteStreamToolsResponses[keyof PutApiSystemRemoteStreamToolsResponses];
 
 export type GetApiSystemSettingsData = {
     body?: never;
@@ -11018,6 +11069,10 @@ export type GetApiSystemSettingsResponses = {
                 maxIndexingMemory?: number;
                 snapshotIntervalHours: number;
             };
+        };
+        remoteStreamTools?: {
+            streamlinkExecutablePath?: string;
+            ytDlpExecutablePath?: string;
         };
         dataDirectory: string;
         searchServerAddress: string;
@@ -11140,6 +11195,10 @@ export type PutApiSystemSettingsResponses = {
                 maxIndexingMemory?: number;
                 snapshotIntervalHours: number;
             };
+        };
+        remoteStreamTools?: {
+            streamlinkExecutablePath?: string;
+            ytDlpExecutablePath?: string;
         };
         dataDirectory: string;
         searchServerAddress: string;

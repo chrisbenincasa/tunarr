@@ -38,6 +38,7 @@ export function extractProgramGrandparent(
     case 'movie':
     case 'other_video':
     case 'music_video':
+    case 'remote_stream':
       return;
   }
 }
@@ -53,6 +54,7 @@ export function extractProgramParent(
     case 'movie':
     case 'other_video':
     case 'music_video':
+    case 'remote_stream':
       return;
   }
 }
@@ -85,7 +87,9 @@ export function getProgramGroupingKey(program: ChannelProgram): string {
       .with(
         {
           type: 'content',
-          subtype: P.select(P.union('movie', 'music_video', 'other_video')),
+          subtype: P.select(
+            P.union('movie', 'music_video', 'other_video', 'remote_stream'),
+          ),
         },
         (typ) => typ,
       )
@@ -298,6 +302,7 @@ export function getCanonicalOrderIndex(program: TerminalProgram) {
     case 'movie':
     case 'other_video':
     case 'music_video':
+    case 'remote_stream':
       return 1;
     case 'episode':
     case 'track': {
@@ -322,6 +327,7 @@ export function extractProgramIndex(program: TerminalProgram) {
     case 'movie':
     case 'other_video':
     case 'music_video':
+    case 'remote_stream':
       return 1;
     case 'episode':
       return program.episodeNumber;

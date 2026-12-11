@@ -311,4 +311,50 @@ describe('RemoteProgramSourceDB', () => {
     expect(afterProvider?.source.lastProbeResult).toBeNull();
     expect(afterProvider?.source.lastProbeAt).toBeNull();
   });
+
+  test('update clears description, thumbnailUrl, and qualityPreference when explicitly set to null', ({
+    remoteSourceDB,
+  }) => {
+    const created = remoteSourceDB.create({
+      title: 'Nullable Fields Stream',
+      description: 'Initial description',
+      thumbnailUrl: 'https://example.com/thumb.jpg',
+      streamUrl: 'https://www.twitch.tv/livechan',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+      qualityPreference: '720p',
+    });
+
+    expect(created.program.summary).toBe('Initial description');
+    expect(created.program.icon).toBe('https://example.com/thumb.jpg');
+    expect(created.source.qualityPreference).toBe('720p');
+
+    // Omitting fields preserves them
+    const preserved = remoteSourceDB.update(created.program.uuid, {
+      title: 'Renamed Stream',
+    });
+    expect(preserved?.program.summary).toBe('Initial description');
+    expect(preserved?.program.icon).toBe('https://example.com/thumb.jpg');
+    expect(preserved?.source.qualityPreference).toBe('720p');
+
+    // Explicitly passing null clears them
+    const cleared = remoteSourceDB.update(created.program.uuid, {
+      description: null,
+      thumbnailUrl: null,
+      qualityPreference: null,
+    });
+    expect(cleared).toBeDefined();
+    if (!cleared) {
+      throw new Error('Expected cleared remote program');
+    }
+    expect(cleared.program.summary).toBeNull();
+    expect(cleared.program.icon).toBeNull();
+    expect(cleared.source.qualityPreference).toBeNull();
+
+    const dto = toRemoteProgramDto(cleared);
+    expect(dto.description).toBeUndefined();
+    expect(dto.thumbnailUrl).toBeUndefined();
+    expect(dto.qualityPreference).toBeUndefined();
+  });
 });

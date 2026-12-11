@@ -160,6 +160,8 @@ export default function SelectedProgrammingList({
         return `${item.type}.${item.mediaSource.id}.${item.id}`;
       case 'custom-show':
         return `custom_${item.customShowId}_${index}`;
+      case 'remote_stream':
+        return `remote_${item.id}_${index}`;
     }
   };
 
@@ -177,6 +179,26 @@ export default function SelectedProgrammingList({
             selected={selected}
             mediaSourcesById={mediaSourcesById}
           />
+        );
+      case 'remote_stream':
+        return (
+          <ListItem
+            divider={props.index !== 0}
+            sx={{ px: 1 }}
+            dense
+            key={`remote_${selected.id}_${props.index}`}
+            style={props.style}
+          >
+            <ListItemText
+              primary={selected.program.title}
+              secondary={`${selected.program.provider} (${selected.program.durationBehavior})`}
+            />
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              <IconButton onClick={() => removeSelectedMedia([selected])}>
+                <RemoveIcon />
+              </IconButton>
+            </ListItemIcon>
+          </ListItem>
         );
       case 'custom-show': {
         const customShow = customShowById[selected.customShowId];

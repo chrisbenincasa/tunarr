@@ -1,3 +1,4 @@
+import type { ServerContext } from '@/ServerContext.js';
 import Fastify from 'fastify';
 import {
   serializerCompiler,
@@ -26,11 +27,25 @@ vi.mock('../container.ts', () => ({
 
 import { systemApiRouter } from './systemApi.ts';
 
-async function buildApp() {
+type SettingsFile = {
+  system: {
+    remoteStreamTools?: {
+      streamlinkExecutablePath?: string;
+      ytDlpExecutablePath?: string;
+    };
+  };
+};
+
+async function buildApp(settings?: { directUpdate: ReturnType<typeof vi.fn> }) {
   const app = Fastify()
     .setValidatorCompiler(validatorCompiler)
     .setSerializerCompiler(serializerCompiler)
     .withTypeProvider<ZodTypeProvider>();
+  if (settings) {
+    app.decorateRequest('serverCtx', {
+      getter: () => ({ settings }) as unknown as ServerContext,
+    });
+  }
   await app.register(systemApiRouter);
   await app.ready();
   return app;
@@ -63,8 +78,8 @@ describe('GET /system/remote-stream-tools', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
-      streamlink: { available: false },
-      ytDlp: { available: false },
+      streamlink: { available: false, envOverride: false },
+      ytDlp: { available: false, envOverride: false },
     });
   });
 
@@ -93,8 +108,122 @@ describe('GET /system/remote-stream-tools', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
-      streamlink: { available: false },
-      ytDlp: { available: true, version: '2026.11.23' },
+      streamlink: { available: false, envOverride: false },
+      ytDlp: {
+        available: true,
+        version: '2026.11.23',
+        executablePath: '/usr/local/bin/yt-dlp',
+        envOverride: false,
+      },
     });
+  });
+});
+
+describe('PUT /system/remote-stream-tools', () => {
+  let settingsFile: SettingsFile;
+  let settings: { directUpdate: ReturnType<typeof vi.fn> };
+  let toolService: {
+    detectTools: ReturnType<typeof vi.fn>;
+    getStatus: ReturnType<typeof vi.fn>;
+  };
+
+  beforeEach(() => {
+    settingsFile = { system: {} };
+    settings = {
+      directUpdate: vi.fn((updater: (file: SettingsFile) => SettingsFile) => {
+        settingsFile = updater(settingsFile);
+        return Promise.resolve();
+      }),
+    };
+    toolService = {
+      detectTools: vi.fn(() => Promise.resolve()),
+      getStatus: vi.fn(() => ({
+        streamlink: {
+          available: true,
+          version: '8.6.3',
+          executablePath: '/usr/local/bin/streamlink',
+          configuredPath:
+            settingsFile.system.remoteStreamTools?.streamlinkExecutablePath,
+          envOverride: false,
+        },
+        ytDlp: {
+          available: true,
+          version: '2026.11.23',
+          executablePath: '/usr/local/bin/yt-dlp',
+          configuredPath:
+            settingsFile.system.remoteStreamTools?.ytDlpExecutablePath,
+          envOverride: false,
+        },
+      })),
+    };
+    const container = new Container();
+    container
+      .bind(RemoteStreamToolService)
+      .toConstantValue(toolService as unknown as RemoteStreamToolService);
+    testContainer.current = container;
+  });
+
+  afterEach(() => {
+    testContainer.current = null;
+    vi.restoreAllMocks();
+  });
+
+  test('rejects "{{" template sequences in streamlink path', async () => {
+    const app = await buildApp(settings);
+    const res = await app.inject({
+      method: 'PUT',
+      url: '/system/remote-stream-tools',
+      payload: {
+        streamlinkExecutablePath: '/usr/bin/{{injected}}',
+      },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(settings.directUpdate).not.toHaveBeenCalled();
+    expect(toolService.detectTools).not.toHaveBeenCalled();
+  });
+
+  test('sanitizes paths, updates settings, and re-detects tools', async () => {
+    const app = await buildApp(settings);
+    const res = await app.inject({
+      method: 'PUT',
+      url: '/system/remote-stream-tools',
+      payload: {
+        streamlinkExecutablePath: '  /opt/bin/streamlink;rm -rf /  ',
+        ytDlpExecutablePath: '/opt/bin/yt-dlp',
+      },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(settingsFile.system.remoteStreamTools).toEqual({
+      streamlinkExecutablePath: '/opt/bin/streamlinkrm -rf /',
+      ytDlpExecutablePath: '/opt/bin/yt-dlp',
+    });
+    expect(toolService.detectTools).toHaveBeenCalledOnce();
+  });
+
+  test('clears configured paths when set to empty string', async () => {
+    const app = await buildApp(settings);
+
+    await app.inject({
+      method: 'PUT',
+      url: '/system/remote-stream-tools',
+      payload: {
+        streamlinkExecutablePath: '/opt/bin/streamlink',
+        ytDlpExecutablePath: '/opt/bin/yt-dlp',
+      },
+    });
+
+    const cleared = await app.inject({
+      method: 'PUT',
+      url: '/system/remote-stream-tools',
+      payload: {
+        streamlinkExecutablePath: '',
+        ytDlpExecutablePath: '',
+      },
+    });
+
+    expect(cleared.statusCode).toBe(200);
+    expect(settingsFile.system.remoteStreamTools).toEqual({});
   });
 });

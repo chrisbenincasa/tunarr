@@ -30,6 +30,7 @@ import { Imported } from '../../helpers/constants.ts';
 import { useMediaSourceLibraries } from '../../hooks/media-sources/useMediaSourceLibraries.ts';
 import { useMediaSources } from '../../hooks/settingsHooks.ts';
 import { useCustomShows } from '../../hooks/useCustomShows.ts';
+import { useRemotePrograms } from '../../hooks/useRemotePrograms.ts';
 import { useProgrammingSelectionContext } from '../../hooks/useProgrammingSelectionContext.ts';
 import useStore from '../../store/index.ts';
 import {
@@ -44,6 +45,7 @@ import { AddMediaSourceButton } from '../settings/media_source/AddMediaSourceBut
 import { CustomShowProgrammingSelector } from './CustomShowProgrammingSelector.tsx';
 import { ImportedLibrarySelector } from './ImportedLibrarySeletor.tsx';
 import SelectedProgrammingActions from './SelectedProgrammingActions.tsx';
+import { RemoteProgramSelector } from '../remote_sources/RemoteProgramSelector.tsx';
 
 type Props = {
   initialMediaSourceId?: string;
@@ -77,6 +79,7 @@ export const ProgrammingSelector = ({
     'text',
   );
   const viewingCustomShows = mediaSource === 'custom-shows';
+  const viewingRemoteStreams = mediaSource === 'remote-streams';
 
   const { data: libraries, isLoading: librariesLoading } =
     useMediaSourceLibraries(selectedServer?.id ?? '', {
@@ -98,6 +101,8 @@ export const ProgrammingSelector = ({
    * Load custom shows
    */
   const { data: customShows } = useCustomShows();
+  const { data: remoteProgramsData } = useRemotePrograms(1, 1);
+  const hasRemoteStreams = (remoteProgramsData?.total ?? 0) > 0;
 
   const handleMediaSourceChange = useCallback(
     (newMediaSourceId: string) => {
@@ -105,6 +110,10 @@ export const ProgrammingSelector = ({
         // Not dealing with a server
         setProgrammingListingServer(undefined);
         setProgrammingListLibrary({ type: 'custom-show' });
+        setMediaSource(newMediaSourceId);
+      } else if (newMediaSourceId === 'remote-streams') {
+        setProgrammingListingServer(undefined);
+        setProgrammingListLibrary({ type: 'remote_stream' });
         setMediaSource(newMediaSourceId);
       } else {
         const server = find(
@@ -127,7 +136,11 @@ export const ProgrammingSelector = ({
       !librariesLoading &&
       !some(libraries, (lib) => lib.enabled && !!lib.lastScannedAt);
 
-    if (noSyncedLibraries && selectedLibrary?.type !== 'custom-show') {
+    if (
+      noSyncedLibraries &&
+      selectedLibrary?.type !== 'custom-show' &&
+      selectedLibrary?.type !== 'remote_stream'
+    ) {
       return (
         <Alert severity="error">
           <Trans>
@@ -164,6 +177,14 @@ export const ProgrammingSelector = ({
             }
           />
         );
+      case 'remote_stream':
+        return (
+          <RemoteProgramSelector
+            toggleOrSetSelectedProgramsDrawer={
+              toggleOrSetSelectedProgramsDrawer
+            }
+          />
+        );
       case Imported:
         return (
           <Stack gap={2}>
@@ -189,7 +210,12 @@ export const ProgrammingSelector = ({
         break;
     }
 
-    if (!mediaSourcesLoading && !selectedServer && !viewingCustomShows) {
+    if (
+      !mediaSourcesLoading &&
+      !selectedServer &&
+      !viewingCustomShows &&
+      !viewingRemoteStreams
+    ) {
       return (
         <>
           <Typography variant="h6" fontWeight={600} align="left" sx={{ mt: 3 }}>
@@ -228,7 +254,8 @@ export const ProgrammingSelector = ({
     return <ImportedLibrarySelector initialLibraryId={initialLibraryId} />;
   };
 
-  const hasAnySources = !isEmpty(mediaSources) || !isEmpty(customShows);
+  const hasAnySources =
+    !isEmpty(mediaSources) || !isEmpty(customShows) || hasRemoteStreams;
 
   return (
     <Box>
@@ -253,7 +280,9 @@ export const ProgrammingSelector = ({
                 value={
                   viewingCustomShows
                     ? 'custom-shows'
-                    : (selectedServer?.id ?? '')
+                    : viewingRemoteStreams
+                      ? 'remote-streams'
+                      : (selectedServer?.id ?? '')
                 }
                 onChange={(e) => handleMediaSourceChange(e.target.value)}
               >
@@ -267,6 +296,9 @@ export const ProgrammingSelector = ({
                     <Trans>Playlists</Trans>
                   </MenuItem>
                 )}
+                <MenuItem value="remote-streams">
+                  <Trans>Remote Streams</Trans>
+                </MenuItem>
               </Select>
             </FormControl>
           )}

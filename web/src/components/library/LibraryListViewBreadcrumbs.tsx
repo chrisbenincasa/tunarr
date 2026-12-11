@@ -25,6 +25,7 @@ function contextIcon(type: ProgramOrFolder['type']) {
     case 'season':
     case 'collection':
     case 'playlist':
+    case 'remote_stream':
       return null;
   }
 }
