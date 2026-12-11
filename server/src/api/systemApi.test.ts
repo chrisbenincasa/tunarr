@@ -36,9 +36,7 @@ type SettingsFile = {
   };
 };
 
-async function buildApp(settings?: {
-  directUpdate: ReturnType<typeof vi.fn>;
-}) {
+async function buildApp(settings?: { directUpdate: ReturnType<typeof vi.fn> }) {
   const app = Fastify()
     .setValidatorCompiler(validatorCompiler)
     .setSerializerCompiler(serializerCompiler)
