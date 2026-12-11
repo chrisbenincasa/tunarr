@@ -177,10 +177,16 @@ export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
     }
 
     if (this.desiredState.videoFormat !== VideoFormats.Copy) {
-      currentState = this.addFilterToVideoChain(
-        currentState,
-        new ResetPtsFilter(),
-      );
+      if (this.context.hasSubtitleTextContext()) {
+        // Keep source timestamps so the output seek lines up with the
+        // subtitle cues when tuning in mid-program.
+        currentState = this.addSubtitles(currentState);
+      } else {
+        currentState = this.addFilterToVideoChain(
+          currentState,
+          new ResetPtsFilter(),
+        );
+      }
 
       const setFrameRate =
         this.context?.videoStream.getNumericFrameRateOrDefault() ?? 24;
