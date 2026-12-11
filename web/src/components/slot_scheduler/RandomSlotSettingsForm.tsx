@@ -1,6 +1,7 @@
-import type { DropdownOption } from '@/helpers/DropdownOption.js';
+import type { TranslatableDropdownOption } from '@/helpers/DropdownOption.js';
 import { flexOptions, padOptions } from '@/helpers/slotSchedulerUtil';
 import type { RandomSlotForm } from '@/model/SlotModels.ts';
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Autorenew } from '@mui/icons-material';
 import {
@@ -31,15 +32,18 @@ import {
   NumericFormControllerText,
 } from '../util/TypedController';
 
-const distributionOptions: DropdownOption<RandomSlotDistributionType>[] = [
-  { value: 'uniform', description: 'Uniform' },
-  { value: 'weighted', description: 'Weighted' },
-  { value: 'none', description: 'None' },
-];
+const distributionOptions: TranslatableDropdownOption<RandomSlotDistributionType>[] =
+  [
+    { value: 'uniform', description: msg`Uniform` },
+    { value: 'weighted', description: msg`Weighted` },
+    { value: 'none', description: msg`None` },
+  ];
 
-const padStyleOptions: DropdownOption<RandomSlotSchedule['padStyle']>[] = [
-  { value: 'episode', description: 'Pad Episodes' },
-  { value: 'slot', description: 'Pad Slot' },
+const padStyleOptions: TranslatableDropdownOption<
+  RandomSlotSchedule['padStyle']
+>[] = [
+  { value: 'episode', description: msg`Pad Episodes` },
+  { value: 'slot', description: msg`Pad Slot` },
 ];
 
 type Props = {
@@ -107,7 +111,7 @@ export const RandomSlotSettingsForm = ({
                 <Select label={t`Pad Times`} {...field}>
                   {padOptions.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
-                      {opt.description}
+                      {t(opt.description)}
                     </MenuItem>
                   ))}
                 </Select>
@@ -134,7 +138,7 @@ export const RandomSlotSettingsForm = ({
                   <Select label={t`Pad Style`} {...field}>
                     {padStyleOptions.map((opt) => (
                       <MenuItem key={opt.value} value={opt.value}>
-                        {opt.description}
+                        {t(opt.description)}
                       </MenuItem>
                     ))}
                   </Select>
@@ -166,7 +170,7 @@ export const RandomSlotSettingsForm = ({
                 <Select label={t`Flex Style`} {...field}>
                   {flexOptions.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
-                      {opt.description}
+                      {t(opt.description)}
                     </MenuItem>
                   ))}
                 </Select>
@@ -196,7 +200,7 @@ export const RandomSlotSettingsForm = ({
                 <Select label={t`Distribution`} {...field}>
                   {distributionOptions.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
-                      {opt.description}
+                      {t(opt.description)}
                     </MenuItem>
                   ))}
                 </Select>
