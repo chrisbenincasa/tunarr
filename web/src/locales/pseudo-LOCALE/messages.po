@@ -4841,6 +4841,10 @@ msgstr ""
 msgid "Reload Stream"
 msgstr ""
 
+#: src/helpers/programTypeLabels.ts
+msgid "Remote Stream"
+msgstr ""
+
 #: src/components/channels/ChannelPrograms.tsx
 msgid "Remote Streams"
 msgstr ""

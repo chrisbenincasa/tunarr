@@ -4843,6 +4843,10 @@ msgstr "Release Date (desc)"
 msgid "Reload Stream"
 msgstr "Reload Stream"
 
+#: src/helpers/programTypeLabels.ts
+msgid "Remote Stream"
+msgstr "Remote Stream"
+
 #: src/components/channels/ChannelPrograms.tsx
 msgid "Remote Streams"
 msgstr "Remote Streams"

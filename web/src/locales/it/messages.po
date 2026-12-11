@@ -4415,6 +4415,10 @@ msgstr "Data di uscita (decrescente)"
 msgid "Reload Stream"
 msgstr "Ricarica il flusso"
 
+#: src/helpers/programTypeLabels.ts
+msgid "Remote Stream"
+msgstr ""
+
 #: src/components/channels/ChannelPrograms.tsx
 msgid "Remote Streams"
 msgstr ""

@@ -4843,6 +4843,10 @@ msgstr "上映日期（降序）"
 msgid "Reload Stream"
 msgstr "重新加载流"
 
+#: src/helpers/programTypeLabels.ts
+msgid "Remote Stream"
+msgstr ""
+
 #: src/components/channels/ChannelPrograms.tsx
 msgid "Remote Streams"
 msgstr ""
