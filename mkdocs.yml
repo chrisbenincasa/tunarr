@@ -220,12 +220,13 @@ plugins:
             Contributing: 贡献指南
   - blog:
       post_url_format: "{slug}"
-      archive: false
-      categories: false
       categories_allowed:
         - Releases
   - glightbox
   - search
+
+hooks:
+  - docs-extras/hooks/i18n_blog_order.py
 
 watch:
   - docs-extras/includes
