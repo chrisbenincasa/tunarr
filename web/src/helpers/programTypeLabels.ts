@@ -13,6 +13,7 @@ export const ProgramTypeLabels = {
   track: msg`Track`,
   music_video: msg`Music Video`,
   other_video: msg`Other Video`,
+  remote_stream: msg`Remote Stream`,
   show: msg`Show`,
   season: msg`Season`,
   album: msg`Album`,
