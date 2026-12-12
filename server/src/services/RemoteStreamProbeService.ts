@@ -160,7 +160,6 @@ export function parseFfprobeJson(rawJson: string): ParsedProbeOutput {
 
 export function validateRemoteUrlSyntax(
   streamUrl: string,
-  provider: RemoteStreamProvider,
 ): ValidateRemoteUrlResponse {
   let parsed: URL;
   try {
@@ -176,10 +175,10 @@ export function validateRemoteUrlSyntax(
     };
   }
 
-  if (provider === 'streamlink' && containsEtvTemplate(streamUrl)) {
+  if (containsEtvTemplate(streamUrl)) {
     return {
       valid: false,
-      error: 'Streamlink URLs cannot contain "{{" template sequences',
+      error: 'Stream URLs cannot contain "{{" template sequences',
     };
   }
 
@@ -220,7 +219,7 @@ export class RemoteStreamProbeService {
     streamUrl: string,
     provider: RemoteStreamProvider,
   ): Promise<ValidateRemoteUrlResponse> {
-    const syntax = validateRemoteUrlSyntax(streamUrl, provider);
+    const syntax = validateRemoteUrlSyntax(streamUrl);
     if (!syntax.valid) {
       return syntax;
     }
@@ -293,7 +292,7 @@ export class RemoteStreamProbeService {
       cacheJson: string;
     }>
   > {
-    const syntax = validateRemoteUrlSyntax(source.streamUrl, source.provider);
+    const syntax = validateRemoteUrlSyntax(source.streamUrl);
     if (!syntax.valid) {
       return Result.failure(syntax.error ?? 'Invalid stream URL');
     }

@@ -160,19 +160,19 @@ describe('RemoteStreamProbeService helpers', () => {
   });
 
   test('validateRemoteUrlSyntax accepts valid protocols and rejects bad URLs and templates', () => {
-    expect(
-      validateRemoteUrlSyntax('https://example.com/live.m3u8', 'raw').valid,
-    ).toBe(true);
-    expect(
-      validateRemoteUrlSyntax('rtsp://camera.local/stream', 'raw').valid,
-    ).toBe(true);
-    expect(validateRemoteUrlSyntax('file:///etc/passwd', 'raw').valid).toBe(
+    expect(validateRemoteUrlSyntax('https://example.com/live.m3u8').valid).toBe(
+      true,
+    );
+    expect(validateRemoteUrlSyntax('rtsp://camera.local/stream').valid).toBe(
+      true,
+    );
+    expect(validateRemoteUrlSyntax('file:///etc/passwd').valid).toBe(false);
+    expect(validateRemoteUrlSyntax('not-a-url').valid).toBe(false);
+    expect(validateRemoteUrlSyntax('https://twitch.tv/{{channel}}').valid).toBe(
       false,
     );
-    expect(validateRemoteUrlSyntax('not-a-url', 'yt-dlp').valid).toBe(false);
     expect(
-      validateRemoteUrlSyntax('https://twitch.tv/{{channel}}', 'streamlink')
-        .valid,
+      validateRemoteUrlSyntax('https://example.com/{{SECRET}}.m3u8').valid,
     ).toBe(false);
   });
 });
@@ -238,6 +238,21 @@ describe('RemoteStreamProbeService.probe', () => {
     const res = await service.probe({
       provider: 'raw',
       streamUrl: 'file:///etc/passwd',
+      qualityPreference: null,
+    });
+
+    expect(res.isFailure()).toBe(true);
+    expect(execFile).not.toHaveBeenCalled();
+  });
+
+  test('rejects ETV template tokens in raw URLs before spawning ffprobe', async () => {
+    const { service } = makeService();
+    const execFile = vi.fn();
+    service.setRunnersForTesting({ execFile });
+
+    const res = await service.probe({
+      provider: 'raw',
+      streamUrl: 'https://example.com/{{SECRET}}.m3u8',
       qualityPreference: null,
     });
 

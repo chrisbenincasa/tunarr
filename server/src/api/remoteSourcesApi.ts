@@ -11,6 +11,8 @@ import { RemoteStreamToolService } from '@/services/RemoteStreamToolService.js';
 import { containsEtvTemplate } from '@/stream/remote/RemoteStreamResolver.js';
 import { RemoteUrlCache } from '@/stream/remote/RemoteUrlCache.js';
 import type { RouterPluginAsyncCallback } from '@/types/serverType.js';
+import { isNonEmptyString } from '@/util/index.js';
+import type { RemoteStreamProvider } from '@tunarr/types';
 import {
   BaseErrorSchema,
   BasicIdParamSchema,
@@ -31,6 +33,39 @@ const ListRemoteProgramsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
+
+function validateRemoteSourceInput(
+  input: {
+    streamUrl: string;
+    provider: RemoteStreamProvider;
+    qualityPreference?: string | null;
+  },
+  toolService: RemoteStreamToolService,
+): string | undefined {
+  const syntax = validateRemoteUrlSyntax(input.streamUrl);
+  if (!syntax.valid) {
+    return syntax.error ?? 'Invalid stream URL';
+  }
+
+  if (input.provider === 'yt-dlp' && !toolService.isAvailable('yt-dlp')) {
+    return 'yt-dlp is not available on this server';
+  }
+  if (
+    input.provider === 'streamlink' &&
+    !toolService.isAvailable('streamlink')
+  ) {
+    return 'streamlink is not available on this server';
+  }
+  if (
+    input.provider === 'streamlink' &&
+    isNonEmptyString(input.qualityPreference) &&
+    containsEtvTemplate(input.qualityPreference)
+  ) {
+    return 'Streamlink quality preference cannot contain "{{" template sequences';
+  }
+
+  return;
+}
 
 export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
   fastify.get(
@@ -93,38 +128,10 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
     },
     async (req, res) => {
       const body = req.body;
-      const syntax = validateRemoteUrlSyntax(body.streamUrl, body.provider);
-      if (!syntax.valid) {
-        return res
-          .status(400)
-          .send({ message: syntax.error ?? 'Invalid stream URL' });
-      }
-
       const toolService = container.get(RemoteStreamToolService);
-
-      if (body.provider === 'yt-dlp' && !toolService.isAvailable('yt-dlp')) {
-        return res
-          .status(400)
-          .send({ message: 'yt-dlp is not available on this server' });
-      }
-      if (
-        body.provider === 'streamlink' &&
-        !toolService.isAvailable('streamlink')
-      ) {
-        return res
-          .status(400)
-          .send({ message: 'streamlink is not available on this server' });
-      }
-      if (
-        body.provider === 'streamlink' &&
-        (containsEtvTemplate(body.streamUrl) ||
-          (body.qualityPreference &&
-            containsEtvTemplate(body.qualityPreference)))
-      ) {
-        return res.status(400).send({
-          message:
-            'Streamlink URL and quality preference cannot contain "{{" template sequences',
-        });
+      const validationError = validateRemoteSourceInput(body, toolService);
+      if (isNonEmptyString(validationError)) {
+        return res.status(400).send({ message: validationError });
       }
 
       const db = container.get(RemoteProgramSourceDB);
@@ -164,39 +171,19 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
       }
 
       const toolService = container.get(RemoteStreamToolService);
-      if (nextProvider === 'yt-dlp' && !toolService.isAvailable('yt-dlp')) {
-        return res
-          .status(400)
-          .send({ message: 'yt-dlp is not available on this server' });
-      }
-      if (
-        nextProvider === 'streamlink' &&
-        !toolService.isAvailable('streamlink')
-      ) {
-        return res
-          .status(400)
-          .send({ message: 'streamlink is not available on this server' });
-      }
-
       const nextUrl = req.body.streamUrl ?? existing.source.streamUrl;
-      const syntax = validateRemoteUrlSyntax(nextUrl, nextProvider);
-      if (!syntax.valid) {
-        return res
-          .status(400)
-          .send({ message: syntax.error ?? 'Invalid stream URL' });
-      }
-
       const nextQuality =
         req.body.qualityPreference ?? existing.source.qualityPreference;
-      if (
-        nextProvider === 'streamlink' &&
-        (containsEtvTemplate(nextUrl) ||
-          (nextQuality && containsEtvTemplate(nextQuality)))
-      ) {
-        return res.status(400).send({
-          message:
-            'Streamlink URL and quality preference cannot contain "{{" template sequences',
-        });
+      const validationError = validateRemoteSourceInput(
+        {
+          streamUrl: nextUrl,
+          provider: nextProvider,
+          qualityPreference: nextQuality,
+        },
+        toolService,
+      );
+      if (isNonEmptyString(validationError)) {
+        return res.status(400).send({ message: validationError });
       }
 
       const updated = db.update(req.params.id, req.body);
@@ -254,14 +241,13 @@ export const remoteSourcesApi: RouterPluginAsyncCallback = (fastify) => {
         return res.status(404).send({ message: 'Remote program not found' });
       }
 
-      const syntax = validateRemoteUrlSyntax(
-        existing.source.streamUrl,
-        existing.source.provider,
+      const toolService = container.get(RemoteStreamToolService);
+      const validationError = validateRemoteSourceInput(
+        existing.source,
+        toolService,
       );
-      if (!syntax.valid) {
-        return res
-          .status(400)
-          .send({ message: syntax.error ?? 'Invalid stream URL' });
+      if (isNonEmptyString(validationError)) {
+        return res.status(400).send({ message: validationError });
       }
 
       const probeService = container.get(RemoteStreamProbeService);

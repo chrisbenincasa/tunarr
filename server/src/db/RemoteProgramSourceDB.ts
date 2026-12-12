@@ -1,4 +1,5 @@
 import { KEYS } from '@/types/inject.js';
+import { isNonEmptyString } from '@/util/index.js';
 import type {
   CreateRemoteProgramRequest,
   RemoteProgram,
@@ -85,7 +86,9 @@ export class RemoteProgramSourceDB {
           streamUrl: data.streamUrl,
           provider: data.provider,
           durationBehavior: data.durationBehavior,
-          qualityPreference: data.qualityPreference ?? null,
+          qualityPreference: isNonEmptyString(data.qualityPreference)
+            ? data.qualityPreference
+            : null,
           thumbnailUrl: data.thumbnailUrl ?? null,
           createdAt: now,
           updatedAt: now,
@@ -198,20 +201,32 @@ export class RemoteProgramSourceDB {
       if (data.durationBehavior !== undefined) {
         sourceUpdates.durationBehavior = data.durationBehavior;
       }
-      if (data.qualityPreference !== undefined) {
-        sourceUpdates.qualityPreference = data.qualityPreference;
+      const normalizedQualityPreference =
+        data.qualityPreference !== undefined
+          ? isNonEmptyString(data.qualityPreference)
+            ? data.qualityPreference
+            : null
+          : undefined;
+      if (normalizedQualityPreference !== undefined) {
+        sourceUpdates.qualityPreference = normalizedQualityPreference;
       }
       if (data.thumbnailUrl !== undefined) {
         sourceUpdates.thumbnailUrl = data.thumbnailUrl;
       }
+
+      const existingQualityPreference = isNonEmptyString(
+        existing.source.qualityPreference,
+      )
+        ? existing.source.qualityPreference
+        : null;
 
       const streamIdentityChanged =
         (data.streamUrl !== undefined &&
           data.streamUrl !== existing.source.streamUrl) ||
         (data.provider !== undefined &&
           data.provider !== existing.source.provider) ||
-        (data.qualityPreference !== undefined &&
-          data.qualityPreference !== existing.source.qualityPreference);
+        (normalizedQualityPreference !== undefined &&
+          normalizedQualityPreference !== existingQualityPreference);
 
       if (streamIdentityChanged) {
         sourceUpdates.lastProbeResult = null;

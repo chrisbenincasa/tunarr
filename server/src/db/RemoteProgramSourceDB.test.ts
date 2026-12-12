@@ -311,4 +311,45 @@ describe('RemoteProgramSourceDB', () => {
     expect(afterProvider?.source.lastProbeResult).toBeNull();
     expect(afterProvider?.source.lastProbeAt).toBeNull();
   });
+
+  test('update treats empty qualityPreference as equivalent to null and preserves probe hint', async ({
+    remoteSourceDB,
+  }) => {
+    const created = remoteSourceDB.create({
+      title: 'Default Quality Stream',
+      streamUrl: 'https://www.twitch.tv/defaultqual',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+    });
+    expect(created.source.qualityPreference).toBeNull();
+
+    const probeJson = JSON.stringify({
+      probeHint: {
+        video: [
+          {
+            stream_index: 0,
+            codec: 'h264',
+            width: 1280,
+            height: 720,
+            pix_fmt: 'yuv420p',
+          },
+        ],
+      },
+    });
+    const probedAt = Date.now();
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+
+    const afterEmptyQuality = remoteSourceDB.update(created.program.uuid, {
+      title: 'Renamed Default Quality Stream',
+      qualityPreference: '',
+    });
+    expect(afterEmptyQuality?.source.qualityPreference).toBeNull();
+    expect(afterEmptyQuality?.source.lastProbeResult).toBe(probeJson);
+    expect(afterEmptyQuality?.source.lastProbeAt).toBe(probedAt);
+  });
 });

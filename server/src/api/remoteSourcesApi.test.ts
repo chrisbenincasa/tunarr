@@ -153,6 +153,24 @@ describe('remoteSourcesApi', () => {
     expect(db.create).not.toHaveBeenCalled();
   });
 
+  test('POST /remote-programs rejects raw URLs containing ETV template tokens with 400', async () => {
+    const { app, db } = await buildApp({});
+    const res = await app.inject({
+      method: 'POST',
+      url: '/remote-programs',
+      payload: {
+        title: 'Template Injection',
+        provider: 'raw',
+        streamUrl: 'https://example.com/{{SECRET}}.m3u8',
+        durationBehavior: 'live',
+        durationMs: 600_000,
+      },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(db.create).not.toHaveBeenCalled();
+  });
+
   test('POST /remote-programs rejects unavailable yt-dlp with 400', async () => {
     const { app, db } = await buildApp({
       toolService: { isAvailable: vi.fn(() => false) },
@@ -200,6 +218,14 @@ describe('remoteSourcesApi', () => {
       payload: { streamUrl: 'file:///secret.mkv' },
     });
     expect(bad.statusCode).toBe(400);
+    expect(db.update).not.toHaveBeenCalled();
+
+    const badTemplate = await app.inject({
+      method: 'PUT',
+      url: '/remote-programs/prog-1',
+      payload: { streamUrl: 'https://example.com/{{SECRET}}.m3u8' },
+    });
+    expect(badTemplate.statusCode).toBe(400);
     expect(db.update).not.toHaveBeenCalled();
 
     const ok = await app.inject({
@@ -267,6 +293,51 @@ describe('remoteSourcesApi', () => {
     expect(badUrl.statusCode).toBe(400);
     expect(badUrl.json()).toMatchObject({
       message: expect.stringContaining("Unsupported protocol 'file:'"),
+    });
+    expect(probeService.probe).toHaveBeenCalledTimes(1);
+
+    vi.mocked(db.getByProgramId).mockResolvedValueOnce({
+      ...makeRow('prog-bad-quality'),
+      source: {
+        ...makeRow('prog-bad-quality').source,
+        provider: 'streamlink' as const,
+        streamUrl: 'https://twitch.tv/livechan',
+        qualityPreference: '{{SECRET}}',
+      },
+    } as unknown as Awaited<
+      ReturnType<RemoteProgramSourceDB['getByProgramId']>
+    >);
+    const badQuality = await app.inject({
+      method: 'POST',
+      url: '/remote-programs/prog-bad-quality/probe',
+    });
+    expect(badQuality.statusCode).toBe(400);
+    expect(badQuality.json()).toMatchObject({
+      message: expect.stringContaining('"{{"'),
+    });
+    expect(probeService.probe).toHaveBeenCalledTimes(1);
+
+    vi.mocked(db.getByProgramId).mockResolvedValueOnce({
+      ...makeRow('prog-missing-tool'),
+      source: {
+        ...makeRow('prog-missing-tool').source,
+        provider: 'streamlink' as const,
+        streamUrl: 'https://twitch.tv/livechan',
+        qualityPreference: '720p',
+      },
+    } as unknown as Awaited<
+      ReturnType<RemoteProgramSourceDB['getByProgramId']>
+    >);
+    vi.mocked(
+      container.get(RemoteStreamToolService).isAvailable,
+    ).mockReturnValueOnce(false);
+    const missingTool = await app.inject({
+      method: 'POST',
+      url: '/remote-programs/prog-missing-tool/probe',
+    });
+    expect(missingTool.statusCode).toBe(400);
+    expect(missingTool.json()).toMatchObject({
+      message: 'streamlink is not available on this server',
     });
     expect(probeService.probe).toHaveBeenCalledTimes(1);
 
