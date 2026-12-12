@@ -329,12 +329,21 @@ export abstract class ExternalCollectionScanner<
       const relatedGroupings = seq.collect(collection.groupings, (g) =>
         g.grouping?.uuid ? ([g.grouping.uuid, g.grouping.type] as const) : null,
       );
-      const allRelatedIds = relatedGroupings
-        .map(([id]) => id)
-        .concat(seq.collect(collection.programs, (p) => p.program?.uuid));
+      const relatedGroupingIds = relatedGroupings.map(([id]) => id);
+      const relatedProgramIds = seq.collect(
+        collection.programs,
+        (p) => p.program?.uuid,
+      );
+      const allRelatedIds = relatedGroupingIds.concat(relatedProgramIds);
       const relatedDescendants = await this.getAllDescendents(
         relatedGroupings.map(([id, type]) => ({ uuid: id, type })),
       );
+
+      const tag = await this.tagRepo.getTagByName(collection.title);
+      if (tag) {
+        await this.tagRepo.untagProgramGroupings(tag.uuid, relatedGroupingIds);
+        await this.tagRepo.untagPrograms(tag.uuid, relatedProgramIds);
+      }
 
       for (const id of allRelatedIds) {
         searchUpdates.push({
@@ -345,7 +354,7 @@ export abstract class ExternalCollectionScanner<
         });
       }
 
-      for (const [id, type] of relatedDescendants) {
+      for (const [type, id] of relatedDescendants) {
         searchUpdates.push({
           type: isGroupingItemType(type) ? 'parent' : 'grandparent',
           collectionName: collection.title,
@@ -537,9 +546,11 @@ export abstract class ExternalCollectionScanner<
             }) satisfies SearchUpdate,
         ),
       );
-      await this.tagRepo.tagProgramGroupings(
-        tag.uuid,
-        groupings.daos.map((dao) => dao.uuid),
+      const groupingUuids = groupings.daos.map((dao) => dao.uuid);
+      await this.tagRepo.tagProgramGroupings(tag.uuid, groupingUuids);
+      await this.externalCollectionsRepo.addProgramGroupings(
+        collectionDao.uuid,
+        groupingUuids,
       );
       const allDescendentIds = await this.getAllDescendents(groupings.daos);
 
@@ -579,9 +590,11 @@ export abstract class ExternalCollectionScanner<
             }) satisfies SearchUpdate,
         ),
       );
-      await this.tagRepo.tagPrograms(
-        tag.uuid,
-        programs.daos.map((dao) => dao.uuid),
+      const programUuids = programs.daos.map((dao) => dao.uuid);
+      await this.tagRepo.tagPrograms(tag.uuid, programUuids);
+      await this.externalCollectionsRepo.addPrograms(
+        collectionDao.uuid,
+        programUuids,
       );
     }
 
@@ -598,9 +611,12 @@ export abstract class ExternalCollectionScanner<
       ),
     );
 
-    await this.tagRepo.untagProgramGroupings(tag.uuid, [
-      ...groupingIds.map(([id]) => id),
-    ]);
+    const removedGroupingUuids = groupingIds.map(([id]) => id);
+    await this.tagRepo.untagProgramGroupings(tag.uuid, removedGroupingUuids);
+    await this.externalCollectionsRepo.removeProgramGroupings(
+      collectionDao.uuid,
+      removedGroupingUuids,
+    );
 
     searchUpdates.push(
       ...groupingIds.map(
@@ -638,6 +654,10 @@ export abstract class ExternalCollectionScanner<
     );
 
     await this.tagRepo.untagPrograms(tag.uuid, programIds);
+    await this.externalCollectionsRepo.removePrograms(
+      collectionDao.uuid,
+      programIds,
+    );
 
     searchUpdates.push(
       ...programIds.map(
