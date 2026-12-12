@@ -5,6 +5,7 @@ import { AppShell } from './AppShell.tsx';
 import { resolveActiveNav } from './navModel.ts';
 import {
   ShellHeaderHeightCssVar,
+  readShellHeaderHeight,
   shellHeaderHeight,
   shellHeaderHeightCss,
 } from './shellLayout.ts';
@@ -108,6 +109,20 @@ describe('AppShell', () => {
     const header = await screen.findByRole('banner');
     expect(getComputedStyle(header).borderBottomWidth).toBe('1px');
     expect(shellHeaderHeightVar(header)).toBe('57px');
+  });
+});
+
+describe('readShellHeaderHeight', () => {
+  // jsdom does not inherit custom properties, so the stories check
+  // inheritance in a real browser.
+  test('parses the variable set on an element', () => {
+    const el = document.createElement('div');
+    el.style.setProperty(ShellHeaderHeightCssVar, '107px');
+    expect(readShellHeaderHeight(el, 0)).toBe(107);
+  });
+
+  test('falls back outside the shell', () => {
+    expect(readShellHeaderHeight(document.createElement('div'), 64)).toBe(64);
   });
 });
 

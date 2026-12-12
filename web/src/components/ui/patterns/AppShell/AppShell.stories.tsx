@@ -8,7 +8,10 @@ import { CommandPalette } from './CommandPalette.tsx';
 import { HelpMenu } from './HelpMenu.tsx';
 import { resolveActiveNav, type ShellNav } from './navModel.ts';
 import { filterPalette } from './paletteModel.ts';
-import { ShellHeaderHeightCssVar } from './shellLayout.ts';
+import {
+  ShellHeaderHeightCssVar,
+  readShellHeaderHeight,
+} from './shellLayout.ts';
 import { PlaceholderPage, StoryRouter } from './storyComponents.tsx';
 import {
   grownNav,
@@ -138,6 +141,11 @@ const meta = {
       expect(
         getComputedStyle(shellRoot).getPropertyValue(ShellHeaderHeightCssVar),
       ).toBe(`${header.getBoundingClientRect().height}px`),
+    );
+
+    const main = await canvas.findByRole('main');
+    await expect(readShellHeaderHeight(main, 0)).toBe(
+      header.getBoundingClientRect().height,
     );
   },
 } satisfies Meta<typeof ShellStory>;

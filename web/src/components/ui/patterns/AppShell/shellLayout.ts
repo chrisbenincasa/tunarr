@@ -28,3 +28,14 @@ export const shellHeaderHeight = (
 
 export const shellHeaderHeightCss = (fallbackPx: number): string =>
   `var(${ShellHeaderHeightCssVar}, ${fallbackPx}px)`;
+
+// Reads the header height that an element inside the shell inherits.
+export const readShellHeaderHeight = (
+  el: Element,
+  fallbackPx: number,
+): number => {
+  const value = Number.parseFloat(
+    getComputedStyle(el).getPropertyValue(ShellHeaderHeightCssVar),
+  );
+  return Number.isNaN(value) ? fallbackPx : value;
+};
