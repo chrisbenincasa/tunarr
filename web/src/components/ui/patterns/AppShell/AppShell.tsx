@@ -7,7 +7,11 @@ import {
   PhoneHeader,
 } from './PhoneNav.tsx';
 import { SectionPages } from './SectionPages.tsx';
-import { ShellHeaderHeightCssVar, shellHeaderHeight } from './shellLayout.ts';
+import {
+  ShellDividerWidth,
+  ShellHeaderHeightCssVar,
+  shellHeaderHeight,
+} from './shellLayout.ts';
 import type { ShellIconButtonVariant } from './shellLinks.ts';
 import { ShellTopBar } from './ShellTopBar.tsx';
 
@@ -67,7 +71,9 @@ export const AppShell = ({
           bgcolor: 'background.default',
 
           // With a section nav row, the divider sits under that row instead.
-          borderBottom: section ? 0 : `1px solid ${theme.palette.divider}`,
+          borderBottom: section
+            ? 0
+            : `${ShellDividerWidth}px solid ${theme.palette.divider}`,
         }}
       >
         {phone ? (

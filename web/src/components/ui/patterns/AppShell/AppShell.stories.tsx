@@ -2,11 +2,13 @@ import { Box, useColorScheme } from '@mui/material';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
+import { expect, waitFor } from 'storybook/test';
 import { AppShell } from './AppShell.tsx';
 import { CommandPalette } from './CommandPalette.tsx';
 import { HelpMenu } from './HelpMenu.tsx';
 import { resolveActiveNav, type ShellNav } from './navModel.ts';
 import { filterPalette } from './paletteModel.ts';
+import { ShellHeaderHeightCssVar } from './shellLayout.ts';
 import { PlaceholderPage, StoryRouter } from './storyComponents.tsx';
 import {
   grownNav,
@@ -123,6 +125,21 @@ const meta = {
   component: ShellStory,
   args: { nav: storyNav, path: '/library/fillers', layout: 'desktop' },
   argTypes: { nav: { control: false } },
+
+  // Page toolbars stick at the header height variable, so it has to match
+  // the header's rendered box.
+  play: async ({ canvas }) => {
+    const header = await canvas.findByRole('banner');
+    const shellRoot = header.parentElement;
+    if (!shellRoot) {
+      throw new Error('Expected header to have a parent shell element');
+    }
+    await waitFor(() =>
+      expect(
+        getComputedStyle(shellRoot).getPropertyValue(ShellHeaderHeightCssVar),
+      ).toBe(`${header.getBoundingClientRect().height}px`),
+    );
+  },
 } satisfies Meta<typeof ShellStory>;
 
 export default meta;

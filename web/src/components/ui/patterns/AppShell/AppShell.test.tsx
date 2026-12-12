@@ -60,7 +60,7 @@ describe('AppShell', () => {
     expect(getComputedStyle(header).position).toBe('sticky');
     expect(getComputedStyle(header).top).toBe('0px');
     expect(getComputedStyle(header).borderBottomWidth).toBe('0px');
-    expect(shellHeaderHeightVar(header)).toBe('106px');
+    expect(shellHeaderHeightVar(header)).toBe('107px');
 
     const sectionNav = within(header).getByRole('navigation', {
       name: 'Settings',
@@ -79,7 +79,7 @@ describe('AppShell', () => {
     expect(getComputedStyle(header).position).toBe('sticky');
     expect(getComputedStyle(header).top).toBe('0px');
     expect(getComputedStyle(header).borderBottomWidth).toBe('0px');
-    expect(shellHeaderHeightVar(header)).toBe('112px');
+    expect(shellHeaderHeightVar(header)).toBe('114px');
 
     const sectionNav = within(header).getByRole('navigation', {
       name: 'Library',
@@ -96,7 +96,7 @@ describe('AppShell', () => {
 
     const header = await screen.findByRole('banner');
     expect(getComputedStyle(header).borderBottomWidth).toBe('1px');
-    expect(shellHeaderHeightVar(header)).toBe('64px');
+    expect(shellHeaderHeightVar(header)).toBe('65px');
     expect(
       within(header).queryByRole('navigation', { name: 'Guide' }),
     ).not.toBeInTheDocument();
@@ -107,7 +107,7 @@ describe('AppShell', () => {
 
     const header = await screen.findByRole('banner');
     expect(getComputedStyle(header).borderBottomWidth).toBe('1px');
-    expect(shellHeaderHeightVar(header)).toBe('56px');
+    expect(shellHeaderHeightVar(header)).toBe('57px');
   });
 });
 
@@ -118,31 +118,31 @@ describe('shellHeaderHeight', () => {
         phone: false,
         hasSectionPages: false,
       }),
-    ).toBe(64);
+    ).toBe(65);
     expect(
       shellHeaderHeight(sizes.comfortable, {
         phone: false,
         hasSectionPages: true,
       }),
-    ).toBe(106);
+    ).toBe(107);
     expect(
       shellHeaderHeight(sizes.dense, { phone: false, hasSectionPages: false }),
-    ).toBe(46);
+    ).toBe(49);
     expect(
       shellHeaderHeight(sizes.dense, { phone: false, hasSectionPages: true }),
-    ).toBe(80);
+    ).toBe(83);
     expect(
       shellHeaderHeight(sizes.comfortable, {
         phone: true,
         hasSectionPages: false,
       }),
-    ).toBe(56);
+    ).toBe(57);
     expect(
       shellHeaderHeight(sizes.comfortable, {
         phone: true,
         hasSectionPages: true,
       }),
-    ).toBe(112);
+    ).toBe(114);
     expect(shellHeaderHeightCss(64)).toBe(
       `var(${ShellHeaderHeightCssVar}, 64px)`,
     );
