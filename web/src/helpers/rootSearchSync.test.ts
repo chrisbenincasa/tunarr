@@ -60,13 +60,13 @@ describe('syncRootSearchState', () => {
     const result = syncRootSearchState(state, {
       pathname: '/search',
       fields: 'title,summary,plot',
-      previousLocation: { pathname: '/search', hasQuery: false },
+      previousLocation: { pathname: '/search' },
     });
 
     expect(result.searchRequest).toBeUndefined();
     expect(result.nextLocation).toEqual({
       pathname: '/search',
-      hasQuery: false,
+      query: undefined,
     });
     expect(state.searchRestrictFields).toEqual(['title', 'summary', 'plot']);
     expect(state.currentSearchRequest).toEqual({
@@ -88,7 +88,7 @@ describe('syncRootSearchState', () => {
     syncRootSearchState(state, {
       pathname: '/search',
       fields: undefined,
-      previousLocation: { pathname: '/search', hasQuery: false },
+      previousLocation: { pathname: '/search' },
     });
 
     expect(state.currentSearchRequest).toEqual({
@@ -118,7 +118,7 @@ describe('syncRootSearchState', () => {
 
     syncRootSearchState(state, {
       pathname: '/media_sources/123',
-      previousLocation: { pathname: '/search', hasQuery: false },
+      previousLocation: { pathname: '/search' },
     });
 
     expect(state.currentSearchRequest).toEqual({
@@ -138,7 +138,7 @@ describe('syncRootSearchState', () => {
     syncRootSearchState(state, {
       pathname: '/search',
       query: undefined,
-      previousLocation: { pathname: '/search', hasQuery: true },
+      previousLocation: { pathname: '/search', query: 'matrix' },
     });
 
     expect(state.currentSearchRequest).toEqual({
@@ -160,7 +160,7 @@ describe('syncRootSearchState', () => {
     expect(state.searchRestrictFields).toEqual(expectedFields);
     expect(result.nextLocation).toEqual({
       pathname: '/search',
-      hasQuery: true,
+      query: 'matrix',
     });
     expect(result.searchRequest).toEqual({
       query: 'matrix',
@@ -168,6 +168,75 @@ describe('syncRootSearchState', () => {
       sort: null,
       restrictSearchTo: ['title', 'summary', 'plot'],
     });
+    expect(state.currentSearchRequest).toEqual(result.searchRequest);
+  });
+
+  test('preserves active keyword and filter when changing fields with an unchanged URL query param', () => {
+    const genreFilter: SearchFilter = {
+      type: 'value',
+      fieldSpec: {
+        key: 'genres.name',
+        name: 'genre',
+        op: 'in',
+        type: 'faceted_string',
+        value: ['Drama'],
+      },
+    };
+    const state = makeState({
+      currentSearchRequest: {
+        query: 'matrix',
+        filter: genreFilter,
+        restrictSearchTo: [...DefaultSearchRestrictKeys],
+      },
+    });
+
+    const result = syncRootSearchState(state, {
+      pathname: '/search',
+      query: 'genre IN [Drama]',
+      fields: 'title,summary,plot',
+      previousLocation: { pathname: '/search', query: 'genre IN [Drama]' },
+    });
+
+    expect(result.searchRequest).toBeUndefined();
+    expect(result.nextLocation).toEqual({
+      pathname: '/search',
+      query: 'genre IN [Drama]',
+    });
+    expect(state.searchRestrictFields).toEqual(['title', 'summary', 'plot']);
+    expect(state.currentSearchRequest).toEqual({
+      query: 'matrix',
+      filter: genreFilter,
+      restrictSearchTo: ['title', 'summary', 'plot'],
+    });
+  });
+
+  test('re-parses searchRequest when URL query param changes on /search', () => {
+    const state = makeState({
+      currentSearchRequest: {
+        query: 'matrix',
+        restrictSearchTo: [...DefaultSearchRestrictKeys],
+      },
+    });
+
+    const result = syncRootSearchState(state, {
+      pathname: '/search',
+      query: 'genre IN [Comedy]',
+      fields: 'title,summary',
+      previousLocation: { pathname: '/search', query: 'genre IN [Drama]' },
+    });
+
+    expect(result.nextLocation).toEqual({
+      pathname: '/search',
+      query: 'genre IN [Comedy]',
+    });
+    expect(result.searchRequest).toBeDefined();
+    expect(result.searchRequest?.query).toBeNull();
+    expect(result.searchRequest?.filter).toBeTruthy();
+    expect(result.searchRequest?.restrictSearchTo).toEqual([
+      'title',
+      'summary',
+      'plot',
+    ]);
     expect(state.currentSearchRequest).toEqual(result.searchRequest);
   });
 });

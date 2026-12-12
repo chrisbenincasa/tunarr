@@ -7,7 +7,7 @@ import type { Nullable } from '../types/util.ts';
 
 export type RootSearchLocationSnapshot = {
   pathname: string;
-  hasQuery: boolean;
+  query?: string;
 };
 
 export type RootSearchStoreState = {
@@ -57,18 +57,21 @@ export function syncRootSearchState(
   const activeFields = parsedFields ?? state.searchRestrictFields;
   const restrictSearchTo = toRestrictSearchRequestParam(new Set(activeFields));
 
-  if (!isNonEmptyString(input.query)) {
-    const nextLocation: RootSearchLocationSnapshot = {
-      pathname: input.pathname,
-      hasQuery: false,
-    };
-    const preserveActiveSearch =
-      input.previousLocation?.pathname === '/search' &&
-      input.pathname === '/search' &&
-      !input.previousLocation.hasQuery;
+  const normalizedQuery = isNonEmptyString(input.query)
+    ? input.query
+    : undefined;
+  const nextLocation: RootSearchLocationSnapshot = {
+    pathname: input.pathname,
+    query: normalizedQuery,
+  };
+  const isSameSearchQuery =
+    input.previousLocation?.pathname === '/search' &&
+    input.pathname === '/search' &&
+    input.previousLocation.query === normalizedQuery;
 
+  if (!normalizedQuery) {
     if (state.currentSearchRequest) {
-      if (!preserveActiveSearch) {
+      if (!isSameSearchQuery) {
         delete state.currentSearchRequest.query;
         delete state.currentSearchRequest.filter;
       }
@@ -78,11 +81,12 @@ export function syncRootSearchState(
     return { nextLocation };
   }
 
-  const nextLocation: RootSearchLocationSnapshot = {
-    pathname: input.pathname,
-    hasQuery: true,
-  };
-  const parseResult = parseSearchQuery(input.query);
+  if (isSameSearchQuery && state.currentSearchRequest) {
+    state.currentSearchRequest.restrictSearchTo = restrictSearchTo;
+    return { nextLocation };
+  }
+
+  const parseResult = parseSearchQuery(normalizedQuery);
   const searchRequest: SearchRequest = {
     query: '',
     filter: null,
@@ -96,7 +100,7 @@ export function syncRootSearchState(
     );
     searchRequest.query = null;
   } else {
-    searchRequest.query = input.query;
+    searchRequest.query = normalizedQuery;
   }
 
   state.currentSearchRequest = {
