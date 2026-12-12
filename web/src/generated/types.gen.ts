@@ -90,7 +90,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -98,7 +98,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -652,7 +652,7 @@ export type ShowInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -660,7 +660,7 @@ export type ShowInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1680,7 +1680,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1688,7 +1688,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2242,7 +2242,7 @@ export type Show = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2250,7 +2250,7 @@ export type Show = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -11530,7 +11530,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
@@ -11538,7 +11538,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
