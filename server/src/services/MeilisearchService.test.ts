@@ -1233,4 +1233,57 @@ describe('MeilisearchService movie documents', () => {
       collections: [{ name: 'Ghibli' }],
     });
   });
+
+  test("indexes a movie's plot, summary, and tagline on partial updates", () => {
+    const partialDoc = service['convertPartialProgramToSearchDocument']({
+      uuid: '00000000-0000-4000-8000-000000000001',
+      type: 'movie',
+      summary: 'Updated summary',
+      plot: 'Updated plot',
+      tagline: 'Updated tagline',
+    });
+
+    expect(partialDoc.summary).toBe('Updated summary');
+    expect(partialDoc.plot).toBe('Updated plot');
+    expect(partialDoc.tagline).toBe('Updated tagline');
+  });
+});
+
+describe('MeilisearchService.buildFilterableAttributes', () => {
+  test('returns plain filterable list when equalityFilterable is omitted or empty', () => {
+    expect(
+      MeilisearchService.buildFilterableAttributes({
+        filterable: ['title', 'type'],
+      }),
+    ).toEqual(['title', 'type']);
+
+    expect(
+      MeilisearchService.buildFilterableAttributes({
+        filterable: ['title', 'type'],
+        equalityFilterable: [],
+      }),
+    ).toEqual(['title', 'type']);
+  });
+
+  test('appends granular equality-only rule for large text fields', () => {
+    expect(
+      MeilisearchService.buildFilterableAttributes({
+        filterable: ['title', 'type'],
+        equalityFilterable: ['summary', 'plot', 'tagline'],
+      }),
+    ).toEqual([
+      'title',
+      'type',
+      {
+        attributePatterns: ['summary', 'plot', 'tagline'],
+        features: {
+          facetSearch: false,
+          filter: {
+            equality: true,
+            comparison: false,
+          },
+        },
+      },
+    ]);
+  });
 });

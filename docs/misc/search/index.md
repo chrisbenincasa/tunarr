@@ -118,6 +118,7 @@ Fields available for search:
 | `type` | `string` | Program type | `show`, `movie`, `episode` |
 | `rating` | `string` | Program content rating | PG-13 |
 | `summary` | `string` | Program description. Matches both the summary and the plot, since sources store descriptions in either one | `heist` |
+| `tagline` | `string` | Program tagline | `adventure` |
 | `audience_rating` | `number` | Audience rating as reported by the media source. Scales vary by source. Episodes use their show's rating | `7.5` |
 | `critic_rating` | `number` | Critic rating as reported by the media source. Scales vary by source. Episodes use their show's rating | `80` |
 | `country` | `string` | Production country (Plex and Jellyfin). Episodes use their show's countries | `Japan` |
