@@ -700,7 +700,8 @@ export abstract class ExternalCollectionScanner<
       ),
     );
 
-    const programs = await this.programDB.lookupByExternalIds(externalIds);
+    const programs =
+      await this.programDB.lookupProgramIdsByExternalIds(externalIds);
     const foundIds = programs
       .flatMap((program) => program.externalIds)
       .filter((eid) => eid.sourceType === this.sourceType)
@@ -751,7 +752,7 @@ export abstract class ExternalCollectionScanner<
     );
 
     const groups =
-      await this.programDB.getProgramGroupingsByExternalIds(externalIds);
+      await this.programDB.lookupProgramGroupingIdsByExternalIds(externalIds);
     const foundIds = groups
       .flatMap((group) => group.externalIds)
       .filter((eid) => eid.sourceType === this.sourceType)
