@@ -1,7 +1,4 @@
-import {
-  getEffectiveDayjsLocale,
-  registerEffectiveDayjsLocale,
-} from '@/helpers/localeLoader.ts';
+import { registerEffectiveDayjsLocale } from '@/helpers/localeLoader.ts';
 import useStore from '@/store';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -18,13 +15,9 @@ export const DayjsProvider = ({ children }: Props) => {
   const locale = useStore((store) => store.settings.ui.i18n.locale);
   const timeFormat = useStore((store) => store.settings.ui.i18n.timeFormat);
 
-  const effectiveDayjsLocale = useMemo(
-    () => getEffectiveDayjsLocale(locale, timeFormat),
-    [locale, timeFormat],
-  );
-
-  // The date pickers read their formats from the dayjs locale passed as
-  // `adapterLocale`, so only hand it over once the module has loaded.
+  // The date pickers and the context consumers both read the locale, so only
+  // hand it over once its module has loaded. A new context value then
+  // re-renders the consumers that rendered before the load.
   const [loadedDayjsLocale, setLoadedDayjsLocale] = useState('en');
 
   // Load the language's locale module and register the time format variant,
@@ -45,13 +38,13 @@ export const DayjsProvider = ({ children }: Props) => {
   }, [locale, timeFormat]);
 
   const value = useMemo(() => {
-    originalDayjs.locale(effectiveDayjsLocale);
+    originalDayjs.locale(loadedDayjsLocale);
     return {
       dayjs: (date?: originalDayjs.ConfigType) => {
         return originalDayjs(date);
       },
     } satisfies ContextType;
-  }, [effectiveDayjsLocale]);
+  }, [loadedDayjsLocale]);
 
   return (
     <DayjsContext.Provider value={value}>
