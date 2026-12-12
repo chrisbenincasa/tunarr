@@ -1,5 +1,6 @@
 import type { TimeFormat } from '@/store/settings/store.ts';
 import dayjs from 'dayjs';
+import { escapeRegExp } from 'lodash-es';
 
 /**
  * Maps Lingui locale codes to their corresponding dayjs locale codes.
@@ -53,11 +54,19 @@ const CLOCK_FORMATS = {
   '24h': { LT: 'HH:mm', LTS: 'HH:mm:ss' },
 } as const;
 
+// Unicode hour-cycle extensions keep the variant name a valid BCP 47 tag,
+// because callers hand `dayjs().locale()` to `Intl.DateTimeFormat`.
+const HOUR_CYCLE_TAGS = {
+  '12h': 'u-hc-h12',
+  '24h': 'u-hc-h23',
+} as const;
+
 /**
  * Returns the dayjs locale for a UI language and time format. 'auto' keeps the
  * language's own clock. '12h' and '24h' name a variant of the language's
  * locale that changes only the time formats, so dates keep the language's
- * day and month order.
+ * day and month order. The name is also a valid Intl locale tag with the
+ * matching hour cycle, such as `it-u-hc-h23`.
  */
 export function getEffectiveDayjsLocale(
   locale: string,
@@ -69,7 +78,7 @@ export function getEffectiveDayjsLocale(
       return base;
     case '12h':
     case '24h':
-      return `${base}-${timeFormat}`;
+      return `${base}-${HOUR_CYCLE_TAGS[timeFormat]}`;
   }
 }
 
@@ -86,17 +95,26 @@ export function withClockFormat(
     : ENGLISH_FORMATS;
   const target = CLOCK_FORMATS[clock];
 
-  // LTS goes first because a 24-hour LT is a prefix of its LTS.
-  const swaps = (['LTS', 'LT'] as const).flatMap((key) => {
+  // LTS goes first because a 24-hour LT is a prefix of its LTS. One regex pass
+  // never rescans its own output, so a swapped-in clock is not swapped again.
+  const swaps = new Map<string, string>();
+  for (const key of ['LTS', 'LT'] as const) {
     const from = source[key];
-    return from ? [{ from, to: target[key] }] : [];
-  });
+    if (from && !swaps.has(from)) {
+      swaps.set(from, target[key]);
+    }
+  }
+  const pattern = new RegExp(
+    [...swaps.keys()].map((from) => escapeRegExp(from)).join('|'),
+    'g',
+  );
 
   return Object.fromEntries(
     Object.entries(source).map(([key, format]) => [
       key,
-      format &&
-        swaps.reduce((acc, { from, to }) => acc.replaceAll(from, to), format),
+      format && swaps.size > 0
+        ? format.replace(pattern, (match) => swaps.get(match) ?? match)
+        : format,
     ]),
   );
 }

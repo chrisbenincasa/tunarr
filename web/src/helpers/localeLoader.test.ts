@@ -44,9 +44,26 @@ describe('getEffectiveDayjsLocale', () => {
   });
 
   test('12h and 24h name a variant of the language locale', () => {
-    expect(getEffectiveDayjsLocale('en', '24h')).toBe('en-24h');
-    expect(getEffectiveDayjsLocale('it', '12h')).toBe('it-12h');
+    expect(getEffectiveDayjsLocale('en', '24h')).toBe('en-u-hc-h23');
+    expect(getEffectiveDayjsLocale('it', '12h')).toBe('it-u-hc-h12');
   });
+
+  test.each([
+    ['en', '24h', '13'],
+    ['it', '12h', '1 PM'],
+    ['zh-CN', '12h', '下午1时'],
+    ['es', '24h', '13'],
+  ] as const)(
+    '%s with %s names a valid Intl tag with that hour cycle',
+    (locale, timeFormat, hour) => {
+      const fmt = new Intl.DateTimeFormat(
+        getEffectiveDayjsLocale(locale, timeFormat),
+        { hour: 'numeric' },
+      );
+
+      expect(fmt.format(new Date(2026, 10, 26, 13, 30))).toBe(hour);
+    },
+  );
 });
 
 describe('registerEffectiveDayjsLocale', () => {
@@ -57,7 +74,7 @@ describe('registerEffectiveDayjsLocale', () => {
   test('English with 24-hour time keeps the month-first date', async () => {
     const name = await registerEffectiveDayjsLocale('en', '24h');
 
-    expect(name).toBe('en-24h');
+    expect(name).toBe('en-u-hc-h23');
     const formats = formatsOf(name);
     expect(formats.L).toBe('MM/DD/YYYY');
     expect(formats.LT).toBe('HH:mm');
@@ -74,6 +91,18 @@ describe('registerEffectiveDayjsLocale', () => {
     expect(formats.LLL).toBe('D MMMM YYYY h:mm A');
     expect(dayjs('2026-11-26T13:30:00').locale(name).format('LLL')).toBe(
       '26 novembre 2026 1:30 PM',
+    );
+  });
+
+  test('Spanish with 24-hour time pads the hour without repeating it', async () => {
+    const name = await registerEffectiveDayjsLocale('es', '24h');
+
+    const formats = formatsOf(name);
+    expect(formats.LT).toBe('HH:mm');
+    expect(formats.LTS).toBe('HH:mm:ss');
+    expect(formats.LLL).toBe('D [de] MMMM [de] YYYY HH:mm');
+    expect(dayjs('2026-11-26T13:30:45').locale(name).format('L LTS')).toBe(
+      '26/11/2026 13:30:45',
     );
   });
 
@@ -110,6 +139,23 @@ describe('withClockFormat', () => {
       LLL: 'YYYY年M月D日Ah点mm分',
       l: 'YYYY/M/D',
       lll: 'YYYY年M月D日 h:mm A',
+    });
+  });
+
+  test('does not swap a clock it already swapped in', () => {
+    const formats = withClockFormat(
+      {
+        LT: 'H:mm',
+        LTS: 'H:mm:ss',
+        LLL: 'D [de] MMMM [de] YYYY H:mm',
+      } as ILocale['formats'],
+      '24h',
+    );
+
+    expect(formats).toEqual({
+      LT: 'HH:mm',
+      LTS: 'HH:mm:ss',
+      LLL: 'D [de] MMMM [de] YYYY HH:mm',
     });
   });
 });
