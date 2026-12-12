@@ -19,9 +19,9 @@ import type { Nilable } from '../../types/util.ts';
 import { isNonEmptyArray, parseIntOrNull } from '../../util/index.ts';
 import { parseReleaseDate, titleToSortTitle } from '../../util/programs.ts';
 
-// Match things like S01, season 01, Season1, S1
+// Match things like S01, season 01, Season_01, Season1, S1
 // but not things like S01E03 or "blah blah blah 02"
-const SeasonNameRegex = /s(?:eason)?\s?(\d+)(?![e\d])/i;
+const SeasonNameRegex = /s(?:eason)?[\s_]?(\d+)(?![e\d])/i;
 
 // Match S01E02, S01 E02, S01.E02, s2016.e100761, S01E02E03, S01E02-03, S01x02,
 // and S01 02. The season takes its whole digit run. Only "e" may follow a dot,

@@ -16,6 +16,7 @@ import { FeatureFlagMetadata } from '@tunarr/types';
 import type { SystemSettingsResponse } from '@tunarr/types/api';
 import {
   GetFeatureFlagsResponseSchema,
+  RemoteStreamToolsStatusResponseSchema,
   SystemSettingsResponseSchema,
   UpdateBackupSettingsRequestSchema,
   UpdateFeatureFlagsRequestSchema,
@@ -37,6 +38,7 @@ import { container } from '../container.ts';
 import { MigrationStateSchema } from '../db/SettingsDB.ts';
 import { NvidiaGpuDetectionHelper } from '../ffmpeg/builder/capabilities/NvidiaHardwareCapabilitiesFactory.ts';
 import { MeilisearchService } from '../services/MeilisearchService.ts';
+import { RemoteStreamToolService } from '../services/RemoteStreamToolService.ts';
 import { SystemDevicesService } from '../services/SystemDevicesService.ts';
 import { Result } from '../types/result.ts';
 import { TruthyQueryParam } from '../types/schemas.ts';
@@ -85,6 +87,22 @@ export const systemApiRouter: RouterPluginAsyncCallback = async (
     async (req, res) => {
       const results = await req.serverCtx.healthCheckService.runAll();
       return res.send(results);
+    },
+  );
+
+  fastify.get(
+    '/system/remote-stream-tools',
+    {
+      schema: {
+        tags: ['System'],
+        response: {
+          200: RemoteStreamToolsStatusResponseSchema,
+        },
+      },
+    },
+    async (_req, res) => {
+      const toolService = container.get(RemoteStreamToolService);
+      return res.send(toolService.getStatus());
     },
   );
 

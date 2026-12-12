@@ -144,7 +144,7 @@ describe('GeneralSettingsPage', () => {
     await user.click(screen.getByRole('button', { name: '24-hour' }));
 
     expect(
-      screen.getByRole('button', { name: '24-hour', pressed: true }),
+      await screen.findByRole('button', { name: '24-hour', pressed: true }),
     ).toBeVisible();
     expect(
       screen.queryByRole('region', { name: 'Unsaved changes' }),

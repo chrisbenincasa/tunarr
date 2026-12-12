@@ -61,6 +61,10 @@ export const ProgramListItem = ({
     (e: MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
 
+      if (item.sourceType === 'remote_stream') {
+        return;
+      }
+
       if (selectedMediaIds.includes(item.uuid)) {
         removeMediaSourceSelectedMedia([
           {

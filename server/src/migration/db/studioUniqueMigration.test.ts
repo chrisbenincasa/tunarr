@@ -31,7 +31,7 @@ const test = baseTest.extend<Fixture>({
       DROP INDEX studio_program_unique_idx;
       DROP INDEX studio_grouping_unique_idx;
     `);
-    db.prepare('DELETE FROM migrations WHERE name = ?').run(
+    db.prepare('DELETE FROM migrations WHERE name >= ?').run(
       StudioUniqueMigration,
     );
     await use(dbPath);

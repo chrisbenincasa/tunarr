@@ -255,6 +255,11 @@ msgstr "{count, plural, one {programma} other {programmi}}"
 msgid "{count, plural, one {second} other {seconds}}"
 msgstr "{count, plural, one {secondo} other {secondi}}"
 
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "{count, plural, one {Slot reset. Rebuilding after the program currently on air.} other {# linked slots reset. Rebuilding after the program currently on air.}}"
+msgstr ""
+
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {track} other {tracks}}"
 msgstr "{count, plural, one {brano} other {brani}}"
@@ -312,6 +317,10 @@ msgstr ""
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
 msgstr "{newWhilePaused, plural, one {In pausa, # nuova riga} other {In pausa, # nuove righe}}"
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "{otherLinkedCount, plural, one {This slot shares its place with # other linked slot. All linked slots will start over together after the program currently on air. Other slots keep their places.} other {This slot shares its place with # other linked slots. All linked slots will start over together after the program currently on air. Other slots keep their places.}}"
+msgstr ""
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -1115,6 +1124,7 @@ msgstr ""
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
 #: src/components/slot_scheduler/RandomSlotsWeightAdjustDialog.tsx
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
@@ -2097,8 +2107,12 @@ msgid "Enable embedded subtitle extraction"
 msgstr "Attiva l'estrazione dei sottotitoli incorporati"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. These files are automatically cleaned up by a background process."
-msgstr "Attiva i log di FFmpeg verso diverse destinazioni. Con l'opzione File viene creato un file di log per ogni processo FFmpeg nella cartella dei log di Tunarr. Questi file vengono eliminati automaticamente in background."
+msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. Old files are deleted automatically."
+msgstr ""
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+#~ msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. These files are automatically cleaned up by a background process."
+#~ msgstr "Attiva i log di FFmpeg verso diverse destinazioni. Con l'opzione File viene creato un file di log per ogni processo FFmpeg nella cartella dei log di Tunarr. Questi file vengono eliminati automaticamente in background."
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Enable if the watermark is an animated GIF or PNG. The watermark will loop according to the image's configuration. If this option is enabled and the image is not animated, there will be playback errors."
@@ -2265,6 +2279,12 @@ msgstr "Errore durante la richiesta a Plex. Controlla la console del browser e, 
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "Error removing schedule. {message}"
 msgstr "Errore durante la rimozione del palinsesto. {message}"
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Error resetting schedule. {message}"
+msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Error saving new Emby server. See browser console and server logs for details"
@@ -2456,6 +2476,10 @@ msgstr "Percorso dell'eseguibile di FFmpeg"
 #: src/pages/system/TroubleshootPage.tsx
 msgid "FFmpeg Log"
 msgstr "Log di FFmpeg"
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+msgid "FFMPEG Log Files to Keep"
+msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
@@ -4399,6 +4423,14 @@ msgstr "Data di uscita (decrescente)"
 msgid "Reload Stream"
 msgstr "Ricarica il flusso"
 
+#: src/helpers/programTypeLabels.ts
+msgid "Remote Stream"
+msgstr ""
+
+#: src/components/channels/ChannelPrograms.tsx
+msgid "Remote Streams"
+msgstr ""
+
 #: src/components/library/ProgramListItem.tsx
 msgid "Remove"
 msgstr "Rimuovi"
@@ -4546,6 +4578,17 @@ msgstr "Ripristina opzioni"
 #: src/components/custom-shows/EditCustomShowForm.tsx
 msgid "Reset programming to most recently saved state"
 msgstr "Riporta i programmi all'ultimo stato salvato"
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+#: src/pages/channels/ChannelProgrammingPage.tsx
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Reset schedule"
+msgstr ""
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "Reset schedule?"
+msgstr ""
 
 #: src/pages/guide/GuidePage.tsx
 msgid "Reset to current date/time"
@@ -4722,6 +4765,11 @@ msgstr "Salva come nuova raccolta…"
 msgid "Save as Smart Collection"
 msgstr "Salva come raccolta smart"
 
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Save or discard changes before starting a slot over"
+msgstr ""
+
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 msgid "Save Smart Collection"
 msgstr "Salva raccolta smart"
@@ -4780,6 +4828,12 @@ msgstr "Programma i contenuti con slot che hanno un orario di inizio e una durat
 #: src/pages/channels/ChannelProgrammingPage.tsx
 msgid "Schedule removed"
 msgstr "Palinsesto rimosso"
+
+#: src/pages/channels/ChannelProgrammingPage.tsx
+#: src/pages/channels/RandomSlotEditorPage.tsx
+#: src/pages/channels/TimeSlotEditorPage.tsx
+msgid "Schedule reset. Rebuilding after the program currently on air."
+msgstr ""
 
 #: src/components/system/tasks/TaskStatusPill.tsx
 msgid "Scheduled"
@@ -5245,6 +5299,18 @@ msgstr "Speciali"
 #: src/components/programming_controls/AddRerunBlockModal.tsx
 msgid "Start"
 msgstr "Inizio"
+
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+#: src/components/slot_scheduler/TimeSlotTable.tsx
+msgid "Start over"
+msgstr ""
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "Start slot over?"
+msgstr ""
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
@@ -5712,6 +5778,10 @@ msgstr "Questo profilo è integrato in Tunarr e non si può modificare. Duplical
 msgid "This removes every filler list currently assigned to {0, plural, one {# channel} other {# channels}} and assigns only the selected lists."
 msgstr "Rimuove tutte le liste filler assegnate ora a {0, plural, one {# canale} other {# canali}} e assegna solo le liste selezionate."
 
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "This resets every slot back to the beginning and picks a new random seed. The program currently on air stays, and everything after it is rebuilt."
+msgstr ""
+
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 msgid "This show is marked as missing in the database."
@@ -5726,6 +5796,10 @@ msgstr "{1, plural, one {Questo slot è collegato a un altro slot.} other {Quest
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "This slot replays content aired by continue slots earlier in the period."
 msgstr "Questo slot ritrasmette i contenuti andati in onda negli slot “Continua” precedenti del periodo."
+
+#: src/components/slot_scheduler/ResetScheduleDialog.tsx
+msgid "This slot will start over from the beginning after the program currently on air. Other slots keep their places."
+msgstr ""
 
 #: src/components/slot_scheduler/SlotUnavailableCustomShowWarningDetails.tsx
 msgid "This slot's playlist has no programs, so the slot cannot be scheduled. Add programs to the playlist, choose another playlist, or remove the slot."
@@ -5939,6 +6013,10 @@ msgstr "URL del server di Tunarr:"
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 msgid "Tunarr Default"
 msgstr "Predefinito di Tunarr"
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
+msgstr ""
 
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx

@@ -9,6 +9,7 @@ import type { Kysely } from 'kysely';
 import { DBAccess } from './DBAccess.ts';
 import { FillerDB } from './FillerListDB.ts';
 import { ProgramPlayHistoryDB } from './ProgramPlayHistoryDB.ts';
+import { RemoteProgramSourceDB } from './RemoteProgramSourceDB.ts';
 import { BasicChannelRepository } from './channel/BasicChannelRepository.ts';
 import { ChannelConfigRepository } from './channel/ChannelConfigRepository.ts';
 import { ChannelProgramRepository } from './channel/ChannelProgramRepository.ts';
@@ -88,6 +89,7 @@ const DBModule = new ContainerModule(({ bind }) => {
   );
   bind(KEYS.FillerListDB).to(FillerDB).inSingletonScope();
   bind(ProgramPlayHistoryDB).toSelf().inSingletonScope();
+  bind(RemoteProgramSourceDB).toSelf().inSingletonScope();
 
   bind(ProgramGroupingMinter).toSelf().inSingletonScope();
   bind(ProgramDaoMinter).toSelf();

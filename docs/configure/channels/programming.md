@@ -2,34 +2,34 @@
 
 After creating a new channel, you will be presented with a blank Programming page.
 
-Select "ADD MEDIA".
+Click **Add**, then **Media...**.
 
-![Adding media to a channel](/assets/programming-addmedia.png)
+![The Add menu on an empty Programming page](/assets/programming-addmedia.png)
 
-Select the library you'd like to pull media from.
+Select the media source and library you'd like to pull media from.
 
-![Selecting library](/assets/programming-addmedia-library.png)
+![The Media Source menu listing each library](/assets/programming-addmedia-library.png)
 
-Add all of the shows you'd like this channel to include. 
+Select the shows and movies you'd like this channel to include. Click the circle on a poster to select it.
 
-If you'd like to add all episodes from a show, select "ADD SERIES".
+To add every episode of a show, select the show itself.
 
-If you'd only like to include specific seasons, expand the show by selecting the carrot on the left and select "ADD ALL" on each season you'd like to include.
+To add specific seasons, click the show to expand it, then select each season you'd like to include.
 
-If you'd like to add specific episodes but not the entire season, expand the season by selecting the carrot on the left and select "ADD EPISODE".
+To add specific episodes, expand the season the same way and select each episode.
 
-![Select show](/assets/programming-addshow.png)
+![A selected show, and a second show expanded to its seasons](/assets/programming-addshow.png)
 
-Expand the menu on the right to view a summary of your changes.
+The bar above the results counts your selections. Click **Review Selections** to see a summary of what you selected.
 
-![Expand menu](/assets/programming-expandmenu.png)
+![The selection summary](/assets/programming-expandmenu.png)
 
-Select "ADD ITEMS" to save your changes. 
+Click **Add Selected Media** to add your selections to the channel.
 
-![Add item](/assets/programming-additem.png)
+![The selection bar with Review Selections and Add Selected Media](/assets/programming-additem.png)
 
-By default, your shows are ordered alphabetically (by show name) and episodes within are in proper season order. In this example, we have two shows and the first show will play in its entirety progressing from specials through all seasons, and only then will the next show start playing. 
+Tunarr adds the items to the end of the lineup in the order you selected them, and keeps each show's episodes in season order. In this example, every Superman cartoon plays, and only then does The Beverly Hillbillies start. Click **Save** to keep the new lineup.
 
-![Media added](/assets/programming-mediaadded.png)
+![The lineup after adding two shows](/assets/programming-mediaadded.png)
 
 To make the viewing experience more interesting and authentic, you will want to use Tunarr's [scheduling tools](../scheduling/) to reorder and group content.

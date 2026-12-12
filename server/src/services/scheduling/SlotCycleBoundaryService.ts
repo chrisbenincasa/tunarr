@@ -1,5 +1,6 @@
 import { bindingScopeValues, inject, injectable, unmanaged } from 'inversify';
 import { uniq } from 'lodash-es';
+import { createEntropy } from 'random-js';
 import { BuildSlotCycleCommand } from '../../commands/BuildSlotCycleCommand.ts';
 import type { Lineup, LineupItem } from '../../db/derived_types/Lineup.ts';
 import { isContentItem } from '../../db/derived_types/Lineup.ts';
@@ -25,11 +26,16 @@ import {
   classicReplayInputs,
   cycleStartTime,
   dropFirstCycleCheckpoints,
+  freshSnapshot,
   initializeCycles,
   rebuildAfterAiring,
   shiftSnapshotTimes,
 } from './slotCycles.ts';
-import { remapIteratorState } from './slotIteratorRemap.ts';
+import {
+  dropSlotIteratorState,
+  remapIteratorState,
+  sharedIteratorSlotIndexes,
+} from './slotIteratorRemap.ts';
 
 const OneHourMs = 60 * 60 * 1000;
 
@@ -48,6 +54,17 @@ export type ScheduleEditOutcome =
       placesCarried: false;
       reason: 'no_schedule' | 'no_seed' | ClassicPassFallback;
     };
+
+export type ResetScheduleResult =
+  | { status: 'ok' }
+  | { status: 'not_found' }
+  | { status: 'not_rebuilding' };
+
+export type ResetSlotResult =
+  | { status: 'ok'; resetSlotIndexes: number[] }
+  | { status: 'not_found' }
+  | { status: 'not_rebuilding' }
+  | { status: 'invalid_slot' };
 
 /**
  * Keeps rebuilding slot channels one cycle ahead of the guide.
@@ -282,6 +299,97 @@ export class SlotCycleBoundaryService {
   }
 
   /**
+   * Resets a single slot (and any slots that share its iterator key) back to
+   * the beginning, keeping the program currently on air and all other slots'
+   * places. Rebuilds what follows the program on air.
+   */
+  async resetSlot(
+    channelId: string,
+    slotIndex: number,
+    now: number = Date.now(),
+  ): Promise<ResetSlotResult> {
+    return this.lineupLock.run(channelId, async () => {
+      const loaded = await this.loadChannelForReset(channelId);
+      if (loaded.status !== 'ok') {
+        return loaded;
+      }
+
+      const { lineup, schedule, state } = loaded;
+      if (
+        !Number.isInteger(slotIndex) ||
+        slotIndex < 0 ||
+        slotIndex >= schedule.slots.length
+      ) {
+        return { status: 'invalid_slot' };
+      }
+
+      const opts = this.cycleOptions(channelId, lineup, now);
+      const dropSlot = (snapshot: CycleSnapshot): CycleSnapshot => ({
+        ...snapshot,
+        iteratorState: dropSlotIteratorState(
+          snapshot.iteratorState,
+          schedule,
+          slotIndex,
+        ),
+      });
+
+      const rebuilt = await rebuildAfterAiring(state, opts, dropSlot);
+      if (rebuilt) {
+        await this.persist(channelId, state, rebuilt);
+      } else {
+        const { state: caughtUp, changed } = await advanceCycles(
+          {
+            ...state,
+            nextSnapshot: state.nextSnapshot
+              ? dropSlot(state.nextSnapshot)
+              : undefined,
+          },
+          cycleStartTime(schedule, now),
+          opts,
+        );
+        if (changed) {
+          await this.persist(channelId, state, caughtUp);
+        }
+      }
+
+      return {
+        status: 'ok',
+        resetSlotIndexes: sharedIteratorSlotIndexes(schedule, slotIndex),
+      };
+    });
+  }
+
+  /**
+   * Resets every slot's place and mints a fresh schedule seed. Keeps the
+   * program currently on air and rebuilds everything after it from a fresh
+   * snapshot; if nothing is currently airing, initializes fresh cycles from
+   * `cycleStartTime(schedule, now)`.
+   */
+  async resetSchedule(
+    channelId: string,
+    now: number = Date.now(),
+  ): Promise<ResetScheduleResult> {
+    return this.lineupLock.run(channelId, async () => {
+      const loaded = await this.loadChannelForReset(channelId);
+      if (loaded.status !== 'ok') {
+        return loaded;
+      }
+
+      const { lineup, schedule, state } = loaded;
+      const newSeed = createEntropy();
+      const nextLineup: Lineup = { ...lineup, scheduleSeed: newSeed };
+      const opts = this.cycleOptions(channelId, nextLineup, now);
+
+      const rebuilt =
+        (await rebuildAfterAiring(state, opts, () => freshSnapshot())) ??
+        (await initializeCycles(cycleStartTime(schedule, now), opts));
+
+      await this.persist(channelId, state, rebuilt, newSeed);
+      return { status: 'ok' };
+    });
+  }
+
+  /**
    * Advances every rebuilding channel. One channel's failure does not stop
    * the rest.
    *
@@ -314,6 +422,33 @@ export class SlotCycleBoundaryService {
     } finally {
       this.#advanceAllRunning = false;
     }
+  }
+
+  private async loadChannelForReset(channelId: string) {
+    const channelAndLineup =
+      await this.channelDB.loadChannelAndLineup(channelId);
+    if (!channelAndLineup) {
+      return { status: 'not_found' as const };
+    }
+
+    const { channel, lineup } = channelAndLineup;
+    const schedule = lineup.schedule;
+    if (
+      !lineup.rebuildEachCycle ||
+      !schedule ||
+      isDefined(lineup.onDemandConfig)
+    ) {
+      return { status: 'not_rebuilding' as const };
+    }
+
+    const state: CycleState = {
+      startTime: channel.startTime,
+      items: [...lineup.items],
+      cycles: lineup.cycles ?? [],
+      nextSnapshot: lineup.nextCycleSnapshot,
+    };
+
+    return { status: 'ok' as const, channel, lineup, schedule, state };
   }
 
   private async loadRebuildingChannel(channelId: string) {
@@ -406,6 +541,7 @@ export class SlotCycleBoundaryService {
     channelId: string,
     previous: CycleState,
     next: CycleState,
+    scheduleSeed?: number[],
   ) {
     if (next.cycles.length === 0) {
       this.warnOnce(channelId, () =>
@@ -430,6 +566,7 @@ export class SlotCycleBoundaryService {
       items: next.items,
       cycles: next.cycles,
       nextCycleSnapshot: next.nextSnapshot ?? null,
+      ...(scheduleSeed ? { scheduleSeed } : {}),
     });
 
     if (next.startTime !== previous.startTime) {
