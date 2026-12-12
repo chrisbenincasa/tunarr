@@ -2107,8 +2107,12 @@ msgid "Enable embedded subtitle extraction"
 msgstr "Attiva l'estrazione dei sottotitoli incorporati"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. These files are automatically cleaned up by a background process."
-msgstr "Attiva i log di FFmpeg verso diverse destinazioni. Con l'opzione File viene creato un file di log per ogni processo FFmpeg nella cartella dei log di Tunarr. Questi file vengono eliminati automaticamente in background."
+msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. Old files are deleted automatically."
+msgstr ""
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+#~ msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. These files are automatically cleaned up by a background process."
+#~ msgstr "Attiva i log di FFmpeg verso diverse destinazioni. Con l'opzione File viene creato un file di log per ogni processo FFmpeg nella cartella dei log di Tunarr. Questi file vengono eliminati automaticamente in background."
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Enable if the watermark is an animated GIF or PNG. The watermark will loop according to the image's configuration. If this option is enabled and the image is not animated, there will be playback errors."
@@ -2472,6 +2476,10 @@ msgstr "Percorso dell'eseguibile di FFmpeg"
 #: src/pages/system/TroubleshootPage.tsx
 msgid "FFmpeg Log"
 msgstr "Log di FFmpeg"
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+msgid "FFMPEG Log Files to Keep"
+msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
@@ -6005,6 +6013,10 @@ msgstr "URL del server di Tunarr:"
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 msgid "Tunarr Default"
 msgstr "Predefinito di Tunarr"
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
+msgstr ""
 
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx
