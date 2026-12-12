@@ -463,7 +463,7 @@ export function programRatingAndOriginFields(
   program:
     | ({ type: 'movie' } & RatingAndOriginSource)
     | { type: 'episode'; season?: { show?: RatingAndOriginSource } }
-    | { type: 'track' | 'other_video' | 'music_video' },
+    | { type: 'track' | 'other_video' | 'music_video' | 'remote_stream' },
 ): RatingAndOriginFields {
   switch (program.type) {
     case 'movie':
@@ -473,6 +473,7 @@ export function programRatingAndOriginFields(
     case 'track':
     case 'other_video':
     case 'music_video':
+    case 'remote_stream':
       return ratingAndOriginFields(undefined);
   }
 }
