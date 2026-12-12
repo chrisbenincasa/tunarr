@@ -186,6 +186,32 @@ describe('RemoteStreamResolver pure helpers', () => {
       }),
     ).toBeUndefined();
 
+    // Disallowed: ETV {{ template token in raw or yt-dlp HTTP URL
+    expect(
+      resolveRemoteStreamShape({
+        source: {
+          provider: 'raw',
+          durationBehavior: 'live',
+          streamUrl: 'https://example.com/{{SECRET}}.m3u8',
+          qualityPreference: null,
+          lastProbeResult: null,
+        },
+      }),
+    ).toBeUndefined();
+
+    expect(
+      resolveRemoteStreamShape({
+        source: {
+          provider: 'yt-dlp',
+          durationBehavior: 'finite',
+          streamUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          qualityPreference: null,
+          lastProbeResult: null,
+        },
+        resolvedUrls: ['https://rr1.googlevideo.com/{{SECRET}}'],
+      }),
+    ).toBeUndefined();
+
     // Disallowed: ETV {{ template token in streamlink URL
     expect(
       resolveRemoteStreamShape({

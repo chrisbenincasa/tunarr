@@ -101,6 +101,9 @@ export function resolveRemoteStreamShape(
 
   switch (source.provider) {
     case 'raw':
+      if (containsEtvTemplate(source.streamUrl)) {
+        return;
+      }
       return {
         source: new HttpStreamSource(source.streamUrl),
         isLive: source.durationBehavior === 'live',
@@ -111,10 +114,13 @@ export function resolveRemoteStreamShape(
         return;
       }
       const videoUrl = resolvedUrls?.[0];
-      if (!isNonEmptyString(videoUrl)) {
+      if (!isNonEmptyString(videoUrl) || containsEtvTemplate(videoUrl)) {
         return;
       }
       const audioUrl = resolvedUrls?.[1];
+      if (isNonEmptyString(audioUrl) && containsEtvTemplate(audioUrl)) {
+        return;
+      }
       return {
         source: new HttpStreamSource(videoUrl),
         audioSource: isNonEmptyString(audioUrl)
