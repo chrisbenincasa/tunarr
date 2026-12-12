@@ -154,4 +154,4 @@ Fields available for search:
     The `season` field is only populated for content indexed after this change. Force-rescan existing TV libraries to populate it for previously indexed episodes and season groupings.
 
 !!! note
-    `audience_rating`, `critic_rating`, `country`, and `collection` are only populated for content scanned after they were added. Unchanged items are skipped during a normal scan, so force-rescan existing movie and TV libraries to populate them. The same applies to `summary` matching a movie's plot. Emby libraries do not provide ratings, countries, or collections yet.
+    `audience_rating`, `critic_rating`, `country`, and `collection` are only populated for content scanned after they were added. Unchanged items are skipped during a normal scan, so force-rescan existing movie and TV libraries to populate them. The same applies to `summary` matching a movie's plot. Emby libraries do not provide ratings, countries, or collections yet, and Plex shows do not provide critic ratings.
