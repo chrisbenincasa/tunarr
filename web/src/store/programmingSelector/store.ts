@@ -6,8 +6,9 @@ import type {
 } from '@tunarr/types';
 import { type CustomProgram, type MediaSourceSettings } from '@tunarr/types';
 import { type PlexSearch } from '@tunarr/types/api';
-import type { SearchRequest } from '@tunarr/types/schemas';
+import type { KeywordSearchField, SearchRequest } from '@tunarr/types/schemas';
 import { type StateCreator } from 'zustand';
+import { DefaultSearchRestrictKeys } from '../../components/search/searchFieldRestrict.ts';
 import type { Imported, Local } from '../../types/MediaSource';
 import {
   type Emby,
@@ -125,6 +126,7 @@ export interface ProgrammingListingsState {
     urlFilter?: string; // Validated PlexFilter ready to be used as a request query param
   };
   currentSearchRequest: Nullable<SearchRequest>;
+  searchRestrictFields: KeywordSearchField[];
 }
 
 export const createProgrammingListingsState: StateCreator<
@@ -135,4 +137,5 @@ export const createProgrammingListingsState: StateCreator<
   contentHierarchyByServer: {},
   plexSearch: {},
   currentSearchRequest: null,
+  searchRestrictFields: [...DefaultSearchRestrictKeys],
 });

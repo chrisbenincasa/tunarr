@@ -461,7 +461,6 @@ export const UpdateMediaSourceLibraryRequest = z.object({
 
 export const ProgramSearchRequest = z.object({
   query: SearchRequestSchema,
-  restrictSeachTo: z.array(z.string()).optional(),
   mediaSourceId: z.string().optional(),
   libraryId: z.string().optional(), // Limit search to a specific library
   page: z.number().optional(),
@@ -653,4 +652,22 @@ export const BulkAssignFillersResponseSchema = z.object({
 
 export type BulkAssignFillersResponse = z.infer<
   typeof BulkAssignFillersResponseSchema
+>;
+
+export const RemoteStreamToolStatusSchema = z.object({
+  available: z.boolean(),
+  version: z.string().optional(),
+});
+
+export type RemoteStreamToolStatus = z.infer<
+  typeof RemoteStreamToolStatusSchema
+>;
+
+export const RemoteStreamToolsStatusResponseSchema = z.object({
+  streamlink: RemoteStreamToolStatusSchema,
+  ytDlp: RemoteStreamToolStatusSchema,
+});
+
+export type RemoteStreamToolsStatusResponse = z.infer<
+  typeof RemoteStreamToolsStatusResponseSchema
 >;

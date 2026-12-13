@@ -54,6 +54,7 @@ import { GenerateGuideStartupTask } from './services/startup/GenerateGuideStartu
 import { RefreshLibrariesStartupTask } from './services/startup/RefreshLibrariesStartupTask.ts';
 import { ScheduleJobsStartupTask } from './services/startup/ScheduleJobsStartupTask.ts';
 import { SeedFfmpegInfoCache } from './services/startup/SeedFfmpegInfoCache.ts';
+import { DetectRemoteStreamToolsStartupTask } from './services/startup/DetectRemoteStreamToolsStartupTask.ts';
 import { SeedSystemDevicesStartupTask } from './services/startup/SeedSystemDevicesStartupTask.ts';
 import { FixerRunner } from './tasks/fixers/FixerRunner.ts';
 import { ChildProcessHelper } from './util/ChildProcessHelper.ts';
@@ -155,6 +156,9 @@ const RootModule = new ContainerModule(({ bind }) => {
   );
 
   bind(KEYS.StartupTask).to(SeedSystemDevicesStartupTask).inSingletonScope();
+  bind(KEYS.StartupTask)
+    .to(DetectRemoteStreamToolsStartupTask)
+    .inSingletonScope();
   bind(KEYS.StartupTask).to(ClearM3uCacheStartupTask).inSingletonScope();
   bind(KEYS.StartupTask)
     .to(ClearStreamDirectoriesStartupTask)

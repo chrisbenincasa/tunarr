@@ -5,7 +5,12 @@
 import type { OfflineFillerConfig } from '@tunarr/types/schemas';
 import type { StrictOmit } from 'ts-essentials';
 import type { MarkNotNilable } from '../../types/util.ts';
-import type { MediaSourceType } from '../schema/base.js';
+import type {
+  MediaSourceId,
+  MediaSourceType,
+  ProgramSourceType,
+} from '../schema/base.js';
+import { ProgramSourceType as ProgramSourceTypeEnum } from '../schema/base.js';
 import type {
   ProgramOrmWithExternalIds,
   SpecificProgramSourceOrmType,
@@ -52,6 +57,19 @@ export function isContentBackedLineupItem(
   );
 }
 
+export const REMOTE_MEDIA_SOURCE_ID = '__remote__' as MediaSourceId;
+
+export function isRemoteBackedLineupItem(
+  item: StreamLineupItem,
+): item is SpecificSourceContentBackedStreamLineupItem<
+  typeof ProgramSourceTypeEnum.RemoteStream
+> {
+  return (
+    isContentBackedLineupItem(item) &&
+    item.program.sourceType === ProgramSourceTypeEnum.RemoteStream
+  );
+}
+
 export type ContentBackedStreamLineupItem =
   | CommercialStreamLineupItem
   | ProgramStreamLineupItem
@@ -62,13 +80,13 @@ export type MinimalContentStreamLineupItem = {
   programType: ProgramType;
   externalKey: string;
   externalSourceId: string;
-  externalSource: MediaSourceType;
+  externalSource: ProgramSourceType;
   duration: number;
   externalFilePath: string | undefined;
 };
 
 export type SpecificSourceContentBackedStreamLineupItem<
-  Typ extends MediaSourceType,
+  Typ extends ProgramSourceType,
 > = StrictOmit<ContentBackedStreamLineupItem, 'program'> & {
   program: SpecificProgramSourceOrmType<Typ, StreamLineupProgram>;
 };
@@ -77,7 +95,7 @@ export type PlexBackedStreamLineupItem =
   SpecificSourceContentBackedStreamLineupItem<typeof MediaSourceType.Plex>;
 
 export type SpecificMinimalContentStreamLineupItem<
-  Typ extends MediaSourceType,
+  Typ extends ProgramSourceType,
 > = StrictOmit<MinimalContentStreamLineupItem, 'externalSource'> & {
   externalSource: Typ;
 };

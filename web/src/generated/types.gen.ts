@@ -36,7 +36,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -47,7 +47,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -56,7 +56,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -65,7 +65,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -73,7 +73,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -182,7 +182,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -193,7 +193,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -202,7 +202,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -211,7 +211,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -219,7 +219,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -324,7 +324,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -335,7 +335,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -344,7 +344,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -353,7 +353,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -361,7 +361,7 @@ export type TerminalProgramInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -444,6 +444,148 @@ export type TerminalProgramInput = {
         externalKey?: string | null;
     };
     duration: number;
+} | {
+    uuid: string;
+    sourceType: 'remote_stream';
+    type: 'remote_stream';
+    identifiers: Array<{
+        id: string;
+        sourceId?: string;
+        type: 'plex' | 'plex-guid' | 'imdb' | 'tmdb' | 'tvdb' | 'jellyfin' | 'emby';
+    }>;
+    title: string;
+    sortTitle: string;
+    tags: Array<string>;
+    createdAt?: number | null;
+    originalTitle: string | null;
+    year: number | null;
+    /**
+     * Epoch timestamp
+     */
+    releaseDate: number | null;
+    releaseDateString: string | null;
+    actors?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+        order?: number | null;
+        role?: string | null;
+        thumb?: string | null;
+    }>;
+    writers?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+        thumb?: string | null;
+    }>;
+    directors?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+        thumb?: string | null;
+    }>;
+    genres?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    studios?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    externalSubtitles?: Array<{
+        subtitleType: 'embedded' | 'sidecar';
+        title?: string | null;
+        streamIndex?: number | null;
+        codec: string;
+        default?: boolean | null;
+        forced?: boolean | null;
+        sdh?: boolean | null;
+        language: string;
+        path?: string | null;
+    }> | null;
+    artwork: Array<{
+        id?: string;
+        type: 'poster' | 'thumbnail' | 'logo' | 'fanart' | 'watermark' | 'banner' | 'landscape';
+        path?: string | null;
+    }>;
+    state: 'ok' | 'missing';
+    mediaSourceId: string;
+    libraryId: string;
+    canonicalId: string;
+    /**
+     * Unique identifier for this item in the external media source
+     */
+    externalId: string;
+    mediaItem?: {
+        streams: Array<{
+            index: number;
+            codec: string;
+            profile?: string | null;
+            streamType: 'video' | 'audio' | 'subtitles' | 'attachment' | 'external_subtitles';
+            title?: string | null;
+            hasAttachedPicture?: boolean | null;
+            fileName?: string | null;
+            mimeType?: string | null;
+            frameRate?: string | number | null;
+            pixelFormat?: string | null;
+            bitDepth?: number | null;
+            colorRange?: string | null;
+            colorSpace?: string | null;
+            colorTransfer?: string | null;
+            colorPrimaries?: string | null;
+            channels?: number | null;
+            sdh?: boolean | null;
+            externalKey?: string | null;
+            languageCodeISO6392?: string | null;
+            selected?: boolean | null;
+            default?: boolean | null;
+            forced?: boolean | null;
+        }>;
+        duration: number;
+        sampleAspectRatio?: string | null;
+        displayAspectRatio?: string | null;
+        frameRate?: number | string | null;
+        resolution?: {
+            widthPx: number;
+            heightPx: number;
+        } | null;
+        locations: Array<{
+            path: string;
+            type: 'local';
+        } | {
+            path: string;
+            type: 'remote';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            externalKey: string;
+        }>;
+        chapters?: Array<{
+            index: number;
+            startTime: number;
+            endTime: number;
+            title?: string | null;
+            chapterType?: 'chapter' | 'intro' | 'outro';
+        }> | null;
+        scanKind?: 'unknown' | 'progressive' | 'interlaced' | null;
+        externalKey?: string | null;
+    };
+    duration: number;
 };
 
 export type ShowInput = {
@@ -466,7 +608,7 @@ export type ShowInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -481,7 +623,7 @@ export type ShowInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -492,7 +634,7 @@ export type ShowInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -520,7 +662,7 @@ export type ShowInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -535,7 +677,7 @@ export type ShowInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -580,7 +722,7 @@ export type SeasonInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -595,7 +737,7 @@ export type SeasonInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -632,7 +774,7 @@ export type SeasonInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             order?: number | null;
@@ -643,7 +785,7 @@ export type SeasonInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -652,7 +794,7 @@ export type SeasonInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -661,7 +803,7 @@ export type SeasonInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -669,7 +811,7 @@ export type SeasonInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -778,7 +920,7 @@ export type EpisodeInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -789,7 +931,7 @@ export type EpisodeInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -798,7 +940,7 @@ export type EpisodeInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -807,7 +949,7 @@ export type EpisodeInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -815,7 +957,7 @@ export type EpisodeInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -924,7 +1066,7 @@ export type MusicArtistInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -955,7 +1097,7 @@ export type MusicArtistInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -974,7 +1116,7 @@ export type MusicArtistInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -1015,7 +1157,7 @@ export type MusicAlbumInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1034,7 +1176,7 @@ export type MusicAlbumInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1063,7 +1205,7 @@ export type MusicAlbumInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             order?: number | null;
@@ -1074,7 +1216,7 @@ export type MusicAlbumInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -1083,7 +1225,7 @@ export type MusicAlbumInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -1092,7 +1234,7 @@ export type MusicAlbumInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -1100,7 +1242,7 @@ export type MusicAlbumInput = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -1218,7 +1360,7 @@ export type MusicTrackInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -1229,7 +1371,7 @@ export type MusicTrackInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1238,7 +1380,7 @@ export type MusicTrackInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1247,7 +1389,7 @@ export type MusicTrackInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1255,7 +1397,7 @@ export type MusicTrackInput = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1448,7 +1590,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -1459,7 +1601,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1468,7 +1610,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1477,7 +1619,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1485,7 +1627,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1594,7 +1736,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -1605,7 +1747,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1614,7 +1756,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1623,7 +1765,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1631,7 +1773,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1736,7 +1878,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -1747,7 +1889,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1756,7 +1898,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -1765,7 +1907,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1773,7 +1915,7 @@ export type TerminalProgram = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1856,6 +1998,148 @@ export type TerminalProgram = {
         externalKey?: string | null;
     };
     duration: number;
+} | {
+    uuid: string;
+    sourceType: 'remote_stream';
+    type: 'remote_stream';
+    identifiers: Array<{
+        id: string;
+        sourceId?: string;
+        type: 'plex' | 'plex-guid' | 'imdb' | 'tmdb' | 'tvdb' | 'jellyfin' | 'emby';
+    }>;
+    title: string;
+    sortTitle: string;
+    tags: Array<string>;
+    createdAt?: number | null;
+    originalTitle: string | null;
+    year: number | null;
+    /**
+     * Epoch timestamp
+     */
+    releaseDate: number | null;
+    releaseDateString: string | null;
+    actors?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+        order?: number | null;
+        role?: string | null;
+        thumb?: string | null;
+    }>;
+    writers?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+        thumb?: string | null;
+    }>;
+    directors?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+        thumb?: string | null;
+    }>;
+    genres?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    studios?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    externalSubtitles?: Array<{
+        subtitleType: 'embedded' | 'sidecar';
+        title?: string | null;
+        streamIndex?: number | null;
+        codec: string;
+        default?: boolean | null;
+        forced?: boolean | null;
+        sdh?: boolean | null;
+        language: string;
+        path?: string | null;
+    }> | null;
+    artwork: Array<{
+        id?: string;
+        type: 'poster' | 'thumbnail' | 'logo' | 'fanart' | 'watermark' | 'banner' | 'landscape';
+        path?: string | null;
+    }>;
+    state: 'ok' | 'missing';
+    mediaSourceId: string;
+    libraryId: string;
+    canonicalId: string;
+    /**
+     * Unique identifier for this item in the external media source
+     */
+    externalId: string;
+    mediaItem?: {
+        streams: Array<{
+            index: number;
+            codec: string;
+            profile?: string | null;
+            streamType: 'video' | 'audio' | 'subtitles' | 'attachment' | 'external_subtitles';
+            title?: string | null;
+            hasAttachedPicture?: boolean | null;
+            fileName?: string | null;
+            mimeType?: string | null;
+            frameRate?: string | number | null;
+            pixelFormat?: string | null;
+            bitDepth?: number | null;
+            colorRange?: string | null;
+            colorSpace?: string | null;
+            colorTransfer?: string | null;
+            colorPrimaries?: string | null;
+            channels?: number | null;
+            sdh?: boolean | null;
+            externalKey?: string | null;
+            languageCodeISO6392?: string | null;
+            selected?: boolean | null;
+            default?: boolean | null;
+            forced?: boolean | null;
+        }>;
+        duration: number;
+        sampleAspectRatio?: string | null;
+        displayAspectRatio?: string | null;
+        frameRate?: number | string | null;
+        resolution?: {
+            widthPx: number;
+            heightPx: number;
+        } | null;
+        locations: Array<{
+            path: string;
+            type: 'local';
+        } | {
+            path: string;
+            type: 'remote';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            externalKey: string;
+        }>;
+        chapters?: Array<{
+            index: number;
+            startTime: number;
+            endTime: number;
+            title?: string | null;
+            chapterType: 'chapter' | 'intro' | 'outro';
+        }> | null;
+        scanKind?: 'unknown' | 'progressive' | 'interlaced' | null;
+        externalKey?: string | null;
+    };
+    duration: number;
 };
 
 export type Show = {
@@ -1878,7 +2162,7 @@ export type Show = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1893,7 +2177,7 @@ export type Show = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -1904,7 +2188,7 @@ export type Show = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -1932,7 +2216,7 @@ export type Show = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -1947,7 +2231,7 @@ export type Show = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -1992,7 +2276,7 @@ export type Season = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2007,7 +2291,7 @@ export type Season = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2044,7 +2328,7 @@ export type Season = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             order?: number | null;
@@ -2055,7 +2339,7 @@ export type Season = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -2064,7 +2348,7 @@ export type Season = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -2073,7 +2357,7 @@ export type Season = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -2081,7 +2365,7 @@ export type Season = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -2190,7 +2474,7 @@ export type Episode = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -2201,7 +2485,7 @@ export type Episode = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -2210,7 +2494,7 @@ export type Episode = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -2219,7 +2503,7 @@ export type Episode = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2227,7 +2511,7 @@ export type Episode = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2336,7 +2620,7 @@ export type MusicArtist = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2367,7 +2651,7 @@ export type MusicArtist = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -2386,7 +2670,7 @@ export type MusicArtist = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -2427,7 +2711,7 @@ export type MusicAlbum = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2446,7 +2730,7 @@ export type MusicAlbum = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2475,7 +2759,7 @@ export type MusicAlbum = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             order?: number | null;
@@ -2486,7 +2770,7 @@ export type MusicAlbum = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -2495,7 +2779,7 @@ export type MusicAlbum = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
             thumb?: string | null;
@@ -2504,7 +2788,7 @@ export type MusicAlbum = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -2512,7 +2796,7 @@ export type MusicAlbum = {
             uuid?: string;
             name: string;
             externalInfo?: {
-                source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                 id: string;
             } | null;
         }>;
@@ -2630,7 +2914,7 @@ export type MusicTrack = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -2641,7 +2925,7 @@ export type MusicTrack = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -2650,7 +2934,7 @@ export type MusicTrack = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -2659,7 +2943,7 @@ export type MusicTrack = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2667,7 +2951,7 @@ export type MusicTrack = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
     }>;
@@ -2958,7 +3242,7 @@ export type GetChannelsResponses = {
             animated?: boolean;
             opacity: number;
             fadeConfig?: Array<{
-                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
@@ -3040,7 +3324,7 @@ export type CreateChannelV2Data = {
                 animated?: boolean;
                 opacity?: number;
                 fadeConfig?: Array<{
-                    programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                    programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                     periodMins: number;
                     leadingEdge?: boolean;
                 }>;
@@ -3141,7 +3425,7 @@ export type CreateChannelV2Responses = {
             animated?: boolean;
             opacity: number;
             fadeConfig?: Array<{
-                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
@@ -3275,7 +3559,7 @@ export type GetChannelsByNumberV2Responses = {
             animated?: boolean;
             opacity: number;
             fadeConfig?: Array<{
-                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
@@ -3355,7 +3639,7 @@ export type PutApiChannelsByIdData = {
             animated?: boolean;
             opacity?: number;
             fadeConfig?: Array<{
-                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
@@ -3458,7 +3742,7 @@ export type PutApiChannelsByIdResponses = {
             animated?: boolean;
             opacity: number;
             fadeConfig?: Array<{
-                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
@@ -3542,7 +3826,7 @@ export type GetApiChannelsByIdProgramsData = {
     query?: {
         limit?: number;
         offset?: number;
-        type?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+        type?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
     };
     url: '/api/channels/{id}/programs';
 };
@@ -5469,7 +5753,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                         animated?: boolean;
                         opacity: number;
                         fadeConfig?: Array<{
-                            programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                            programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                             periodMins: number;
                             leadingEdge?: boolean;
                         }>;
@@ -5666,6 +5950,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     filter?: SearchFilter;
                     filterString?: string;
                     keywords: string;
+                    searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
                 } | null;
                 isMissing: boolean;
             }>;
@@ -5810,7 +6095,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                         animated?: boolean;
                         opacity: number;
                         fadeConfig?: Array<{
-                            programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                            programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                             periodMins: number;
                             leadingEdge?: boolean;
                         }>;
@@ -6018,6 +6303,41 @@ export type GetApiChannelsByIdScheduleResponses = {
 };
 
 export type GetApiChannelsByIdScheduleResponse = GetApiChannelsByIdScheduleResponses[keyof GetApiChannelsByIdScheduleResponses];
+
+export type ResetChannelScheduleData = {
+    body?: {
+        slotIndex?: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/channels/{id}/schedule/reset';
+};
+
+export type ResetChannelScheduleErrors = {
+    /**
+     * Default Response
+     */
+    400: string;
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type ResetChannelScheduleError = ResetChannelScheduleErrors[keyof ResetChannelScheduleErrors];
+
+export type ResetChannelScheduleResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        resetSlotIndexes?: Array<number>;
+    };
+};
+
+export type ResetChannelScheduleResponse = ResetChannelScheduleResponses[keyof ResetChannelScheduleResponses];
 
 export type GetChannelFallbacksData = {
     body?: never;
@@ -6380,9 +6700,10 @@ export type GetApiChannelsByIdTranscodeConfigResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -7827,14 +8148,13 @@ export type PostApiProgramsSearchData = {
     body: {
         query: {
             query?: string | null;
-            restrictSearchTo?: Array<string>;
+            restrictSearchTo?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'>;
             filter?: SearchFilterInput | null;
             sort?: Array<{
                 field: 'title' | 'sortTitle' | 'duration' | 'originalReleaseDate' | 'originalReleaseYear' | 'addedAt' | 'index';
                 direction: 'asc' | 'desc';
             }> | null;
         };
-        restrictSeachTo?: Array<string>;
         mediaSourceId?: string;
         libraryId?: string;
         page?: number;
@@ -7852,32 +8172,32 @@ export type PostApiProgramsSearchResponses = {
      */
     200: {
         results: Array<(TerminalProgram | (Show | Season | MusicArtist | MusicAlbum)) | ({
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'folder';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'collection';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'playlist';
@@ -8305,6 +8625,293 @@ export type PostApiProgramsByIdScanResponses = {
      */
     202: unknown;
 };
+
+export type GetApiRemoteProgramsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/remote-programs';
+};
+
+export type GetApiRemoteProgramsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        total: number;
+        result: Array<{
+            id: string;
+            title: string;
+            description?: string;
+            thumbnailUrl?: string;
+            streamUrl: string;
+            provider: 'raw' | 'yt-dlp' | 'streamlink';
+            durationBehavior: 'finite' | 'live';
+            durationMs: number;
+            qualityPreference?: string;
+            lastProbeAt?: number;
+            createdAt: number;
+            updatedAt: number;
+        }>;
+        size: number;
+        offset?: number;
+    };
+};
+
+export type GetApiRemoteProgramsResponse = GetApiRemoteProgramsResponses[keyof GetApiRemoteProgramsResponses];
+
+export type PostApiRemoteProgramsData = {
+    body: {
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/remote-programs';
+};
+
+export type PostApiRemoteProgramsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+};
+
+export type PostApiRemoteProgramsError = PostApiRemoteProgramsErrors[keyof PostApiRemoteProgramsErrors];
+
+export type PostApiRemoteProgramsResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type PostApiRemoteProgramsResponse = PostApiRemoteProgramsResponses[keyof PostApiRemoteProgramsResponses];
+
+export type DeleteApiRemoteProgramsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type DeleteApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type DeleteApiRemoteProgramsByIdError = DeleteApiRemoteProgramsByIdErrors[keyof DeleteApiRemoteProgramsByIdErrors];
+
+export type DeleteApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    204: unknown;
+};
+
+export type GetApiRemoteProgramsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type GetApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type GetApiRemoteProgramsByIdError = GetApiRemoteProgramsByIdErrors[keyof GetApiRemoteProgramsByIdErrors];
+
+export type GetApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type GetApiRemoteProgramsByIdResponse = GetApiRemoteProgramsByIdResponses[keyof GetApiRemoteProgramsByIdResponses];
+
+export type PutApiRemoteProgramsByIdData = {
+    body?: {
+        title?: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl?: string;
+        provider?: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior?: 'finite' | 'live';
+        durationMs?: number;
+        qualityPreference?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type PutApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type PutApiRemoteProgramsByIdError = PutApiRemoteProgramsByIdErrors[keyof PutApiRemoteProgramsByIdErrors];
+
+export type PutApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type PutApiRemoteProgramsByIdResponse = PutApiRemoteProgramsByIdResponses[keyof PutApiRemoteProgramsByIdResponses];
+
+export type PostApiRemoteProgramsByIdProbeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}/probe';
+};
+
+export type PostApiRemoteProgramsByIdProbeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        message: string;
+    };
+};
+
+export type PostApiRemoteProgramsByIdProbeError = PostApiRemoteProgramsByIdProbeErrors[keyof PostApiRemoteProgramsByIdProbeErrors];
+
+export type PostApiRemoteProgramsByIdProbeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        title?: string;
+        description?: string;
+        thumbnailUrl?: string;
+        durationMs?: number;
+        videoCodec?: string;
+        audioCodec?: string;
+        width?: number;
+        height?: number;
+        pixFmt?: string;
+        audioChannels?: number;
+        probedAt: number;
+    };
+};
+
+export type PostApiRemoteProgramsByIdProbeResponse = PostApiRemoteProgramsByIdProbeResponses[keyof PostApiRemoteProgramsByIdProbeResponses];
+
+export type PostApiRemoteProgramsValidateUrlData = {
+    body: {
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/remote-programs/validate-url';
+};
+
+export type PostApiRemoteProgramsValidateUrlResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        valid: boolean;
+        error?: string;
+    };
+};
+
+export type PostApiRemoteProgramsValidateUrlResponse = PostApiRemoteProgramsValidateUrlResponses[keyof PostApiRemoteProgramsValidateUrlResponses];
 
 export type GetApiMediaSourcesData = {
     body?: never;
@@ -9326,6 +9933,7 @@ export type GetApiFfmpegSettingsResponses = {
         ffprobeExecutablePath: string;
         enableLogging: boolean;
         enableFileLogging: boolean;
+        fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
         languagePreferences: {
             preferences: Array<{
@@ -9372,6 +9980,7 @@ export type PostApiFfmpegSettingsResponses = {
         ffprobeExecutablePath: string;
         enableLogging: boolean;
         enableFileLogging: boolean;
+        fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
         languagePreferences: {
             preferences: Array<{
@@ -9397,6 +10006,7 @@ export type PutApiFfmpegSettingsData = {
         ffprobeExecutablePath?: string;
         enableLogging?: boolean;
         enableFileLogging?: boolean;
+        fileLogRetentionCount?: number;
         logLevel?: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
         languagePreferences?: {
             preferences: Array<{
@@ -9439,6 +10049,7 @@ export type PutApiFfmpegSettingsResponses = {
         ffprobeExecutablePath: string;
         enableLogging: boolean;
         enableFileLogging: boolean;
+        fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
         languagePreferences: {
             preferences: Array<{
@@ -9472,9 +10083,10 @@ export type GetApiTranscodeConfigsResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9527,9 +10139,10 @@ export type PostApiTranscodeConfigsData = {
     body: {
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice?: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9587,9 +10200,10 @@ export type PostApiTranscodeConfigsResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9685,9 +10299,10 @@ export type GetApiTranscodeConfigsByIdResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9741,9 +10356,10 @@ export type PutApiTranscodeConfigsByIdData = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice?: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9803,9 +10419,10 @@ export type PutApiTranscodeConfigsByIdResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -9882,9 +10499,10 @@ export type PostApiTranscodeConfigsByIdCopyResponses = {
         id: string;
         name: string;
         threadCount: number;
-        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+        hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
         vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
         vaapiDevice: string | null;
+        amfDevice: number | null;
         resolution: {
             widthPx: number;
             heightPx: number;
@@ -10149,6 +10767,31 @@ export type GetApiSystemHealthResponses = {
 };
 
 export type GetApiSystemHealthResponse = GetApiSystemHealthResponses[keyof GetApiSystemHealthResponses];
+
+export type GetApiSystemRemoteStreamToolsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/system/remote-stream-tools';
+};
+
+export type GetApiSystemRemoteStreamToolsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        streamlink: {
+            available: boolean;
+            version?: string;
+        };
+        ytDlp: {
+            available: boolean;
+            version?: string;
+        };
+    };
+};
+
+export type GetApiSystemRemoteStreamToolsResponse = GetApiSystemRemoteStreamToolsResponses[keyof GetApiSystemRemoteStreamToolsResponses];
 
 export type GetApiSystemSettingsData = {
     body?: never;
@@ -10874,7 +11517,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 order?: number | null;
@@ -10885,7 +11528,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 thumb?: string | null;
@@ -10894,7 +11537,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 thumb?: string | null;
@@ -10903,7 +11546,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
@@ -10911,7 +11554,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
@@ -11020,7 +11663,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 order?: number | null;
@@ -11031,7 +11674,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 thumb?: string | null;
@@ -11040,7 +11683,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 thumb?: string | null;
@@ -11049,7 +11692,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
@@ -11057,7 +11700,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
@@ -11164,7 +11807,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 order?: number | null;
@@ -11175,7 +11818,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 thumb?: string | null;
@@ -11184,7 +11827,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
                 thumb?: string | null;
@@ -11193,7 +11836,7 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
@@ -11201,7 +11844,149 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 uuid?: string;
                 name: string;
                 externalInfo?: {
-                    source: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+                    id: string;
+                } | null;
+            }>;
+            externalSubtitles?: Array<{
+                subtitleType: 'embedded' | 'sidecar';
+                title?: string | null;
+                streamIndex?: number | null;
+                codec: string;
+                default?: boolean | null;
+                forced?: boolean | null;
+                sdh?: boolean | null;
+                language: string;
+                path?: string | null;
+            }> | null;
+            artwork: Array<{
+                id?: string;
+                type: 'poster' | 'thumbnail' | 'logo' | 'fanart' | 'watermark' | 'banner' | 'landscape';
+                path?: string | null;
+            }>;
+            state: 'ok' | 'missing';
+            mediaSourceId: string;
+            libraryId: string;
+            canonicalId: string;
+            /**
+             * Unique identifier for this item in the external media source
+             */
+            externalId: string;
+            mediaItem?: {
+                streams: Array<{
+                    index: number;
+                    codec: string;
+                    profile?: string | null;
+                    streamType: 'video' | 'audio' | 'subtitles' | 'attachment' | 'external_subtitles';
+                    title?: string | null;
+                    hasAttachedPicture?: boolean | null;
+                    fileName?: string | null;
+                    mimeType?: string | null;
+                    frameRate?: string | number | null;
+                    pixelFormat?: string | null;
+                    bitDepth?: number | null;
+                    colorRange?: string | null;
+                    colorSpace?: string | null;
+                    colorTransfer?: string | null;
+                    colorPrimaries?: string | null;
+                    channels?: number | null;
+                    sdh?: boolean | null;
+                    externalKey?: string | null;
+                    languageCodeISO6392?: string | null;
+                    selected?: boolean | null;
+                    default?: boolean | null;
+                    forced?: boolean | null;
+                }>;
+                duration: number;
+                sampleAspectRatio?: string | null;
+                displayAspectRatio?: string | null;
+                frameRate?: number | string | null;
+                resolution?: {
+                    widthPx: number;
+                    heightPx: number;
+                } | null;
+                locations: Array<{
+                    path: string;
+                    type: 'local';
+                } | {
+                    path: string;
+                    type: 'remote';
+                    sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+                    externalKey: string;
+                }>;
+                chapters?: Array<{
+                    index: number;
+                    startTime: number;
+                    endTime: number;
+                    title?: string | null;
+                    chapterType: 'chapter' | 'intro' | 'outro';
+                }> | null;
+                scanKind?: 'unknown' | 'progressive' | 'interlaced' | null;
+                externalKey?: string | null;
+            };
+            duration: number;
+        } | {
+            uuid: string;
+            sourceType: 'remote_stream';
+            type: 'remote_stream';
+            identifiers: Array<{
+                id: string;
+                sourceId?: string;
+                type: 'plex' | 'plex-guid' | 'imdb' | 'tmdb' | 'tvdb' | 'jellyfin' | 'emby';
+            }>;
+            title: string;
+            sortTitle: string;
+            tags: Array<string>;
+            createdAt?: number | null;
+            originalTitle: string | null;
+            year: number | null;
+            /**
+             * Epoch timestamp
+             */
+            releaseDate: number | null;
+            releaseDateString: string | null;
+            actors?: Array<{
+                uuid?: string;
+                name: string;
+                externalInfo?: {
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+                    id: string;
+                } | null;
+                order?: number | null;
+                role?: string | null;
+                thumb?: string | null;
+            }>;
+            writers?: Array<{
+                uuid?: string;
+                name: string;
+                externalInfo?: {
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+                    id: string;
+                } | null;
+                thumb?: string | null;
+            }>;
+            directors?: Array<{
+                uuid?: string;
+                name: string;
+                externalInfo?: {
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+                    id: string;
+                } | null;
+                thumb?: string | null;
+            }>;
+            genres?: Array<{
+                uuid?: string;
+                name: string;
+                externalInfo?: {
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+                    id: string;
+                } | null;
+            }>;
+            studios?: Array<{
+                uuid?: string;
+                name: string;
+                externalInfo?: {
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
                     id: string;
                 } | null;
             }>;
@@ -11304,12 +12089,12 @@ export type GetApiPlexByMediaSourceIdLibrariesResponses = {
      * Default Response
      */
     200: Array<{
-        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
         uuid: string;
         title: string;
         childCount?: number;
         externalId: string;
-        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
         type: 'library';
         locations: Array<{
             path: string;
@@ -11346,12 +12131,12 @@ export type GetApiPlexByMediaSourceIdLibrariesByLibraryIdCollectionsResponses = 
     200: {
         total: number;
         result: Array<{
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'collection';
@@ -11383,12 +12168,12 @@ export type GetApiPlexByMediaSourceIdLibrariesByLibraryIdPlaylistsResponses = {
     200: {
         total: number;
         result: Array<{
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'playlist';
@@ -11419,12 +12204,12 @@ export type GetApiPlexByMediaSourceIdPlaylistsResponses = {
     200: {
         total: number;
         result: Array<{
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'playlist';
@@ -11541,32 +12326,32 @@ export type GetApiPlexByMediaSourceIdItemsByItemIdChildrenResponses = {
      * Default Response
      */
     200: Array<(TerminalProgram | (Show | Season | MusicArtist | MusicAlbum)) | ({
-        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
         uuid: string;
         title: string;
         childCount?: number;
         externalId: string;
-        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
         mediaSourceId: string;
         libraryId: string;
         type: 'folder';
     } | {
-        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
         uuid: string;
         title: string;
         childCount?: number;
         externalId: string;
-        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
         mediaSourceId: string;
         libraryId: string;
         type: 'collection';
     } | {
-        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
         uuid: string;
         title: string;
         childCount?: number;
         externalId: string;
-        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
         mediaSourceId: string;
         libraryId: string;
         type: 'playlist';
@@ -11629,12 +12414,12 @@ export type GetJellyfinLibrariesResponses = {
      * Default Response
      */
     200: Array<{
-        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
         uuid: string;
         title: string;
         childCount?: number;
         externalId: string;
-        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
         type: 'library';
         locations: Array<{
             path: string;
@@ -12115,32 +12900,32 @@ export type GetJellyfinLibraryItemsResponses = {
     200: {
         total: number;
         result: Array<(TerminalProgram | (Show | Season | MusicArtist | MusicAlbum)) | ({
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'folder';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'collection';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'playlist';
@@ -12309,12 +13094,12 @@ export type GetApiEmbyByMediaSourceIdUserLibrariesResponses = {
      * Default Response
      */
     200: Array<{
-        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
         uuid: string;
         title: string;
         childCount?: number;
         externalId: string;
-        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+        childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
         type: 'library';
         locations: Array<{
             path: string;
@@ -12370,32 +13155,32 @@ export type GetApiEmbyByMediaSourceIdLibrariesByLibraryIdItemsResponses = {
     200: {
         total: number;
         result: Array<(TerminalProgram | (Show | Season | MusicArtist | MusicAlbum)) | ({
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'folder';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'collection';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'playlist';
@@ -13100,9 +13885,10 @@ export type PostApiTroubleshootResponses = {
             id: string;
             name: string;
             threadCount: number;
-            hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox';
+            hardwareAccelerationMode: 'none' | 'cuda' | 'vaapi' | 'qsv' | 'videotoolbox' | 'amf' | 'rkmpp' | 'vulkan';
             vaapiDriver: 'system' | 'ihd' | 'i965' | 'radeonsi' | 'nouveau';
             vaapiDevice: string | null;
+            amfDevice: number | null;
             resolution: {
                 widthPx: number;
                 heightPx: number;
@@ -13196,7 +13982,7 @@ export type PostApiTroubleshootResponses = {
                 animated?: boolean;
                 opacity: number;
                 fadeConfig?: Array<{
-                    programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                    programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                     periodMins: number;
                     leadingEdge?: boolean;
                 }>;
@@ -13333,32 +14119,32 @@ export type GetApiTrashResponses = {
      */
     200: {
         results: Array<(TerminalProgram | (Show | Season | MusicArtist | MusicAlbum)) | ({
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'folder';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'collection';
         } | {
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             uuid: string;
             title: string;
             childCount?: number;
             externalId: string;
-            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'season' | 'show' | 'album' | 'artist';
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
             mediaSourceId: string;
             libraryId: string;
             type: 'playlist';
@@ -13439,6 +14225,7 @@ export type GetApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     }>;
 };
 
@@ -13450,6 +14237,7 @@ export type PostApiSmartCollectionsData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path?: never;
     query?: never;
@@ -13475,6 +14263,7 @@ export type PostApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -13529,6 +14318,7 @@ export type GetApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -13540,6 +14330,7 @@ export type PutApiSmartCollectionsByIdData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords?: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path: {
         id: string;
@@ -13565,6 +14356,7 @@ export type PutApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -14980,7 +15772,7 @@ export type GetApiCreditsByIdResponses = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         order?: number | null;
@@ -14991,7 +15783,7 @@ export type GetApiCreditsByIdResponses = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -15000,7 +15792,7 @@ export type GetApiCreditsByIdResponses = {
         uuid?: string;
         name: string;
         externalInfo?: {
-            source: 'plex' | 'jellyfin' | 'emby' | 'local';
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
             id: string;
         } | null;
         thumb?: string | null;
@@ -15105,7 +15897,7 @@ export type GetApiAutoChannelsPresetsResponses = {
                 /**
                  * Restrict to specific program types
                  */
-                programTypes?: Array<'movie' | 'episode' | 'track' | 'music_video' | 'other_video'>;
+                programTypes?: Array<'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream'>;
                 /**
                  * Filter by a specific show grouping (e.g., for binge channels)
                  */
@@ -15288,7 +16080,7 @@ export type PostApiAutoChannelsPreviewContentData = {
         /**
          * Restrict to specific program types
          */
-        programTypes?: Array<'movie' | 'episode' | 'track' | 'music_video' | 'other_video'>;
+        programTypes?: Array<'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream'>;
         /**
          * Filter by a specific show grouping (e.g., for binge channels)
          */
@@ -15356,7 +16148,7 @@ export type PostApiAutoChannelsCreateData = {
                     /**
                      * Restrict to specific program types
                      */
-                    programTypes?: Array<'movie' | 'episode' | 'track' | 'music_video' | 'other_video'>;
+                    programTypes?: Array<'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream'>;
                     /**
                      * Filter by a specific show grouping (e.g., for binge channels)
                      */
@@ -15471,7 +16263,7 @@ export type PostApiAutoChannelsCreateResponses = {
             animated?: boolean;
             opacity: number;
             fadeConfig?: Array<{
-                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video';
+                programType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream';
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;

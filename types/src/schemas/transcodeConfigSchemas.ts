@@ -51,6 +51,7 @@ export const TranscodeConfigSchema = z.object({
   hardwareAccelerationMode: z.enum(SupportedHardwareAccels),
   vaapiDriver: z.enum(SupportedVaapiDrivers),
   vaapiDevice: z.string().nullable(),
+  amfDevice: z.int().min(0).nullable().optional().default(null),
   resolution: ResolutionSchema,
   videoFormat: z.enum(SupportedTranscodeVideoOutputFormats),
   videoProfile: z.string().nullable(),

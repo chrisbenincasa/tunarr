@@ -44,7 +44,7 @@ export class ScaleFilter extends FilterOption {
 
     const aspectRatio = this.desiredScaledSize.equals(this.desiredPaddedSize)
       ? ''
-      : ':force_original_aspect_ratio=decrease';
+      : ':force_original_aspect_ratio=decrease:force_divisible_by=2';
 
     let scaleFilter: string;
     if (this.currentState.isAnamorphic) {

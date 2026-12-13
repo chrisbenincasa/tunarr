@@ -7,6 +7,7 @@ import {
   initialRebuildEachCycle,
   isSelectableForNewSlot,
   isStartTimeLocked,
+  linkedSlotCountFor,
   nextSlotStartTime,
   OneDayMillis,
   slotDayOfWeek,
@@ -310,5 +311,36 @@ describe('isStartTimeLocked', () => {
   test('a loaded schedule locks the start time only while it rebuilds', () => {
     expect(isStartTimeLocked(false, true, false)).toBe(false);
     expect(isStartTimeLocked(false, true, true)).toBe(true);
+  });
+});
+
+describe('linkedSlotCountFor', () => {
+  test('returns 1 for unlinked or non-linkable slots and counts shared group members', () => {
+    const showA = {
+      id: '00000000-0000-4000-8000-000000000001',
+      type: 'show' as const,
+      showId: 'show-1',
+      order: 'next' as const,
+      direction: 'asc' as const,
+      seasonFilter: [],
+      seasonExcludeFilter: [],
+      iterationGroup: 'group-1',
+    };
+    const showB = {
+      ...showA,
+      id: '00000000-0000-4000-8000-000000000002',
+      iterationGroup: 'group-1',
+    };
+    const unlinked = {
+      ...showA,
+      id: '00000000-0000-4000-8000-000000000003',
+      iterationGroup: undefined,
+    };
+    const flex = { type: 'flex' as const };
+    const slots = [showA, showB, unlinked, flex];
+
+    expect(linkedSlotCountFor(slots, showA)).toBe(2);
+    expect(linkedSlotCountFor(slots, unlinked)).toBe(1);
+    expect(linkedSlotCountFor(slots, flex)).toBe(1);
   });
 });
