@@ -487,31 +487,40 @@ export const systemApiRouter: RouterPluginAsyncCallback = async (
         // pipeline() forwards a read failure (e.g. the log file is missing)
         // to the response stream. .pipe() does not, which leaves the
         // download hanging and the error uncaught.
-        let stream = new PassThrough({
+        const lines = new PassThrough({
           transform(chunk: Buffer, _, callback) {
             this.push(chunk.toString('utf-8') + '\n');
             callback();
           },
         });
-        pipeline(Readable.from(gen), stream, (err) => {
+        // With pretty=true the response is a separate stream fed by
+        // pino-pretty. A read error must destroy it directly: pino-pretty only
+        // closes after its destination closes, so waiting for the second
+        // pipeline to tear it down would deadlock and the request would hang.
+        const prettyOut = req.query.pretty ? new PassThrough() : undefined;
+        pipeline(Readable.from(gen), lines, (err) => {
           if (err) {
-            logger.error(err, 'Error streaming log file download');
+            // a client that disconnects mid-download is not an error
+            if (!('code' in err) || err.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
+              logger.error(err, 'Error streaming log file download');
+            }
+            prettyOut?.destroy(err);
           }
         });
 
-        if (req.query.pretty) {
-          const out = new PassThrough();
+        let stream: PassThrough = lines;
+        if (prettyOut) {
           const prettyStream: PrettyOptions = {
             ...getPrettyStreamOpts(),
             colorize: false,
-            destination: out,
+            destination: prettyOut,
           };
-          pipeline(stream, pretty.build(prettyStream), (err) => {
+          pipeline(lines, pretty.build(prettyStream), (err) => {
             if (err) {
-              out.destroy(err);
+              prettyOut.destroy(err);
             }
           });
-          stream = out;
+          stream = prettyOut;
         }
         return res
           .header('content-type', 'text/plain')
