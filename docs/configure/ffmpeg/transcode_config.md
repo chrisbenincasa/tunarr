@@ -203,7 +203,7 @@ Tunarr applies **Audio Volume %** before loudness normalization, so normalizatio
 
 ### Filler Audio
 
-Filler and channel fallback content can play at different levels from regular programs. Commercials and bumpers are often mastered louder than shows, so a lower filler level evens out a channel.
+Filler content can play at different levels from regular programs. Commercials and bumpers are often mastered louder than shows, so a lower filler level evens out a channel.
 
 **Filler Audio Levels** defaults to **Default**, which plays filler with the **Audio Volume %** and **Loudness Normalization** settings above. Set it to **Custom** to show two settings:
 
@@ -212,7 +212,7 @@ Filler and channel fallback content can play at different levels from regular pr
 | **Filler Audio Volume %** | Volume for filler items. Works like **Audio Volume %**. |
 | **Filler Loudness Normalization** | **Default** uses the **Loudness Normalization** setting above. **Custom** sets separate loudness targets for filler, and turns normalization on for filler even when **Loudness Normalization** is off. |
 
-- Filler levels apply to items from filler lists and to the channel's fallback filler.
+- Filler levels apply to items from filler lists (and fallback clips, when configured). The offline image and soundtrack fallback still uses the main audio settings.
 - When loudness normalization applies to filler, **Filler Audio Volume %** has no effect. Lower the filler **Integrated Loudness (I)** target instead.
 - Each filler setting replaces its main setting for filler items. They don't combine, so a main volume of 80% and a filler volume of 50% plays filler at 50%.
 - Filler cannot turn loudness normalization off while **Loudness Normalization** is on.

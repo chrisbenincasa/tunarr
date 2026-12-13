@@ -339,8 +339,8 @@ export const TranscodeConfigAudioSettingsForm = ({
               <FormHelperText>
                 <Trans>
                   Default uses the Audio Volume and Audio Loudness Normalization
-                  settings above. Custom sets separate levels for filler and
-                  channel fallback content.
+                  settings above. Custom sets separate levels for filler items
+                  (not the offline fallback image/soundtrack).
                 </Trans>
               </FormHelperText>
             </FormControl>

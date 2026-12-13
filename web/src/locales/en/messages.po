@@ -1778,9 +1778,17 @@ msgstr "Creates a new collection"
 msgid "Cron expression"
 msgstr "Cron expression"
 
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Custom"
+msgstr "Custom"
+
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Custom (cron)"
 msgstr "Custom (cron)"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Custom (loudnorm)"
+msgstr "Custom (loudnorm)"
 
 #: src/components/guide/TvGuide.tsx
 msgid "Custom Program"
@@ -1881,6 +1889,8 @@ msgstr "Debug"
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
@@ -1912,6 +1922,14 @@ msgstr "Default only"
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "Default profile"
 msgstr "Default profile"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Default uses the Audio Loudness Normalization setting above."
+msgstr "Default uses the Audio Loudness Normalization setting above."
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Default uses the Audio Volume and Audio Loudness Normalization settings above. Custom sets separate levels for filler items (not the offline fallback image/soundtrack)."
+msgstr "Default uses the Audio Volume and Audio Loudness Normalization settings above. Custom sets separate levels for filler items (not the offline fallback image/soundtrack)."
 
 #: src/components/channel_config/ChannelProgrammingDeleteOptions.tsx
 #: src/components/channels/ChannelDeleteDialog.tsx
@@ -2905,6 +2923,19 @@ msgstr "Filler"
 msgid "Filler - {0}"
 msgstr "Filler - {0}"
 
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio"
+msgstr "Filler Audio"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio Levels"
+msgstr "Filler Audio Levels"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio Volume"
+msgstr "Filler Audio Volume"
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Content"
 msgstr "Filler Content"
@@ -2959,6 +2990,23 @@ msgstr "Filler Lists"
 #: src/components/fillers/BulkAssignChannelLimitAlert.tsx
 msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
 msgstr "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Normalization"
+msgstr "Filler Loudness Normalization"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Range Target"
+msgstr "Filler Loudness Range Target"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Target"
+msgstr "Filler Loudness Target"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Max True Peak"
+msgstr "Filler Max True Peak"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Options"
@@ -3184,6 +3232,10 @@ msgstr "has an error"
 #: src/components/ui/patterns/Form/SectionTabs.tsx
 msgid "has changes"
 msgstr "has changes"
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Has no effect while loudness normalization applies to filler. Set a lower filler loudness target instead."
+msgstr "Has no effect while loudness normalization applies to filler. Set a lower filler loudness target instead."
 
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "HDHomeRun Settings"
