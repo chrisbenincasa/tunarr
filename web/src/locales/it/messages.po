@@ -1293,7 +1293,6 @@ msgid "Chooses audio and subtitle streams when programs from this list play as f
 msgstr "Sceglie le tracce audio e i sottotitoli quando i programmi di questa lista vanno in onda come filler."
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
-#: src/components/search/SearchFieldRestrictMenu.tsx
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
 msgid "Clear"
 msgstr "Svuota"
@@ -4552,6 +4551,7 @@ msgstr "Replica"
 #: src/components/channel_config/ChannelProgrammingConfig.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
 #: src/components/filler/EditFillerListForm.tsx
+#: src/components/search/SearchFieldRestrictMenu.tsx
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "Reset"
 msgstr "Ripristina"

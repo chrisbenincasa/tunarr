@@ -1426,7 +1426,6 @@ msgid "Chooses audio and subtitle streams when programs from this list play as f
 msgstr ""
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
-#: src/components/search/SearchFieldRestrictMenu.tsx
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
 msgid "Clear"
 msgstr "清除"
@@ -4993,6 +4992,7 @@ msgstr "重播"
 #: src/components/channel_config/ChannelProgrammingConfig.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
 #: src/components/filler/EditFillerListForm.tsx
+#: src/components/search/SearchFieldRestrictMenu.tsx
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "Reset"
 msgstr "重置"
