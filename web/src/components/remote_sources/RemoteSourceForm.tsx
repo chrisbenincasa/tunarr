@@ -33,6 +33,8 @@ import { useState, type FormEvent } from 'react';
 import {
   DEFAULT_LIVE_DURATION_MINS,
   allowedDurationBehaviorsForProvider,
+  buildCreateRemoteProgramPayload,
+  buildUpdateRemoteProgramPayload,
   coerceDurationBehaviorForProvider,
   defaultQualityPreferenceForProvider,
   durationMsToSeconds,
@@ -169,28 +171,21 @@ export function RemoteSourceForm(props: Props) {
       return;
     }
 
+    const fields = {
+      title,
+      description,
+      thumbnailUrl,
+      streamUrl,
+      provider,
+      durationBehavior,
+      durationMs,
+      qualityPreference,
+    };
+
     if (props.initial) {
-      props.onSubmit({
-        title: title.trim(),
-        description: description.trim() || null,
-        thumbnailUrl: thumbnailUrl.trim() || null,
-        streamUrl: streamUrl.trim(),
-        provider,
-        durationBehavior,
-        durationMs,
-        qualityPreference: qualityPreference.trim() || null,
-      });
+      props.onSubmit(buildUpdateRemoteProgramPayload(fields));
     } else {
-      props.onSubmit({
-        title: title.trim(),
-        description: description.trim() || undefined,
-        thumbnailUrl: thumbnailUrl.trim() || undefined,
-        streamUrl: streamUrl.trim(),
-        provider,
-        durationBehavior,
-        durationMs,
-        qualityPreference: qualityPreference.trim() || undefined,
-      });
+      props.onSubmit(buildCreateRemoteProgramPayload(fields));
     }
   };
 

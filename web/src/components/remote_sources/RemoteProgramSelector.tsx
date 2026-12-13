@@ -1,6 +1,6 @@
 import { getApiSystemFeatureFlagsOptions } from '@/generated/@tanstack/react-query.gen.ts';
 import { betterHumanize } from '@/helpers/dayjs.ts';
-import { useRemotePrograms } from '@/hooks/useRemotePrograms.ts';
+import { useAllRemotePrograms } from '@/hooks/useRemotePrograms.ts';
 import {
   addSelectedMedia,
   removeSelectedMedia,
@@ -32,7 +32,7 @@ type Props = {
 export function RemoteProgramSelector({
   toggleOrSetSelectedProgramsDrawer,
 }: Props) {
-  const { data, isPending } = useRemotePrograms(1, 200);
+  const { data, isPending } = useAllRemotePrograms();
   const { data: featureFlags } = useQuery(getApiSystemFeatureFlagsOptions());
   const selectedMedia = useSelectedMedia();
 

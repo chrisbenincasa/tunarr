@@ -1,6 +1,8 @@
 import type {
+  CreateRemoteProgramRequest,
   RemoteDurationBehavior,
   RemoteStreamProvider,
+  UpdateRemoteProgramRequest,
 } from '@tunarr/types';
 
 export const STREAMLINK_QUALITY_OPTIONS = [
@@ -88,4 +90,45 @@ export function resolveSubmittedDurationMs(
     return exactDurationMs;
   }
   return secondsToDurationMs(durationSeconds);
+}
+
+export type RemoteSourceFormFields = {
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  streamUrl: string;
+  provider: RemoteStreamProvider;
+  durationBehavior: RemoteDurationBehavior;
+  durationMs: number;
+  qualityPreference: string;
+};
+
+export function buildCreateRemoteProgramPayload(
+  fields: RemoteSourceFormFields,
+): CreateRemoteProgramRequest {
+  return {
+    title: fields.title.trim(),
+    description: fields.description.trim() || undefined,
+    thumbnailUrl: fields.thumbnailUrl.trim() || undefined,
+    streamUrl: fields.streamUrl.trim(),
+    provider: fields.provider,
+    durationBehavior: fields.durationBehavior,
+    durationMs: fields.durationMs,
+    qualityPreference: fields.qualityPreference.trim() || undefined,
+  };
+}
+
+export function buildUpdateRemoteProgramPayload(
+  fields: RemoteSourceFormFields,
+): UpdateRemoteProgramRequest {
+  return {
+    title: fields.title.trim(),
+    description: fields.description.trim() || null,
+    thumbnailUrl: fields.thumbnailUrl.trim() || null,
+    streamUrl: fields.streamUrl.trim(),
+    provider: fields.provider,
+    durationBehavior: fields.durationBehavior,
+    durationMs: fields.durationMs,
+    qualityPreference: fields.qualityPreference.trim() || null,
+  };
 }

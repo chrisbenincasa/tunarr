@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import {
   DEFAULT_YT_DLP_FORMAT,
   allowedDurationBehaviorsForProvider,
+  buildCreateRemoteProgramPayload,
+  buildUpdateRemoteProgramPayload,
   coerceDurationBehaviorForProvider,
   defaultQualityPreferenceForProvider,
   durationMsToSeconds,
@@ -62,5 +64,53 @@ describe('remoteSourceFormHelpers', () => {
     const withCustom = streamlinkQualityOptionsForValue('audio_only');
     expect(withCustom).toContain('audio_only');
     expect(withCustom).toHaveLength(standard.length + 1);
+  });
+
+  test('buildUpdateRemoteProgramPayload sends null for cleared optional fields', () => {
+    const payload = buildUpdateRemoteProgramPayload({
+      title: '  My Stream  ',
+      description: '   ',
+      thumbnailUrl: '',
+      streamUrl: ' https://example.com/stream.m3u8 ',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+      qualityPreference: '  ',
+    });
+
+    expect(payload).toEqual({
+      title: 'My Stream',
+      description: null,
+      thumbnailUrl: null,
+      streamUrl: 'https://example.com/stream.m3u8',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+      qualityPreference: null,
+    });
+  });
+
+  test('buildCreateRemoteProgramPayload omits empty optional fields as undefined', () => {
+    const payload = buildCreateRemoteProgramPayload({
+      title: '  My Stream  ',
+      description: '   ',
+      thumbnailUrl: '',
+      streamUrl: ' https://example.com/stream.m3u8 ',
+      provider: 'raw',
+      durationBehavior: 'finite',
+      durationMs: 90_000,
+      qualityPreference: '',
+    });
+
+    expect(payload).toEqual({
+      title: 'My Stream',
+      description: undefined,
+      thumbnailUrl: undefined,
+      streamUrl: 'https://example.com/stream.m3u8',
+      provider: 'raw',
+      durationBehavior: 'finite',
+      durationMs: 90_000,
+      qualityPreference: undefined,
+    });
   });
 });

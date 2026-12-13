@@ -15,7 +15,7 @@ import {
   postApiRemoteProgramsByIdProbeMutation,
 } from '@/generated/@tanstack/react-query.gen.ts';
 import { betterHumanize } from '@/helpers/dayjs.ts';
-import { useRemotePrograms } from '@/hooks/useRemotePrograms.ts';
+import { useAllRemotePrograms } from '@/hooks/useRemotePrograms.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Add, Delete, Edit, Troubleshoot } from '@mui/icons-material';
 import {
@@ -40,7 +40,7 @@ export default function RemoteSourcesPage() {
   const { t } = useLingui();
   const queryClient = useQueryClient();
   const snackbar = useSnackbar();
-  const { data, isPending } = useRemotePrograms(1, 200);
+  const { data, isPending } = useAllRemotePrograms();
   const [deleteTarget, setDeleteTarget] = useState<RemoteProgram | null>(null);
 
   const deleteMutation = useMutation({
