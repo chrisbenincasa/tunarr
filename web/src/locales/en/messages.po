@@ -538,6 +538,7 @@ msgstr "Actions"
 
 #: src/components/channel_config/AddProgrammingButton.tsx
 #: src/components/library/ProgramListItem.tsx
+#: src/components/remote_sources/RemoteProgramSelector.tsx
 #: src/components/settings/AddPlexServer.tsx
 #: src/components/settings/media_source/AddMediaSourceButton.tsx
 #: src/components/settings/media_source/EditPathReplacementsForm.tsx
@@ -1060,6 +1061,11 @@ msgstr "Auto follows the language you picked."
 #~ msgid "Auto uses the time convention for the selected language."
 #~ msgstr "Auto uses the time convention for the selected language."
 
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Auto-detect from PATH"
+msgstr "Auto-detect from PATH"
+
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Auto-Update Guide"
 msgstr "Auto-Update Guide"
@@ -1114,6 +1120,10 @@ msgstr "Basic"
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
 msgid "Basic button group"
 msgstr "Basic button group"
+
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Behavior"
+msgstr "Behavior"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Bit Depth"
@@ -1245,6 +1255,7 @@ msgstr "Can't reach the server"
 #: src/components/programming_controls/BalanceProgrammingModal.tsx
 #: src/components/programming_controls/RemoveShowsModal.tsx
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
+#: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
@@ -1705,6 +1716,14 @@ msgstr "Could not cancel emptying the trash."
 msgid "Could not parse this filter expression. Check the <0>documentation</0> for information about filter expressions."
 msgstr "Could not parse this filter expression. Check the <0>documentation</0> for information about filter expressions."
 
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Could not run streamlink at this path. Check that the executable exists and is runnable."
+msgstr "Could not run streamlink at this path. Check that the executable exists and is runnable."
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Could not run yt-dlp at this path. Check that the executable exists and is runnable."
+msgstr "Could not run yt-dlp at this path. Check that the executable exists and is runnable."
+
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Could not save setup progress. {message}"
 msgstr "Could not save setup progress. {message}"
@@ -1717,6 +1736,7 @@ msgstr "Counted from the start of each program. If a stream starts partway throu
 #~ msgid "Counted from the start of each program. Set to 0 for no limit."
 #~ msgstr "Counted from the start of each program. Set to 0 for no limit."
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Create"
 msgstr "Create"
@@ -1917,6 +1937,8 @@ msgstr "Default profile"
 #: src/components/smart_collections/SmartCollectionCard.tsx
 #: src/components/smart_collections/SmartCollectionsView.tsx
 #: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
 msgid "Delete"
 msgstr "Delete"
 
@@ -1924,6 +1946,11 @@ msgstr "Delete"
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Delete \"{0}\""
 msgstr "Delete \"{0}\""
+
+#. placeholder {0}: deleteTarget.title
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Delete \"{0}\"? This will permanently remove the stream and remove it from any channel lineups that reference it."
+msgstr "Delete \"{0}\"? This will permanently remove the stream and remove it from any channel lineups that reference it."
 
 #. placeholder {0}: collection.name
 #. placeholder {0}: filler.name
@@ -1971,6 +1998,10 @@ msgstr "Delete Playlist \"{0}\"?"
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "Delete Profile \"{0}\"?"
 msgstr "Delete Profile \"{0}\"?"
+
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Delete Remote Stream?"
+msgstr "Delete Remote Stream?"
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
@@ -2041,6 +2072,7 @@ msgstr "Desc"
 msgid "Descending"
 msgstr "Descending"
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/components/system/tasks/TasksView.tsx
 msgid "Description"
 msgstr "Description"
@@ -2173,14 +2205,20 @@ msgstr "Duplicates"
 #: src/components/programming_controls/BalanceProgrammingModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Duration"
 msgstr "Duration"
 
 #: src/components/programming_controls/AddFlexModal.tsx
 #: src/components/programming_controls/AddRedirectModal.tsx
+#: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Duration (seconds)"
 msgstr "Duration (seconds)"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Duration Behavior"
+msgstr "Duration Behavior"
 
 #: src/components/programming_controls/AddFlexModal.tsx
 msgid "Duration must be greater than 0."
@@ -2220,6 +2258,8 @@ msgstr "Eager"
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
+#: src/pages/library/RemoteSourcesPage.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
 msgid "Edit"
 msgstr "Edit"
 
@@ -2270,6 +2310,10 @@ msgstr "Edit Media Source"
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 msgid "Edit profile"
 msgstr "Edit profile"
+
+#: src/pages/library/EditRemoteSourcePage.tsx
+msgid "Edit Remote Stream"
+msgstr "Edit Remote Stream"
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
@@ -2662,6 +2706,10 @@ msgstr "Export M3U"
 msgid "external"
 msgstr "external"
 
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "External tools used for Streamlink and yt-dlp remote stream sources. Raw HTTP/HLS/DASH streams work without either tool. Leave paths empty to auto-detect from the server PATH."
+msgstr "External tools used for Streamlink and yt-dlp remote stream sources. Raw HTTP/HLS/DASH streams work without either tool. Leave paths empty to auto-detect from the server PATH."
+
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade In and Out"
 msgstr "Fade In and Out"
@@ -2669,6 +2717,10 @@ msgstr "Fade In and Out"
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade Period (mins)"
 msgstr "Fade Period (mins)"
+
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Failed to delete remote stream"
+msgstr "Failed to delete remote stream"
 
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Failed to load channels."
@@ -2694,6 +2746,15 @@ msgstr "Failed to load Smart Collection"
 msgid "Failed to load stream details! Check logs for details"
 msgstr "Failed to load stream details! Check logs for details"
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Failed to probe stream"
+msgstr "Failed to probe stream"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Failed to re-detect remote stream tools"
+msgstr "Failed to re-detect remote stream tools"
+
 #: src/pages/settings/FeaturesSettingsPage.tsx
 msgid "Failed to save feature flags."
 msgstr "Failed to save feature flags."
@@ -2701,6 +2762,10 @@ msgstr "Failed to save feature flags."
 #: src/pages/settings/ScannerSettingsPage.tsx
 #~ msgid "Failed to update Media Source settings. Please check server and browser logs for details."
 #~ msgstr "Failed to update Media Source settings. Please check server and browser logs for details."
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Failed to update remote stream tool settings"
+msgstr "Failed to update remote stream tool settings"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Failed to update scanner settings. {message}"
@@ -2925,6 +2990,10 @@ msgstr "Filter by {label}"
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Finish"
 msgstr "Finish"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Finite (known duration)"
+msgstr "Finite (known duration)"
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "First Episode"
@@ -3215,6 +3284,10 @@ msgstr "How far past its boundary can a slot's content extend? 'One extra item' 
 msgid "How long each commercial break lasts"
 msgstr "How long each commercial break lasts"
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "How long this live stream plays in a channel slot (e.g. 1800 for 30 minutes)."
+msgstr "How long this live stream plays in a channel slot (e.g. 1800 for 30 minutes)."
+
 #: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "How often the XMLTV file is regenerated"
 msgstr "How often the XMLTV file is regenerated"
@@ -3329,6 +3402,11 @@ msgstr "Insert breaks at these percentages of the program duration"
 #~ msgid "Install FFMPEG"
 #~ msgstr "Install FFMPEG"
 
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Installed"
+msgstr "Installed"
+
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Intel QuickSync"
 msgstr "Intel QuickSync"
@@ -3406,6 +3484,10 @@ msgstr "Language"
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Languages"
 msgstr "Languages"
+
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Last Probed"
+msgstr "Last Probed"
 
 #: src/components/system/tasks/TaskCard.tsx
 msgid "Last run"
@@ -3526,6 +3608,10 @@ msgstr "List"
 msgid "Live"
 msgstr "Live"
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Live (indefinite stream)"
+msgstr "Live (indefinite stream)"
+
 #: src/components/programs/Actors.tsx
 msgid "Load More"
 msgstr "Load More"
@@ -3643,6 +3729,10 @@ msgstr "Manage Libraries"
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 msgid "Manage profiles"
 msgstr "Manage profiles"
+
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Manage remote HTTP, yt-dlp, and Streamlink sources for ErsatzTV next channels."
+msgstr "Manage remote HTTP, yt-dlp, and Streamlink sources for ErsatzTV next channels."
 
 #: src/components/programming_controls/AdjustWeightsModal.tsx
 msgid "Manual"
@@ -4004,6 +4094,11 @@ msgstr "New Plex Server"
 msgid "New Profile"
 msgstr "New Profile"
 
+#: src/pages/library/NewRemoteSourcePage.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "New Remote Stream"
+msgstr "New Remote Stream"
+
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "New Stream Selection Profile"
 msgstr "New Stream Selection Profile"
@@ -4111,6 +4206,14 @@ msgstr "No programming scheduled for this time period"
 msgid "No records to display"
 msgstr "No records to display"
 
+#: src/components/remote_sources/RemoteProgramSelector.tsx
+msgid "No remote streams configured yet. Create one on the <0>Remote Streams</0> page."
+msgstr "No remote streams configured yet. Create one on the <0>Remote Streams</0> page."
+
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "No remote streams yet. Click “New Remote Stream” to add a URL, YouTube video, or live stream."
+msgstr "No remote streams yet. Click “New Remote Stream” to add a URL, YouTube video, or live stream."
+
 #: src/components/channel_config/MediaItemGrid.tsx
 #: src/components/channel_config/MediaItemList.tsx
 msgid "No results"
@@ -4189,6 +4292,11 @@ msgstr "Not a valid URL"
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "Not assigned"
 msgstr "Not assigned"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Not found"
+msgstr "Not found"
 
 #: src/routes/__root.tsx
 msgid "Not found!"
@@ -4298,6 +4406,14 @@ msgstr "Operator"
 msgid "Optional AMF adapter index (Windows only). Leave blank to automatically select the discrete AMD adapter."
 msgstr "Optional AMF adapter index (Windows only). Leave blank to automatically select the discrete AMD adapter."
 
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Optional custom path to the streamlink executable (for non-Docker installs)."
+msgstr "Optional custom path to the streamlink executable (for non-Docker installs)."
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Optional custom path to the yt-dlp executable (for non-Docker installs)."
+msgstr "Optional custom path to the yt-dlp executable (for non-Docker installs)."
+
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Optional friendly name for this rule"
 msgstr "Optional friendly name for this rule"
@@ -4350,6 +4466,14 @@ msgstr "Output video at a constant frame rate."
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "Overflow Behavior"
 msgstr "Overflow Behavior"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Overridden by TUNARR_STREAMLINK_PATH environment variable."
+msgstr "Overridden by TUNARR_STREAMLINK_PATH environment variable."
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Overridden by TUNARR_YT_DLP_PATH environment variable."
+msgstr "Overridden by TUNARR_YT_DLP_PATH environment variable."
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 #~ msgid "Override global audio and subtitle settings for this channel."
@@ -4407,6 +4531,10 @@ msgstr "Page"
 #: src/components/shell/CommandPaletteContainer.tsx
 msgid "Pages"
 msgstr "Pages"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Passed to yt-dlp -f. Defaults to bv*[height<=1080]+ba/b."
+msgstr "Passed to yt-dlp -f. Defaults to bv*[height<=1080]+ba/b."
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Passthrough audio unchanged. Other settings will not apply."
@@ -4590,6 +4718,24 @@ msgstr "Presets"
 #~ msgid "Priority"
 #~ msgstr "Priority"
 
+#: src/pages/library/RemoteSourcesPage.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Probe stream"
+msgstr "Probe stream"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Probe Stream"
+msgstr "Probe Stream"
+
+#. placeholder {0}: parts.join(', ')
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Probe succeeded: {0}"
+msgstr "Probe succeeded: {0}"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Probe succeeded."
+msgstr "Probe succeeded."
+
 #: src/components/settings/UnsavedNavigationAlert.tsx
 msgid "Proceed"
 msgstr "Proceed"
@@ -4716,9 +4862,20 @@ msgstr "Properties"
 msgid "Protocol must be HTTP or HTTPS"
 msgstr "Protocol must be HTTP or HTTPS"
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Provider"
+msgstr "Provider"
+
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "QSV Device"
 msgstr "QSV Device"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Quality Preference"
+msgstr "Quality Preference"
 
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Query"
@@ -4756,6 +4913,18 @@ msgstr "Random…"
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Range"
 msgstr "Range"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Raw (HTTP / HLS / DASH / RTSP)"
+msgstr "Raw (HTTP / HLS / DASH / RTSP)"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Re-detect"
+msgstr "Re-detect"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Re-detected remote stream tools"
+msgstr "Re-detected remote stream tools"
 
 #: src/components/programs/MediaDetailCard.tsx
 msgid "Read Less"
@@ -4854,11 +5023,39 @@ msgstr "Reload Stream"
 msgid "Remote Stream"
 msgstr "Remote Stream"
 
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Remote stream deleted"
+msgstr "Remote stream deleted"
+
+#: src/pages/library/EditRemoteSourcePage.tsx
+msgid "Remote stream not found."
+msgstr "Remote stream not found."
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Remote stream tool settings updated"
+msgstr "Remote stream tool settings updated"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Remote Stream Tools"
+msgstr "Remote Stream Tools"
+
+#: src/components/channel_config/ProgrammingSelector.tsx
 #: src/components/channels/ChannelPrograms.tsx
+#: src/components/shell/useShellNav.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
 msgid "Remote Streams"
 msgstr "Remote Streams"
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Remote streams require the ErsatzTV next streaming backend."
+msgstr "Remote streams require the ErsatzTV next streaming backend."
+
+#: src/components/remote_sources/RemoteProgramSelector.tsx
+msgid "Remote streams require the ErsatzTV next streaming backend. Enable <0>ersatzTvNextEnabled</0> in <1>Feature Flags</1> or remote stream items will play an error screen."
+msgstr "Remote streams require the ErsatzTV next streaming backend. Enable <0>ersatzTvNextEnabled</0> in <1>Feature Flags</1> or remote stream items will play an error screen."
+
 #: src/components/library/ProgramListItem.tsx
+#: src/components/remote_sources/RemoteProgramSelector.tsx
 msgid "Remove"
 msgstr "Remove"
 
@@ -5181,6 +5378,7 @@ msgstr "Sample rate cannot be changed when copying input audio"
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 #: src/components/programming_controls/AdjustWeightsModal.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
@@ -5205,6 +5403,14 @@ msgstr "Save as new collection…"
 #: src/components/search/SearchInput.tsx
 msgid "Save as Smart Collection"
 msgstr "Save as Smart Collection"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Save Changes"
+msgstr "Save Changes"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Save changes before probing the updated stream settings."
+msgstr "Save changes before probing the updated stream settings."
 
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
@@ -5283,6 +5489,10 @@ msgstr "Schedule reset. Rebuilding after the program currently on air."
 #: src/components/system/tasks/TaskStatusPill.tsx
 msgid "Scheduled"
 msgstr "Scheduled"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Scheduled play duration (seconds)"
+msgstr "Scheduled play duration (seconds)"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
@@ -5844,6 +6054,10 @@ msgstr "Stream JSON"
 msgid "Stream Mode"
 msgstr "Stream Mode"
 
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Stream probed successfully"
+msgstr "Stream probed successfully"
+
 #: src/components/shell/useShellNav.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Stream Selection"
@@ -5875,11 +6089,28 @@ msgstr "Stream selection profiles control which audio and subtitle streams play.
 msgid "Stream this channel through the experimental ErsatzTV next backend instead of Tunarr's own pipeline. Use this to move channels over one at a time. Turning on the global ErsatzTV next feature flag enrolls every channel and replaces this setting."
 msgstr "Stream this channel through the experimental ErsatzTV next backend instead of Tunarr's own pipeline. Use this to move channels over one at a time. Turning on the global ErsatzTV next feature flag enrolls every channel and replaces this setting."
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
+msgid "Stream URL"
+msgstr "Stream URL"
+
 #: src/components/channel_config/EditChannelForm.tsx
 #: src/components/channels/ChannelsView.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Streaming"
 msgstr "Streaming"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Streamlink (Live streams, e.g. Twitch / YouTube Live)"
+msgstr "Streamlink (Live streams, e.g. Twitch / YouTube Live)"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Streamlink (Not installed on server)"
+msgstr "Streamlink (Not installed on server)"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "Streamlink Executable Path"
+msgstr "Streamlink Executable Path"
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #~ msgid "Submit"
@@ -6356,6 +6587,7 @@ msgid "Threads"
 msgstr "Threads"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Thumbnail URL"
 msgstr "Thumbnail URL"
 
@@ -6407,6 +6639,8 @@ msgstr "Time Slots..."
 #~ msgstr "Timestamp"
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
+#: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/pages/library/RemoteSourcesPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Title"
@@ -6475,6 +6709,10 @@ msgstr "Top Left"
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Top Right"
 msgstr "Top Right"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Total duration of the video in seconds."
+msgstr "Total duration of the video in seconds."
 
 #. placeholder {0}: isNonEmptyString(query.query) && totalHits >= 1000 ? '>1000' : totalHits
 #: src/components/library/LibraryProgramGrid.tsx
@@ -6704,6 +6942,14 @@ msgstr "Update Play Status"
 msgid "URL"
 msgstr "URL"
 
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "URL looks valid and reachable."
+msgstr "URL looks valid and reachable."
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "URL validation failed."
+msgstr "URL validation failed."
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Use channel default"
 msgstr "Use channel default"
@@ -6751,6 +6997,14 @@ msgstr "VA-API Device"
 #: src/pages/system/SystemDebugPage.tsx
 msgid "VAAPI Capabilities"
 msgstr "VAAPI Capabilities"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Validate URL"
+msgstr "Validate URL"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "Validation failed"
+msgstr "Validation failed"
 
 #: src/components/search/DateSearchValueNode.tsx
 #: src/components/search/DateSearchValueNode.tsx
@@ -7045,3 +7299,19 @@ msgstr "You must create at least one <0>filler list</0> before assigning filler 
 #: src/components/programming_controls/AddReplicateModal.tsx
 msgid "Your list will be replicated {0} times"
 msgstr "Your list will be replicated {0} times"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "yt-dlp (Finite VODs, e.g. YouTube)"
+msgstr "yt-dlp (Finite VODs, e.g. YouTube)"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "yt-dlp (Not installed on server)"
+msgstr "yt-dlp (Not installed on server)"
+
+#: src/components/settings/general/RemoteStreamToolsStatus.tsx
+msgid "yt-dlp Executable Path"
+msgstr "yt-dlp Executable Path"
+
+#: src/components/remote_sources/RemoteSourceForm.tsx
+msgid "yt-dlp Format Selector"
+msgstr "yt-dlp Format Selector"

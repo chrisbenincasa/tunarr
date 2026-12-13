@@ -88,6 +88,10 @@ Two timing settings behave a little differently:
 - **Fade cycles follow the clock**, not the start of each program. Every viewer sees the watermark fade in and out at the same moment, and the cycle does not restart when a new program begins. **Leading edge** decides whether the visible half of each cycle comes first.
 - **Duration** still shows the watermark for that many seconds from the start of each program. With a fade cycle also set, a fade already in progress when the duration runs out finishes before the watermark hides.
 
+## Remote streams
+
+Channels using the ErsatzTV next backend can play [Remote Streams](../library/remote-streams.md) (raw HTTP/HLS/DASH/RTSP/RTMP URLs, `yt-dlp` VODs, and `Streamlink` live streams).
+
 ## Known gaps
 
 - **Programming edits land at the next item, not immediately.** The worker asks Tunarr what to play one item at a time, and it transcodes up to 44 seconds ahead of what viewers see. An edit takes effect the next time the worker asks. Anything already transcoded plays as it was.
