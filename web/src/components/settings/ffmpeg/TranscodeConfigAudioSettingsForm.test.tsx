@@ -54,6 +54,9 @@ const FormHarness = ({ initialConfig }: { initialConfig: TranscodeConfig }) => {
   return (
     <form.AppForm>
       <TranscodeConfigAudioSettingsForm initialConfig={initialConfig} />
+      <button type="button" onClick={() => form.reset()}>
+        Reset
+      </button>
       <form.Subscribe
         selector={(s) => ({
           volume: s.values.fillerAudioVolumePercent,
@@ -160,5 +163,28 @@ describe('TranscodeConfigAudioSettingsForm filler audio', () => {
 
     expect(fillerValues()).toEqual({ volume: null, loudnorm: null });
     expect(screen.queryByLabelText('Filler Audio Volume')).toBeNull();
+  });
+
+  test('resetting the form puts the Selects back with the values', async () => {
+    const { user } = renderForm();
+
+    await user.click(selectFor('Audio Loudness Normalization'));
+    await user.click(
+      screen.getByRole('option', { name: 'Enabled (loudnorm)' }),
+    );
+    await user.click(selectFor('Filler Audio Levels'));
+    await user.click(screen.getByRole('option', { name: 'Custom' }));
+    await user.click(selectFor('Filler Loudness Normalization'));
+    await user.click(screen.getByRole('option', { name: 'Custom (loudnorm)' }));
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(fillerValues()).toEqual({ volume: null, loudnorm: null });
+    expect(selectFor('Audio Loudness Normalization')).toHaveTextContent(
+      'Disabled',
+    );
+    expect(selectFor('Filler Audio Levels')).toHaveTextContent('Default');
+    expect(screen.queryByLabelText('Filler Audio Volume')).toBeNull();
+    expect(screen.queryByText('Filler Loudness Normalization')).toBeNull();
   });
 });

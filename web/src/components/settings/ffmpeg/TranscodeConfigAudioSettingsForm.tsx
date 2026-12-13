@@ -18,7 +18,8 @@ import {
 } from '@tunarr/types/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
-import { useCallback, useMemo, useState } from 'react';
+import { useStore } from '@tanstack/react-form';
+import { useCallback, useMemo } from 'react';
 import { getApiFfmpegInfoOptions } from '../../../generated/@tanstack/react-query.gen.ts';
 import type { DropdownOption } from '../../../helpers/DropdownOption.ts';
 import type { BaseTranscodeConfigProps } from './BaseTranscodeConfigProps.ts';
@@ -61,8 +62,22 @@ export const TranscodeConfigAudioSettingsForm = ({
   });
   const formOpts = useBaseTranscodeConfigFormOptions(initialConfig);
   const form = useTypedAppFormContext({ ...formOpts });
-  const [loudnormEnabled, setLoudnormEnabled] = useState(
-    !isNil(form.getFieldValue('audioLoudnormConfig')),
+
+  // The Selects below read their state from the form values, so Reset
+  // Changes and a save put them back along with the values.
+  const loudnormEnabled = useStore(
+    form.store,
+    (s) => !isNil(s.values.audioLoudnormConfig),
+  );
+  const fillerLevelsEnabled = useStore(
+    form.store,
+    (s) =>
+      !isNil(s.values.fillerAudioVolumePercent) ||
+      !isNil(s.values.fillerAudioLoudnormConfig),
+  );
+  const fillerLoudnormEnabled = useStore(
+    form.store,
+    (s) => !isNil(s.values.fillerAudioLoudnormConfig),
   );
 
   const audioFormatOptions = useMemo(() => {
@@ -89,19 +104,8 @@ export const TranscodeConfigAudioSettingsForm = ({
     });
   }, [ffmpegInfo.data?.audioEncoders, ffmpegInfo.isSuccess]);
 
-  const [fillerLevelsEnabled, setFillerLevelsEnabled] = useState(
-    !isNil(form.getFieldValue('fillerAudioVolumePercent')) ||
-      !isNil(form.getFieldValue('fillerAudioLoudnormConfig')),
-  );
-  const [fillerLoudnormEnabled, setFillerLoudnormEnabled] = useState(
-    !isNil(form.getFieldValue('fillerAudioLoudnormConfig')),
-  );
-
   const onFillerLevelsChange = useCallback(
     (enabled: boolean) => {
-      setFillerLevelsEnabled(enabled);
-      setFillerLoudnormEnabled(false);
-
       // The pipeline skips the volume filter at 0 or below, so that plays
       // at 100%. Filler volume must be at least 1.
       const mainVolume = Number(form.getFieldValue('audioVolumePercent'));
@@ -116,7 +120,6 @@ export const TranscodeConfigAudioSettingsForm = ({
 
   const onFillerLoudnormChange = useCallback(
     (enabled: boolean) => {
-      setFillerLoudnormEnabled(enabled);
       form.setFieldValue(
         'fillerAudioLoudnormConfig',
         enabled
@@ -130,7 +133,6 @@ export const TranscodeConfigAudioSettingsForm = ({
 
   const onLoudnormChange = useCallback(
     (enabled: boolean) => {
-      setLoudnormEnabled(enabled);
       if (enabled) {
         form.setFieldValue(
           'audioLoudnormConfig',
