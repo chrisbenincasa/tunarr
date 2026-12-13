@@ -92,6 +92,20 @@ See [Running as a Non-Root User](../../../getting-started/run.md#running-as-a-no
 - Changing the field in a search filter rule no longer blanks out the operator dropdown, and bulk filler assignment dialogs now warn when more than 1,000 channels are selected instead of failing with a 400 error.
 - `tunarr settings view` and `tunarr settings update` CLI commands now exit cleanly instead of hanging.
 
+## ErsatzTV next v0.2.11
+
+This release updates the ErsatzTV next backend from v0.2.7 to v0.2.11 and updates the bundled [ErsatzTV-ffmpeg](https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/tag/9.1-2) build in the Docker image from `8.1.2-9` to `9.1-2` (also recommended for native installs). The changes below apply to channels that use the ErsatzTV next backend.
+
+- Audio no longer drifts out of sync over time at program transitions on MPEG-TS clients such as Plex Live TV and VLC.
+- Channels no longer stop early on an idle timeout when the transcode folder lives on an exFAT/FAT32 drive or a filesystem with a skewed clock.
+- HDR10 metadata no longer leaks into tone-mapped SDR output, and VAAPI HDR tone mapping no longer fails on PQ content without mastering display metadata.
+- **NVIDIA (NVENC / CUDA):** Watermark and subtitle overlays now run in hardware for both 8-bit and 10-bit content (with corrected overlay color range on FFmpeg 9). NVENC detection works again on drivers older than 550 (driver 530.41+ on Linux, 531.61+ on Windows), and H.264 10-bit encodes in software so the minimum driver requirement stays at 530 instead of 570.
+- **AMD (AMF / VAAPI):** Padding and overlays now run in hardware with AMF. AMF fixes 10-bit output, HDR tone mapping, overly bright 10-bit output on newer AMD drivers, and bit-depth conversion errors, and decodes VP9 in software to avoid hangs on GPUs such as Raven Ridge APUs. VAAPI H.264 streams on AMD `radeonsi` GPUs in Docker no longer hang.
+- **Vulkan:** Padding, deinterlacing, and watermark/image-subtitle overlays now run in hardware. Fixes bit-depth conversion failures, distorted scaling on NVIDIA GPUs, and Dolby Vision profile 5 playback on GPUs that can't hardware-decode 10-bit HEVC with Vulkan.
+- **Apple VideoToolbox:** Pixel format conversion, deinterlacing, rotation, padding, and overlays now run in hardware.
+
+See the upstream release notes for [v0.2.8](https://github.com/ErsatzTV/next/releases/tag/v0.2.8), [v0.2.9](https://github.com/ErsatzTV/next/releases/tag/v0.2.9), [v0.2.10](https://github.com/ErsatzTV/next/releases/tag/v0.2.10), and [v0.2.11](https://github.com/ErsatzTV/next/releases/tag/v0.2.11).
+
 ## Breaking change for API clients
 
 `GET` and `PUT /api/plex-settings` have been removed. The `plexStream` settings block was unused by both the server and the web UI. Existing `settings.json` files containing `plexStream` still load cleanly and drop the key on the next save.
