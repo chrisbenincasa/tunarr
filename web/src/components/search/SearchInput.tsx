@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Clear, FilterList, Help, Save, Search } from '@mui/icons-material';
+import { FilterList, Help, Save, Search } from '@mui/icons-material';
 import {
   Box,
   Dialog,
@@ -9,33 +9,42 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
+import { useNavigate, useRouterState } from '@tanstack/react-router';
 import type { MediaSourceId } from '@tunarr/shared';
 import {
   isNonEmptyString,
   search,
   search as tunarrSearch,
 } from '@tunarr/shared/util';
-import type { SearchFilter, SearchRequest } from '@tunarr/types/schemas';
+import type { MediaSourceContentType } from '@tunarr/types';
+import type {
+  KeywordSearchField,
+  SearchFilter,
+  SearchRequest,
+} from '@tunarr/types/schemas';
 import { useToggle } from '@uidotdev/usehooks';
-import { difference, isEmpty, isEqual } from 'lodash-es';
+import { isEqual } from 'lodash-es';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SubmitHandler } from 'react-hook-form';
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form';
 import { match, P } from 'ts-pattern';
 import { useSearchQueryParser } from '../../hooks/useSearchQueryParser.ts';
-import { setSearchRequest } from '../../store/programmingSelector/actions.ts';
+import useStore from '../../store/index.ts';
+import {
+  setSearchRequest,
+  setSearchRestrictFields,
+} from '../../store/programmingSelector/actions.ts';
 import type { Maybe, Nullable } from '../../types/util.ts';
 import { ProgramViewToggleButton } from '../base/ProgramViewToggleButton.tsx';
 import { CreateSmartCollectionDialog } from '../smart_collections/CreateSmartCollectionDialog.tsx';
-import {
-  AllSearchRestrictKeys,
-  SearchFieldRestrictMenu,
-} from './SearchFieldRestrictMenu.tsx';
+import { SearchFieldRestrictMenu } from './SearchFieldRestrictMenu.tsx';
+import { toRestrictSearchRequestParam } from './searchFieldRestrict.ts';
 import { SearchFilterBuilder } from './SearchFilterBuilder.tsx';
 
 type Props = {
   mediaSourceId?: MediaSourceId;
   libraryId?: string;
+  mediaType?: MediaSourceContentType;
   initialKeywords?: string;
   initialSearchFilter?: SearchFilter;
   showViewToggle?: boolean;
@@ -78,10 +87,12 @@ function searchFormDefaultValues(
 type InitialQuery = {
   filter?: SearchFilter;
   keywords?: string;
+  searchFields?: KeywordSearchField[] | null;
 };
 
 export const SearchInput = ({
   libraryId,
+  mediaType,
   initialKeywords,
   initialSearchFilter,
   mediaSourceId,
@@ -132,14 +143,40 @@ export const SearchInput = ({
   const { getSearchExpression, parseToSearchFilterOrNull } =
     useSearchQueryParser();
 
-  const [keywordSearch, setKeywordSearch] = useState('');
-
   const [searchRestrictEl, setSearchRestrictEl] =
     useState<Nullable<HTMLElement>>(null);
 
-  const [searchRestrctState, setSearchRestrictState] = useState<
-    ReadonlySet<string>
-  >(AllSearchRestrictKeys);
+  const searchRestrictFields = useStore((s) => s.searchRestrictFields);
+  const searchRestrictSet = useMemo<ReadonlySet<KeywordSearchField>>(
+    () => new Set(searchRestrictFields),
+    [searchRestrictFields],
+  );
+  const effectiveRestrictSearchTo = useMemo(
+    () => toRestrictSearchRequestParam(searchRestrictSet, mediaType),
+    [searchRestrictSet, mediaType],
+  );
+
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const handleSearchFieldsChanged = useCallback(
+    (newFields: ReadonlySet<KeywordSearchField>) => {
+      const nextList = [...newFields];
+      const nextParam = toRestrictSearchRequestParam(newFields, mediaType);
+      setSearchRestrictFields(nextList, nextParam);
+      if (pathname === '/search') {
+        void navigate({
+          to: '/search',
+          search: (prev: Record<string, unknown>) => ({
+            ...prev,
+            fields: nextParam ? nextParam.join(',') : undefined,
+          }),
+          replace: true,
+        });
+      }
+    },
+    [mediaType, navigate, pathname],
+  );
 
   const handleSearch: SubmitHandler<SearchForm> = useCallback(
     (formData) => {
@@ -160,28 +197,12 @@ export const SearchInput = ({
           ? formData.keywords
           : undefined,
         filter,
-        restrictSearchTo:
-          isEmpty(searchRestrctState) ||
-          difference([...AllSearchRestrictKeys], [...searchRestrctState])
-            .length === 0
-            ? undefined
-            : [...searchRestrctState],
+        restrictSearchTo: effectiveRestrictSearchTo,
       };
-      // // If we successfully parsed the search query, it's structured. Otherwise
-      // // we just treat it as a raw query.
-      // const currentParams = new URLSearchParams(window.location.search);
-
-      // if (last(routeMatch)?.pathname.startsWith('/search')) {
-      //   window.history.replaceState(
-      //     {},
-      //     '',
-      //     `${window.location.pathname}?${currentParams.toString()}`,
-      //   );
-      // }
 
       setSearchRequest(search);
     },
-    [getSearchExpression, searchRestrctState],
+    [effectiveRestrictSearchTo, getSearchExpression],
   );
 
   const initialQuery = useMemo((): InitialQuery => {
@@ -214,8 +235,16 @@ export const SearchInput = ({
     return {
       keywords: keywords,
       filter: parsedFilter,
+      searchFields: effectiveRestrictSearchTo ?? null,
     };
-  }, [parseToSearchFilterOrNull, filter, keywords, mediaSourceId, libraryId]);
+  }, [
+    parseToSearchFilterOrNull,
+    filter,
+    keywords,
+    mediaSourceId,
+    libraryId,
+    effectiveRestrictSearchTo,
+  ]);
 
   return (
     <Box
@@ -237,16 +266,14 @@ export const SearchInput = ({
                     spellCheck: false,
                     endAdornment: (
                       <>
-                        {isNonEmptyString(keywordSearch) && (
-                          <InputAdornment position="end">
-                            <IconButton onClick={() => setKeywordSearch('')}>
-                              <Clear />
-                            </IconButton>
-                          </InputAdornment>
-                        )}
                         <InputAdornment position="end">
                           <Tooltip title={t`Restrict search fields`}>
                             <IconButton
+                              color={
+                                effectiveRestrictSearchTo
+                                  ? 'primary'
+                                  : undefined
+                              }
                               onClick={(e) =>
                                 setSearchRestrictEl(e.currentTarget)
                               }
@@ -257,9 +284,9 @@ export const SearchInput = ({
                           <SearchFieldRestrictMenu
                             anchor={searchRestrictEl}
                             onClose={() => setSearchRestrictEl(null)}
-                            searchFields={searchRestrctState}
-                            onSearchFieldsChanged={setSearchRestrictState}
-                            // mediaType={mediaTypeFilter}
+                            searchFields={searchRestrictSet}
+                            onSearchFieldsChanged={handleSearchFieldsChanged}
+                            mediaType={mediaType}
                           />
                         </InputAdornment>
                         <InputAdornment position="end">
