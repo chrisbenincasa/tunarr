@@ -1,0 +1,1 @@
+ALTER TABLE `smart_collection` ADD `search_fields` text;

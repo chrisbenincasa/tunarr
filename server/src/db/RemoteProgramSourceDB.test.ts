@@ -239,4 +239,163 @@ describe('RemoteProgramSourceDB', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.title).toBe('Regular Movie');
   });
+
+  test('update clears stored probe result when streamUrl, provider, or qualityPreference changes', async ({
+    remoteSourceDB,
+  }) => {
+    const created = remoteSourceDB.create({
+      title: 'Live Stream',
+      streamUrl: 'https://www.twitch.tv/test',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+      qualityPreference: '720p',
+    });
+
+    const probeJson = JSON.stringify({
+      probeHint: {
+        video: [
+          {
+            stream_index: 0,
+            codec: 'h264',
+            width: 1280,
+            height: 720,
+            pix_fmt: 'yuv420p',
+          },
+        ],
+      },
+    });
+    const probedAt = Date.now();
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+
+    // Metadata-only update preserves the cached probe hint.
+    const titleOnly = remoteSourceDB.update(created.program.uuid, {
+      title: 'Renamed Live Stream',
+      durationMs: 3_600_000,
+    });
+    expect(titleOnly?.source.lastProbeResult).toBe(probeJson);
+    expect(titleOnly?.source.lastProbeAt).toBe(probedAt);
+
+    // Changing qualityPreference invalidates the probe hint.
+    const afterQuality = remoteSourceDB.update(created.program.uuid, {
+      qualityPreference: '1080p',
+    });
+    expect(afterQuality?.source.lastProbeResult).toBeNull();
+    expect(afterQuality?.source.lastProbeAt).toBeNull();
+
+    // Re-populate and verify streamUrl change clears it too.
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+    const afterUrl = remoteSourceDB.update(created.program.uuid, {
+      streamUrl: 'https://www.twitch.tv/other',
+    });
+    expect(afterUrl?.source.lastProbeResult).toBeNull();
+    expect(afterUrl?.source.lastProbeAt).toBeNull();
+
+    // Re-populate and verify provider change clears it too.
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+    const afterProvider = remoteSourceDB.update(created.program.uuid, {
+      provider: 'raw',
+    });
+    expect(afterProvider?.source.lastProbeResult).toBeNull();
+    expect(afterProvider?.source.lastProbeAt).toBeNull();
+  });
+
+  test('update treats empty qualityPreference as equivalent to null and preserves probe hint', async ({
+    remoteSourceDB,
+  }) => {
+    const created = remoteSourceDB.create({
+      title: 'Default Quality Stream',
+      streamUrl: 'https://www.twitch.tv/defaultqual',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+    });
+    expect(created.source.qualityPreference).toBeNull();
+
+    const probeJson = JSON.stringify({
+      probeHint: {
+        video: [
+          {
+            stream_index: 0,
+            codec: 'h264',
+            width: 1280,
+            height: 720,
+            pix_fmt: 'yuv420p',
+          },
+        ],
+      },
+    });
+    const probedAt = Date.now();
+    await remoteSourceDB.updateProbeResult(
+      created.program.uuid,
+      probeJson,
+      probedAt,
+    );
+
+    const afterEmptyQuality = remoteSourceDB.update(created.program.uuid, {
+      title: 'Renamed Default Quality Stream',
+      qualityPreference: '',
+    });
+    expect(afterEmptyQuality?.source.qualityPreference).toBeNull();
+    expect(afterEmptyQuality?.source.lastProbeResult).toBe(probeJson);
+    expect(afterEmptyQuality?.source.lastProbeAt).toBe(probedAt);
+  });
+
+  test('update clears description, thumbnailUrl, and qualityPreference when explicitly set to null', ({
+    remoteSourceDB,
+  }) => {
+    const created = remoteSourceDB.create({
+      title: 'Nullable Fields Stream',
+      description: 'Initial description',
+      thumbnailUrl: 'https://example.com/thumb.jpg',
+      streamUrl: 'https://www.twitch.tv/livechan',
+      provider: 'streamlink',
+      durationBehavior: 'live',
+      durationMs: 1_800_000,
+      qualityPreference: '720p',
+    });
+
+    expect(created.program.summary).toBe('Initial description');
+    expect(created.program.icon).toBe('https://example.com/thumb.jpg');
+    expect(created.source.qualityPreference).toBe('720p');
+
+    // Omitting fields preserves them
+    const preserved = remoteSourceDB.update(created.program.uuid, {
+      title: 'Renamed Stream',
+    });
+    expect(preserved?.program.summary).toBe('Initial description');
+    expect(preserved?.program.icon).toBe('https://example.com/thumb.jpg');
+    expect(preserved?.source.qualityPreference).toBe('720p');
+
+    // Explicitly passing null clears them
+    const cleared = remoteSourceDB.update(created.program.uuid, {
+      description: null,
+      thumbnailUrl: null,
+      qualityPreference: null,
+    });
+    expect(cleared).toBeDefined();
+    if (!cleared) {
+      throw new Error('Expected cleared remote program');
+    }
+    expect(cleared.program.summary).toBeNull();
+    expect(cleared.program.icon).toBeNull();
+    expect(cleared.source.qualityPreference).toBeNull();
+
+    const dto = toRemoteProgramDto(cleared);
+    expect(dto.description).toBeUndefined();
+    expect(dto.thumbnailUrl).toBeUndefined();
+    expect(dto.qualityPreference).toBeUndefined();
+  });
 });

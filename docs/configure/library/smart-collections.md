@@ -28,3 +28,21 @@ Collections sync on the [library scan schedule](../media_sources/index.md#schedu
 
 !!! note
     Tags also include tags set on the item in your media server. If a media server tag has the same name as a collection, the search returns both.
+
+## Keyword Search Fields
+
+Use the filter icon inside the **Keywords** input to choose which text fields keyword search matches:
+
+| Option         | Fields searched                 | Default |
+| -------------- | ------------------------------- | ------- |
+| Title          | `title`                         | On      |
+| Show / Artist  | `show_title`                    | On      |
+| Season / Album | `season_title`                  | On      |
+| Cast & Crew    | `actor`, `director`, `writer`   | On      |
+| Tagline        | `tagline`                       | On      |
+| Summary        | `summary`, `plot`               | Off     |
+
+- At least one option must stay selected. Use **Reset** to return to the defaults or **Select All** to search every option.
+- When all available options are selected, keyword search also falls back to lower-ranked matches in genres, studios, and tags.
+- Saving a search as a Smart Collection saves the active keyword search fields alongside the keywords and filter. Existing Smart Collections created before this change have no saved field restriction and continue to search all searchable fields.
+- `season_title` can also be used directly in structured filter expressions (for example, `season_title:"Season 1"`).
