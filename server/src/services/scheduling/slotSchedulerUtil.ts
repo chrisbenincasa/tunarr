@@ -105,7 +105,7 @@ const logger = LoggerFactory.child({
 
 type ProgramMapping = {
   content: Record<ContentSlotId, SlotSchedulerProgram[]>;
-  custom: Record<`custom-show.${string}`, SlotSchedulerProgram[]>;
+  custom: Record<`custom-show.${string}`, CustomShowSlotProgram[]>;
   filler: Record<`filler.${string}`, SlotSchedulerProgram[]>;
   smartCollection: Record<`smart-collection.${string}`, SlotSchedulerProgram[]>;
   missingRedirectChannelIds?: ReadonlySet<string>;
@@ -113,7 +113,7 @@ type ProgramMapping = {
 
 export type CustomShowContext = {
   customShowId: string;
-  index: number; // TODO: support multiple indices
+  index: number;
 };
 
 export type SlotSchedulerProgram = ProgramWithRelationsOrm & {
@@ -121,6 +121,60 @@ export type SlotSchedulerProgram = ProgramWithRelationsOrm & {
   parentCustomShows: CustomShowContext[];
   parentSmartCollections: string[];
 };
+
+export type CustomShowSlotProgram = SlotSchedulerProgram & {
+  customShowIndex: number;
+};
+
+export function customShowEntryKey(programId: string, index: number): string {
+  return `${programId}:${index}`;
+}
+
+export function customShowProgramKey(program: CustomShowSlotProgram): string {
+  return customShowEntryKey(program.uuid, program.customShowIndex);
+}
+
+export function isCustomShowSlotProgram(
+  program: SlotSchedulerProgram,
+): program is CustomShowSlotProgram {
+  return (
+    'customShowIndex' in program && typeof program.customShowIndex === 'number'
+  );
+}
+
+export function expandCustomShowPrograms(
+  programs: SlotSchedulerProgram[],
+  customShowId: string,
+): CustomShowSlotProgram[] {
+  if (programs.every(isCustomShowSlotProgram)) {
+    return programs;
+  }
+
+  const seen = new Set<string>();
+  const expanded: CustomShowSlotProgram[] = [];
+  for (const program of programs) {
+    if (isCustomShowSlotProgram(program)) {
+      const key = customShowProgramKey(program);
+      if (!seen.has(key)) {
+        seen.add(key);
+        expanded.push(program);
+      }
+      continue;
+    }
+
+    for (const cs of program.parentCustomShows) {
+      if (cs.customShowId !== customShowId) {
+        continue;
+      }
+      const key = customShowEntryKey(program.uuid, cs.index);
+      if (!seen.has(key)) {
+        seen.add(key);
+        expanded.push({ ...program, customShowIndex: cs.index });
+      }
+    }
+  }
+  return expanded;
+}
 
 type ContentSlotId = `show.${string}` | `artist.${string}`;
 
@@ -150,8 +204,9 @@ export function deduplicatePrograms(
       existing.parentFillerLists = uniq(
         existing.parentFillerLists.concat(program.parentFillerLists),
       );
-      existing.parentCustomShows = uniq(
+      existing.parentCustomShows = uniqBy(
         existing.parentCustomShows.concat(program.parentCustomShows),
+        (cs) => customShowEntryKey(cs.customShowId, cs.index),
       );
       existing.parentSmartCollections = uniq(
         existing.parentSmartCollections.concat(program.parentSmartCollections),
@@ -224,7 +279,7 @@ export function createProgramMap(
       for (const customShow of program.parentCustomShows) {
         const id = `custom-show.${customShow.customShowId}` as const;
         const existing = acc.custom[id] ?? [];
-        existing.push(program);
+        existing.push({ ...program, customShowIndex: customShow.index });
         acc.custom[id] = existing;
       }
 
@@ -625,9 +680,10 @@ function recordedProgramId(
 ): string | undefined {
   switch (program.type) {
     case 'content':
-    case 'custom':
     case 'filler':
       return program.id;
+    case 'custom':
+      return customShowEntryKey(program.id, program.index);
     case 'redirect':
     case 'flex':
       return;
@@ -1128,26 +1184,6 @@ export class PaddedProgram {
     const fillerDur = sumBy(values(this.filler), (f) => f.duration);
     return programDur + fillerDur + this.padMs;
   }
-}
-
-export function createIndexByIdMap(
-  programs: SlotSchedulerProgram[],
-  customShowId: string,
-) {
-  return reduce(
-    programs,
-    (acc, program) => {
-      const cs = program.parentCustomShows.find(
-        (cs) => cs.customShowId === customShowId,
-      );
-      if (!cs) {
-        return acc;
-      }
-      acc[program.uuid] = cs.index;
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
 }
 
 // Programs a mid-roll break can split into segments.

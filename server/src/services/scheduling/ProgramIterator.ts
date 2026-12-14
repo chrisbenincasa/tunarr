@@ -33,17 +33,21 @@ export interface ProgramIterator<
   programById?(programId: string): Nullable<ProgramT>;
 }
 
-abstract class BaseProgramIterator<ProgramT extends CondensedChannelProgram>
-  implements ProgramIterator<ProgramT>
+const defaultProgramKey = (program: SlotSchedulerProgram) => program.uuid;
+
+abstract class BaseProgramIterator<
+  ProgramT extends CondensedChannelProgram,
+  EntryT extends SlotSchedulerProgram = SlotSchedulerProgram,
+> implements ProgramIterator<ProgramT>
 {
   protected mintCache = new Map<string, ProgramT>();
 
-  constructor(protected programs: SlotSchedulerProgram[]) {}
+  constructor(protected programs: EntryT[]) {}
 
   abstract current(state: IterationState): Nullable<ProgramT>;
   abstract next(): void;
   abstract reset(): void;
-  protected abstract mint(program: SlotSchedulerProgram): ProgramT;
+  protected abstract mint(program: EntryT): ProgramT;
 
   fork(): ProgramIterator<ProgramT> {
     return this;
@@ -52,9 +56,19 @@ abstract class BaseProgramIterator<ProgramT extends CondensedChannelProgram>
 
 export abstract class IndexBasedProgramIterator<
   ProgramT extends CondensedChannelProgram,
-> extends BaseProgramIterator<ProgramT> {
+  EntryT extends SlotSchedulerProgram = SlotSchedulerProgram,
+> extends BaseProgramIterator<ProgramT, EntryT> {
   protected position: number = 0;
   protected lastPlayedId: string | undefined;
+
+  constructor(
+    programs: EntryT[],
+    protected readonly getProgramKey: (
+      program: EntryT,
+    ) => string = defaultProgramKey,
+  ) {
+    super(programs);
+  }
 
   current(): ProgramT | null {
     const curr = nth(this.programs, this.position);
@@ -62,25 +76,40 @@ export abstract class IndexBasedProgramIterator<
   }
 
   programById(programId: string): ProgramT | null {
-    const program = this.allPrograms().find(
-      (candidate) => candidate.uuid === programId,
-    );
+    const all = this.allPrograms();
+    const index = this.findProgramIndex(all, programId);
+    const program = index >= 0 ? all[index] : undefined;
     return program ? this.minted(program) : null;
   }
 
   // Every program this iterator can play, including any a resumed pass has
   // left out of `programs`.
-  protected allPrograms(): SlotSchedulerProgram[] {
+  protected allPrograms(): EntryT[] {
     return this.programs;
   }
 
-  private minted(program: SlotSchedulerProgram): ProgramT {
-    const cached = this.mintCache.get(program.uuid);
+  protected findProgramIndex(
+    programs: readonly EntryT[],
+    programId: string,
+  ): number {
+    const exact = programs.findIndex(
+      (program) => this.getProgramKey(program) === programId,
+    );
+    if (exact >= 0) {
+      return exact;
+    }
+    // Legacy snapshots store bare program UUIDs without an occurrence index.
+    return programs.findIndex((program) => program.uuid === programId);
+  }
+
+  private minted(program: EntryT): ProgramT {
+    const key = this.getProgramKey(program);
+    const cached = this.mintCache.get(key);
     if (cached) {
       return cached;
     }
     const minted = this.mint(program);
-    this.mintCache.set(program.uuid, minted);
+    this.mintCache.set(key, minted);
     return minted;
   }
 
@@ -89,7 +118,8 @@ export abstract class IndexBasedProgramIterator<
       // Modulo zero yields NaN, which would permanently poison the position.
       return;
     }
-    this.lastPlayedId = this.programs[this.position]?.uuid;
+    const current = this.programs[this.position];
+    this.lastPlayedId = current ? this.getProgramKey(current) : undefined;
     this.position = (this.position + 1) % this.programs.length;
   }
 
@@ -108,14 +138,16 @@ export abstract class IndexBasedProgramIterator<
   // Moves to the program after `programId`. Returns false, leaving the
   // position alone, when the program is no longer in the list.
   protected resumeAfter(programId: string): boolean {
-    const index = this.programs.findIndex(
-      (program) => program.uuid === programId,
-    );
+    const index = this.findProgramIndex(this.programs, programId);
     if (index < 0) {
       return false;
     }
+    const matched = this.programs[index];
+    if (!matched) {
+      return false;
+    }
     this.position = (index + 1) % this.programs.length;
-    this.lastPlayedId = programId;
+    this.lastPlayedId = this.getProgramKey(matched);
     return true;
   }
 }

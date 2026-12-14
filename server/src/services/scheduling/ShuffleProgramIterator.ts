@@ -11,7 +11,9 @@ import {
 } from './ProgramIterator.ts';
 import type { ProgramIteratorSnapshot } from './slotIteratorState.ts';
 import {
-  createIndexByIdMap,
+  customShowProgramKey,
+  expandCustomShowPrograms,
+  type CustomShowSlotProgram,
   type SlotSchedulerProgram,
 } from './slotSchedulerUtil.ts';
 
@@ -42,22 +44,49 @@ function shuffleRank(seed: number, pass: number, programId: string): number {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)) / 2 ** 53;
 }
 
+// Maps stored played IDs onto this iterator's entry keys. Legacy custom-show
+// snapshots store bare program UUIDs without an occurrence index; those fall
+// back to the first matching occurrence in `programs`.
+function resolvePlayedKeys<EntryT extends SlotSchedulerProgram>(
+  programs: readonly EntryT[],
+  playedIds: readonly string[],
+  getProgramKey: (program: EntryT) => string,
+): Set<string> {
+  const validKeys = new Set(programs.map(getProgramKey));
+  const firstKeyByUuid = new Map<string, string>();
+  for (const program of programs) {
+    if (!firstKeyByUuid.has(program.uuid)) {
+      firstKeyByUuid.set(program.uuid, getProgramKey(program));
+    }
+  }
+  const played = new Set<string>();
+  for (const id of playedIds) {
+    if (validKeys.has(id)) {
+      played.add(id);
+    } else {
+      played.add(firstKeyByUuid.get(id) ?? id);
+    }
+  }
+  return played;
+}
+
 // The rest of a stable pass. Unplayed programs ranked after the last one
 // played follow in rank order. Programs ranked before it joined the library
 // mid-pass, so they play at the end of the pass instead of never.
-function stablePassOrder(
-  programs: SlotSchedulerProgram[],
+function stablePassOrder<EntryT extends SlotSchedulerProgram>(
+  programs: EntryT[],
   played: ReadonlySet<string>,
   { seed, pass }: StablePass,
-): SlotSchedulerProgram[] {
+  getProgramKey: (program: EntryT) => string,
+): EntryT[] {
   let cursor = -1;
-  for (const programId of played) {
-    cursor = Math.max(cursor, shuffleRank(seed, pass, programId));
+  for (const programKey of played) {
+    cursor = Math.max(cursor, shuffleRank(seed, pass, programKey));
   }
   return orderBy(
-    programs.filter((program) => !played.has(program.uuid)),
+    programs.filter((program) => !played.has(getProgramKey(program))),
     (program) => {
-      const rank = shuffleRank(seed, pass, program.uuid);
+      const rank = shuffleRank(seed, pass, getProgramKey(program));
       return rank > cursor ? rank : rank + 1;
     },
   );
@@ -65,8 +94,9 @@ function stablePassOrder(
 
 abstract class ShuffleProgramIterator<
   ProgramT extends CondensedChannelProgram,
-> extends IndexBasedProgramIterator<ProgramT> {
-  #allPrograms: SlotSchedulerProgram[];
+  EntryT extends SlotSchedulerProgram = SlotSchedulerProgram,
+> extends IndexBasedProgramIterator<ProgramT, EntryT> {
+  #allPrograms: EntryT[];
   // Stable passes keep the IDs of programs that left the library, because
   // they still mark how far the pass has gone.
   #played = new Set<string>();
@@ -76,12 +106,17 @@ abstract class ShuffleProgramIterator<
   #stable: StablePass | undefined;
 
   constructor(
-    programs: SlotSchedulerProgram[],
+    programs: EntryT[],
     protected random: Random,
     resume?: ProgramIteratorSnapshot,
     options: ShuffleOptions = {},
+    getProgramKey: (program: EntryT) => string = (program) => program.uuid,
   ) {
-    const played = new Set(resume?.type === 'shuffle' ? resume.playedIds : []);
+    const played = resolvePlayedKeys(
+      programs,
+      resume?.type === 'shuffle' ? resume.playedIds : [],
+      getProgramKey,
+    );
 
     if (options.stable) {
       const stable = {
@@ -91,13 +126,13 @@ abstract class ShuffleProgramIterator<
             : random.uint32(),
         pass: resume?.type === 'shuffle' ? (resume.pass ?? 0) : 0,
       };
-      let order = stablePassOrder(programs, played, stable);
+      let order = stablePassOrder(programs, played, stable, getProgramKey);
       if (order.length === 0 && programs.length > 0) {
         played.clear();
         stable.pass += 1;
-        order = stablePassOrder(programs, played, stable);
+        order = stablePassOrder(programs, played, stable, getProgramKey);
       }
-      super(order);
+      super(order, getProgramKey);
       this.#allPrograms = programs;
       this.#partialPass = false;
       this.#stable = stable;
@@ -105,32 +140,35 @@ abstract class ShuffleProgramIterator<
       return;
     }
 
-    const unplayed = programs.filter((program) => !played.has(program.uuid));
+    const unplayed = programs.filter(
+      (program) => !played.has(getProgramKey(program)),
+    );
     const partialPass =
       unplayed.length > 0 && unplayed.length < programs.length;
 
     // A full pass shuffles `programs` in place. Callers share these arrays
     // between iterators, so changing that would change existing schedules.
-    super(random.shuffle(partialPass ? unplayed : programs));
+    super(random.shuffle(partialPass ? unplayed : programs), getProgramKey);
     this.#allPrograms = programs;
     this.#partialPass = partialPass;
     if (partialPass) {
       for (const program of programs) {
-        if (played.has(program.uuid)) {
-          this.#played.add(program.uuid);
+        const key = getProgramKey(program);
+        if (played.has(key)) {
+          this.#played.add(key);
         }
       }
     }
   }
 
-  protected allPrograms(): SlotSchedulerProgram[] {
+  protected allPrograms(): EntryT[] {
     return this.#allPrograms;
   }
 
   next() {
     const curr = this.programs[this.position];
     if (curr) {
-      this.#played.add(curr.uuid);
+      this.#played.add(this.getProgramKey(curr));
     }
     super.next();
     // IndexBasedProgramIterator#next wraps the position modulo the list
@@ -150,7 +188,12 @@ abstract class ShuffleProgramIterator<
   #startStablePass(stable: StablePass) {
     this.#played.clear();
     stable.pass += 1;
-    this.programs = stablePassOrder(this.#allPrograms, this.#played, stable);
+    this.programs = stablePassOrder(
+      this.#allPrograms,
+      this.#played,
+      stable,
+      this.getProgramKey,
+    );
     this.position = 0;
   }
 
@@ -220,9 +263,10 @@ export class ProgramShuffleIteratorImpl<
   }
 }
 
-export class CustomProgramShuffleIterator extends ShuffleProgramIterator<CondensedCustomProgram> {
-  private indexById!: Record<string, number>;
-
+export class CustomProgramShuffleIterator extends ShuffleProgramIterator<
+  CondensedCustomProgram,
+  CustomShowSlotProgram
+> {
   constructor(
     private customShowId: string,
     programs: SlotSchedulerProgram[],
@@ -230,16 +274,16 @@ export class CustomProgramShuffleIterator extends ShuffleProgramIterator<Condens
     resume?: ProgramIteratorSnapshot,
     options?: ShuffleOptions,
   ) {
-    super(programs, random, resume, options);
-    this.indexById = createIndexByIdMap(programs, customShowId);
+    const expanded = expandCustomShowPrograms(programs, customShowId);
+    super(expanded, random, resume, options, customShowProgramKey);
   }
 
-  protected mint(program: SlotSchedulerProgram): CondensedCustomProgram {
+  protected mint(program: CustomShowSlotProgram): CondensedCustomProgram {
     return {
       customShowId: this.customShowId,
       duration: program.duration,
       id: program.uuid,
-      index: this.indexById[program.uuid]!,
+      index: program.customShowIndex,
       type: 'custom',
     };
   }

@@ -13,6 +13,11 @@ import { z } from 'zod/v4';
 // Shuffle iterators store the programs played in the current pass, so a pass
 // plays every program once before any repeats. Stable shuffles also store the
 // seed and pass number that rank each pass, which makes a restore exact.
+//
+// Custom-show (playlist) iterators key entries as `<programId>:<index>` so
+// repeated entries in the same playlist keep distinct positions, ranks, and
+// played state. Legacy snapshots with bare `<programId>` fall back to the
+// first matching occurrence.
 export const ProgramIteratorSnapshotSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('ordered'),
