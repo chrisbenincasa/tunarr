@@ -1,5 +1,5 @@
 ARG base_image=ghcr.io/ersatztv/ersatztv-ffmpeg
-ARG base_image_tag=8.1.2-9
+ARG base_image_tag=9.1-2
 ARG STREAMLINK_VERSION=8.6.3
 ARG YT_DLP_VERSION=2026.11.23
 ARG YT_DLP_SHA256=e8665ed64d6b9172773e812f891fb707a0cb1ee8d9ef4fc1acb00cabee4c5256

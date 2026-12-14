@@ -61,7 +61,7 @@
           }
         },
         "device": {
-          "description": "The device probed: the VAAPI render node, or the AMF adapter (`<index>: <description>`, or\nthe configured index when the probe failed). `null` for other accels.",
+          "description": "The device probed: the VAAPI render node, the AMF adapter (`<index>: <description>`, or\nthe configured index when the probe failed), or the Vulkan device (`<index>: <name>`, or\nthe configured value when the probe failed). `null` for other accels.",
           "type": [
             "string",
             "null"
@@ -82,7 +82,7 @@
           }
         },
         "error": {
-          "description": "Why the accel isn't available, or `null`.",
+          "description": "Why the accel (or its encoder) isn't available, or `null`.",
           "type": [
             "string",
             "null"

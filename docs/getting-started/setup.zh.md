@@ -23,7 +23,7 @@ Tunarr 会在后台扫描已启用的媒体库。首次扫描完成后，此步�
 !!! info
     Tunarr Docker 镜像已包含 FFmpeg。当 Tunarr 在容器中运行时，除非 FFmpeg 检查报告警告或错误，否则此步骤会隐藏。
 
-Tunarr 需要 [FFmpeg](https://ffmpeg.org/)。FFmpeg 用于统一频道视频/音频流以实现无缝播放、插入 "flex" 内容等。Tunarr 默认在 `/usr/bin/ffmpeg` 查找 FFmpeg 可执行文件。如果找不到可执行文件，或版本过旧，此步骤会显示问题并链接到 FFmpeg 设置页面，你可以在那里修改路径。只有错误会阻止 **Finish**（完成）。警告（例如 Tunarr 无法解析的版本字符串）会在此显示，但不会阻止设置。已知支持的最低 FFmpeg 版本为 6.1，推荐版本为 8.1.2。推荐使用[这个 FFmpeg 构建](https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/tag/8.1.2-9)，它与 Tunarr Docker 容器中附带的一致。
+Tunarr 需要 [FFmpeg](https://ffmpeg.org/)。FFmpeg 用于统一频道视频/音频流以实现无缝播放、插入 "flex" 内容等。Tunarr 默认在 `/usr/bin/ffmpeg` 查找 FFmpeg 可执行文件。如果找不到可执行文件，或版本过旧，此步骤会显示问题并链接到 FFmpeg 设置页面，你可以在那里修改路径。只有错误会阻止 **Finish**（完成）。警告（例如 Tunarr 无法解析的版本字符串）会在此显示，但不会阻止设置。已知支持的最低 FFmpeg 版本为 6.1，推荐版本为 9.1。推荐使用[这个 FFmpeg 构建](https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/tag/9.1-2)，它与 Tunarr Docker 容器中附带的一致。
 
 ### 创建频道
 

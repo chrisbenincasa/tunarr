@@ -1,8 +1,8 @@
 {
   "describe_version": 1,
   "binary": {
-    "version": "0.2.7+linux-x64",
-    "commit": "aa0aedb516f60aa483043dc510137582d54abf26"
+    "version": "0.2.11+linux-x64",
+    "commit": "b4bb136f39c578f4a81b5f1767b881eaab70d614"
   },
   "contract": {
     "playout_schema": {
@@ -11,9 +11,9 @@
       "compatible": 8
     },
     "channel_config_schema": {
-      "uri": "https://ersatztv.org/channel/version/0.1.5",
+      "uri": "https://ersatztv.org/channel/version/0.1.8",
       "breaking": 1,
-      "compatible": 5
+      "compatible": 8
     },
     "output_files": {
       "playlist": "live.m3u8",
