@@ -2,10 +2,10 @@
 
 let
   linuxFFmpeg = pkgs.stdenv.mkDerivation {
-    name = "linux-ffmpeg-8.1.2-9";
+    name = "linux-ffmpeg-9.1-2";
     src = pkgs.fetchurl {
-      url = "https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/download/8.1.2-9/ffmpeg-n8.1.2-etv.9-linux64-gpl-8.1.tar.xz";
-      sha256 = "sha256-3firc6GGXTqxLsSw0mtGMBTRk1hp0FkEyofwW51d9uk=";
+      url = "https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/download/9.1-2/ffmpeg-n9.1-etv.2-linux64-gpl-9.1.tar.xz";
+      sha256 = "sha256-g8ALcCqathc+TRxMuYjs2q6qyEiOPPQORXqF+is87Vs=";
     };
     installPhase = ''
       mkdir -p $out/bin

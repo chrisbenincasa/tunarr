@@ -270,8 +270,11 @@ export class DirectMigrationProvider implements MigrationProvider {
           ...makeMigrationFromSqlFile('./sql/0058_chubby_drax.sql'),
           noTransaction: true,
         },
-        migration1797111157: {
-          ...makeMigrationFromSqlFile('./sql/0059_wet_pandemic.sql'),
+        migration1796845040: makeMigrationFromSqlFile(
+          './sql/0059_complete_oracle.sql',
+        ),
+        migration1797261634: {
+          ...makeMigrationFromSqlFile('./sql/0060_sticky_patch.sql'),
           noTransaction: true,
         },
       } satisfies Record<string, TunarrDatabaseMigration>,

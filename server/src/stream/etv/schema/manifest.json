@@ -1,14 +1,14 @@
 {
   "source": "https://github.com/ErsatzTV/next",
-  "commit": "aa0aedb516f60aa483043dc510137582d54abf26",
-  "committedAt": "2026-11-20T14:33:04Z",
+  "commit": "b4bb136f39c578f4a81b5f1767b881eaab70d614",
+  "committedAt": "2026-12-12T05:16:29Z",
   "files": {
-    "channel_config.json": "213325c04ce3d41d5d9035e1fb8c4a437c0657569fb9e0cd50c3c88e3969d112",
+    "channel_config.json": "22dc219c97a8923ed9f1e4925013b9921351a8ce649635d925e0dc601b86fc70",
     "lineup_config.json": "05498875c1686d811eda5279482a7a7c4e615a8cc69f98a68a7612c41384822a",
     "playout.json": "4f23496840086c2d3d3c22296a203685a23e4a8af4c7723c82e851f2592bc45a",
     "example-playout.json": "c646d028753f93c302f1fb25d02ce265c6537b5852ffb9a84634ef21c0c9d27f",
-    "describe.json": "a2c72018c15294f5a6f329408007e631b6a99f64e0177a816ca9c0226cccd8c5",
-    "example-describe.json": "0d16c2a705cde63b821299250e41b4a11e4d04bbadcb429af4a0b6303f150f02"
+    "describe.json": "6f9e751672a420533516a997ec2a332b7af8bbb3371b06fe46b3cc6d252c5c30",
+    "example-describe.json": "f5457ea5ef1f29af9141545c5ab3ae10f9e4ee909b19d12b1c74cb5d3cc5eea3"
   },
   "note": "example-playout.json is upstream examples/playout/playout.json, kept as a contract fixture. example-describe.json is the output of `ersatztv-channel describe` from the pinned release."
 }

@@ -449,3 +449,66 @@ test('design/tunarr-channels', async () => {
   await go(page, '/channels');
   await shot(page, 'design/tunarr-channels', { height: 600 });
 });
+
+test('docs/blog/posts/next/remote-streams', async () => {
+  const existing = await api<{ result: { id: string }[] }>(
+    'GET',
+    '/remote-programs',
+  );
+  if (existing.result.length === 0) {
+    await api('POST', '/remote-programs', {
+      title: 'NASA TV Public Live',
+      description: 'Live spaceflight and Earth views stream',
+      streamUrl:
+        'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8',
+      provider: 'raw',
+      durationBehavior: 'live',
+      durationMs: 3_600_000,
+    });
+    await api('POST', '/remote-programs', {
+      title: 'Classic Cartoon Reel Vol. 1',
+      description: 'Public domain animated shorts compilation',
+      streamUrl: 'https://streams.example.org/cartoons/reel-01.mp4',
+      provider: 'raw',
+      durationBehavior: 'finite',
+      durationMs: 1_800_000,
+    });
+    await api('POST', '/remote-programs', {
+      title: '24/7 Ambient Radio Stream',
+      streamUrl: 'https://streams.example.org/ambient/live.m3u8',
+      provider: 'raw',
+      durationBehavior: 'live',
+      durationMs: 7_200_000,
+    });
+  }
+  await go(page, '/library/remote-sources');
+  await shot(page.locator('main'), 'docs/blog/posts/next/remote-streams', {
+    height: 520,
+  });
+});
+
+test('docs/blog/posts/next/search-filters', async () => {
+  await go(page, '/search');
+  const filterInput = page.getByRole('textbox', { name: 'Filter' });
+  await filterInput.fill(
+    '(type = "movie" AND genre in ["Sci-Fi", "Drama"]) AND (release_year >= 1950 AND title != "Metropolis")',
+  );
+  await page.getByRole('button', { name: 'Format filter' }).click();
+  await page.getByRole('button', { name: 'Restrict search fields' }).click();
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+  await shotRegion(page, 'docs/blog/posts/next/search-filters', {
+    container: page.locator('main'),
+    top: page.getByLabel('Keywords', { exact: true }),
+    bottom: menu,
+    padding: 16,
+  });
+  await page.keyboard.press('Escape');
+});
+
+test('docs/blog/posts/next/settings-general', async () => {
+  await go(page, '/settings/general');
+  await shot(page.locator('main'), 'docs/blog/posts/next/settings-general', {
+    height: 620,
+  });
+});

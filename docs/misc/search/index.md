@@ -137,6 +137,7 @@ Fields available for search:
 | `release_date` | `date` | Program's original release date | `1990-12-05` (`YYYY-MM-DD` or `YYYYMMDD`) |
 | `added_date` | `date` | When the program was added to Tunarr | `2024-06-01` |
 | `show_title` | `string` | Title of the show a program belongs to (only applicable to episodes) | 30 Rock |
+| `season_title` | `string` | Title of the season (or album) a program belongs to (applicable to episodes and tracks) | `"Season 1"` |
 | `show_genre` | `string` | Genre of the show a program belongs to (only applicable to episodes) | comedy |
 | `show_tags` | `string` | Tag on the show the program belongs to, including the names of media server collections that hold the show (only applicable to episodes) | `"Christmas Shows"` |
 | `show_studio` | `string` | Studio on the show the program belongs to | - |

@@ -14,11 +14,12 @@ import { useCallback } from 'react';
 import { useCustomShows } from './useCustomShows';
 import { fillerListsQuery } from './useFillerLists.ts';
 
-function formatContentTitle(program: ContentProgram['program']) {
+export function formatContentTitle(program: ContentProgram['program']) {
   switch (program.type) {
     case 'movie':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
       return program.title;
     case 'episode': {
       // TODO: this makes some assumptions about number of seasons
