@@ -155,6 +155,7 @@ describe('useChannelBulkActions', () => {
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('boom'));
     const queryClient = newClient();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     const { result } = renderHook(() => useChannelBulkActions(), {
       wrapper: wrapperFor(queryClient),
     });
@@ -164,6 +165,7 @@ describe('useChannelBulkActions', () => {
     });
 
     expect(createChannel).toHaveBeenCalledTimes(2);
+    expect(invalidate).toHaveBeenCalledTimes(1);
     expect(enqueueSnackbar).toHaveBeenCalledTimes(1);
     expect(enqueueSnackbar).toHaveBeenCalledWith(expect.any(String), {
       variant: 'error',
