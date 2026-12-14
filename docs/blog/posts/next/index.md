@@ -57,9 +57,10 @@ See [Keyword Search Fields](../../../configure/library/smart-collections.md#keyw
 
 The Tunarr Docker image now drops privileges at startup and runs Tunarr as a built-in `tunarr` user (`1000:1000`) instead of `root`.
 
-- Set `PUID` and `PGID` to match your host directory's ownership. At startup, the entrypoint updates ownership of files under `/config` that don't match `PUID:PGID`, so existing root-owned installs upgrade without a manual `chown`.
-- When `/dev/dri` is mounted for VA-API or QSV hardware transcoding, the entrypoint automatically adds the `tunarr` user to the device's groups.
-- If another service shares a directory mounted under `/config`, mount only Tunarr's own data there or set `TUNARR_SKIP_CHOWN=true`. To keep running as `root`, set `PUID=0` and `PGID=0`. Running with `docker run --user` is also supported.
+- Set `PUID` and `PGID` to match your host directory's ownership. At startup, the entrypoint updates ownership of files under `/config/tunarr` (or `TUNARR_DATABASE_PATH`, if set) that don't match `PUID:PGID`, so existing root-owned installs upgrade without a manual `chown` and without touching sibling directories under `/config`.
+- When GPU devices (`/dev/dri`, `/dev/kfd`, `/dev/mpp_service`, `/dev/rga`, `/dev/dma_heap`) are mounted for hardware transcoding, the entrypoint automatically adds the `tunarr` user to their groups.
+- **Upgrading with extra mounts:** Writable directories mounted outside `/config/tunarr` (such as custom transcode, backup, log, or XMLTV paths) aren't auto-chowned, so ensure they are writable by `PUID:PGID`. If you mount local media with restrictive host permissions (e.g., Unraid `99:100` or TrueNAS `568:568`), set `PUID`/`PGID` to match.
+- Set `TUNARR_SKIP_CHOWN=true` to disable the startup ownership pass (for example on root-squashed NFS), or set `PUID=0` and `PGID=0` to keep running as `root`. Running with `docker run --user` is also supported.
 
 See [Running as a Non-Root User](../../../getting-started/run.md#running-as-a-non-root-user).
 
