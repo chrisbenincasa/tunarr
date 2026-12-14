@@ -39,7 +39,10 @@ import { InfiniteLoopInputOption } from '@/ffmpeg/builder/options/input/Infinite
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
 import { describe, expect, test, vi } from 'vitest';
-import { FfmpegStreamFactory } from './FfmpegStreamFactory.ts';
+import {
+  FfmpegStreamFactory,
+  isPassthroughSession,
+} from './FfmpegStreamFactory.ts';
 
 vi.mock('@/util/serverUtil.ts', () => ({
   makeLocalUrl: (path: string) => `http://localhost:8000${path}`,
@@ -525,6 +528,19 @@ describe('FfmpegStreamFactory', () => {
 
   describe('passthrough mode (HlsDirectV2 / remux)', () => {
     const hlsDirectV2Format = HlsDirectOutputFormat(defaultHlsOptions);
+
+    test('isPassthroughSession identifies remux and HlsDirectV2', () => {
+      expect(isPassthroughSession(hlsDirectV2Format)).toBe(true);
+      expect(isPassthroughSession(MpegTsOutputFormat, { mode: 'remux' })).toBe(
+        true,
+      );
+      expect(isPassthroughSession(HlsOutputFormat(defaultHlsOptions))).toBe(
+        false,
+      );
+      expect(
+        isPassthroughSession(MpegTsOutputFormat, { mode: 'transcode' }),
+      ).toBe(false);
+    });
 
     function createPassthroughSut(
       configOverrides: Partial<TranscodeConfigOrm> = {},

@@ -6,20 +6,31 @@ import type {
 } from '@/db/derived_types/StreamLineup.js';
 import type { Lineup } from '@/db/derived_types/Lineup.js';
 import type { ChannelOrmWithTranscodeConfig } from '@/db/schema/derivedTypes.js';
+import { isPassthroughSession } from '@/ffmpeg/FfmpegStreamFactory.js';
+import type {
+  StreamSelectionHints,
+  SubtitleSelectionChainResult,
+} from '@/ffmpeg/StreamSelectionEvaluator.js';
 import {
   buildCelContext,
   evaluateStreamSelectionChain,
+  evaluateSubtitleSelectionChainWithTrace,
 } from '@/ffmpeg/StreamSelectionEvaluator.js';
 import {
   defaultHlsOptions,
   HlsOutputFormat,
+  OutputFormatTypes,
 } from '@/ffmpeg/builder/constants.js';
+import type { StreamEncoding } from '@/ffmpeg/types.js';
 import { FfmpegInfo } from '@/ffmpeg/ffmpegInfo.js';
 import { StreamSelectionProgramContextLoader } from '@/services/StreamSelectionProgramContextLoader.js';
 import { ProgramStreamDetailsFetcher } from '@/stream/ProgramStreamDetailsFetcher.js';
 import { routesToEtvNext } from '@/stream/etv/EtvNextRouting.js';
 import type { EtvNextTroubleshootRunner } from '@/stream/etv/EtvNextTroubleshootRunner.js';
-import type { ProgramStreamResult } from '@/stream/types.js';
+import type {
+  AudioStreamDetails,
+  ProgramStreamResult,
+} from '@/stream/types.js';
 import { isNonEmptyArray } from '@/util/index.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import { redactMediaServerSecrets } from '@/util/redactSecrets.js';
@@ -483,13 +494,18 @@ export class TroubleshootService {
     streamDetails,
     result,
     errors,
+    encoding,
   }: {
-    channel: Pick<ChannelOrmWithTranscodeConfig, 'uuid' | 'name' | 'number'>;
+    channel: Pick<
+      ChannelOrmWithTranscodeConfig,
+      'uuid' | 'name' | 'number' | 'streamMode'
+    >;
     lineup: Lineup;
     program: TroubleshootProgram;
     streamDetails: ProgramStreamResult;
     result: TroubleshootResult;
     errors: string[];
+    encoding?: StreamEncoding;
   }): Promise<void> {
     try {
       // The request only names a program, so look for it in the channel's
@@ -515,10 +531,25 @@ export class TroubleshootService {
       const audioStreams = streamDetails.streamDetails.audioDetails;
       const subtitleStreams = streamDetails.streamDetails.subtitleDetails;
 
-      const trace: TroubleshootStreamSelectionTrace = { levels: [] };
+      const outputFormatType =
+        channel.streamMode === 'hls_direct_v2'
+          ? OutputFormatTypes.HlsDirectV2
+          : OutputFormatTypes.Hls;
+      const isPassthrough = isPassthroughSession(
+        { type: outputFormatType },
+        encoding,
+      );
+      const hints: StreamSelectionHints | undefined = isPassthrough
+        ? { preferTextBased: true }
+        : undefined;
+
+      const trace: TroubleshootStreamSelectionTrace = {
+        pipelinePath: isPassthrough ? 'passthrough' : 'transcode',
+        levels: [],
+      };
       const { mediaSourceId } = program;
 
-      if (isNonEmptyArray(audioStreams) && mediaSourceId !== null) {
+      if (mediaSourceId !== null) {
         const baseItem = {
           program: { ...program, mediaSourceId },
           duration: program.duration,
@@ -531,20 +562,37 @@ export class TroubleshootService {
           : { ...baseItem, type: 'program', customShowId };
 
         const celContext = buildCelContext(
-          audioStreams,
+          audioStreams ?? [],
           subtitleStreams,
           { name: channel.name, number: channel.number },
           await this.programContextLoader.load(program),
         );
 
-        const evaluation = await evaluateStreamSelectionChain(
-          chain,
-          audioStreams,
-          subtitleStreams,
-          this.celService,
-          celContext,
-          selectionLineupItem,
-        );
+        let selectedAudio: AudioStreamDetails | undefined;
+        let evaluation: SubtitleSelectionChainResult;
+
+        if (isNonEmptyArray(audioStreams)) {
+          const fullEvaluation = await evaluateStreamSelectionChain(
+            chain,
+            audioStreams,
+            subtitleStreams,
+            this.celService,
+            celContext,
+            selectionLineupItem,
+            hints,
+          );
+          selectedAudio = fullEvaluation.audioStream;
+          evaluation = fullEvaluation;
+        } else {
+          evaluation = await evaluateSubtitleSelectionChainWithTrace(
+            chain,
+            subtitleStreams,
+            this.celService,
+            celContext,
+            selectionLineupItem,
+            hints,
+          );
+        }
 
         trace.levels = evaluation.levels.map((levelTrace, levelIdx) => {
           const profile = chain[levelIdx]?.profile;
@@ -572,18 +620,19 @@ export class TroubleshootService {
           };
         });
 
-        const selectedAudio = evaluation.audioStream;
-        trace.selectedAudioStream = {
-          index: selectedAudio.index,
-          codec: selectedAudio.codec ?? 'unknown',
-          language:
-            selectedAudio.languageCodeISO6392 ??
-            selectedAudio.languageCodeISO6391 ??
-            selectedAudio.language,
-          channels: selectedAudio.channels,
-          title: selectedAudio.title,
-          default: selectedAudio.default,
-        };
+        if (selectedAudio) {
+          trace.selectedAudioStream = {
+            index: selectedAudio.index,
+            codec: selectedAudio.codec ?? 'unknown',
+            language:
+              selectedAudio.languageCodeISO6392 ??
+              selectedAudio.languageCodeISO6391 ??
+              selectedAudio.language,
+            channels: selectedAudio.channels,
+            title: selectedAudio.title,
+            default: selectedAudio.default,
+          };
+        }
 
         const selectedSubtitle = evaluation.subtitleStream;
         if (selectedSubtitle) {
@@ -609,7 +658,7 @@ export class TroubleshootService {
               : `No subtitle stream satisfied rule "${ruleName}"`;
         }
       } else {
-        trace.subtitleReason = 'No audio streams available';
+        trace.subtitleReason = 'Program has no media source';
       }
 
       result.streamSelection = trace;

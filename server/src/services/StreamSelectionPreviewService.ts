@@ -145,9 +145,9 @@ export class StreamSelectionPreviewService {
       };
 
       // Report the source stream the rules pick, in the rules' own order, even
-      // an embedded text subtitle that has not been extracted yet. Troubleshoot
-      // traces a transcode session, so it reports such a subtitle only after
-      // extraction.
+      // an embedded text subtitle that has not been extracted yet. On a
+      // transcode channel, Troubleshoot reports such a subtitle only after
+      // extraction (passthrough channels skip extraction).
       const hints: StreamSelectionHints = { allowUnextracted: true };
 
       if (isNonEmptyArray(audioStreams)) {

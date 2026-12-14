@@ -74,7 +74,15 @@ const StreamSelectionLevelTraceSchema = z.object({
   rules: StreamSelectionRuleTraceSchema.array(),
 });
 
+export const StreamSelectionPipelinePathSchema = z.enum([
+  'transcode',
+  'passthrough',
+]);
+
 export const StreamSelectionTraceSchema = z.object({
+  // Pipeline path the trace modeled: passthrough passes { preferTextBased: true }
+  // to match remux / HLS Direct v2 playback; transcode passes no hints.
+  pipelinePath: StreamSelectionPipelinePathSchema,
   // Profiles evaluated, in cascade order. Profiles after the matching one
   // are not evaluated and are not included.
   levels: StreamSelectionLevelTraceSchema.array(),

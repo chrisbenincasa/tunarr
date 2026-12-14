@@ -14270,6 +14270,7 @@ export type PostApiTroubleshootResponses = {
             streamSelectionProfileId: string | null;
         };
         streamSelection?: {
+            pipelinePath: 'transcode' | 'passthrough';
             levels: Array<{
                 level: 'program' | 'custom_show' | 'filler' | 'channel' | 'default' | 'built_in';
                 sourceId?: string;
