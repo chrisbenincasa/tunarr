@@ -837,6 +837,92 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
     },
   );
 
+  fastify.post(
+    '/channels/:id/schedule/reset',
+    {
+      schema: {
+        params: BasicIdParamSchema,
+        operationId: 'ResetChannelSchedule',
+        description:
+          'Resets a rebuilding slot schedule (or a single slot and any slots linked to it) back to the beginning, rebuilding what follows the program currently on air.',
+        tags: ['Channels'],
+        body: z
+          .object({
+            slotIndex: z.number().int().nonnegative().optional(),
+          })
+          .optional(),
+        response: {
+          200: z.object({
+            resetSlotIndexes: z.number().int().nonnegative().array().optional(),
+          }),
+          400: z.string(),
+          404: z.void(),
+        },
+      },
+    },
+    async (req, res) => {
+      const boundaryService = container.get<SlotCycleBoundaryService>(
+        SlotCycleBoundaryService,
+      );
+      const slotIndex = req.body?.slotIndex;
+
+      if (slotIndex !== undefined) {
+        const result = await boundaryService.resetSlot(
+          req.params.id,
+          slotIndex,
+        );
+        switch (result.status) {
+          case 'not_found':
+            return res.status(404).send();
+          case 'not_rebuilding':
+            return res
+              .status(400)
+              .send(
+                'Channel does not have a slot schedule with rebuild each cycle enabled.',
+              );
+          case 'invalid_slot':
+            return res.status(400).send('Invalid slot index.');
+          case 'ok':
+            try {
+              GlobalScheduler.getScheduledJob(UpdateXmlTvTask.ID)
+                .runNow(true, {
+                  channelId: req.params.id,
+                } satisfies UpdateXmlTvTaskRequest)
+                .catch((err) => logger.error(err, 'Error regenerating guide'));
+            } catch (e) {
+              logger.error(e, 'Unable to update guide after slot reset');
+            }
+            return res
+              .status(200)
+              .send({ resetSlotIndexes: result.resetSlotIndexes });
+        }
+      }
+
+      const result = await boundaryService.resetSchedule(req.params.id);
+      switch (result.status) {
+        case 'not_found':
+          return res.status(404).send();
+        case 'not_rebuilding':
+          return res
+            .status(400)
+            .send(
+              'Channel does not have a slot schedule with rebuild each cycle enabled.',
+            );
+        case 'ok':
+          try {
+            GlobalScheduler.getScheduledJob(UpdateXmlTvTask.ID)
+              .runNow(true, {
+                channelId: req.params.id,
+              } satisfies UpdateXmlTvTaskRequest)
+              .catch((err) => logger.error(err, 'Error regenerating guide'));
+          } catch (e) {
+            logger.error(e, 'Unable to update guide after schedule reset');
+          }
+          return res.status(200).send({});
+      }
+    },
+  );
+
   fastify.get(
     '/channels/:id/fallbacks',
     {

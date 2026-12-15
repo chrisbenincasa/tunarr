@@ -114,6 +114,16 @@ export class FilterStreamSource implements IStreamSource {
   constructor(public path: string) {}
 }
 
+export class ScriptStreamSource implements IStreamSource {
+  readonly type = 'script' as const;
+  readonly path = '';
+
+  constructor(
+    public command: string,
+    public args: string[] = [],
+  ) {}
+}
+
 class OfflineStreamSource implements IStreamSource {
   private static INSTANCE: OfflineStreamSource;
 
@@ -140,6 +150,7 @@ class ErrorStreamSource implements IStreamSource {
 export type StreamSource =
   | FileStreamSource
   | HttpStreamSource
+  | ScriptStreamSource
   | OfflineStreamSource
   | ErrorStreamSource;
 

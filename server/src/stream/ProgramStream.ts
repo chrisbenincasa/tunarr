@@ -15,6 +15,7 @@ import type {
   ErrorStreamLineupItem,
   OfflineStreamLineupItem,
 } from '../db/derived_types/StreamLineup.ts';
+import { isRemoteBackedLineupItem } from '../db/derived_types/StreamLineup.ts';
 import { MediaSourceDB } from '../db/mediaSourceDB.ts';
 import type { FFmpegAssistedFactory } from '../ffmpeg/FFmpegModule.ts';
 import type { StreamOptions } from '../ffmpeg/types.ts';
@@ -43,6 +44,7 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
 
   private outStream?: PassThrough;
   private hadError: boolean = false;
+  private pluginsShutdown: boolean = false;
   private _transcodeSession: Maybe<FfmpegTranscodeSession>;
   private _renditions?: StreamRenditions;
 
@@ -88,6 +90,16 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
       case 'program':
       case 'commercial':
       case 'fallback':
+        if (isRemoteBackedLineupItem(lineupItem)) {
+          return this.setupErrorItem({
+            type: 'error',
+            error: 'Remote streams require the ErsatzTV next streaming backend',
+            duration: lineupItem.duration,
+            streamDuration: lineupItem.streamDuration,
+            programBeginMs: lineupItem.programBeginMs,
+            startOffset: lineupItem.startOffset,
+          });
+        }
         return this.setupContentItem(lineupItem);
       case 'offline':
         return this.setupOfflineItem(lineupItem);
@@ -266,7 +278,34 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
     this.shutdownInternal();
   }
 
-  protected shutdownInternal(): void {}
+  protected shutdownInternal(): void {
+    this.shutdownPlugins();
+  }
+
+  private shutdownPlugins(): void {
+    if (this.pluginsShutdown) {
+      return;
+    }
+    this.pluginsShutdown = true;
+
+    for (const plugin of this.streamPlugins) {
+      try {
+        void Promise.resolve(plugin.shutdown()).catch((e: unknown) => {
+          this.logger.error(
+            e,
+            'Error shutting down stream plugin %s',
+            plugin.constructor.name,
+          );
+        });
+      } catch (e) {
+        this.logger.error(
+          e,
+          'Error shutting down stream plugin %s',
+          plugin.constructor.name,
+        );
+      }
+    }
+  }
 
   get renditions(): StreamRenditions | undefined {
     return this._renditions;
@@ -287,6 +326,7 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
         this.emit('error');
       } else {
         this.hadError = true;
+        this.shutdownPlugins();
         const failedStream = this._transcodeSession;
         failedStream?.kill();
         if (!this.opts?.disableErrorStream) {

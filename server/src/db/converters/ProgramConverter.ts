@@ -78,6 +78,51 @@ export class ProgramConverter {
     program: ProgramWithRelationsOrm,
   ): TerminalProgram | null {
     if (
+      program.sourceType === 'remote_stream' ||
+      program.type === 'remote_stream'
+    ) {
+      return {
+        title: program.title,
+        year: program.year,
+        duration: program.duration,
+        uuid: program.uuid,
+        sourceType: 'remote_stream',
+        sortTitle: titleToSortTitle(program.title),
+        type: 'remote_stream',
+        mediaSourceId: program.mediaSourceId
+          ? untag(program.mediaSourceId)
+          : '',
+        canonicalId: program.canonicalId ?? program.uuid,
+        libraryId: program.libraryId ?? '',
+        externalId: program.externalKey,
+        identifiers:
+          program.externalIds?.map(
+            (eid) =>
+              ({
+                id: eid.externalKey,
+                type: eid.sourceType,
+                sourceId: eid.externalSourceId ?? undefined,
+              }) satisfies Identifier,
+          ) ?? [],
+        tags: [],
+        originalTitle: null,
+        releaseDate: program.originalAirDate
+          ? +dayjs(program.originalAirDate)
+          : null,
+        releaseDateString: program.originalAirDate,
+        artwork:
+          program.artwork?.map(
+            (art) =>
+              ({
+                id: art.uuid,
+                type: art.artworkType,
+              }) satisfies MediaArtwork,
+          ) ?? [],
+        state: program.state,
+      };
+    }
+
+    if (
       !program.mediaSourceId ||
       !program.externalIds ||
       !program.canonicalId ||

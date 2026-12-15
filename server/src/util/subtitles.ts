@@ -1,4 +1,4 @@
-import type { MediaSourceId, MediaSourceType } from '@/db/schema/base.js';
+import type { MediaSourceId, ProgramSourceType } from '@/db/schema/base.js';
 import crypto from 'node:crypto';
 import path from 'path';
 import type { Maybe, Nilable, Nullable } from '../types/util.ts';
@@ -6,7 +6,7 @@ import { isNonEmptyString } from './index.ts';
 
 type MinimalProgram = {
   id: string;
-  externalSourceType: MediaSourceType;
+  externalSourceType: ProgramSourceType;
   externalSourceId: MediaSourceId;
   externalKey: string;
 };

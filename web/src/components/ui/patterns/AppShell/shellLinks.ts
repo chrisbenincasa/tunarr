@@ -41,4 +41,8 @@ export const ShellIconButton = styled(ButtonBase, {
 
 export const LinkShellIconButton = createLink(ShellIconButton);
 
+export const isMacPlatform =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad/.test(navigator.userAgent);
+
 export const shortcutLabel = (isMac: boolean) => (isMac ? '⌘K' : 'Ctrl K');

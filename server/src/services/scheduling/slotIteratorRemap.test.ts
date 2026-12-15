@@ -6,7 +6,11 @@ import {
   fixtureTimeSlotSchedule,
 } from '../../testing/fakes/slotScheduleFixtures.ts';
 import type { SlotIteratorState } from './slotIteratorState.ts';
-import { remapIteratorState } from './slotIteratorRemap.ts';
+import {
+  dropSlotIteratorState,
+  remapIteratorState,
+  sharedIteratorSlotIndexes,
+} from './slotIteratorRemap.ts';
 
 const oneHour = 60 * 60 * 1000;
 
@@ -159,5 +163,80 @@ describe('remapIteratorState', () => {
       nextSlotIndex: 3,
       slotLastPlayedMs: { '4': 100, '3': 200, '0': 500 },
     });
+  });
+});
+
+describe('dropSlotIteratorState', () => {
+  test('drops only the targeted unlinked slot and keeps others', () => {
+    const sched = schedule(show('a', 'next', 0), show('b', 'shuffle', 6));
+    const state: SlotIteratorState = {
+      iterators: { 'slot:0': ordered('a-3'), 'slot:1': shuffled('b-1') },
+    };
+
+    expect(dropSlotIteratorState(state, sched, 0)).toEqual({
+      iterators: { 'slot:1': shuffled('b-1') },
+    });
+    expect(sharedIteratorSlotIndexes(sched, 0)).toEqual([0]);
+  });
+
+  test('drops shared iterator, rerunPlays, and periodPlays for linked slots', () => {
+    const sched = schedule(
+      show('a', 'next', 0, { iterationGroup: 'g1', linkMode: 'continue' }),
+      show('b', 'next', 6),
+      show('a', 'next', 12, { iterationGroup: 'g1', linkMode: 'rerun' }),
+    );
+    const state: SlotIteratorState = {
+      iterators: {
+        'group:g1': ordered('a-4'),
+        'slot:1': ordered('b-2'),
+      },
+      rerunPlays: { 'group:g1': 1, 'slot:1': 2 },
+      periodPlays: {
+        'group:g1': { programIds: ['a-4'], replayCursors: [0] },
+      },
+    };
+
+    expect(sharedIteratorSlotIndexes(sched, 0)).toEqual([0, 2]);
+    expect(sharedIteratorSlotIndexes(sched, 2)).toEqual([0, 2]);
+    expect(dropSlotIteratorState(state, sched, 2)).toEqual({
+      iterators: { 'slot:1': ordered('b-2') },
+      rerunPlays: { 'slot:1': 2 },
+    });
+  });
+
+  test('drops slotLastPlayedMs at the sorted position for random slots and keeps nextSlotIndex', () => {
+    const base = fixtureRandomSlotSchedule();
+    const sched: RandomSlotSchedule = {
+      ...base,
+      slots: [
+        { ...base.slots[0]!, index: 1, showId: 'a' },
+        { ...base.slots[1]!, index: 0, showId: 'b' },
+      ],
+    };
+    // Sorted order is [slot index 1 ('b', pos 0), slot index 0 ('a', pos 1)].
+    const state: SlotIteratorState = {
+      iterators: {
+        'slot:0': ordered('a-5'),
+        'slot:1': ordered('b-2'),
+      },
+      nextSlotIndex: 1,
+      slotLastPlayedMs: { '0': 1000, '1': 2000 },
+    };
+
+    expect(dropSlotIteratorState(state, sched, 0)).toEqual({
+      iterators: { 'slot:1': ordered('b-2') },
+      nextSlotIndex: 1,
+      slotLastPlayedMs: { '0': 1000 },
+    });
+  });
+
+  test('returns state unchanged when slotIndex is out of range', () => {
+    const sched = schedule(show('a', 'next', 0));
+    const state: SlotIteratorState = {
+      iterators: { 'slot:0': ordered('a-1') },
+    };
+
+    expect(dropSlotIteratorState(state, sched, 5)).toBe(state);
+    expect(sharedIteratorSlotIndexes(sched, 5)).toEqual([]);
   });
 });

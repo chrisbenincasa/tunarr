@@ -84,6 +84,7 @@ import { isNonEmptyString, isWindows, wait } from '../util/index.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
 import { getAvailablePort } from '../util/net.ts';
+import { replaceLoneSurrogates, reverseByCodePoints } from '../util/strings.ts';
 import throttle from '../util/throttle.ts';
 import { FileSystemService } from './FileSystemService.ts';
 import type { ISearchService } from './ISearchService.ts';
@@ -106,20 +107,40 @@ interface TunarrSearchIndex<Type extends BaseDocument> {
   primaryKey: string;
   filterable: Paths<FlattenArrayTypes<Type>>[];
   sortable: Paths<FlattenArrayTypes<Type>>[];
+  searchable?: Paths<FlattenArrayTypes<Type>>[];
   caseSensitiveFilters?: Path<FlattenArrayTypes<Type>>[];
 }
 
 type SingleCaseString = Tag<string, 'caseSensitiveString'>;
 
-type GenericTunarrSearchIndex = {
+export type GenericTunarrSearchIndex = {
   name: string;
   primaryKey: string;
   filterable: string[];
   sortable: string[];
+  searchable?: string[];
   caseSensitiveFilters?: string[];
 };
 
-const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
+export const ProgramsSearchableAttributes = [
+  'title',
+  'grandparent.title',
+  'parent.title',
+  'actors.name',
+  'director.name',
+  'writer.name',
+  'tagline',
+  'summary',
+  'plot',
+  'genres.name',
+  'studio.name',
+  'tags',
+] as const satisfies Paths<FlattenArrayTypes<ProgramSearchDocument>>[];
+
+export type ProgramSearchableAttribute =
+  (typeof ProgramsSearchableAttributes)[number];
+
+export const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
   name: 'programs' as const,
   primaryKey: 'id',
   filterable: [
@@ -181,6 +202,7 @@ const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
     'addedAt',
     'index',
   ],
+  searchable: [...ProgramsSearchableAttributes],
   caseSensitiveFilters: [
     'grandparent.id',
     'parent.id',
@@ -203,12 +225,6 @@ type IndexTypeByName<IndexName extends keyof typeof IndexesByName> =
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (typeof IndexesByName)[IndexName] extends TunarrSearchIndex<any>
     ? (typeof IndexesByName)[IndexName]
-    : never;
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type IndexDocumentType<IndexTypeT extends TunarrSearchIndex<any>> =
-  IndexTypeT extends TunarrSearchIndex<infer DocumentType>
-    ? DocumentType
     : never;
 
 type IndexDocumentTypeByName<IndexName extends keyof typeof IndexesByName> =
@@ -336,12 +352,11 @@ export type ProgramGroupingDocumentTypes = {
 type SearchRequest<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TargetIndex extends TunarrSearchIndex<any>,
-  DocumentType extends Record<string, unknown> = IndexDocumentType<TargetIndex>,
 > = {
   //TODO  Make these typesafe against the target index.
   query?: string | null;
   filter?: SearchFilter | null;
-  restrictSearchTo?: Path<DocumentType>[];
+  restrictSearchTo?: NonNullable<TargetIndex['searchable']>[number][];
   facets?: TargetIndex['filterable'][number][] | null;
   mediaSourceId?: string | null;
   libraryId?: string | null;
@@ -942,7 +957,7 @@ export class MeilisearchService implements ISearchService {
       plot: show.plot,
       tagline: show.tagline,
       title: show.title,
-      titleReverse: show.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(show.title),
       sortTitle: show.sortTitle,
       rating: show.rating,
       genres: show.genres,
@@ -963,11 +978,7 @@ export class MeilisearchService implements ISearchService {
       addedAt: show.createdAt ?? null,
     };
 
-    await this.client()
-      .index<
-        ProgramGroupingSearchDocument<typeof ProgramGroupingType.Show>
-      >(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexSeason<ShowT extends Show = Show>(
@@ -993,7 +1004,7 @@ export class MeilisearchService implements ISearchService {
       plot: season.plot,
       tagline: season.tagline,
       title: season.title,
-      titleReverse: season.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(season.title),
       sortTitle: season.sortTitle,
       director: [],
       rating: null,
@@ -1035,9 +1046,7 @@ export class MeilisearchService implements ISearchService {
       >,
     };
 
-    await this.client()
-      .index<ProgramGroupingDocumentTypes['season']>(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexEpisodes<
@@ -1122,7 +1131,7 @@ export class MeilisearchService implements ISearchService {
       plot: artist.plot,
       tagline: artist.tagline,
       title: artist.title,
-      titleReverse: artist.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(artist.title),
       sortTitle: artist.sortTitle,
       rating: null,
       genres: artist.genres ?? [],
@@ -1142,9 +1151,7 @@ export class MeilisearchService implements ISearchService {
       addedAt: artist.createdAt ?? null,
     };
 
-    await this.client()
-      .index<ProgramGroupingDocumentTypes['artist']>(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexMusicAlbum<ArtistT extends MusicArtist = MusicArtist>(
@@ -1170,7 +1177,7 @@ export class MeilisearchService implements ISearchService {
       plot: album.plot,
       tagline: album.tagline,
       title: album.title,
-      titleReverse: album.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(album.title),
       sortTitle: album.sortTitle,
       director: [],
       rating: null,
@@ -1209,9 +1216,7 @@ export class MeilisearchService implements ISearchService {
       >,
     };
 
-    await this.client()
-      .index<ProgramGroupingDocumentTypes['album']>(ProgramsIndex.name)
-      .addDocuments([document]);
+    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
   }
 
   async indexMusicTracks<
@@ -1439,7 +1444,11 @@ export class MeilisearchService implements ISearchService {
     const batches = chunk(documents, batchSize);
     await Promise.all(
       batches.map((batch) =>
-        this.submitDocumentBatch(indexName, batch, operation),
+        this.submitDocumentBatch(
+          indexName,
+          batch.map((doc) => replaceLoneSurrogates(doc)),
+          operation,
+        ),
       ),
     );
   }
@@ -1676,7 +1685,6 @@ export class MeilisearchService implements ISearchService {
         facetName: request.facetName,
         facetQuery: request.facetQuery,
         filter,
-        attributesToSearchOn: request.facetQuery ? [request.facetName] : null,
         sort: [request.facetName],
       });
   }
@@ -1979,18 +1987,7 @@ export class MeilisearchService implements ISearchService {
       streamType: 'audio',
     });
 
-    let summary: string | null;
-    switch (program.type) {
-      case 'movie':
-      case 'episode':
-        summary = program.summary;
-        break;
-      case 'track':
-      case 'other_video':
-      case 'music_video':
-        summary = null;
-        break;
-    }
+    const { summary, plot } = extractProgramSummaryAndPlot(program);
 
     let rating: string | null;
     switch (program.type) {
@@ -2003,6 +2000,7 @@ export class MeilisearchService implements ISearchService {
       case 'track':
       case 'other_video':
       case 'music_video':
+      case 'remote_stream':
         rating = null;
         break;
     }
@@ -2017,10 +2015,10 @@ export class MeilisearchService implements ISearchService {
         .getOrElse(() => null),
       originalReleaseYear: program.year,
       summary,
-      plot: null,
+      plot,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
-      titleReverse: program.title.split('').reverse().join(''),
+      titleReverse: reverseByCodePoints(program.title),
       sortTitle: program.sortTitle,
       type: program.type,
       index:
@@ -2115,19 +2113,7 @@ export class MeilisearchService implements ISearchService {
       streamType: 'audio',
     });
 
-    let summary: Nilable<string>;
-    switch (program.type) {
-      case 'movie':
-      case 'episode':
-        summary = program?.summary;
-        break;
-      case 'track':
-      case 'other_video':
-      case 'music_video':
-      default:
-        summary = null;
-        break;
-    }
+    const { summary, plot } = extractPartialProgramSummaryAndPlot(program);
 
     let rating: Nilable<string>;
     switch (program.type) {
@@ -2151,10 +2137,12 @@ export class MeilisearchService implements ISearchService {
         .getOrElse(() => null),
       originalReleaseYear: program.year,
       summary,
-      plot: null,
+      plot,
       tagline: program.type === 'movie' ? program.tagline : null,
       title: program.title,
-      titleReverse: program.title?.split('').reverse().join(''),
+      titleReverse: program.title
+        ? reverseByCodePoints(program.title)
+        : program.title,
       type: program.type,
       index:
         program.type === 'episode'
@@ -2195,12 +2183,7 @@ export class MeilisearchService implements ISearchService {
 
   private async syncIndexSettings(index: GenericTunarrSearchIndex) {
     const programsIndex = this.client().index(index.name);
-
-    const settings: Settings = {
-      filterableAttributes: index.filterable,
-      sortableAttributes: index.sortable,
-    };
-
+    const settings = buildMeilisearchIndexSettings(index);
     const task = await programsIndex.updateSettings(settings);
 
     return this.waitForTaskResult(task.taskUid);
@@ -2261,4 +2244,70 @@ function encodeCaseSensitiveId(id: string): SingleCaseString {
 
 export function decodeCaseSensitiveId(id: SingleCaseString): string {
   return base32.decode(id);
+}
+
+export function buildMeilisearchIndexSettings(
+  index: GenericTunarrSearchIndex,
+): Settings {
+  return {
+    filterableAttributes: index.filterable,
+    sortableAttributes: index.sortable,
+    ...(index.searchable ? { searchableAttributes: index.searchable } : {}),
+  };
+}
+
+export function extractProgramSummaryAndPlot(
+  program: Pick<TerminalProgram, 'type'> & {
+    summary?: string | null;
+    plot?: string | null;
+  },
+): { summary: string | null; plot: string | null } {
+  switch (program.type) {
+    case 'movie':
+      return {
+        summary: program.summary ?? null,
+        plot: program.plot ?? null,
+      };
+    case 'episode':
+      return {
+        summary: program.summary ?? null,
+        plot: null,
+      };
+    case 'track':
+    case 'other_video':
+    case 'music_video':
+    case 'remote_stream':
+      return {
+        summary: null,
+        plot: null,
+      };
+  }
+}
+
+export function extractPartialProgramSummaryAndPlot(
+  program: Pick<TerminalProgram, 'type'> & {
+    summary?: Nilable<string>;
+    plot?: Nilable<string>;
+  },
+): { summary: Nilable<string>; plot: Nilable<string> } {
+  switch (program.type) {
+    case 'movie':
+      return {
+        summary: program.summary,
+        plot: program.plot,
+      };
+    case 'episode':
+      return {
+        summary: program.summary,
+        plot: null,
+      };
+    case 'track':
+    case 'other_video':
+    case 'music_video':
+    case 'remote_stream':
+      return {
+        summary: null,
+        plot: null,
+      };
+  }
 }

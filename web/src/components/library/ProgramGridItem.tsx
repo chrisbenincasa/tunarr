@@ -56,18 +56,20 @@ const ProgramGridItemInner = <T extends ProgramOrFolder>(
         subtitle: ProgramSubtitle(item),
         thumbnailUrl: thumbnailUrlFunc(item),
         selectedMedia:
-          props.item.sourceType === 'local'
-            ? {
-                type: props.item.sourceType,
-                id: item.uuid,
-                mediaSource: currentServer!,
-              }
-            : {
-                type: props.item.sourceType,
-                id: item.uuid,
-                mediaSource: currentServer!,
-                libraryId: item.libraryId,
-              },
+          props.item.sourceType === 'remote_stream'
+            ? undefined
+            : props.item.sourceType === 'local'
+              ? {
+                  type: props.item.sourceType,
+                  id: item.uuid,
+                  mediaSource: currentServer!,
+                }
+              : {
+                  type: props.item.sourceType,
+                  id: item.uuid,
+                  mediaSource: currentServer!,
+                  libraryId: item.libraryId,
+                },
         aspectRatio: isMusicItem(item)
           ? 'square'
           : isEpisode(item) ||

@@ -4,7 +4,7 @@ Tunarr can hand a channel to `ersatztv-channel`, a standalone worker from the [E
 
 !!! warning "Experimental"
 
-    Tunarr pins ErsatzTV next release `v0.2.7` and refuses a bundled worker from any other release. A worker you point at with `TUNARR_ERSATZTV_NEXT_PATH` still runs from another release, with a warning in the log, unless its `describe` output shows it cannot read the schema versions Tunarr writes. Streams may still fail in ways the schema checks cannot catch.
+    Tunarr pins ErsatzTV next release `v0.2.11` and refuses a bundled worker from any other release. A worker you point at with `TUNARR_ERSATZTV_NEXT_PATH` still runs from another release, with a warning in the log, unless its `describe` output shows it cannot read the schema versions Tunarr writes. Streams may still fail in ways the schema checks cannot catch.
 
 !!! note "Windows"
 
@@ -35,7 +35,7 @@ A transcode config with any of these cannot back a channel on this backend. The 
 | Setting | Accepted values |
 | ------- | --------------- |
 | Audio format | `aac`, `ac3` |
-| Hardware acceleration | `none`, `cuda`, `qsv`, `vaapi`, `videotoolbox` |
+| Hardware acceleration | `none`, `amf`, `cuda`, `qsv`, `rkmpp`, `vaapi`, `videotoolbox`, `vulkan` |
 
 The transcode config editor warns about these while the backend is on globally or for any channel that uses the config. The channel editor shows the same warning under **Use ErsatzTV next Backend** once the box is ticked. Either way you can find an offending config before a viewer does.
 
@@ -87,6 +87,10 @@ Two timing settings behave a little differently:
 
 - **Fade cycles follow the clock**, not the start of each program. Every viewer sees the watermark fade in and out at the same moment, and the cycle does not restart when a new program begins. **Leading edge** decides whether the visible half of each cycle comes first.
 - **Duration** still shows the watermark for that many seconds from the start of each program. With a fade cycle also set, a fade already in progress when the duration runs out finishes before the watermark hides.
+
+## Remote streams
+
+Channels using the ErsatzTV next backend can play [Remote Streams](../library/remote-streams.md) (raw HTTP/HLS/DASH/RTSP/RTMP URLs, `yt-dlp` VODs, and `Streamlink` live streams).
 
 ## Known gaps
 

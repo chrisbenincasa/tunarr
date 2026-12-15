@@ -1,7 +1,10 @@
 import { getApiSystemFeatureFlagsOptions } from '@/generated/@tanstack/react-query.gen';
 import { useSettings } from '@/store/settings/selectors.ts';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import {
+  Alert,
   Divider,
   FormControl,
   FormControlLabel,
@@ -20,6 +23,7 @@ import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { isNonEmptyString } from '@tunarr/shared/util';
 import type { ChannelStreamMode, Watermark } from '@tunarr/types';
+import { isEtvNextOnlyHardwareAccel } from '@tunarr/types/schemas';
 import { find, map, range, round } from 'lodash-es';
 import { useMemo, useState } from 'react';
 import { useStateFromSource } from '../../hooks/useStateFromSource.ts';
@@ -40,37 +44,37 @@ import { WatermarkTimingFields } from './WatermarkTimingFields.tsx';
 
 const watermarkPositionOptions: {
   value: Watermark['position'];
-  label: string;
+  label: MessageDescriptor;
 }[] = [
-  { value: 'bottom-right', label: 'Bottom Right' },
-  { value: 'bottom-left', label: 'Bottom Left' },
-  { value: 'top-right', label: 'Top Right' },
-  { value: 'top-left', label: 'Top Left' },
+  { value: 'bottom-right', label: msg`Bottom Right` },
+  { value: 'bottom-left', label: msg`Bottom Left` },
+  { value: 'top-right', label: msg`Top Right` },
+  { value: 'top-left', label: msg`Top Left` },
 ];
 
 const ChannelStreamModeOptions: {
   value: ChannelStreamMode;
-  label: string;
+  label: MessageDescriptor;
 }[] = [
   {
     value: 'hls',
-    label: 'HLS (recommended)',
+    label: msg`HLS (recommended)`,
   },
   {
     value: 'hls_slower',
-    label: 'HLS Alt',
+    label: msg`HLS Alt`,
   },
   {
     value: 'hls_direct_v2',
-    label: 'HLS Direct v2',
+    label: msg`HLS Direct v2`,
   },
   {
     value: 'hls_direct',
-    label: 'HLS Direct',
+    label: msg`HLS Direct`,
   },
   {
     value: 'mpegts',
-    label: 'MPEG-TS (legacy)',
+    label: msg`MPEG-TS (legacy)`,
   },
 ] as const;
 
@@ -164,7 +168,7 @@ export default function ChannelTranscodingConfig() {
                   >
                     {ChannelStreamModeOptions.map((opt) => (
                       <MenuItem key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {t(opt.label)}
                       </MenuItem>
                     ))}
                   </Select>
@@ -253,6 +257,35 @@ export default function ChannelTranscodingConfig() {
               channelOptedIn={useEtvNext}
             />
           )}
+          {(() => {
+            const selectedConfig = find(transcodeConfigs.data, {
+              id: transcodeConfigId,
+            });
+            const routesThroughEtvNext =
+              EtvNextRoutableModes.includes(streamMode) &&
+              (etvNextEnabledGlobally || useEtvNext);
+            if (
+              !routesThroughEtvNext &&
+              selectedConfig &&
+              isEtvNextOnlyHardwareAccel(
+                selectedConfig.hardwareAccelerationMode,
+              )
+            ) {
+              return (
+                <Alert severity="warning" sx={{ mt: 1 }}>
+                  <Trans>
+                    The selected transcode config uses{' '}
+                    <strong>{selectedConfig.hardwareAccelerationMode}</strong>{' '}
+                    hardware acceleration, which is only supported by the
+                    ErsatzTV next backend. This channel will fall back to
+                    software transcoding unless it streams through ErsatzTV
+                    next.
+                  </Trans>
+                </Alert>
+              );
+            }
+            return null;
+          })()}
         </Box>
         <Box>
           <Typography sx={{ mb: 1 }} variant="h5">
@@ -368,14 +401,16 @@ export default function ChannelTranscodingConfig() {
                     }
                     label={
                       <span>
-                        Toggle{' '}
-                        <Link
-                          href="https://en.wikipedia.org/wiki/Safe_area_(television)#:~:text=The%20title%2Dsafe%20area%20or,screen%20location%20and%20display%20type."
-                          target="_blank"
-                        >
-                          Safe Title Indicator
-                        </Link>{' '}
-                        lines in preview
+                        <Trans>
+                          Toggle{' '}
+                          <Link
+                            href="https://en.wikipedia.org/wiki/Safe_area_(television)#:~:text=The%20title%2Dsafe%20area%20or,screen%20location%20and%20display%20type."
+                            target="_blank"
+                          >
+                            Safe Title Indicator
+                          </Link>{' '}
+                          lines in preview
+                        </Trans>
                       </span>
                     }
                   />
@@ -420,7 +455,7 @@ export default function ChannelTranscodingConfig() {
                           <Select label={t`Position`} {...field}>
                             {map(watermarkPositionOptions, (opt) => (
                               <MenuItem key={opt.value} value={opt.value}>
-                                {opt.label}
+                                {t(opt.label)}
                               </MenuItem>
                             ))}
                           </Select>
@@ -437,7 +472,7 @@ export default function ChannelTranscodingConfig() {
                         min: 0, //{ value: 0, message: 'Width must be >= 0' },
                         max: 100,
                       }}
-                      TextFieldProps={{ label: 'Width %', fullWidth: true }}
+                      TextFieldProps={{ label: t`Width %`, fullWidth: true }}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 4 }}>
@@ -447,7 +482,7 @@ export default function ChannelTranscodingConfig() {
                       float
                       rules={{ min: 0, max: 100 }}
                       TextFieldProps={{
-                        label: 'Horizontal Margin %',
+                        label: t`Horizontal Margin %`,
                         fullWidth: true,
                       }}
                     />
@@ -459,7 +494,7 @@ export default function ChannelTranscodingConfig() {
                       float
                       rules={{ min: 0, max: 100 }}
                       TextFieldProps={{
-                        label: 'Vertical Margin %',
+                        label: t`Vertical Margin %`,
                         fullWidth: true,
                       }}
                     />

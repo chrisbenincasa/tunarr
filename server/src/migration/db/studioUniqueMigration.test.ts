@@ -31,7 +31,7 @@ const test = baseTest.extend<Fixture>({
       DROP INDEX studio_program_unique_idx;
       DROP INDEX studio_grouping_unique_idx;
     `);
-    db.prepare('DELETE FROM migrations WHERE name = ?').run(
+    db.prepare('DELETE FROM migrations WHERE name >= ?').run(
       StudioUniqueMigration,
     );
     await use(dbPath);
@@ -66,7 +66,9 @@ describe('studio unique index migration', () => {
     link.run('s-other', 'p2', null);
     link.run('s-new', null, 'g1');
 
-    await DBAccess.instance.getOrCreateConnection(dbPath).runDBMigrations();
+    await DBAccess.instance
+      .getOrCreateConnection(dbPath)
+      .runDBMigrations(StudioUniqueMigration);
 
     expect(
       db.prepare('SELECT uuid, name FROM studio ORDER BY name').all(),

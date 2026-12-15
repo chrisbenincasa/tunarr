@@ -288,7 +288,8 @@ const NowPlayingLayer = ({
           </Button>
 
           {program.type === 'content' &&
-            program.program.sourceType !== 'local' && (
+            program.program.sourceType !== 'local' &&
+            program.program.sourceType !== 'remote_stream' && (
               <Button
                 startIcon={
                   <NetworkIcon

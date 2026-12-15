@@ -52,6 +52,7 @@ const baseConfig: TranscodeConfig = {
   errorScreenAudio: 'silent',
   vaapiDevice: '',
   vaapiDriver: 'system',
+  amfDevice: null,
   videoBitDepth: 8,
   videoPreset: '',
   videoProfile: '',
@@ -102,6 +103,40 @@ describe('TranscodeConfigsTable', () => {
     expect(intel.getByText('QuickSync')).toBeInTheDocument();
     expect(intel.getByText('hevc')).toBeInTheDocument();
     expect(intel.getByText('ac3')).toBeInTheDocument();
+  });
+
+  test('shows labels for ErsatzTV next hardware acceleration modes', () => {
+    renderWithProviders(<TranscodeConfigsTable />, {
+      queryClient: seededQueryClient([
+        [
+          getApiTranscodeConfigsQueryKey(),
+          [
+            {
+              ...baseConfig,
+              id: 'amf-id',
+              name: 'AMD',
+              hardwareAccelerationMode: 'amf',
+            },
+            {
+              ...baseConfig,
+              id: 'rkmpp-id',
+              name: 'Rockchip',
+              hardwareAccelerationMode: 'rkmpp',
+            },
+            {
+              ...baseConfig,
+              id: 'vulkan-id',
+              name: 'VulkanConfig',
+              hardwareAccelerationMode: 'vulkan',
+            },
+          ],
+        ],
+      ]),
+    });
+
+    expect(withinRow('AMD').getByText('AMF')).toBeInTheDocument();
+    expect(withinRow('Rockchip').getByText('Rockchip MPP')).toBeInTheDocument();
+    expect(withinRow('VulkanConfig').getByText('Vulkan')).toBeInTheDocument();
   });
 
   test('marks only the default config', () => {

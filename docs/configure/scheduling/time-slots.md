@@ -2,25 +2,25 @@
 
 Time Slots allow you to schedule specific shows to run at specific time slots each day or week. 
 
-To schedule Time Slots for your channel programming, select "TOOLS", then "Time Slots".
+To schedule Time Slots for your channel programming, click **Tools**, then **Time Slots...** on the Programming page.
 
-![Time Slots](../../assets/scheduling-tools-time_slots.png)
+![The Tools menu with Time Slots](../../assets/scheduling-tools-time_slots.png)
 
-In this example, we want "Yu-Gi-Oh! Duel Monsters" to always air at 10am each day, followed by "Batman Beyond" at 10:30am each day. We also want [Flex](/configure/channels/flex) to fill the time in-between episodes using the Pad Times option, so that episodes always air right at 10am and 10:30am. We have allowed 5 minutes of lateness, so if an episode runs over the 30 minute time slot by 5 minutes or less, the next shows episode will still play no later than 10:35am.
+In this example, we want "The Beverly Hillbillies" to always air at 10am each day, followed by "The Lone Ranger" at 10:30am each day. We also want [Flex](/configure/channels/flex) to fill the time in-between episodes using the Pad Times option, so that episodes always air right at 10am and 10:30am. We have allowed 5 minutes of lateness, so if an episode runs over the 30 minute time slot by 5 minutes or less, the next show's episode will still play no later than 10:35am.
 
-![Time Slots example](../../assets/scheduling-tools-time_slots_example.png)
+![Two time slots at 10:00 AM and 10:30 AM](../../assets/scheduling-tools-time_slots_example.png)
 
-See below for an example of our current schedule. Please note that as we have only selected two time slots for the entire day, "Batman Beyond" being our last scheduled show will continue airing until the following day at 10am when the next scheduled episode of "Yu-Gi-Oh! Duel Monsters" is set to air.
+See below for an example of our current schedule. Please note that as we have only selected two time slots for the entire day, "The Lone Ranger" being our last scheduled show will continue airing until the following day at 10am when the next scheduled episode of "The Beverly Hillbillies" is set to air.
 
-![Time Slots preview](../../assets/scheduling-tools-time_slots_preview.png)
+![The preview, with The Lone Ranger airing after 10:30 AM](../../assets/scheduling-tools-time_slots_preview.png)
 
-If we instead wanted to air these two episodes, then have the channel play Flex content until the next episode of "Yu-Gi-Oh! Duel Monsters" the following day at 10am, we would simply add Flex after "Batman Beyond".
+If we instead wanted to air these two episodes, then have the channel play Flex content until the next episode of "The Beverly Hillbillies" the following day at 10am, we would simply add a Flex slot after "The Lone Ranger".
 
-![Time Slots example with flex](../../assets/scheduling-tools-time_slots_exampleflex.png)
+![Time slots with a Flex slot at 11:00 AM](../../assets/scheduling-tools-time_slots_exampleflex.png)
 
 See below for an example of our schedule now that we have Flex after our two episodes air. Now it will alternate Show 1 Day 1, Show 2 Day 1, Show 1 Day 2, Show 2 Day 2, etc.
 
-![Time Slots preview with flex](../../assets/scheduling-tools-time_slots_previewflex.png)
+![The preview, with Flex after each day's two episodes](../../assets/scheduling-tools-time_slots_previewflex.png)
 
 To get a new shuffle every cycle and keep ordered shows moving forward, turn on [Rebuild each cycle](concepts.md#rebuild-each-cycle).
 
