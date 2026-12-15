@@ -503,7 +503,10 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
   }
 
   protected override getAdditionalRequiredFiles(): string[] {
-    return this.#currentSubtitleRendition
+    // Standard HLS serves subtitle windows from the video playlist, even
+    // before the segment muxer has written its first subtitle cue.
+    return this.sessionType === 'hls_direct_v2' &&
+      this.#currentSubtitleRendition
       ? [this.getHlsOptions().subtitleStreamNameFormat]
       : [];
   }
