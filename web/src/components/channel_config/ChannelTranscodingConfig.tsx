@@ -2,6 +2,7 @@ import { getApiSystemFeatureFlagsOptions } from '@/generated/@tanstack/react-que
 import { useSettings } from '@/store/settings/selectors.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import {
+  Alert,
   Divider,
   FormControl,
   FormControlLabel,
@@ -304,236 +305,255 @@ export default function ChannelTranscodingConfig() {
           {watermark?.enabled &&
             streamMode !== 'hls_direct' &&
             streamMode !== 'hls_direct_v2' && (
-              <Stack
-                direction={{ xs: 'column', md: 'row' }}
-                mt={2}
-                gap={2}
-                useFlexGap
-              >
-                <Stack sx={{ minWidth: '33%' }} spacing={2}>
-                  <Box
-                    sx={{
-                      width: '100%',
-                      padding: `0 0 ${paddingPct}%`,
-                      position: 'relative',
-                      backgroundColor: (theme) => theme.palette.grey[200],
-                      borderColor: (theme) => theme.palette.grey[700],
-                      borderStyle: 'solid',
-                      borderWidth: 2,
-                      overflow: 'hidden',
-                    }}
-                  >
+              <>
+                {transcodeConfig.disableChannelOverlay && (
+                  <Alert severity="warning" sx={{ mt: 2 }}>
+                    <Trans>
+                      Watermarks are disabled in this channel's selected
+                      transcode config (
+                      <RouterLink
+                        to="/profiles/transcode/$configId"
+                        params={{ configId: transcodeConfig.id }}
+                      >
+                        {transcodeConfig.name}
+                      </RouterLink>
+                      ). Watermarks will not appear on stream until "Disable
+                      Watermarks" is turned off in that config.
+                    </Trans>
+                  </Alert>
+                )}
+                <Stack
+                  direction={{ xs: 'column', md: 'row' }}
+                  mt={2}
+                  gap={2}
+                  useFlexGap
+                >
+                  <Stack sx={{ minWidth: '33%' }} spacing={2}>
                     <Box
-                      component="img"
                       sx={{
-                        position: 'absolute',
-                        width:
-                          watermark?.width && !watermark?.fixedSize
-                            ? `${watermark.width}%`
-                            : null,
-                        opacity: opacity ? opacity / 100 : 1.0,
-                        [isBottom ? 'bottom' : 'top']:
-                          `${watermark?.verticalMargin}%`,
-                        [isRight ? 'right' : 'left']:
-                          `${watermark?.horizontalMargin}%`,
+                        width: '100%',
+                        padding: `0 0 ${paddingPct}%`,
+                        position: 'relative',
+                        backgroundColor: (theme) => theme.palette.grey[200],
+                        borderColor: (theme) => theme.palette.grey[700],
+                        borderStyle: 'solid',
+                        borderWidth: 2,
+                        overflow: 'hidden',
                       }}
-                      src={
-                        [watermarkPath, channel.icon.path].find(
-                          isNonEmptyString,
-                        ) ?? `${backendUri}/images/tunarr.png`
+                    >
+                      <Box
+                        component="img"
+                        sx={{
+                          position: 'absolute',
+                          width:
+                            watermark?.width && !watermark?.fixedSize
+                              ? `${watermark.width}%`
+                              : null,
+                          opacity: opacity ? opacity / 100 : 1.0,
+                          [isBottom ? 'bottom' : 'top']:
+                            `${watermark?.verticalMargin}%`,
+                          [isRight ? 'right' : 'left']:
+                            `${watermark?.horizontalMargin}%`,
+                        }}
+                        src={
+                          [watermarkPath, channel.icon.path].find(
+                            isNonEmptyString,
+                          ) ?? `${backendUri}/images/tunarr.png`
+                        }
+                      />
+                      {safeTitleIndicatorVisible && (
+                        <Box
+                          sx={{
+                            background: 'transparent',
+                            border: '1px red dashed',
+                            position: 'absolute',
+                            height: `${safeVerticalPct}%`,
+                            width: `${safeHorizontalPct}%`,
+                            left: `${(100 - safeHorizontalPct) / 2}%`,
+                            top: `${(100 - safeVerticalPct) / 2}%`,
+                          }}
+                        ></Box>
+                      )}
+                    </Box>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={safeTitleIndicatorVisible}
+                          onChange={(_, checked) =>
+                            setSafeTitleIndicatorVisible(checked)
+                          }
+                        />
+                      }
+                      label={
+                        <span>
+                          Toggle{' '}
+                          <Link
+                            href="https://en.wikipedia.org/wiki/Safe_area_(television)#:~:text=The%20title%2Dsafe%20area%20or,screen%20location%20and%20display%20type."
+                            target="_blank"
+                          >
+                            Safe Title Indicator
+                          </Link>{' '}
+                          lines in preview
+                        </span>
                       }
                     />
-                    {safeTitleIndicatorVisible && (
-                      <Box
-                        sx={{
-                          background: 'transparent',
-                          border: '1px red dashed',
-                          position: 'absolute',
-                          height: `${safeVerticalPct}%`,
-                          width: `${safeHorizontalPct}%`,
-                          left: `${(100 - safeHorizontalPct) / 2}%`,
-                          top: `${(100 - safeVerticalPct) / 2}%`,
-                        }}
-                      ></Box>
-                    )}
-                  </Box>
-                  <FormControlLabel
-                    control={
-                      <Switch
-                        checked={safeTitleIndicatorVisible}
-                        onChange={(_, checked) =>
-                          setSafeTitleIndicatorVisible(checked)
-                        }
-                      />
-                    }
-                    label={
-                      <span>
-                        Toggle{' '}
-                        <Link
-                          href="https://en.wikipedia.org/wiki/Safe_area_(television)#:~:text=The%20title%2Dsafe%20area%20or,screen%20location%20and%20display%20type."
-                          target="_blank"
-                        >
-                          Safe Title Indicator
-                        </Link>{' '}
-                        lines in preview
-                      </span>
-                    }
-                  />
-                </Stack>
-                <Grid
-                  container
-                  spacing={2}
-                  sx={{ flexGrow: 1, height: 'fit-content' }}
-                >
-                  <Grid size={{ xs: 12 }}>
-                    <Controller
-                      name="watermark.url"
-                      control={control}
-                      render={({ field }) => (
-                        <ImageUploadInput
-                          // TODO: This should be something like {channel.id}_fallback_picture.ext
-                          fileRenamer={typedProperty('name')}
-                          label={t`Watermark Image URL`}
-                          onFormValueChange={(newPath) =>
-                            field.onChange(newPath)
-                          }
-                          onUploadError={console.error}
-                          FormControlProps={{ fullWidth: true }}
-                          value={field.value ?? ''}
-                        >
-                          <FormHelperText>
-                            <Trans>
-                              Leave blank to use the channel's icon.
-                            </Trans>
-                          </FormHelperText>
-                        </ImageUploadInput>
-                      )}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <FormControl fullWidth margin="normal">
-                      <InputLabel>{t`Position`}</InputLabel>
+                  </Stack>
+                  <Grid
+                    container
+                    spacing={2}
+                    sx={{ flexGrow: 1, height: 'fit-content' }}
+                  >
+                    <Grid size={{ xs: 12 }}>
                       <Controller
-                        name="watermark.position"
+                        name="watermark.url"
                         control={control}
                         render={({ field }) => (
-                          <Select label={t`Position`} {...field}>
-                            {map(watermarkPositionOptions, (opt) => (
-                              <MenuItem key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </MenuItem>
-                            ))}
-                          </Select>
+                          <ImageUploadInput
+                            // TODO: This should be something like {channel.id}_fallback_picture.ext
+                            fileRenamer={typedProperty('name')}
+                            label={t`Watermark Image URL`}
+                            onFormValueChange={(newPath) =>
+                              field.onChange(newPath)
+                            }
+                            onUploadError={console.error}
+                            FormControlProps={{ fullWidth: true }}
+                            value={field.value ?? ''}
+                          >
+                            <FormHelperText>
+                              <Trans>
+                                Leave blank to use the channel's icon.
+                              </Trans>
+                            </FormHelperText>
+                          </ImageUploadInput>
                         )}
                       />
-                    </FormControl>
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 4 }}>
-                    <NumericFormControllerText
-                      control={control}
-                      name="watermark.width"
-                      float
-                      rules={{
-                        min: 0, //{ value: 0, message: 'Width must be >= 0' },
-                        max: 100,
-                      }}
-                      TextFieldProps={{ label: 'Width %', fullWidth: true }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 4 }}>
-                    <NumericFormControllerText
-                      control={control}
-                      name="watermark.horizontalMargin"
-                      float
-                      rules={{ min: 0, max: 100 }}
-                      TextFieldProps={{
-                        label: 'Horizontal Margin %',
-                        fullWidth: true,
-                      }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 4 }}>
-                    <NumericFormControllerText
-                      control={control}
-                      name="watermark.verticalMargin"
-                      float
-                      rules={{ min: 0, max: 100 }}
-                      TextFieldProps={{
-                        label: 'Vertical Margin %',
-                        fullWidth: true,
-                      }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <FormControl fullWidth>
-                      <Typography gutterBottom>
-                        <Trans>Opacity</Trans>
-                      </Typography>
-                      <Box sx={{ px: 2 }}>
-                        <Slider
-                          min={0}
-                          max={100}
-                          value={opacity}
-                          marks={range(0, 100, 10).map((i) => ({ value: i }))}
-                          valueLabelDisplay="auto"
-                          sx={{ width: '100%' }}
-                          onChange={(_, newValue) => setOpacity(newValue)}
-                          onChangeCommitted={(_, newValue) =>
-                            setValue('watermark.opacity', newValue, {
-                              shouldDirty: true,
-                            })
-                          }
-                          step={1}
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                      <FormControl fullWidth margin="normal">
+                        <InputLabel>{t`Position`}</InputLabel>
+                        <Controller
+                          name="watermark.position"
+                          control={control}
+                          render={({ field }) => (
+                            <Select label={t`Position`} {...field}>
+                              {map(watermarkPositionOptions, (opt) => (
+                                <MenuItem key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </MenuItem>
+                              ))}
+                            </Select>
+                          )}
                         />
-                      </Box>
-                    </FormControl>
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <Divider />
-                  </Grid>
-                  <Grid size={{ xs: 12, lg: 6 }}>
-                    <FormControl fullWidth>
-                      <FormControlLabel
-                        control={
-                          <CheckboxFormController
-                            control={control}
-                            name="watermark.fixedSize"
-                          />
-                        }
-                        label={t`Disable Image Scaling`}
+                      </FormControl>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <NumericFormControllerText
+                        control={control}
+                        name="watermark.width"
+                        float
+                        rules={{
+                          min: 0, //{ value: 0, message: 'Width must be >= 0' },
+                          max: 100,
+                        }}
+                        TextFieldProps={{ label: 'Width %', fullWidth: true }}
                       />
-                      <FormHelperText>
-                        <Trans>
-                          The image will be rendered at its actual size without
-                          any scaling applied.
-                        </Trans>
-                      </FormHelperText>
-                    </FormControl>
-                  </Grid>
-                  <Grid size={{ xs: 12, lg: 6 }}>
-                    <FormControl fullWidth>
-                      <FormControlLabel
-                        control={
-                          <CheckboxFormController
-                            control={control}
-                            name="watermark.animated"
-                          />
-                        }
-                        label={t`Enable Animation`}
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <NumericFormControllerText
+                        control={control}
+                        name="watermark.horizontalMargin"
+                        float
+                        rules={{ min: 0, max: 100 }}
+                        TextFieldProps={{
+                          label: 'Horizontal Margin %',
+                          fullWidth: true,
+                        }}
                       />
-                      <FormHelperText>
-                        <Trans>
-                          Enable if the watermark is an animated GIF or PNG. The
-                          watermark will loop according to the image's
-                          configuration. If this option is enabled and the image
-                          is not animated, there will be playback errors.
-                        </Trans>
-                      </FormHelperText>
-                    </FormControl>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <NumericFormControllerText
+                        control={control}
+                        name="watermark.verticalMargin"
+                        float
+                        rules={{ min: 0, max: 100 }}
+                        TextFieldProps={{
+                          label: 'Vertical Margin %',
+                          fullWidth: true,
+                        }}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                      <FormControl fullWidth>
+                        <Typography gutterBottom>
+                          <Trans>Opacity</Trans>
+                        </Typography>
+                        <Box sx={{ px: 2 }}>
+                          <Slider
+                            min={0}
+                            max={100}
+                            value={opacity}
+                            marks={range(0, 100, 10).map((i) => ({ value: i }))}
+                            valueLabelDisplay="auto"
+                            sx={{ width: '100%' }}
+                            onChange={(_, newValue) => setOpacity(newValue)}
+                            onChangeCommitted={(_, newValue) =>
+                              setValue('watermark.opacity', newValue, {
+                                shouldDirty: true,
+                              })
+                            }
+                            step={1}
+                          />
+                        </Box>
+                      </FormControl>
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                      <Divider />
+                    </Grid>
+                    <Grid size={{ xs: 12, lg: 6 }}>
+                      <FormControl fullWidth>
+                        <FormControlLabel
+                          control={
+                            <CheckboxFormController
+                              control={control}
+                              name="watermark.fixedSize"
+                            />
+                          }
+                          label={t`Disable Image Scaling`}
+                        />
+                        <FormHelperText>
+                          <Trans>
+                            The image will be rendered at its actual size
+                            without any scaling applied.
+                          </Trans>
+                        </FormHelperText>
+                      </FormControl>
+                    </Grid>
+                    <Grid size={{ xs: 12, lg: 6 }}>
+                      <FormControl fullWidth>
+                        <FormControlLabel
+                          control={
+                            <CheckboxFormController
+                              control={control}
+                              name="watermark.animated"
+                            />
+                          }
+                          label={t`Enable Animation`}
+                        />
+                        <FormHelperText>
+                          <Trans>
+                            Enable if the watermark is an animated GIF or PNG.
+                            The watermark will loop according to the image's
+                            configuration. If this option is enabled and the
+                            image is not animated, there will be playback
+                            errors.
+                          </Trans>
+                        </FormHelperText>
+                      </FormControl>
+                    </Grid>
+                    <WatermarkTimingFields />
                   </Grid>
-                  <WatermarkTimingFields />
-                </Grid>
-              </Stack>
+                </Stack>
+              </>
             )}
         </Box>
       </Stack>
