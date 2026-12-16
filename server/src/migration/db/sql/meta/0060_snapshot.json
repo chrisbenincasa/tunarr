@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "9df82160-819b-4b75-b7e8-7340801825ca",
+  "id": "1be60f5e-1479-4acd-89fa-d11ebd5a077b",
   "prevId": "5a242cfc-8c3d-40d9-9a6f-c9d722d28853",
   "tables": {
     "artwork": {
@@ -1031,29 +1031,6 @@
             "program_id"
           ],
           "isUnique": false
-        },
-        "external_collection_grouping_idx": {
-          "name": "external_collection_grouping_idx",
-          "columns": [
-            "grouping_id"
-          ],
-          "isUnique": false
-        },
-        "external_collection_program_unique_idx": {
-          "name": "external_collection_program_unique_idx",
-          "columns": [
-            "collection_id",
-            "program_id"
-          ],
-          "isUnique": true
-        },
-        "external_collection_grouping_unique_idx": {
-          "name": "external_collection_grouping_unique_idx",
-          "columns": [
-            "collection_id",
-            "grouping_id"
-          ],
-          "isUnique": true
         }
       },
       "foreignKeys": {
@@ -1097,7 +1074,15 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "external_collection_programs_collection_id_program_id_pk": {
+          "columns": [
+            "collection_id",
+            "program_id"
+          ],
+          "name": "external_collection_programs_collection_id_program_id_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -4344,6 +4329,20 @@
         },
         "audio_loudnorm_config": {
           "name": "audio_loudnorm_config",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "filler_audio_volume_percent": {
+          "name": "filler_audio_volume_percent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "filler_audio_loudnorm_config": {
+          "name": "filler_audio_loudnorm_config",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
