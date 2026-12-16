@@ -1306,6 +1306,297 @@ describe('TVGuideService', () => {
         expect([a.uuid, b.uuid]).toContain(redirect.channelId);
       }
     });
+
+    it('preserves lastEndTime across repeated recalculations as wall-clock time advances', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        const HOUR = 60 * 60 * 1000;
+        const T0 = Date.UTC(2026, 11, 15, 16, 0, 0);
+        vi.setSystemTime(T0);
+
+        const progId = v4();
+        const channel = makeChannelOrm({
+          number: 1,
+          name: 'Slot Channel',
+          startTime: T0 - HOUR,
+          duration: 2 * HOUR,
+        });
+        const lineup = makeLineup([
+          { type: 'content', id: progId, durationMs: HOUR },
+          { type: 'content', id: progId, durationMs: HOUR },
+        ]);
+        const channels = { [channel.uuid]: { channel, lineup } };
+
+        const service = new TVGuideService(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { write: vi.fn().mockResolvedValue(undefined) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { push: vi.fn() } as any,
+          {
+            loadAllLineups: vi.fn().mockResolvedValue(channels),
+            getChannelOrm: vi.fn().mockResolvedValue(channel),
+            syncChannelDuration: vi.fn().mockResolvedValue(false),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { getGuideProgramsByIds: vi.fn().mockResolvedValue([]) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          {
+            featureFlags: () => ({ xmltvCreditImagesEnabled: false }),
+            xmlTvSettings: () => ({ programmingHours: 36 }),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+        );
+
+        await service.buildAllChannels(dayjs.duration({ hours: 36 }), true, T0);
+        const expectedEnd = dayjs(T0 + 36 * HOUR).format();
+
+        // Advance 3 hours and recalculate multiple times (simulating cycle passes)
+        vi.setSystemTime(T0 + 3 * HOUR);
+        await service.updateCachedChannel(channel.uuid, true);
+
+        vi.setSystemTime(T0 + 3 * HOUR + 30 * 60 * 1000);
+        await service.updateCachedChannel(channel.uuid, true);
+
+        vi.setSystemTime(T0 + 4 * HOUR);
+        await service.updateCachedChannel(channel.uuid, true);
+
+        const status = await service.getStatus();
+        expect(status.guideTimes[channel.uuid]?.end).toBe(expectedEnd);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('starts at channel.startTime with no leading flex when cycles trim channel.startTime past lastUpdateTime', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        const HOUR = 60 * 60 * 1000;
+        const T0 = Date.UTC(2026, 11, 15, 16, 0, 0);
+        vi.setSystemTime(T0);
+
+        const progId = v4();
+        const channel = makeChannelOrm({
+          number: 1,
+          name: 'Slot Channel',
+          startTime: T0,
+          duration: 2 * HOUR,
+        });
+        const lineup = makeLineup([
+          { type: 'content', id: progId, durationMs: HOUR },
+          { type: 'content', id: progId, durationMs: HOUR },
+        ]);
+        const channels = { [channel.uuid]: { channel, lineup } };
+
+        const service = new TVGuideService(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { write: vi.fn().mockResolvedValue(undefined) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { push: vi.fn() } as any,
+          {
+            loadAllLineups: vi.fn().mockResolvedValue(channels),
+            getChannelOrm: vi
+              .fn()
+              .mockImplementation(() => Promise.resolve(channel)),
+            syncChannelDuration: vi.fn().mockResolvedValue(false),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { getGuideProgramsByIds: vi.fn().mockResolvedValue([]) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          {
+            featureFlags: () => ({ xmltvCreditImagesEnabled: false }),
+            xmlTvSettings: () => ({ programmingHours: 36 }),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+        );
+
+        await service.buildAllChannels(dayjs.duration({ hours: 36 }), true, T0);
+        const expectedEnd = dayjs(T0 + 36 * HOUR).format();
+
+        // Simulate trimAiredCycles advancing channel.startTime to T0 + 3h at now = T0 + 3h30m
+        const trimmedStart = T0 + 3 * HOUR;
+        channel.startTime = trimmedStart;
+        vi.setSystemTime(T0 + 3 * HOUR + 30 * 60 * 1000);
+
+        await service.updateCachedChannel(channel.uuid, true);
+
+        const status = await service.getStatus();
+        expect(status.guideTimes[channel.uuid]?.end).toBe(expectedEnd);
+        expect(status.guideTimes[channel.uuid]?.start).toBe(
+          dayjs(trimmedStart).format(),
+        );
+
+        const guideItems = await service.getChannelLineup(
+          channel.uuid,
+          new Date(T0),
+          new Date(T0 + 5 * HOUR),
+        );
+        expect(guideItems?.[0]?.lineupItem.type).toBe('content');
+        expect(guideItems?.[0]?.startTimeMs).toBe(trimmedStart);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('preserves leading flex for a channel scheduled to start in the future', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        const HOUR = 60 * 60 * 1000;
+        const T0 = Date.UTC(2026, 11, 15, 16, 0, 0);
+        vi.setSystemTime(T0);
+
+        const progId = v4();
+        const futureStart = T0 + 4 * HOUR;
+        const channel = makeChannelOrm({
+          number: 1,
+          name: 'Future Channel',
+          startTime: futureStart,
+          duration: 2 * HOUR,
+        });
+        const lineup = makeLineup([
+          { type: 'content', id: progId, durationMs: HOUR },
+          { type: 'content', id: progId, durationMs: HOUR },
+        ]);
+        const channels = { [channel.uuid]: { channel, lineup } };
+
+        const service = new TVGuideService(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { write: vi.fn().mockResolvedValue(undefined) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { push: vi.fn() } as any,
+          {
+            loadAllLineups: vi.fn().mockResolvedValue(channels),
+            getChannelOrm: vi.fn().mockResolvedValue(channel),
+            syncChannelDuration: vi.fn().mockResolvedValue(false),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { getGuideProgramsByIds: vi.fn().mockResolvedValue([]) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          {
+            featureFlags: () => ({ xmltvCreditImagesEnabled: false }),
+            xmlTvSettings: () => ({ programmingHours: 12 }),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+        );
+
+        await service.buildAllChannels(dayjs.duration({ hours: 12 }), true, T0);
+        const expectedEnd = dayjs(T0 + 12 * HOUR).format();
+
+        // Advance 1 hour (still 3 hours before channel.startTime)
+        vi.setSystemTime(T0 + HOUR);
+        await service.updateCachedChannel(channel.uuid, true);
+
+        const status = await service.getStatus();
+        expect(status.guideTimes[channel.uuid]?.end).toBe(expectedEnd);
+
+        const guideItems = await service.getChannelLineup(
+          channel.uuid,
+          new Date(T0),
+          new Date(futureStart + HOUR),
+        );
+        expect(guideItems?.[0]?.lineupItem.type).toBe('offline');
+        expect(
+          guideItems![0]!.startTimeMs + guideItems![0]!.lineupItem.durationMs,
+        ).toBe(futureStart);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('falls back to programmingHours when lastEndTime is at or before start', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        const HOUR = 60 * 60 * 1000;
+        const T0 = Date.UTC(2026, 11, 15, 16, 0, 0);
+        vi.setSystemTime(T0);
+
+        const progId = v4();
+        const channel = makeChannelOrm({
+          number: 1,
+          name: 'Expired Guide Channel',
+          startTime: T0,
+          duration: 2 * HOUR,
+        });
+        const lineup = makeLineup([
+          { type: 'content', id: progId, durationMs: HOUR },
+          { type: 'content', id: progId, durationMs: HOUR },
+        ]);
+        const channels = { [channel.uuid]: { channel, lineup } };
+
+        const service = new TVGuideService(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { write: vi.fn().mockResolvedValue(undefined) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { push: vi.fn() } as any,
+          {
+            loadAllLineups: vi.fn().mockResolvedValue(channels),
+            getChannelOrm: vi
+              .fn()
+              .mockImplementation(() => Promise.resolve(channel)),
+            syncChannelDuration: vi.fn().mockResolvedValue(false),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { getGuideProgramsByIds: vi.fn().mockResolvedValue([]) } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          {
+            featureFlags: () => ({ xmltvCreditImagesEnabled: false }),
+            xmlTvSettings: () => ({ programmingHours: 12 }),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {} as any,
+        );
+
+        // Initial 4-hour guide ends at T0 + 4h
+        await service.buildAllChannels(dayjs.duration({ hours: 4 }), true, T0);
+
+        // Jump past the old guide end and advance channel.startTime past it too
+        const laterStart = T0 + 6 * HOUR;
+        channel.startTime = laterStart;
+        vi.setSystemTime(laterStart + HOUR);
+
+        await service.updateCachedChannel(channel.uuid, true);
+
+        const status = await service.getStatus();
+        expect(status.guideTimes[channel.uuid]?.start).toBe(
+          dayjs(laterStart).format(),
+        );
+        expect(status.guideTimes[channel.uuid]?.end).toBe(
+          dayjs(laterStart + 12 * HOUR).format(),
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('now playing', () => {

@@ -114,6 +114,12 @@ export class FilterStreamSource implements IStreamSource {
   constructor(public path: string) {}
 }
 
+export class RtspStreamSource implements IStreamSource {
+  readonly type = 'rtsp' as const;
+
+  constructor(public path: string) {}
+}
+
 export class ScriptStreamSource implements IStreamSource {
   readonly type = 'script' as const;
   readonly path = '';
@@ -150,6 +156,7 @@ class ErrorStreamSource implements IStreamSource {
 export type StreamSource =
   | FileStreamSource
   | HttpStreamSource
+  | RtspStreamSource
   | ScriptStreamSource
   | OfflineStreamSource
   | ErrorStreamSource;

@@ -56,6 +56,8 @@ function buildConfigInput(
     audioSampleRate: 48,
     audioVolumePercent: 100,
     audioLoudnormConfig: null,
+    fillerAudioVolumePercent: null,
+    fillerAudioLoudnormConfig: null,
     normalizeFrameRate: false,
     deinterlaceVideo: true,
     disableChannelOverlay: false,
@@ -130,6 +132,44 @@ describe('TranscodeConfigDB', () => {
     ).toBe('vulkan');
   });
 
+  test('round-trips fillerAudioVolumePercent and fillerAudioLoudnormConfig', async ({
+    transcodeConfigDB,
+  }) => {
+    const inserted = await transcodeConfigDB.insertConfig(
+      buildConfigInput({
+        name: 'Filler Audio Config',
+        fillerAudioVolumePercent: 42,
+        fillerAudioLoudnormConfig: { i: -30, lra: 7, tp: -2 },
+      }),
+    );
+
+    const loaded = await transcodeConfigDB.getById(inserted.uuid);
+    expect(loaded).toBeDefined();
+    if (!loaded) {
+      throw new Error('Expected inserted filler audio config to exist');
+    }
+    expect(loaded.fillerAudioVolumePercent).toBe(42);
+    expect(loaded.fillerAudioLoudnormConfig).toEqual({
+      i: -30,
+      lra: 7,
+      tp: -2,
+    });
+
+    const dto = transcodeConfigOrmToDto(loaded);
+    expect(dto.fillerAudioVolumePercent).toBe(42);
+    expect(dto.fillerAudioLoudnormConfig).toEqual({ i: -30, lra: 7, tp: -2 });
+
+    await transcodeConfigDB.updateConfig(loaded.uuid, {
+      ...dto,
+      fillerAudioVolumePercent: null,
+      fillerAudioLoudnormConfig: null,
+    });
+
+    const cleared = await transcodeConfigDB.getById(loaded.uuid);
+    expect(cleared?.fillerAudioVolumePercent).toBeNull();
+    expect(cleared?.fillerAudioLoudnormConfig).toBeNull();
+  });
+
   baseTest(
     'preserves existing transcode_config rows when upgrading from 0056 to 0057',
     async () => {
@@ -165,6 +205,17 @@ describe('TranscodeConfigDB', () => {
 
         await conn.runDBMigrations('migration1796564541');
 
+        const tableDdl = conn.sqlite
+          .prepare(
+            `SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'transcode_config'`,
+          )
+          .get() as { sql: string } | undefined;
+        expect(tableDdl?.sql).toBeDefined();
+        expect(tableDdl?.sql).not.toMatch(/CHECK\s*\(/i);
+
+        // Finish remaining migrations so Drizzle's current schema matches the table.
+        await conn.runDBMigrations();
+
         const transcodeConfigDB = new TranscodeConfigDB(conn.drizzle);
         const migrated = await transcodeConfigDB.getById('existing-uuid');
         expect(migrated).toBeDefined();
@@ -174,6 +225,8 @@ describe('TranscodeConfigDB', () => {
         expect(migrated?.vaapiDriver).toBe('ihd');
         expect(migrated?.vaapiDevice).toBe('/dev/dri/renderD128');
         expect(migrated?.amfDevice).toBeNull();
+        expect(migrated?.fillerAudioVolumePercent).toBeNull();
+        expect(migrated?.fillerAudioLoudnormConfig).toBeNull();
         expect(migrated?.resolution).toEqual({ widthPx: 1920, heightPx: 1080 });
         expect(migrated?.videoFormat).toBe('hevc');
         expect(migrated?.videoProfile).toBe('main');
@@ -189,14 +242,6 @@ describe('TranscodeConfigDB', () => {
         expect(migrated?.disableHardwareDecoder).toBe(true);
         expect(migrated?.disableHardwareEncoding).toBe(false);
         expect(migrated?.disableHardwareFilters).toBe(true);
-
-        const tableDdl = conn.sqlite
-          .prepare(
-            `SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'transcode_config'`,
-          )
-          .get() as { sql: string } | undefined;
-        expect(tableDdl?.sql).toBeDefined();
-        expect(tableDdl?.sql).not.toMatch(/CHECK\s*\(/i);
       } finally {
         await DBAccess.instance.closeConnection(dbPath);
         await dir.cleanup();

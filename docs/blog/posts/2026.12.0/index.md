@@ -1,8 +1,8 @@
 ---
-draft: true
-date: 2026-01-01
+date: 2026-12-14
 categories:
   - Releases
+slug: "2026.12.0"
 ---
 
 # Tunarr 2026.12.0: Remote Stream Sources

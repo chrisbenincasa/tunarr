@@ -46,6 +46,8 @@ const transcodeConfig = {
   disableHardwareDecoder: false,
   disableHardwareEncoding: false,
   disableHardwareFilters: false,
+  fillerAudioVolumePercent: null,
+  fillerAudioLoudnormConfig: null,
 } satisfies TranscodeConfigOrm;
 
 describe.skipIf(!binaries || !existsSync(etvBinary))(
