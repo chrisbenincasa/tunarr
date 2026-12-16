@@ -168,6 +168,10 @@ describe('RemoteStreamProbeService helpers', () => {
       true,
     );
     expect(validateRemoteUrlSyntax('file:///etc/passwd').valid).toBe(false);
+    expect(validateRemoteUrlSyntax('rtmp://live.example/app/key')).toEqual({
+      valid: false,
+      error: expect.stringContaining('RTMP streams are not supported'),
+    });
     expect(validateRemoteUrlSyntax('not-a-url').valid).toBe(false);
     expect(validateRemoteUrlSyntax('https://twitch.tv/{{channel}}').valid).toBe(
       false,
