@@ -260,8 +260,24 @@ export class DirectMigrationProvider implements MigrationProvider {
         migration1793564678: makeMigrationFromSqlFile(
           './sql/0055_outstanding_maelstrom.sql',
         ),
-        migration1797446191: makeMigrationFromSqlFile(
-          './sql/0056_unified_collections.sql',
+        migration1795387942: makeMigrationFromSqlFile(
+          './sql/0056_silent_glorian.sql',
+        ),
+        migration1796564541: makeMigrationFromSqlFile(
+          './sql/0057_curvy_omega_sentinel.sql',
+        ),
+        migration1796705858: {
+          ...makeMigrationFromSqlFile('./sql/0058_chubby_drax.sql'),
+          noTransaction: true,
+        },
+        migration1796845040: makeMigrationFromSqlFile(
+          './sql/0059_complete_oracle.sql',
+        ),
+        migration1797172446: makeMigrationFromSqlFile(
+          './sql/0060_next_christian_walker.sql',
+        ),
+        migration1797457637: makeMigrationFromSqlFile(
+          './sql/0061_unified_collections.sql',
           true,
         ),
       } satisfies Record<string, TunarrDatabaseMigration>,

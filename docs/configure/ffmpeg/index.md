@@ -7,7 +7,7 @@ Tunarr requires FFmpeg for transcoding / remuxing content when outputting channe
 !!! info
     Only non-Docker installs must provide FFmpeg executable paths. Docker installs come with a bundled version of FFmpeg.
 
-Configure FFmpeg and FFprobe executable paths. Generally, both executables reside in the same directory. We recommend using a [specially built FFmpeg 8.1.2](https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/tag/8.1.2-9) provided by ErsatzTV.
+Configure FFmpeg and FFprobe executable paths. Generally, both executables reside in the same directory. We recommend using a [specially built FFmpeg 9.1](https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/tag/9.1-2) provided by ErsatzTV.
 
 ## Global FFmpeg options
 
@@ -17,6 +17,12 @@ Configure FFmpeg and FFprobe executable paths. Generally, both executables resid
     It is recommended to only enable this setting while debugging. If Tunarr experiences an FFmpeg error, it will _still_ generate an error log file that can be used when troubleshooting issues.
 
 Printing or persisting FFmpeg logs to disk is useful when debugging streaming issues. This setting allows for FFmpeg logging to be outputted to Tunarr's stdout stream or to a separate file with a configurable log level. 
+
+#### Log Files to Keep
+
+Tunarr writes FFmpeg report files (`ffmpeg-report-*.log`) and error logs (`ffmpeg-error-log-*.log`) to its log directory. Once an hour, and at startup, Tunarr deletes the oldest of these files beyond this count. Both kinds share one count. The default is 50.
+
+Tunarr never deletes any file written in the last 10 minutes, or the report of an FFmpeg process that the current Tunarr process started and is still running. If Tunarr crashes and leaves an FFmpeg process behind, the next Tunarr process doesn't know about it, so only the 10-minute rule protects that report. Cleanup runs even when file logging is off, since error logs are written either way, so this setting is shown for every log method. Other files in the log directory, such as `tunarr.log`, are not affected.
 
 ### HLS Direct Output Format
 

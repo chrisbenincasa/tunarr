@@ -130,6 +130,7 @@ type FakeBuilder = {
     discardCount: number;
     iteratorState: SlotIteratorState | undefined;
   }[];
+  seeds: (number[] | undefined)[];
   replays: { startTime: number; programIds: readonly string[] }[];
   // The classic pass a replay reproduces.
   passItems: LineupItem[];
@@ -188,11 +189,13 @@ function classicReplay(startTime: number, items: LineupItem[]): BuiltCycle {
 // stitched together from stale reads is detectable.
 function createFakeBuildCommand(): FakeBuilder {
   const calls: FakeBuilder['calls'] = [];
+  const seeds: FakeBuilder['seeds'] = [];
   const delays = [3, 0, 5, 1, 4, 2];
 
   const execute = async (req: {
     startTime: number;
     snapshot?: CycleSnapshot;
+    lineup?: { scheduleSeed?: number[] };
   }): Promise<BuiltCycle> => {
     const index = calls.length;
     calls.push({
@@ -200,6 +203,7 @@ function createFakeBuildCommand(): FakeBuilder {
       discardCount: req.snapshot?.discardCount ?? 0,
       iteratorState: req.snapshot?.iteratorState,
     });
+    seeds.push(req.lineup?.scheduleSeed);
 
     await tick(delays[index % delays.length] ?? 0);
 
@@ -230,6 +234,7 @@ function createFakeBuildCommand(): FakeBuilder {
   const builder: FakeBuilder = {
     command: undefined as unknown as BuildSlotCycleCommand,
     calls,
+    seeds,
     replays: [],
     passItems: [],
   };
@@ -731,7 +736,7 @@ describe('SlotCycleBoundaryService', () => {
         placesCarried: false,
         reason: 'replay_mismatch',
       });
-      expect(builder.calls[0]).toEqual({
+      expect(builder.calls[0]).toMatchObject({
         startTime: now0 - (now0 % oneMinute),
         discardCount: 0,
         iteratorState: undefined,
@@ -770,12 +775,168 @@ describe('SlotCycleBoundaryService', () => {
       );
 
       expect(outcome).toEqual({ placesCarried: false, reason: 'not_started' });
-      expect(builder.calls[0]).toEqual({
+      expect(builder.calls[0]).toMatchObject({
         startTime: now0 - (now0 % oneMinute),
         discardCount: 0,
         iteratorState: undefined,
       });
       expectConsistentState(channelDB, now0);
+    });
+  });
+
+  describe('resetSlot', () => {
+    test('drops only the target slot state and rebuilds after the program on air', async () => {
+      const { service, channelDB, builder } = setup();
+      await service.initializeChannel(channelId, now0);
+
+      // Seed a second slot in the first cycle's next snapshot so we can verify
+      // it survives while slot 0 is dropped.
+      const firstCycle = channelDB.state.lineup.cycles![0]!;
+      const secondCycle = channelDB.state.lineup.cycles![1]!;
+      secondCycle.snapshot = {
+        ...secondCycle.snapshot,
+        iteratorState: {
+          iterators: {
+            'slot:0': { type: 'ordered', lastProgramId: 'a-3' },
+            'slot:1': { type: 'ordered', lastProgramId: 'b-7' },
+          },
+          slotLastPlayedMs: { '0': now0, '1': now0 - 1000 },
+        },
+      };
+
+      const airingItem = channelDB.state.lineup.items[0]!;
+      const startBefore = channelDB.state.channel.startTime;
+      const nowDuringFirst = startBefore + 10 * oneMinute;
+      builder.calls.length = 0;
+
+      const result = await service.resetSlot(channelId, 0, nowDuringFirst);
+
+      expect(result).toEqual({ status: 'ok', resetSlotIndexes: [0] });
+      // Program on air and startTime stay intact.
+      expect(channelDB.state.channel.startTime).toBe(startBefore);
+      expect(channelDB.state.lineup.items[0]).toEqual(airingItem);
+      // First rebuild starts at the cycle boundary after the airing program
+      // with slot:0 dropped and slot:1 preserved.
+      expect(builder.calls[0]?.startTime).toBe(
+        startBefore + firstCycle.durationMs,
+      );
+      expect(builder.calls[0]?.iteratorState).toEqual({
+        iterators: {
+          'slot:1': { type: 'ordered', lastProgramId: 'b-7' },
+        },
+        slotLastPlayedMs: { '1': now0 - 1000 },
+      });
+      expectConsistentState(channelDB, nowDuringFirst);
+    });
+
+    test('catches up with dropped slot state when all cycles have already aired', async () => {
+      const { service, channelDB, builder } = setup();
+      await service.initializeChannel(channelId, now0);
+
+      channelDB.state.lineup.nextCycleSnapshot = {
+        discardCount: 10,
+        iteratorState: {
+          iterators: {
+            'slot:0': { type: 'ordered', lastProgramId: 'a-9' },
+            'slot:1': { type: 'ordered', lastProgramId: 'b-4' },
+          },
+        },
+      };
+      builder.calls.length = 0;
+
+      const farFuture = now0 + 48 * oneHour;
+      const result = await service.resetSlot(channelId, 0, farFuture);
+
+      expect(result).toEqual({ status: 'ok', resetSlotIndexes: [0] });
+      expect(builder.calls[0]?.iteratorState).toEqual({
+        iterators: {
+          'slot:1': { type: 'ordered', lastProgramId: 'b-4' },
+        },
+      });
+      expectConsistentState(channelDB, farFuture);
+    });
+
+    test('returns invalid_slot for out-of-range slot index', async () => {
+      const { service } = setup();
+      await service.initializeChannel(channelId, now0);
+
+      expect(await service.resetSlot(channelId, -1, now0)).toEqual({
+        status: 'invalid_slot',
+      });
+      expect(await service.resetSlot(channelId, 99, now0)).toEqual({
+        status: 'invalid_slot',
+      });
+    });
+
+    test('returns not_found for unknown channel and not_rebuilding for classic channel', async () => {
+      const { service } = setup(baseLineup({ rebuildEachCycle: false }));
+
+      expect(await service.resetSlot('missing-channel', 0, now0)).toEqual({
+        status: 'not_found',
+      });
+      expect(await service.resetSlot(channelId, 0, now0)).toEqual({
+        status: 'not_rebuilding',
+      });
+    });
+  });
+
+  describe('resetSchedule', () => {
+    test('keeps the program on air, resets all iterator state, and mints a new seed', async () => {
+      const { service, channelDB, builder } = setup();
+      await service.initializeChannel(channelId, now0);
+
+      const originalSeed = channelDB.state.lineup.scheduleSeed;
+      const airingItem = channelDB.state.lineup.items[0]!;
+      const startBefore = channelDB.state.channel.startTime;
+      const firstCycle = channelDB.state.lineup.cycles![0]!;
+      const nowDuringFirst = startBefore + 10 * oneMinute;
+      builder.calls.length = 0;
+      builder.seeds.length = 0;
+
+      const result = await service.resetSchedule(channelId, nowDuringFirst);
+
+      expect(result).toEqual({ status: 'ok' });
+      expect(channelDB.state.channel.startTime).toBe(startBefore);
+      expect(channelDB.state.lineup.items[0]).toEqual(airingItem);
+      expect(builder.calls[0]?.startTime).toBe(
+        startBefore + firstCycle.durationMs,
+      );
+      expect(builder.calls[0]?.discardCount).toBe(0);
+      expect(builder.calls[0]?.iteratorState).toEqual({ iterators: {} });
+      expect(channelDB.state.lineup.scheduleSeed).toBeDefined();
+      expect(channelDB.state.lineup.scheduleSeed).not.toEqual(originalSeed);
+      expect(builder.seeds[0]).toEqual(channelDB.state.lineup.scheduleSeed);
+      expectConsistentState(channelDB, nowDuringFirst);
+    });
+
+    test('initializes fresh cycles from cycleStartTime when nothing is airing', async () => {
+      const { service, channelDB, builder } = setup();
+      await service.initializeChannel(channelId, now0);
+      const originalSeed = channelDB.state.lineup.scheduleSeed;
+      builder.calls.length = 0;
+
+      const farFuture = now0 + 48 * oneHour;
+      const result = await service.resetSchedule(channelId, farFuture);
+
+      expect(result).toEqual({ status: 'ok' });
+      expect(builder.calls[0]?.startTime).toBe(
+        farFuture - (farFuture % oneMinute),
+      );
+      expect(builder.calls[0]?.discardCount).toBe(0);
+      expect(builder.calls[0]?.iteratorState).toBeUndefined();
+      expect(channelDB.state.lineup.scheduleSeed).not.toEqual(originalSeed);
+      expectConsistentState(channelDB, farFuture);
+    });
+
+    test('returns not_found and not_rebuilding appropriately', async () => {
+      const { service } = setup(baseLineup({ rebuildEachCycle: false }));
+
+      expect(await service.resetSchedule('missing-channel', now0)).toEqual({
+        status: 'not_found',
+      });
+      expect(await service.resetSchedule(channelId, now0)).toEqual({
+        status: 'not_rebuilding',
+      });
     });
   });
 });

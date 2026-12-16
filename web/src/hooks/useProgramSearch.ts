@@ -19,6 +19,7 @@ export function getChildSearchFilter(
     case 'track':
     case 'music_video':
     case 'other_video':
+    case 'remote_stream':
     case 'collection': // These aren't supported in imported libraries yet
     case 'folder':
     case 'playlist':

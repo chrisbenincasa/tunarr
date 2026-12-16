@@ -1,8 +1,8 @@
 import { t, plural } from '@lingui/core/macro';
-import dayjs from 'dayjs';
+import dayjs, { type Dayjs } from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { merge, padStart } from 'lodash-es';
+import { merge, padStart, range, upperFirst } from 'lodash-es';
 
 dayjs.extend(duration);
 dayjs.extend(relativeTime);
@@ -45,6 +45,32 @@ function pluralizeUnit(unit: string, count: number): string {
     default:
       return unit;
   }
+}
+
+/**
+ * Formats a date as month and day in the order and words of the given
+ * locale, e.g. "November 26" in English and "26 novembre" in Italian.
+ * dayjs format strings like 'MMMM D' translate the month name but keep the
+ * English word order.
+ */
+export function formatMonthDay(date: Dayjs, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    day: 'numeric',
+  }).format(date.toDate());
+}
+
+/**
+ * Weekday names in the given locale, starting from Sunday so the index
+ * matches dayjs `day()`. The first letter is capitalized because the names
+ * are used as standalone menu items ("Lunedì", not "lunedì").
+ */
+export function weekdayNames(locale: string): string[] {
+  const fmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
+  // January 4, 2026 is a Sunday.
+  return range(7).map((day) =>
+    upperFirst(fmt.format(new Date(2026, 0, 4 + day, 12))),
+  );
 }
 
 export function betterHumanize(

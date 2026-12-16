@@ -90,6 +90,11 @@ export const useShellNav = (): ShellNav => {
               label: t`Smart Collections`,
               to: '/library/smart_collections',
             },
+            {
+              id: 'remote-sources',
+              label: t`Remote Streams`,
+              to: '/library/remote-sources',
+            },
             { id: 'trash', label: t`Trash`, to: '/library/trash' },
           ],
         },

@@ -7,6 +7,7 @@ import { useSnackbar } from 'notistack';
 import type z from 'zod';
 import {
   getApiEtvTranscodeConfigsByIdCompatibilityQueryKey,
+  getApiEtvTranscodeConfigsByIdHardwareQueryKey,
   getApiTranscodeConfigsQueryKey,
   postApiTranscodeConfigsMutation,
   putApiTranscodeConfigsByIdMutation,
@@ -55,10 +56,16 @@ export const useTranscodeConfigFormOptions = ({
           exact: false,
         }),
 
-        // A saved codec change moves the config in or out of what the ErsatzTV
-        // next backend accepts, so the notice has to re-read it.
+        // A saved codec or hardware change moves the config in or out of what
+        // the ErsatzTV next backend accepts, so both notices have to re-read it.
         queryClient.invalidateQueries({
           queryKey: getApiEtvTranscodeConfigsByIdCompatibilityQueryKey({
+            path: { id: ret.id },
+          }),
+          exact: false,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: getApiEtvTranscodeConfigsByIdHardwareQueryKey({
             path: { id: ret.id },
           }),
           exact: false,

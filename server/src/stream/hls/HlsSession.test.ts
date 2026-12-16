@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { GetSegmentStreamEndsTask } from '@/ffmpeg/GetSegmentStreamEnds.js';
 import { MeasureAudioEncoderLeadTask } from '@/ffmpeg/MeasureAudioEncoderLeadTask.js';
 import { ProgramStream } from '../ProgramStream.ts';
+import { StartWaitCapMs } from './BaseHlsSession.js';
 import type { HlsSessionOptions } from './HlsSession.js';
 import { HlsSession, nextProgramPtsOffset } from './HlsSession.js';
 
@@ -481,6 +482,94 @@ describe('HlsSession', () => {
       expect(remaining.sort()).toEqual(['data000000.ts']);
     });
   });
+
+  test.each([
+    { streamMode: 'hls', hasSubtitlePlaylist: false, expectedStarted: true },
+    {
+      streamMode: 'hls_direct_v2',
+      hasSubtitlePlaylist: false,
+      expectedStarted: false,
+    },
+    {
+      streamMode: 'hls_direct_v2',
+      hasSubtitlePlaylist: true,
+      expectedStarted: true,
+    },
+  ] as const)(
+    '$streamMode startup with a selected subtitle rendition (physical playlist: $hasSubtitlePlaylist)',
+    async ({ streamMode, hasSubtitlePlaylist, expectedStarted }) => {
+      const dir = tmp.dirSync({ unsafeCleanup: true });
+      const filesWritten = Promise.withResolvers<void>();
+      const transcodeEnded = Promise.withResolvers<void>();
+      const transcode = {
+        streamDuration: dayjs.duration(30, 'minutes'),
+        kill: transcodeEnded.resolve,
+        wait: () => transcodeEnded.promise,
+        exited: transcodeEnded.promise,
+      };
+      const programStream = {
+        on: vi.fn(),
+        setup: () => Promise.resolve(Result.success(transcode)),
+        renditions: { subtitle: { language: 'eng', default: true } },
+        transcodeSession: transcode,
+        start: async () => {
+          const files = ['stream.m3u8', 'data000000.ts', 'data000001.ts'];
+          if (hasSubtitlePlaylist) {
+            files.push('subs.m3u8');
+          }
+          await Promise.all(
+            files.map((file) =>
+              fs.writeFile(path.join(session.workingDirectory, file), ''),
+            ),
+          );
+          filesWritten.resolve();
+        },
+      };
+      const session = new HlsSession(
+        {
+          uuid: channelUuid,
+          transcodeConfig: {},
+        } as ChannelOrmWithTranscodeConfig,
+        { streamMode, initialSegmentCount: 2, transcodeDirectory: dir.name },
+        {
+          getCurrentLineupItem: () =>
+            Promise.resolve(
+              Result.success({
+                lineupItem: { duration: 1_800_000 },
+                channelContext: {},
+                sourceChannel: {},
+              }),
+            ),
+        } as unknown as StreamProgramCalculator,
+        {} as ISettingsDB,
+        {
+          getLiveTimestamp: () => Promise.resolve(Date.now()),
+        } as unknown as OnDemandChannelService,
+        () => programStream as unknown as ProgramStream,
+      );
+      session.on('error', () => {});
+
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        const startup = session.start();
+        await filesWritten.promise;
+        vi.setSystemTime(Date.now() + StartWaitCapMs);
+        await startup;
+
+        expect(session.started).toBe(expectedStarted);
+        if (!expectedStarted) {
+          expect(session.error).toHaveProperty(
+            'cause.message',
+            `Stream was not ready after ${StartWaitCapMs}ms`,
+          );
+        }
+      } finally {
+        await session.stop({ waitForExit: false });
+        vi.useRealTimers();
+        dir.removeCallback();
+      }
+    },
+  );
 
   describe('transcode liveness during the start wait', () => {
     let tmpDir: tmp.DirResult;

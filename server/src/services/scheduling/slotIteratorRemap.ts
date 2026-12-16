@@ -151,3 +151,93 @@ export function remapIteratorState(
 
   return remapped;
 }
+
+/**
+ * Returns every slot index in `schedule.slots` that shares an iterator key
+ * with `slotIndex` (including `slotIndex` itself).
+ */
+export function sharedIteratorSlotIndexes(
+  schedule: SlotSchedule,
+  slotIndex: number,
+): number[] {
+  const keys = assignIteratorKeys(schedule.slots);
+  const targetKey = keys[slotIndex];
+  if (!targetKey) {
+    return [];
+  }
+  const matching: number[] = [];
+  for (const [index, key] of keys.entries()) {
+    if (key === targetKey) {
+      matching.push(index);
+    }
+  }
+  return matching;
+}
+
+/**
+ * Drops a slot's saved iterator state so it starts over on the next build.
+ * Slots that share an iterator key (e.g. linked slots) reset together; other
+ * slots keep their places.
+ */
+export function dropSlotIteratorState(
+  state: SlotIteratorState,
+  schedule: SlotSchedule,
+  slotIndex: number,
+): SlotIteratorState {
+  const keys = assignIteratorKeys(schedule.slots);
+  const targetKey = keys[slotIndex];
+  if (!targetKey) {
+    return state;
+  }
+
+  const { [targetKey]: _droppedIterator, ...iterators } = state.iterators;
+  const next: SlotIteratorState = { iterators };
+
+  if (state.rerunPlays) {
+    const { [targetKey]: _droppedRerun, ...rest } = state.rerunPlays;
+    if (!isEmpty(rest)) {
+      next.rerunPlays = rest;
+    }
+  }
+
+  if (state.periodPlays) {
+    const { [targetKey]: _droppedPeriod, ...rest } = state.periodPlays;
+    if (!isEmpty(rest)) {
+      next.periodPlays = rest;
+    }
+  }
+
+  if (state.nextSlotIndex !== undefined) {
+    next.nextSlotIndex = state.nextSlotIndex;
+  }
+
+  if (state.slotLastPlayedMs) {
+    if (schedule.type === 'random') {
+      const matchingIndexes = new Set(
+        sharedIteratorSlotIndexes(schedule, slotIndex),
+      );
+      const sorted = orderBy(
+        schedule.slots.map((slot, index) => ({ slot, index })),
+        ({ slot, index }) => slot.index ?? index,
+        'asc',
+      );
+      const positionsToDrop = new Set<string>();
+      for (const [position, { index }] of sorted.entries()) {
+        if (matchingIndexes.has(index)) {
+          positionsToDrop.add(String(position));
+        }
+      }
+      const slotLastPlayedMs: Record<string, number> = {};
+      for (const [position, timeMs] of Object.entries(state.slotLastPlayedMs)) {
+        if (!positionsToDrop.has(position)) {
+          slotLastPlayedMs[position] = timeMs;
+        }
+      }
+      next.slotLastPlayedMs = slotLastPlayedMs;
+    } else {
+      next.slotLastPlayedMs = { ...state.slotLastPlayedMs };
+    }
+  }
+
+  return next;
+}

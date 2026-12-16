@@ -1,6 +1,6 @@
 # Cyclic Shuffle
 
-Cyclic Shuffle alternates between shows at random while preserving each show's episode sequence. It shares its settings with [Block Shuffle](block-shuffle.md). Choosing Cyclic Shuffle opens those settings with this preset filled in:
+Cyclic Shuffle alternates between shows at random while preserving each show's episode sequence. It shares its settings with [Block Shuffle](block-shuffle.md). Choosing **Sort > Cyclic Shuffle** on the Programming page opens those settings with this preset filled in:
 
 | Option | Value |
 |---|---|
@@ -11,8 +11,8 @@ Cyclic Shuffle alternates between shows at random while preserving each show's e
 | Loop Short Programs | Off |
 
 <figure markdown="span">
-    ![](../../assets/programming-shuffle.png)
-    <figcaption>Cyclic and Block shuffle buttons</figcaption>
+    ![The Sort menu with Cyclic Shuffle and Block Shuffle](../../assets/programming-shuffle.png)
+    <figcaption>Cyclic Shuffle and Block Shuffle in the Sort menu</figcaption>
 </figure>
 
 A sample cyclic shuffled schedule with 3 shows could be something like:

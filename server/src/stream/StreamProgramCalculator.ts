@@ -1,3 +1,4 @@
+import { ProgramSourceType } from '@/db/schema/base.js';
 import type { ChannelOrm } from '@/db/schema/Channel.js';
 import type { ProgramOrmWithExternalIds } from '@/db/schema/derivedTypes.js';
 import { KEYS } from '@/types/inject.js';
@@ -17,6 +18,7 @@ import type {
   StreamLineupItem,
 } from '../db/derived_types/StreamLineup.ts';
 import {
+  REMOTE_MEDIA_SOURCE_ID,
   createOfflineStreamLineupItem,
   isContentBackedLineupItem,
 } from '../db/derived_types/StreamLineup.ts';
@@ -360,8 +362,13 @@ export class StreamProgramCalculator {
           streamDuration,
         };
 
-        if (backingItem && isNonEmptyString(backingItem.mediaSourceId)) {
-          const mediaSourceId = backingItem.mediaSourceId;
+        if (
+          backingItem &&
+          (isNonEmptyString(backingItem.mediaSourceId) ||
+            backingItem.sourceType === ProgramSourceType.RemoteStream)
+        ) {
+          const mediaSourceId =
+            backingItem.mediaSourceId ?? REMOTE_MEDIA_SOURCE_ID;
           const baseItem = {
             duration: lineupItem.durationMs,
             program: { ...backingItem, mediaSourceId },
@@ -525,12 +532,16 @@ export class StreamProgramCalculator {
         );
         if (!fillerProgram) {
           throw new Error(`Expected program with ID ${filler.uuid}`);
-        } else if (!isNonEmptyString(fillerProgram.mediaSourceId)) {
+        } else if (
+          !isNonEmptyString(fillerProgram.mediaSourceId) &&
+          fillerProgram.sourceType !== ProgramSourceType.RemoteStream
+        ) {
           throw new Error(
             `Expected program with media source ID when querying program ID ${filler.uuid}`,
           );
         }
-        const mediaSourceId = fillerProgram.mediaSourceId;
+        const mediaSourceId =
+          fillerProgram.mediaSourceId ?? REMOTE_MEDIA_SOURCE_ID;
         let fillerstart = 0;
         // If we have a special, push it on the lineup
         if (isSpecial) {

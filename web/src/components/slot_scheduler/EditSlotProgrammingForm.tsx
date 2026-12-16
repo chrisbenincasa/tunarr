@@ -99,7 +99,7 @@ export const EditSlotProgrammingForm = <
             ),
             ({ value, description }) => (
               <MenuItem key={value} value={value}>
-                {description}
+                {t(description)}
               </MenuItem>
             ),
           )}

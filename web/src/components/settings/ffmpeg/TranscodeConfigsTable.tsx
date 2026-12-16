@@ -40,6 +40,12 @@ const hardwareAccelLabel = (
       return 'QuickSync';
     case 'videotoolbox':
       return 'VideoToolbox';
+    case 'amf':
+      return 'AMF';
+    case 'rkmpp':
+      return 'Rockchip MPP';
+    case 'vulkan':
+      return 'Vulkan';
   }
 };
 

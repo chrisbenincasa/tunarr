@@ -17,6 +17,7 @@ export const Collection = sqliteTable('collection', {
   kind: text({ enum: CollectionKind }).notNull().default('manual'),
   filter: text('query'),
   keywords: text(),
+  searchFields: text('search_fields'),
   lastSyncedAt: integer({ mode: 'timestamp_ms' }),
   streamSelectionProfileId: text().references(
     () => StreamSelectionProfile.uuid,

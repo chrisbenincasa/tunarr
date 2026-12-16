@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
-import { FileStreamSource } from '../../../stream/types.ts';
+import { FileStreamSource, HttpStreamSource } from '../../../stream/types.ts';
 import {
   EmptyFfmpegCapabilities,
   FfmpegCapabilities,
@@ -9,6 +9,7 @@ import {
   defaultHlsOptions,
   HlsDirectOutputFormat,
   HlsOutputFormat,
+  HlsWrapperDtsDeltaThresholdSeconds,
 } from '../constants.ts';
 import { AudioVolumeFilter } from '../filter/AudioVolumeFilter.ts';
 import { LoudnormFilter } from '../filter/LoudnormFilter.ts';
@@ -17,6 +18,7 @@ import {
   PixelFormatYuv420P10Le,
 } from '../format/PixelFormat.ts';
 import { AudioInputSource } from '../input/AudioInputSource.ts';
+import { ConcatInputSource } from '../input/ConcatInputSource.ts';
 import { SubtitlesInputSource } from '../input/SubtitlesInputSource.ts';
 import { VideoInputSource } from '../input/VideoInputSource.ts';
 import {
@@ -618,6 +620,115 @@ describe('BasePipelineBuilder', () => {
       );
 
       expect(decoderArg(buildAv1(capabilities))).toBe('av1');
+    });
+  });
+
+  describe('hlsWrap', () => {
+    // The wrapper reads Tunarr's own HLS, whose timeline is continuous across
+    // programmes. A video gap longer than ffmpeg's default 10s threshold (video
+    // ending before the padded audio) must be kept, not closed up on the video
+    // stream only, or the picture runs ahead of the sound.
+    test('raises the timestamp discontinuity threshold before the input', () => {
+      const concatInput = new ConcatInputSource(
+        new HttpStreamSource(
+          'http://localhost:8000/stream/channels/abc.m3u8?mode=hls',
+        ),
+        FrameSize.FHD,
+      );
+      const pipeline = new NoopPipelineBuilder(
+        null,
+        null,
+        null,
+        null,
+        concatInput,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .hlsWrap(concatInput, FfmpegState.forConcat(state.version, 'Test'))
+        .getCommandArgs();
+
+      const idx = args.indexOf('-dts_delta_threshold');
+      expect(idx).toBeGreaterThanOrEqual(0);
+      expect(args[idx + 1]).toBe(
+        HlsWrapperDtsDeltaThresholdSeconds.toString(10),
+      );
+      // ffmpeg's default for HLS input; at or below it the gap is closed up
+      expect(HlsWrapperDtsDeltaThresholdSeconds).toBeGreaterThan(10);
+      expect(idx).toBeLessThan(args.indexOf('-i'));
+    });
+
+    // The wrapper stream-copies HLS whose DTS are correct and are written
+    // straight to the output, so they must not be ignored and rebuilt
+    // (igndts); the transcode inputs keep the flag.
+    test('keeps the input DTS when copying', () => {
+      const concatInput = new ConcatInputSource(
+        new HttpStreamSource(
+          'http://localhost:8000/stream/channels/abc.m3u8?mode=hls',
+        ),
+        FrameSize.FHD,
+      );
+      const pipeline = new NoopPipelineBuilder(
+        null,
+        null,
+        null,
+        null,
+        concatInput,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .hlsWrap(concatInput, FfmpegState.forConcat(state.version, 'Test'))
+        .getCommandArgs();
+
+      const flags = args[args.indexOf('-fflags') + 1];
+      expect(flags).toBe('+genpts+discardcorrupt');
+      expect(args.indexOf('-fflags')).toBeLessThan(args.indexOf('-i'));
+    });
+
+    test('transcode pipelines still ignore input DTS', () => {
+      const pipeline = new NoopPipelineBuilder(
+        video,
+        null,
+        null,
+        null,
+        null,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .build(state, frameState, DefaultPipelineOptions)
+        .getCommandArgs();
+
+      expect(args[args.indexOf('-fflags') + 1]).toContain('igndts');
+    });
+
+    // concat() also stream-copies (mpegts_concat), through the concat demuxer.
+    // It deliberately keeps igndts: the DTS rebuild problem was only observed
+    // and tested on the HLS wrapper. Pinned so a change here is a decision.
+    test('concat still ignores input DTS', () => {
+      const concatInput = new ConcatInputSource(
+        new HttpStreamSource(
+          'http://localhost:8000/ffmpeg/playlist?channel=abc&mode=mpegts',
+        ),
+        FrameSize.FHD,
+      );
+      const pipeline = new NoopPipelineBuilder(
+        null,
+        null,
+        null,
+        null,
+        concatInput,
+        EmptyFfmpegCapabilities,
+      );
+
+      const args = pipeline
+        .concat(concatInput, FfmpegState.forConcat(state.version, 'Test'))
+        .getCommandArgs();
+
+      expect(args[args.indexOf('-fflags') + 1]).toBe(
+        '+genpts+discardcorrupt+igndts',
+      );
     });
   });
 });
