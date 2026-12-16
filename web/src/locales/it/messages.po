@@ -6736,6 +6736,11 @@ msgstr "Logo a schermo"
 msgid "Watermark Image URL"
 msgstr "URL dell'immagine del logo"
 
+#. placeholder {0}: transcodeConfig.name
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Watermarks are disabled in this channel's selected transcode config (<0>{0}</0>). Watermarks will not appear on stream until \"Disable Watermarks\" is turned off in that config."
+msgstr ""
+
 #: src/components/settings/general/WebSettings.tsx
 #~ msgid "Web Settings"
 #~ msgstr "Impostazioni web"

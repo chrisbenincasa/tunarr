@@ -472,13 +472,71 @@ msgstr "<0>You can edit this location in your settings.json within your Tunarr d
 msgid "0 mins"
 msgstr "0 mins"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00"
+msgstr "0:00"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:05, 0:10, ..., 0:55"
+msgstr "0:00, 0:05, 0:10, ..., 0:55"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:10, 0:20, ..., 0:50"
+msgstr "0:00, 0:10, 0:20, ..., 0:50"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:15, 0:30, ..., 0:45"
+msgstr "0:00, 0:15, 0:30, ..., 0:45"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:30"
+msgstr "0:00, 0:30"
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "1 hour"
+msgstr "1 hour"
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "10 minutes"
+msgstr "10 minutes"
+
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "12-hour"
 msgstr "12-hour"
 
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "15 minutes"
+msgstr "15 minutes"
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "2 hours"
+msgstr "2 hours"
+
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "24-hour"
 msgstr "24-hour"
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "30 minutes"
+msgstr "30 minutes"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "4 hours"
+msgstr "4 hours"
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "5 minutes"
+msgstr "5 minutes"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "8 hours"
+msgstr "8 hours"
 
 #: src/components/fillers/FillerListsView.tsx
 msgid "A filler list holds videos that play during flex time, the parts of a channel with no program scheduled."
@@ -826,6 +884,10 @@ msgstr "Alphabetical"
 msgid "Alphabetically"
 msgstr "Alphabetically"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Alphanumeric"
+msgstr "Alphanumeric"
+
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 #~ msgid "Alternate programs in blocks. You can pick the number of programs in each block, whether episodes play in order, and whether shows take turns or come up at random."
 #~ msgstr "Alternate programs in blocks. You can pick the number of programs in each block, whether episodes play in order, and whether shows take turns or come up at random."
@@ -872,6 +934,10 @@ msgstr "Any"
 #: src/components/profiles/condition/ConditionGroupEditor.tsx
 msgid "ANY"
 msgstr "ANY"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Any amount"
+msgstr "Any amount"
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Applied"
@@ -1125,6 +1191,10 @@ msgstr "Basic button group"
 msgid "Behavior"
 msgstr "Behavior"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Between videos"
+msgstr "Between videos"
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Bit Depth"
 msgstr "Bit Depth"
@@ -1168,6 +1238,11 @@ msgstr "Break Interval (minutes)"
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Break Positioning"
 msgstr "Break Positioning"
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Break Rule"
+msgstr "Break Rule"
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Buffer size cannot be changed when copying input audio"
@@ -1364,6 +1439,10 @@ msgstr "Channel name is required"
 msgid "Channel Number"
 msgstr "Channel Number"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Channel Redirect"
+msgstr "Channel Redirect"
+
 #: src/components/channel_config/ChannelEditActions.tsx
 msgid "Channel settings saved!"
 msgstr "Channel settings saved!"
@@ -1435,6 +1514,10 @@ msgstr "Chooses audio and subtitle streams for programs scheduled from this play
 #: src/components/filler/EditFillerListForm.tsx
 msgid "Chooses audio and subtitle streams when programs from this list play as filler."
 msgstr "Chooses audio and subtitle streams when programs from this list play as filler."
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Chronological"
+msgstr "Chronological"
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
@@ -2142,9 +2225,18 @@ msgstr "Distribution"
 msgid "Divides the programming in blocks of 4, 6, 8 or 12 hours then repeats each of the blocks the specified number of times."
 msgstr "Divides the programming in blocks of 4, 6, 8 or 12 hours then repeats each of the blocks the specified number of times."
 
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Do not allow"
+msgstr "Do not allow"
+
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Do not group programs at all. Normal shuffle."
 msgstr "Do not group programs at all. Normal shuffle."
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Do not pad"
+msgstr "Do not pad"
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Docs"
@@ -2458,6 +2550,10 @@ msgstr "Enabling embedded subtitle extaction will periodically scan your upcomin
 msgid "Encountered an error when emptying trash. Check console logs for details."
 msgstr "Encountered an error when emptying trash. Check console logs for details."
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "End of the slot"
+msgstr "End of the slot"
+
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 msgid "End Time"
 msgstr "End Time"
@@ -2544,6 +2640,7 @@ msgstr "Episode Order"
 
 #: src/components/library/TrashView.tsx
 #: src/components/programs/Episodes.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Episodes"
 msgstr "Episodes"
 
@@ -2930,6 +3027,7 @@ msgstr "Filler list"
 #: src/components/channel_config/ChannelFlexConfig.tsx
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Filler List"
 msgstr "Filler List"
 
@@ -3031,6 +3129,7 @@ msgstr "Fixed Interval"
 
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
 #: src/components/channel_config/EditChannelForm.tsx
+#: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/slot_scheduler/useSlotName.ts
@@ -3578,6 +3677,10 @@ msgstr "Library: {0}"
 #~ msgid "Limit must be numeric"
 #~ msgstr "Limit must be numeric"
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Limits"
+msgstr "Limits"
+
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 msgid "Linear"
 msgstr "Linear"
@@ -3783,6 +3886,10 @@ msgstr "Max {label}"
 msgid "Max Backups"
 msgstr "Max Backups"
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Max Breaks"
+msgstr "Max Breaks"
+
 #: src/components/programming_controls/AddBreaksModal.tsx
 msgid "Max Duration"
 msgstr "Max Duration"
@@ -3972,6 +4079,7 @@ msgstr "Movie, {0}"
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Movies"
 msgstr "Movies"
 
@@ -3982,6 +4090,10 @@ msgstr "Movies are grouped altogether"
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "MPEG-TS (legacy)"
 msgstr "MPEG-TS (legacy)"
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Music Tracks"
+msgstr "Music Tracks"
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Music tracks are grouped by artist"
@@ -3994,6 +4106,7 @@ msgstr "Music Video"
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Music Videos"
 msgstr "Music Videos"
 
@@ -4110,6 +4223,10 @@ msgstr "New Transcode Config"
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "Next"
 #~ msgstr "Next"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Next Episode"
+msgstr "Next Episode"
 
 #: src/components/system/tasks/TaskCard.tsx
 msgid "Next run"
@@ -4250,6 +4367,7 @@ msgstr "No viewers"
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "None"
 msgstr "None"
@@ -4366,6 +4484,10 @@ msgstr "On-Demand channels resume from where you left off. Programming is paused
 #~ msgid "On-Demand?"
 #~ msgstr "On-Demand?"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "One extra item"
+msgstr "One extra item"
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "Oops!"
@@ -4429,6 +4551,8 @@ msgstr "OR"
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
+#: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
@@ -4438,6 +4562,10 @@ msgstr "Order"
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 msgid "Order of programming within the slot"
 msgstr "Order of programming within the slot"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Ordered Shuffle"
+msgstr "Ordered Shuffle"
 
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "Organize"
@@ -4450,6 +4578,7 @@ msgstr "Other Video"
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Other Videos"
 msgstr "Other Videos"
 
@@ -4499,6 +4628,14 @@ msgstr "Override the default {0} device path (defaults to <0>/dev/dri/renderD128
 #: src/components/programs/ProgramDetailsDialog.tsx
 msgid "Overview"
 msgstr "Overview"
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Pad Episodes"
+msgstr "Pad Episodes"
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Pad Slot"
+msgstr "Pad Slot"
 
 #: src/components/programming_controls/AddPaddingModal.tsx
 #: src/components/programming_controls/AddPaddingModal.tsx
@@ -4607,6 +4744,7 @@ msgstr "Platform"
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/helpers/programTypeLabels.ts
+#: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/useProgramTitleFormatter.ts
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Playlist"
@@ -4909,6 +5047,10 @@ msgstr "Random..."
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
 msgid "Random…"
 msgstr "Random…"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Randomizes filler items with no weighting"
+msgstr "Randomizes filler items with no weighting"
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Range"
@@ -5705,6 +5847,7 @@ msgstr "Settings Saved!"
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/helpers/programTypeLabels.ts
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Show"
 msgstr "Show"
 
@@ -5809,6 +5952,23 @@ msgstr "Shows take turns in a fixed order."
 msgid "Shuffle"
 msgstr "Shuffle"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgctxt "slot order"
+msgid "Shuffle"
+msgstr "Shuffle"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (prefer long)"
+msgstr "Shuffle (prefer long)"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (prefer short)"
+msgstr "Shuffle (prefer short)"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (uniform)"
+msgstr "Shuffle (uniform)"
+
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Shuffle Grouping"
@@ -5821,6 +5981,14 @@ msgstr "Shuffle Programming"
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Shuffle programming in a channel, optionally grouping programs by certain criteria."
 msgstr "Shuffle programming in a channel, optionally grouping programs by certain criteria."
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffles filler items, prefering those with longer duration"
+msgstr "Shuffles filler items, prefering those with longer duration"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffles filler items, prefering those with shorter duration"
+msgstr "Shuffles filler items, prefering those with shorter duration"
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Skip mid-roll for programs shorter than this"
@@ -5856,6 +6024,7 @@ msgid "Smart collection"
 msgstr "Smart collection"
 
 #: src/components/slot_scheduler/SmartCollectionSlotProgrammingForm.tsx
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Smart Collection"
 msgstr "Smart Collection"
 
@@ -6902,6 +7071,10 @@ msgstr "Type"
 msgid "Unavailable"
 msgstr "Unavailable"
 
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Uniform"
+msgstr "Uniform"
+
 #: src/components/search/DateSearchValueNode.tsx
 #: src/components/search/DateSearchValueNode.tsx
 #: src/components/settings/general/GeneralSettingsFields.tsx
@@ -7140,6 +7313,11 @@ msgstr "Watermark"
 msgid "Watermark Image URL"
 msgstr "Watermark Image URL"
 
+#. placeholder {0}: transcodeConfig.name
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Watermarks are disabled in this channel's selected transcode config (<0>{0}</0>). Watermarks will not appear on stream until \"Disable Watermarks\" is turned off in that config."
+msgstr "Watermarks are disabled in this channel's selected transcode config (<0>{0}</0>). Watermarks will not appear on stream until \"Disable Watermarks\" is turned off in that config."
+
 #: src/components/settings/general/WebSettings.tsx
 #~ msgid "Web Settings"
 #~ msgstr "Web Settings"
@@ -7174,6 +7352,10 @@ msgstr "Weight is relative to the channel's other filler lists. Channels that al
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Weight is relative to the channel's other filler lists. Channels that already have this list get the new weight and cooldown."
 msgstr "Weight is relative to the channel's other filler lists. Channels that already have this list get the new weight and cooldown."
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Weighted"
+msgstr "Weighted"
 
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
