@@ -177,10 +177,16 @@ export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
     }
 
     if (this.desiredState.videoFormat !== VideoFormats.Copy) {
-      currentState = this.addFilterToVideoChain(
-        currentState,
-        new ResetPtsFilter(),
-      );
+      if (this.context.hasSubtitleTextContext()) {
+        // Keep source timestamps so the output seek lines up with the
+        // subtitle cues when tuning in mid-program.
+        currentState = this.addSubtitles(currentState);
+      } else {
+        currentState = this.addFilterToVideoChain(
+          currentState,
+          new ResetPtsFilter(),
+        );
+      }
 
       const setFrameRate =
         this.context?.videoStream.getNumericFrameRateOrDefault() ?? 24;
@@ -480,13 +486,13 @@ export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
 
     const watermarkInput = this.watermarkInputSource!;
 
-    for (const watermark of watermarkInput.streams ?? []) {
-      if (watermark.inputKind !== 'stillimage') {
-        watermarkInput.addOption(new DoNotIgnoreLoopInputOption());
-      } else if (isDefined(head(watermarkInput.watermark.fadeConfig))) {
-        // TODO: Needs hwaccel option here
-        watermarkInput.addOption(new InfiniteLoopInputOption());
-      }
+    if (watermarkInput.watermark.animated) {
+      // The GIF demuxer rejects `-loop`, so an animated image loops through
+      // its own loop count even when it fades.
+      watermarkInput.addOption(new DoNotIgnoreLoopInputOption());
+    } else if (isDefined(head(watermarkInput.watermark.fadeConfig))) {
+      // TODO: Needs hwaccel option here
+      watermarkInput.addOption(new InfiniteLoopInputOption());
     }
 
     if (!watermarkInput.watermark.fixedSize) {

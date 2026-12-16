@@ -2,6 +2,8 @@
 
 Transcode Configurations provide Tunarr with a set of parameters to produce a normalized output stream for a given channel. These configurations are responsible for options like hardware acceleration, output video/audio formats, bit rates, and more. Transcode configurations are applied per-channel and can be shared across multiple channels. This page explores each option in detail.
 
+Transcode configs live under **Profiles > Transcode Configs**. Click a config to edit it, or click **New** to create one.
+
 !!! warning "Performance: Hardware Acceleration Strongly Recommended"
     Software transcoding (Hardware Acceleration = **None**) is **extremely CPU-intensive**. Transcoding even a single 1080p stream can saturate multiple CPU cores, and on modest or low-power hardware (NAS devices, Raspberry Pi, older PCs) it will cause dropped frames, stuttering, or an inability to keep up with real-time playback.
 
@@ -22,8 +24,7 @@ Transcode Configurations provide Tunarr with a set of parameters to produce a no
 Configure output video parameters including hardware acceleration, format, resolution, and bitrate.
 
 <figure markdown="span">
-    ![](../../assets/transcode_configs_video.png)
-    <figcaption>Video Options as of 0.22.11</figcaption>
+    ![The Video Options section of a transcode config](../../assets/transcode_configs_video.png)
 </figure>
 
 ### Hardware Acceleration
@@ -37,6 +38,9 @@ Hardware acceleration offloads video encoding and decoding from the CPU to dedic
 | **VAAPI** | Intel / AMD GPUs (Linux) | `tonemap_vaapi` / `tonemap_opencl` / Software fallback | Uses the Video Acceleration API. Defaults to `/dev/dri/renderD128`. Supported drivers: `system`, `ihd`, `i965`, `radeonsi`, `nouveau`. **Recommended for Intel and AMD users on Linux.** |
 | **QSV** | Intel GPUs (Linux/Windows) | Hardware (experimental) | Intel Quick Sync Video. Cannot hardware-decode 10-bit H.264 or HEVC content. Generally less stable than VAAPI on Linux; may work well on Windows. |
 | **VideoToolbox** | macOS | Not supported | Apple's hardware video codec framework. Works on both Apple Silicon and Intel Macs. Recommended for all macOS users. |
+| **AMD AMF** *(ErsatzTV next only)* | AMD GPUs (Windows) | Supported via ErsatzTV next | AMD Advanced Media Framework. Only available when the [ErsatzTV next backend](ersatztv-next.md) is enabled; channels on Tunarr's built-in pipeline fall back to software transcoding. |
+| **Rockchip MPP** *(ErsatzTV next only)* | Rockchip SoCs (Linux) | Supported via ErsatzTV next | Rockchip Media Process Platform. Only available when the [ErsatzTV next backend](ersatztv-next.md) is enabled; channels on Tunarr's built-in pipeline fall back to software transcoding. |
+| **Vulkan** *(ErsatzTV next only)* | Vulkan Video GPUs (Linux/Windows) | Supported via ErsatzTV next | Vulkan Video hardware acceleration. Only available when the [ErsatzTV next backend](ersatztv-next.md) is enabled; channels on Tunarr's built-in pipeline fall back to software transcoding. |
 
 !!! info "Linux with Intel GPU: VAAPI vs QSV"
     If you are running Tunarr on Linux with an Intel GPU, **VAAPI is the recommended choice** over QSV. VAAPI is generally more stable, better tested with Tunarr. QSV may work for some users but can produce compatibility issues with certain codecs and bit depths.
@@ -45,6 +49,10 @@ When **VAAPI** or **QSV** is selected, additional options appear:
 
 - **VAAPI Driver** — Select the driver your system uses (`system`, `ihd`, `i965`, `radeonsi`, `nouveau`). Leave as `system` unless you know you need a specific driver.
 - **VAAPI Device Path** — Path to the DRI render device (default: `/dev/dri/renderD128`). Change this only if your device is at a non-standard path (e.g., `/dev/dri/renderD129` when multiple GPUs are present).
+
+When **AMD AMF** is selected, an additional option appears:
+
+- **AMF Device** — Optional non-negative integer adapter index (Windows only). Leave blank to let the ErsatzTV next backend automatically select the discrete AMD adapter.
 
 When **VAAPI** is selected, Tunarr will automatically use hardware-accelerated pad filters (`pad_vaapi`, or `pad_opencl` as a fallback) for letterboxing and pillarboxing operations. This keeps padding on the GPU and avoids a round-trip to software. If your hardware does not support these filters or you observe artifacts, you can force software padding by setting `TUNARR_DISABLE_VAAPI_PAD=true`.
 
@@ -131,8 +139,7 @@ Tonemapping is only applied to content Tunarr identifies as HDR (HDR10 or HLG). 
 Configure output audio parameters including codec, channels, bitrate, and volume.
 
 <figure markdown="span">
-    ![](../../assets/transcode_configs_audio.png)
-    <figcaption>Audio Options as of 0.22.11</figcaption>
+    ![The Audio Options section of a transcode config](../../assets/transcode_configs_audio.png)
 </figure>
 
 ### Audio Format
@@ -217,8 +224,7 @@ Configure how Tunarr responds when a transcoding error occurs — for example, w
     More configurable error options are tracked in [chrisbenincasa/tunarr#1292](https://github.com/chrisbenincasa/tunarr/issues/1292)
 
 <figure markdown="span">
-    ![](../../assets/transcode_configs_error.png)
-    <figcaption>Error Options as of 0.22.11</figcaption>
+    ![The Error Options section of a transcode config](../../assets/transcode_configs_error.png)
 </figure>
 
 ### Error Video Mode

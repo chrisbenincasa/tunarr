@@ -1,8 +1,14 @@
 ARG base_image=ghcr.io/ersatztv/ersatztv-ffmpeg
-ARG base_image_tag=8.1.2-9
+ARG base_image_tag=9.1-2
+ARG STREAMLINK_VERSION=8.6.3
+ARG YT_DLP_VERSION=2026.11.23
+ARG YT_DLP_SHA256=e8665ed64d6b9172773e812f891fb707a0cb1ee8d9ef4fc1acb00cabee4c5256
 
 # Setup a node + ffmpeg + nvidia base
 FROM ${base_image}:${base_image_tag} AS ffmpeg-base
+ARG STREAMLINK_VERSION
+ARG YT_DLP_VERSION
+ARG YT_DLP_SHA256
 ENV NODE_MAJOR=22
 ENV TUNARR_BIND_ADDR=0.0.0.0
 # Expose Tunarr server default port
@@ -17,8 +23,22 @@ rm /var/lib/dpkg/info/libc-bin.*
 apt-get clean
 apt-get update --fix-missing
 apt-get install libc-bin
-apt-get install -y ca-certificates curl gnupg unzip wget musl-dev
+apt-get install -y ca-certificates curl gnupg unzip wget musl-dev gosu
 ln -s /usr/lib/x86_64-linux-musl/libc.so /lib/libc.musl-x86_64.so.1
+EOF
+
+# Install Streamlink and pinned yt-dlp for remote stream sources
+RUN <<EOF
+set -eux
+apt-get install -y --no-install-recommends python3 python3-pip
+pip3 install --no-cache-dir --break-system-packages "streamlink==${STREAMLINK_VERSION}"
+streamlink --version
+curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/download/${YT_DLP_VERSION}/yt-dlp" \
+    -o /usr/local/bin/yt-dlp
+echo "${YT_DLP_SHA256}  /usr/local/bin/yt-dlp" | sha256sum -c -
+chmod +x /usr/local/bin/yt-dlp
+yt-dlp --version
+rm -rf /var/lib/apt/lists/*
 EOF
 
 # Install node - we still need this for some dev tools (for now)
@@ -39,8 +59,6 @@ RUN pnpm --version
 RUN ln -s /usr/local/bin/ffmpeg /usr/bin/ffmpeg
 RUN ln -s /usr/local/bin/ffprobe /usr/bin/ffprobe
 RUN curl -sfS https://dotenvx.sh | sh
-ENTRYPOINT [ "dotenvx", "run", "--", "/tunarr/tunarr" ]
-CMD [ "server" ]
 
 # Add Tunarr sources
 FROM ffmpeg-base AS sources
@@ -109,8 +127,17 @@ RUN pnpm turbo make-bin -- --target ${exec_target} --no-include-version
 
 ### Full stack ###
 FROM ffmpeg-base AS full-stack
-WORKDIR /tunarr
 ARG exec_target=linux-x64
+# The entrypoint remaps this user to PUID/PGID at startup. Use a nonexistent
+# passwd home so `usermod -u` never walks and chowns a mounted /config tree.
+RUN groupadd -g 1000 tunarr && \
+    useradd -u 1000 -g tunarr -s /bin/bash -d /nonexistent -M tunarr
+RUN mkdir -p /config && chown tunarr:tunarr /config
+# Docker sets HOME=/ for a --user uid missing from /etc/passwd. pkg caches
+# native modules under $HOME. The entrypoint falls back to /tmp when another
+# uid cannot write /config.
+ENV HOME=/config
+WORKDIR /tunarr
 COPY --from=build-full-stack /tunarr/.env /tunarr/.env
 COPY --from=build-full-stack /tunarr/server/bin /tunarr/server/bin
 # Create a symlink to the executable in /tunarr. This simplifies things for the
@@ -120,3 +147,6 @@ RUN mkdir /tunarr/bin
 RUN ln -s /tunarr/server/bin/meilisearch-${exec_target} /tunarr/bin/meilisearch
 RUN ln -s /tunarr/server/bin/ersatztv-channel-${exec_target} /tunarr/bin/ersatztv-channel
 RUN ln -s /tunarr/server/bin/tunarr-${exec_target} /tunarr/tunarr
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+ENTRYPOINT [ "/docker-entrypoint.sh", "dotenvx", "run", "--", "/tunarr/tunarr" ]
+CMD [ "server" ]

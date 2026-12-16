@@ -44,6 +44,7 @@ const baseConfig: TranscodeConfig = {
   errorScreen: 'pic',
   errorScreenAudio: 'silent',
   vaapiDevice: '',
+  amfDevice: null,
   vaapiDriver: 'system',
   videoBitDepth: 8,
   videoPreset: '',

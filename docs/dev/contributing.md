@@ -42,7 +42,7 @@ This starts:
 
 ## Dev Containers
 
-The repository ships two [dev container](https://containers.dev/) configurations in `.devcontainer/`. Both include Node 22, pnpm, ffmpeg 8.1.2, and the Meilisearch binary, and both build `@tunarr/types` and `@tunarr/shared` on creation.
+The repository ships two [dev container](https://containers.dev/) configurations in `.devcontainer/`. Both include Node 22, pnpm, ffmpeg 9.1, and the Meilisearch binary, and both build `@tunarr/types` and `@tunarr/shared` on creation.
 
 | Configuration | Use it for | Extra setup |
 |---------------|------------|-------------|
@@ -407,6 +407,24 @@ Any other arguments are passed to `docker compose`. The build includes uncommitt
 
 Add `docker/test/pipelines/<name>.compose.yaml` containing only the settings that pipeline needs. `TUNARR_TEST_PIPELINE=<name>` then selects it.
 
+## Docs Screenshots
+
+The Tunarr UI screenshots in `docs/assets/` and the README come from a script. It boots a throwaway server, seeds demo channels built from generated public-domain titles, and captures each image with Playwright.
+
+```bash
+cd e2e
+pnpm e2e:install-browsers  # first time only
+pnpm docs:screenshots
+```
+
+The run needs `ffmpeg` on the PATH and the Meilisearch binary (`cd server && pnpm install-meilisearch`). The first run spends about two minutes generating demo media. After that a full run takes under two minutes.
+
+- Each shot is one test in `e2e/docs-screenshots/screenshots.spec.ts`, named after its image file
+- Retake some shots with `pnpm docs:screenshots --grep <name>`
+- Add a screenshot by adding a test there, then reference the image from the page
+- Demo content lives in `e2e/docs-screenshots/media.ts` and `seed.ts`
+- Plex and Jellyfin dialogs use display-only servers from `remoteSources.ts`. Screenshots of the Plex and Jellyfin apps themselves are taken by hand
+
 ## Release Announcements
 
 Feature releases get a post on the docs site under **Releases**. Bug-fix releases don't need one, because GitHub Releases already lists every change.
@@ -436,7 +454,7 @@ categories:
 - Keep only one draft post at a time. The release workflow skips promotion when it finds more than one.
 - Everything above `<!-- more -->` is the excerpt on the Releases page.
 - Link to the full guide pages rather than repeating them. Paths are relative to the post, such as `../../../configure/stream-selection.md`.
-- Preview the site, drafts included, with `pip install mkdocs-material mkdocs-glightbox`, then `mkdocs serve` from the repo root. `mkdocs build` leaves drafts out.
+- Preview the site, drafts included, with `pip install mkdocs-material mkdocs-glightbox mkdocs-static-i18n`, then `mkdocs serve` from the repo root. `mkdocs build` leaves drafts out.
 
 ### Publishing
 
@@ -559,6 +577,7 @@ Each outside contributor may have up to 5 PRs open for review at once. When you 
 ### During review
 
 - Address each comment with a change scoped to that comment. Don't regenerate or rewrite unrelated code, because that forces the reviewer to start over.
+- When a review finds issues, the PR is labeled `changes requested`. Once you have addressed every finding, comment `/ready` on the PR. A bot removes the label, which puts the PR back in the review queue. Pushing commits alone doesn't, because a push may hold only part of the fixes.
 - If you don't know why your code does something, say so. Then find out before you change it.
 - A PR whose author can't answer questions about their own code will be closed.
 - A PR that doesn't follow this policy or the [AI use](#ai-use) rules is labeled `needs policy fix`. The bot applies it when the "AI use" section is missing or contradicted by the commits, and removes it once that's fixed. A maintainer applies it by hand for anything else and comments with what to change.

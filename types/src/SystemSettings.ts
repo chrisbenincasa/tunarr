@@ -77,10 +77,20 @@ export const DefaultServerSettings = {
   },
 } satisfies ServerSettings;
 
+export const RemoteStreamToolsSettingsSchema = z.object({
+  streamlinkExecutablePath: z.string().optional(),
+  ytDlpExecutablePath: z.string().optional(),
+});
+
+export type RemoteStreamToolsSettings = z.infer<
+  typeof RemoteStreamToolsSettingsSchema
+>;
+
 export const SystemSettingsSchema = z.object({
   backup: BackupSettingsSchema,
   logging: LoggingSettingsSchema,
   server: ServerSettingsSchema.default(DefaultServerSettings),
+  remoteStreamTools: RemoteStreamToolsSettingsSchema.optional(),
 });
 
 export type SystemSettings = z.infer<typeof SystemSettingsSchema>;

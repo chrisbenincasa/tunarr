@@ -5,7 +5,7 @@ import type {
 import type { MarkNonNullable, Nullable } from '@/types/util.js';
 import type { DeepNullable, MarkRequired, StrictOmit } from 'ts-essentials';
 import type { Artwork, NewArtwork } from './Artwork.ts';
-import type { MediaSourceType } from './base.ts';
+import type { ProgramSourceType } from './base.ts';
 import type { Channel, ChannelOrm } from './Channel.ts';
 import type {
   ChannelFillerShow,
@@ -128,8 +128,8 @@ export type SpecificProgramOrmType<
   ProgramT extends { type: ProgramType } = ProgramWithRelationsOrm,
 > = StrictOmit<ProgramT, 'type'> & { type: Typ };
 export type SpecificProgramSourceOrmType<
-  Typ extends MediaSourceType,
-  ProgramT extends { sourceType: MediaSourceType } = ProgramWithRelationsOrm,
+  Typ extends ProgramSourceType,
+  ProgramT extends { sourceType: ProgramSourceType } = ProgramWithRelationsOrm,
 > = StrictOmit<ProgramT, 'sourceType'> & { sourceType: Typ };
 
 export type SpecificProgramGroupingType<

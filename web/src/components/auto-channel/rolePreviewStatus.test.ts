@@ -21,6 +21,7 @@ function withTotal(totalPrograms: number): RolePreview {
         movie: 0,
         music_video: 0,
         other_video: 0,
+        remote_stream: 0,
         track: 0,
       },
       topShows: [],

@@ -51,6 +51,11 @@ export const BwdifOptionsSchema = z.strictObject({
 });
 export type BwdifOptions = z.infer<typeof BwdifOptionsSchema>;
 
+export const BwdifVulkanOptionsSchema = z.strictObject({
+  mode: z.string().regex(new RegExp('^[a-z0-9_.+-]+$')).nullable().optional(),
+});
+export type BwdifVulkanOptions = z.infer<typeof BwdifVulkanOptionsSchema>;
+
 export const CacheConfigSchema = z.strictObject({
   folder: z.string().nullable().optional(),
   max_unused_days: z.number().int().min(1).nullable().optional(),
@@ -159,9 +164,17 @@ export const YadifCudaOptionsSchema = z.strictObject({
 });
 export type YadifCudaOptions = z.infer<typeof YadifCudaOptionsSchema>;
 
+export const YadifVideoToolboxOptionsSchema = z.strictObject({
+  mode: z.string().regex(new RegExp('^[a-z0-9_.+-]+$')).nullable().optional(),
+});
+export type YadifVideoToolboxOptions = z.infer<
+  typeof YadifVideoToolboxOptionsSchema
+>;
+
 export const VideoFilterOptionsConfigSchema = z.strictObject({
   bwdif: BwdifOptionsSchema.nullable().optional(),
   bwdif_cuda: BwdifCudaOptionsSchema.nullable().optional(),
+  bwdif_vulkan: BwdifVulkanOptionsSchema.nullable().optional(),
   deinterlace_qsv: DeinterlaceQsvOptionsSchema.nullable().optional(),
   deinterlace_vaapi: DeinterlaceVaapiOptionsSchema.nullable().optional(),
   libplacebo: LibplaceboOptionsSchema.nullable().optional(),
@@ -171,6 +184,7 @@ export const VideoFilterOptionsConfigSchema = z.strictObject({
   w3fdif: W3fdifOptionsSchema.nullable().optional(),
   yadif: YadifOptionsSchema.nullable().optional(),
   yadif_cuda: YadifCudaOptionsSchema.nullable().optional(),
+  yadif_videotoolbox: YadifVideoToolboxOptionsSchema.nullable().optional(),
 });
 export type VideoFilterOptionsConfig = z.infer<
   typeof VideoFilterOptionsConfigSchema
@@ -206,6 +220,7 @@ export const VideoNormalizationConfigSchema = z.strictObject({
   vaapi_device: z.string().nullable().optional(),
   vaapi_driver: VaapiDriverSchema.nullable().optional(),
   vaapi_low_power: VaapiLowPowerSchema.optional(),
+  vulkan_device: z.string().nullable().optional(),
   width: z.number().int().min(0).nullable().optional(),
 });
 export type VideoNormalizationConfig = z.infer<

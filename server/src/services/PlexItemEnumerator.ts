@@ -34,6 +34,7 @@ export class PlexHierarchyTraversal {
       case 'movie':
       case 'music_video':
       case 'other_video':
+      case 'remote_stream':
         return item;
       case 'episode': {
         const seasonId = item.season?.externalId;

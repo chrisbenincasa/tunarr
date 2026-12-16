@@ -189,9 +189,9 @@ export default function ProgramInfoBar({ program, time }: Props) {
         sortOrder = [date, source];
         break;
       default:
-        sortOrder = [duration, rating, time, source, genres];
+        sortOrder = [duration, rating, source, genres];
     }
-    return sortOrder;
+    return [time, ...sortOrder];
   }, [
     program,
     childCount,
