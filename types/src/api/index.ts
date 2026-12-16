@@ -10,8 +10,12 @@ import {
 } from '../SystemSettings.js';
 import { JellyfinItemFields, JellyfinItemKind } from '../jellyfin/index.js';
 import { TruthyQueryParam } from '../schemas/utilSchemas.js';
-import { SearchRequestSchema } from '../schemas/SearchRequest.js';
 import {
+  SearchFilterQuerySchema,
+  SearchRequestSchema,
+} from '../schemas/SearchRequest.js';
+import {
+  FillerSourceTypeSchema,
   SessionConcatStreamModes,
   SessionStreamModes,
 } from '../schemas/channelSchema.js';
@@ -138,6 +142,53 @@ export const UpdateFillerListRequestSchema =
 
 export type UpdateFillerListRequest = z.infer<
   typeof UpdateFillerListRequestSchema
+>;
+
+const CollectionProgramItemSchema = z.discriminatedUnion('type', [
+  ContentProgramSchema,
+  CustomProgramSchema,
+]);
+
+export const CreateManualCollectionRequestSchema = z.object({
+  kind: z.literal('manual'),
+  name: z.string().min(1),
+  programs: z
+    .array(CollectionProgramItemSchema)
+    .min(1, 'A manual collection must have at least one program.'),
+  streamSelectionProfileId: z.uuid().nullish(),
+});
+
+export const CreateSmartCollectionRequestSchema = z.object({
+  kind: z.literal('smart'),
+  name: z.string().min(1),
+  filter: SearchFilterQuerySchema.optional(),
+  keywords: z.string().optional().default(''),
+  programs: z
+    .array(CollectionProgramItemSchema)
+    .max(0, 'Smart collections cannot have manual programs.')
+    .optional(),
+  streamSelectionProfileId: z.uuid().nullish(),
+});
+
+export const CreateCollectionRequestSchema = z.discriminatedUnion('kind', [
+  CreateManualCollectionRequestSchema,
+  CreateSmartCollectionRequestSchema,
+]);
+
+export type CreateCollectionRequest = z.infer<
+  typeof CreateCollectionRequestSchema
+>;
+
+export const UpdateCollectionRequestSchema = z.object({
+  name: z.string().min(1).optional(),
+  programs: z.array(CollectionProgramItemSchema).optional(),
+  filter: SearchFilterQuerySchema.nullable().optional(),
+  keywords: z.string().optional(),
+  streamSelectionProfileId: z.uuid().nullish(),
+});
+
+export type UpdateCollectionRequest = z.infer<
+  typeof UpdateCollectionRequestSchema
 >;
 
 export const BasicIdParamSchema = z.object({
@@ -614,6 +665,7 @@ export const BulkAssignFillersRequestSchema = z
       .array(
         z.object({
           fillerShowId: z.string().uuid(),
+          sourceType: FillerSourceTypeSchema.optional().default('collection'),
           weight: z.number().int().positive(),
           cooldownSeconds: z.number().int().nonnegative(),
         }),
@@ -623,7 +675,7 @@ export const BulkAssignFillersRequestSchema = z
     mode: z.enum(['add', 'replace']),
   })
   .superRefine((req, ctx) => {
-    // Each (channel, filler) pair is a primary key, so repeats would fail the insert.
+    // Each (channel, filler) pair is a unique key, so repeats would fail the insert.
 
     if (new Set(req.channelIds).size !== req.channelIds.length) {
       ctx.addIssue({
@@ -632,8 +684,10 @@ export const BulkAssignFillersRequestSchema = z
         message: 'channelIds must not contain duplicates',
       });
     }
-    const fillerIds = req.fillers.map((f) => f.fillerShowId);
-    if (new Set(fillerIds).size !== fillerIds.length) {
+    const fillerKeys = req.fillers.map(
+      (f) => `${f.sourceType}:${f.fillerShowId}`,
+    );
+    if (new Set(fillerKeys).size !== fillerKeys.length) {
       ctx.addIssue({
         code: 'custom',
         path: ['fillers'],

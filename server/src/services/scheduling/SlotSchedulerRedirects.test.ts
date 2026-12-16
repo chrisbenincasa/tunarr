@@ -44,7 +44,9 @@ function makeHelper() {
   const smartCollectionsDB = {
     getByIds: vi.fn().mockResolvedValue([]),
   } as unknown as SmartCollectionsDB;
-  const customShowDB = {} as unknown as CustomShowDB;
+  const customShowDB = {
+    getShows: vi.fn().mockResolvedValue([]),
+  } as unknown as CustomShowDB;
   const smartCollectionMaterializer = {
     materialize: vi.fn().mockResolvedValue({}),
   } as unknown as SmartCollectionMaterializer;

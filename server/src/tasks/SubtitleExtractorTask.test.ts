@@ -161,6 +161,9 @@ function makeHarness(opts: {
     (_fillerListId: string, _channelIds: string[]) =>
       Promise.resolve(opts.fillerMayPickSubtitles ?? false),
   );
+  const customShowMayPickSubtitles = vi.fn(
+    (_customShowId: string, _channelIds: string[]) => Promise.resolve(false),
+  );
 
   const getStream = vi.fn(() =>
     Promise.reject(new Error('should not be called')),
@@ -213,10 +216,15 @@ function makeHarness(opts: {
         Promise.resolve(opts.anyProfileMayPickSubtitles ?? true),
       mayPickSubtitles,
       fillerListMayPickSubtitles,
+      customShowMayPickSubtitles,
     } as never,
     {
       getAllFillerIds: () => Promise.resolve(['filler-1']),
       getFillerPrograms,
+    } as never,
+    {
+      getAllShowIds: () => Promise.resolve([]),
+      getShowPrograms: vi.fn(() => Promise.resolve([])),
     } as never,
   );
 

@@ -143,7 +143,34 @@ export class SlotSchedulerHelper {
           case 'show':
           case 'custom-show':
           case 'smart-collection':
-            return slot.filler?.map(({ fillerListId }) => fillerListId) ?? [];
+            return (
+              slot.filler
+                ?.filter(
+                  ({ fillerSourceType }) =>
+                    (fillerSourceType ?? 'collection') === 'collection',
+                )
+                .map(({ fillerListId }) => fillerListId) ?? []
+            );
+        }
+      }),
+    );
+    const customShowFillerIds = uniq(
+      slots.flatMap((slot) => {
+        switch (slot.type) {
+          case 'filler':
+          case 'flex':
+          case 'redirect':
+            return [];
+          case 'show':
+          case 'custom-show':
+          case 'smart-collection':
+            return (
+              slot.filler
+                ?.filter(
+                  ({ fillerSourceType }) => fillerSourceType === 'custom-show',
+                )
+                .map(({ fillerListId }) => fillerListId) ?? []
+            );
         }
       }),
     );
@@ -158,14 +185,23 @@ export class SlotSchedulerHelper {
       ),
     );
 
-    const [fillerLists, shows, smartCollections, missingChannelIds] =
-      await Promise.all([
-        this.fillerDB.getFillerListsByIds(fillerListIds),
-        this.programDB.getProgramGroupings(showIds),
-        this.smartCollectionsDB.getByIds(smartCollectionIds),
-        this.findMissingRedirectChannelIds(slots),
-      ]);
+    const [
+      fillerLists,
+      customShowFillers,
+      shows,
+      smartCollections,
+      missingChannelIds,
+    ] = await Promise.all([
+      this.fillerDB.getFillerListsByIds(fillerListIds),
+      this.customShowDB.getShows(customShowFillerIds),
+      this.programDB.getProgramGroupings(showIds),
+      this.smartCollectionsDB.getByIds(smartCollectionIds),
+      this.findMissingRedirectChannelIds(slots),
+    ]);
     const existingFillerListIds = new Set(fillerLists.map((l) => l.uuid));
+    const existingCustomShowFillerIds = new Set(
+      customShowFillers.map((s) => s.uuid),
+    );
     const existingSmartCollectionIds = new Set(
       smartCollections.map((c) => c.uuid),
     );
@@ -210,8 +246,12 @@ export class SlotSchedulerHelper {
       }
 
       if (slot.type !== 'filler' && 'filler' in slot) {
-        for (const { fillerListId } of slot.filler ?? []) {
-          if (!existingFillerListIds.has(fillerListId)) {
+        for (const { fillerListId, fillerSourceType } of slot.filler ?? []) {
+          if (fillerSourceType === 'custom-show') {
+            if (!existingCustomShowFillerIds.has(fillerListId)) {
+              missing('playlist', fillerListId);
+            }
+          } else if (!existingFillerListIds.has(fillerListId)) {
             missing('filler list', fillerListId);
           }
         }
@@ -270,20 +310,7 @@ export class SlotSchedulerHelper {
   ): Promise<Record<string, ProgramWithRelationsOrm[]>> {
     // Here's the big one - find shows that are included in the schedule but
     // not currently saved to the channel.
-    const slotFiller = slots.flatMap((slot) => {
-      switch (slot.type) {
-        case 'filler':
-        case 'flex':
-        case 'redirect':
-          return [];
-        case 'show':
-        case 'custom-show':
-        case 'smart-collection':
-          return slot.filler?.map(({ fillerListId }) => fillerListId) ?? [];
-      }
-    });
-
-    const slottedFillerLists = reduce(
+    const slottedCollectionFillers = reduce(
       slots,
       (acc, curr) => {
         if (curr.type === 'filler') {
@@ -293,39 +320,88 @@ export class SlotSchedulerHelper {
       },
       new Set<string>(),
     );
+    const slottedCustomShowFillers = new Set<string>();
 
-    slotFiller.forEach((id) => slottedFillerLists.add(id));
+    for (const slot of slots) {
+      switch (slot.type) {
+        case 'filler':
+        case 'flex':
+        case 'redirect':
+          break;
+        case 'show':
+        case 'custom-show':
+        case 'smart-collection':
+          for (const filler of slot.filler ?? []) {
+            if (filler.fillerSourceType === 'custom-show') {
+              slottedCustomShowFillers.add(filler.fillerListId);
+            } else {
+              slottedCollectionFillers.add(filler.fillerListId);
+            }
+          }
+          break;
+      }
+    }
 
     // Query
-    const programsByFillerList: Record<string, ProgramWithRelationsOrm[]> =
-      Object.fromEntries(
-        await Promise.all(
-          [...slottedFillerLists].map((list) =>
-            this.fillerDB
-              .getFillerPrograms(list)
-              .then((programs) => [list, programs] as const),
-          ),
+    const [collectionEntries, customShowEntries] = await Promise.all([
+      Promise.all(
+        [...slottedCollectionFillers].map((list) =>
+          this.fillerDB
+            .getFillerPrograms(list)
+            .then((programs) => [list, programs] as const),
         ),
-      );
+      ),
+      Promise.all(
+        [...slottedCustomShowFillers].map((showId) =>
+          this.customShowDB
+            .getShowPrograms(showId)
+            .then((programs) => [showId, programs] as const),
+        ),
+      ),
+    ]);
 
-    await this.warnOnUnusableFillerLists(programsByFillerList);
+    const programsByFillerList: Record<string, ProgramWithRelationsOrm[]> =
+      Object.fromEntries([...collectionEntries, ...customShowEntries]);
+
+    await this.warnOnUnusableFillerLists(
+      programsByFillerList,
+      slottedCustomShowFillers,
+    );
 
     return programsByFillerList;
   }
 
   /**
-   * A filler list referenced by the schedule that yields no programs is
+   * A filler source referenced by the schedule that yields no programs is
    * skipped by the scheduler. Name it in the logs -- including whether the
-   * list still exists at all -- since there is nothing in the UI that would
+   * source still exists at all -- since there is nothing in the UI that would
    * otherwise explain the missing filler.
    */
   private async warnOnUnusableFillerLists(
     programsByFillerList: Record<string, ProgramWithRelationsOrm[]>,
+    customShowFillerIds: Set<string>,
   ) {
     for (const [fillerListId, programs] of Object.entries(
       programsByFillerList,
     )) {
       if (programs.length > 0) {
+        continue;
+      }
+
+      if (customShowFillerIds.has(fillerListId)) {
+        const customShow = await this.customShowDB.getShow(fillerListId);
+        if (isNil(customShow)) {
+          this.logger.warn(
+            'Slot schedule references playlist filler %s, which no longer exists. It will be ignored.',
+            fillerListId,
+          );
+        } else {
+          this.logger.warn(
+            'Playlist "%s" (%s) has no programs, so slots referencing it as filler will not get filler from it.',
+            customShow.name,
+            fillerListId,
+          );
+        }
         continue;
       }
 

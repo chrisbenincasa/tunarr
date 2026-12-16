@@ -66,31 +66,43 @@ export class SmartCollectionsDB {
     return this.convertSmartCollectionDao(smartCollection);
   }
 
+  async parseFilterString(
+    filterString: string | null | undefined,
+    collectionId?: string,
+    collectionName?: string,
+  ): Promise<Maybe<SearchFilter>> {
+    if (!isNonEmptyString(filterString)) {
+      return;
+    }
+
+    const cached = SmartCollectionsDB.cache.get<SearchFilter>(filterString);
+    if (cached) {
+      return cached;
+    }
+
+    const parseResult = await this.parseSearchQueryString(filterString);
+    if (parseResult.isFailure()) {
+      this.logger.debug(parseResult.error);
+      this.logger.warn(
+        'Smart collection ID %s (%s) has unparseable filter (%s). Results will be wrong.',
+        collectionId ?? 'unknown',
+        collectionName ?? 'unknown',
+        filterString,
+      );
+      return;
+    }
+
+    return parseResult.get();
+  }
+
   private async convertSmartCollectionDao(
     smartCollection: CollectionOrm,
   ): Promise<SmartCollectionDto> {
-    let searchFilter: Maybe<SearchFilter>;
-    if (isNonEmptyString(smartCollection.filter)) {
-      searchFilter = SmartCollectionsDB.cache.get<SearchFilter>(
-        smartCollection.filter,
-      );
-      if (!searchFilter) {
-        const parseResult = await this.parseSearchQueryString(
-          smartCollection.filter,
-        );
-        if (parseResult.isFailure()) {
-          this.logger.debug(parseResult.error);
-          this.logger.warn(
-            'Smart collection ID %s (%s) has unparseable filter (%s). Results will be wrong.',
-            smartCollection.uuid,
-            smartCollection.name,
-            smartCollection.filter,
-          );
-        } else {
-          searchFilter = parseResult.get();
-        }
-      }
-    }
+    const searchFilter = await this.parseFilterString(
+      smartCollection.filter,
+      smartCollection.uuid,
+      smartCollection.name,
+    );
 
     return {
       ...smartCollection,
@@ -126,7 +138,9 @@ export class SmartCollectionsDB {
   }
 
   async insert(
-    collection: StrictOmit<SmartCollectionDto, 'uuid'>,
+    collection: StrictOmit<SmartCollectionDto, 'uuid'> & {
+      streamSelectionProfileId?: string | null;
+    },
   ): Promise<Result<SmartCollectionDto>> {
     const now = +dayjs();
     const insertResult = await Result.attemptAsync(() =>
@@ -142,6 +156,7 @@ export class SmartCollectionsDB {
           filter: collection.filter
             ? search.searchFilterToString(collection.filter)
             : null,
+          streamSelectionProfileId: collection.streamSelectionProfileId ?? null,
         })
         .returning(),
     ).then((_) => _.map((r) => head(r)!));
@@ -153,7 +168,12 @@ export class SmartCollectionsDB {
 
   async update(
     id: string,
-    collection: Partial<SmartCollectionDto>,
+    collection: Partial<
+      StrictOmit<SmartCollectionDto, 'filter'> & {
+        filter?: SearchFilter | null;
+        streamSelectionProfileId?: string | null;
+      }
+    >,
   ): Promise<Result<SmartCollectionDto>> {
     return (
       await Result.attemptAsync(() =>
@@ -162,10 +182,14 @@ export class SmartCollectionsDB {
           .set({
             updatedAt: +dayjs(),
             name: collection.name,
-            filter: collection.filter
-              ? search.searchFilterToString(collection.filter)
-              : undefined,
+            filter:
+              collection.filter === null
+                ? null
+                : collection.filter
+                  ? search.searchFilterToString(collection.filter)
+                  : undefined,
             keywords: collection.keywords,
+            streamSelectionProfileId: collection.streamSelectionProfileId,
           })
           .where(and(eq(Collection.uuid, id), eq(Collection.kind, 'smart')))
           .returning(),

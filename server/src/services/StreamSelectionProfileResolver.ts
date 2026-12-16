@@ -112,11 +112,18 @@ export class StreamSelectionProfileResolver {
     }
 
     if (ctx.fillerListId) {
-      push(
-        'filler',
-        await this.getProfileForFillerList(ctx.fillerListId),
+      const collectionProfile = await this.getProfileForFillerList(
         ctx.fillerListId,
       );
+      if (collectionProfile) {
+        push('filler', collectionProfile, ctx.fillerListId);
+      } else {
+        push(
+          'custom_show',
+          await this.getProfileForCustomShow(ctx.fillerListId),
+          ctx.fillerListId,
+        );
+      }
     } else if (ctx.customShowId) {
       push(
         'custom_show',
@@ -175,6 +182,22 @@ export class StreamSelectionProfileResolver {
   ): Promise<boolean> {
     for (const channelId of channelIds) {
       if (await this.mayPickSubtitles({ channelId, fillerListId })) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether a playlist's programs could get a subtitle on any of the given
+   * channels when played as filler.
+   */
+  async customShowMayPickSubtitles(
+    customShowId: string,
+    channelIds: ReadonlyArray<string>,
+  ): Promise<boolean> {
+    for (const channelId of channelIds) {
+      if (await this.mayPickSubtitles({ channelId, customShowId })) {
         return true;
       }
     }

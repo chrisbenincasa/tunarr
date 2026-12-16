@@ -2943,6 +2943,7 @@ export type GetChannelsResponses = {
         }>;
         fillerCollections?: Array<{
             id: string;
+            sourceType?: 'collection' | 'custom-show';
             weight: number;
             cooldownSeconds: number;
         }>;
@@ -3032,6 +3033,7 @@ export type CreateChannelV2Data = {
             duration: number;
             fillerCollections?: Array<{
                 id: string;
+                sourceType?: 'collection' | 'custom-show';
                 weight: number;
                 cooldownSeconds: number;
             }>;
@@ -3153,6 +3155,7 @@ export type CreateChannelV2Responses = {
         }>;
         fillerCollections?: Array<{
             id: string;
+            sourceType?: 'collection' | 'custom-show';
             weight: number;
             cooldownSeconds: number;
         }>;
@@ -3315,6 +3318,7 @@ export type GetChannelsByNumberV2Responses = {
         }>;
         fillerCollections?: Array<{
             id: string;
+            sourceType?: 'collection' | 'custom-show';
             weight: number;
             cooldownSeconds: number;
         }>;
@@ -3402,6 +3406,7 @@ export type PutApiChannelsByIdData = {
         duration: number;
         fillerCollections?: Array<{
             id: string;
+            sourceType?: 'collection' | 'custom-show';
             weight: number;
             cooldownSeconds: number;
         }>;
@@ -3525,6 +3530,7 @@ export type PutApiChannelsByIdResponses = {
         }>;
         fillerCollections?: Array<{
             id: string;
+            sourceType?: 'collection' | 'custom-show';
             weight: number;
             cooldownSeconds: number;
         }>;
@@ -3611,6 +3617,7 @@ export type BulkAssignFillersData = {
         channelIds: Array<string>;
         fillers: Array<{
             fillerShowId: string;
+            sourceType?: 'collection' | 'custom-show';
             weight: number;
             cooldownSeconds: number;
         }>;
@@ -3856,6 +3863,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -3921,6 +3929,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -3963,6 +3972,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4017,6 +4027,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4058,6 +4069,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4135,6 +4147,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4193,6 +4206,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4231,6 +4245,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4387,6 +4402,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4452,6 +4468,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4494,6 +4511,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4548,6 +4566,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4596,6 +4615,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4673,6 +4693,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4731,6 +4752,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4769,6 +4791,7 @@ export type PostApiChannelsByIdProgrammingData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -4949,6 +4972,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5014,6 +5038,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5056,6 +5081,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5110,6 +5136,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5151,6 +5178,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5228,6 +5256,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5286,6 +5315,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5324,6 +5354,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5475,6 +5506,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5564,6 +5596,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     }>;
                     fillerCollections?: Array<{
                         id: string;
+                        sourceType?: 'collection' | 'custom-show';
                         weight: number;
                         cooldownSeconds: number;
                     }>;
@@ -5654,6 +5687,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5716,6 +5750,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5774,6 +5809,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5823,6 +5859,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -5933,6 +5970,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     }>;
                     fillerCollections?: Array<{
                         id: string;
+                        sourceType?: 'collection' | 'custom-show';
                         weight: number;
                         cooldownSeconds: number;
                     }>;
@@ -6019,6 +6057,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -6089,6 +6128,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -6134,6 +6174,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -6635,6 +6676,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -6700,6 +6742,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -6742,6 +6785,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -6796,6 +6840,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -6925,6 +6970,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -7002,6 +7048,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -7060,6 +7107,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -7098,6 +7146,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType?: 'collection' | 'custom-show';
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -13347,6 +13396,7 @@ export type PostApiTroubleshootResponses = {
             }>;
             fillerCollections?: Array<{
                 id: string;
+                sourceType?: 'collection' | 'custom-show';
                 weight: number;
                 cooldownSeconds: number;
             }>;
@@ -13763,6 +13813,476 @@ export type PutApiSmartCollectionsByIdResponses = {
 };
 
 export type PutApiSmartCollectionsByIdResponse = PutApiSmartCollectionsByIdResponses[keyof PutApiSmartCollectionsByIdResponses];
+
+export type GetApiCollectionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        kind?: 'manual' | 'smart';
+    };
+    url: '/api/collections';
+};
+
+export type GetApiCollectionsResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<{
+        id: string;
+        name: string;
+        kind: 'manual' | 'smart';
+        contentCount: number;
+        filter?: SearchFilter;
+        filterString?: string;
+        keywords?: string;
+        lastSyncedAt?: number | null;
+        streamSelectionProfileId?: string | null;
+        programs?: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgram;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgram;
+            };
+        }>;
+    }>;
+};
+
+export type GetApiCollectionsResponse = GetApiCollectionsResponses[keyof GetApiCollectionsResponses];
+
+export type PostApiCollectionsData = {
+    body?: {
+        kind: 'manual';
+        name: string;
+        programs: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgramInput;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgramInput;
+            };
+        }>;
+        streamSelectionProfileId?: string | null;
+    } | {
+        kind: 'smart';
+        name: string;
+        filter?: SearchFilterInput;
+        keywords?: string;
+        programs?: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgramInput;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgramInput;
+            };
+        }>;
+        streamSelectionProfileId?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/collections';
+};
+
+export type PostApiCollectionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: string;
+    };
+};
+
+export type PostApiCollectionsError = PostApiCollectionsErrors[keyof PostApiCollectionsErrors];
+
+export type PostApiCollectionsResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        name: string;
+        kind: 'manual' | 'smart';
+        contentCount: number;
+        filter?: SearchFilter;
+        filterString?: string;
+        keywords?: string;
+        lastSyncedAt?: number | null;
+        streamSelectionProfileId?: string | null;
+        programs?: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgram;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgram;
+            };
+        }>;
+    };
+};
+
+export type PostApiCollectionsResponse = PostApiCollectionsResponses[keyof PostApiCollectionsResponses];
+
+export type DeleteApiCollectionsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/collections/{id}';
+};
+
+export type DeleteApiCollectionsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type DeleteApiCollectionsByIdResponses = {
+    /**
+     * Default Response
+     */
+    204: unknown;
+};
+
+export type GetApiCollectionsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/collections/{id}';
+};
+
+export type GetApiCollectionsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type GetApiCollectionsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        name: string;
+        kind: 'manual' | 'smart';
+        contentCount: number;
+        filter?: SearchFilter;
+        filterString?: string;
+        keywords?: string;
+        lastSyncedAt?: number | null;
+        streamSelectionProfileId?: string | null;
+        programs?: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgram;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgram;
+            };
+        }>;
+    };
+};
+
+export type GetApiCollectionsByIdResponse = GetApiCollectionsByIdResponses[keyof GetApiCollectionsByIdResponses];
+
+export type PutApiCollectionsByIdData = {
+    body?: {
+        name?: string;
+        programs?: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgramInput;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgramInput;
+            };
+        }>;
+        filter?: SearchFilterInput | null;
+        keywords?: string;
+        streamSelectionProfileId?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/collections/{id}';
+};
+
+export type PutApiCollectionsByIdErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: string;
+    };
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type PutApiCollectionsByIdError = PutApiCollectionsByIdErrors[keyof PutApiCollectionsByIdErrors];
+
+export type PutApiCollectionsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        name: string;
+        kind: 'manual' | 'smart';
+        contentCount: number;
+        filter?: SearchFilter;
+        filterString?: string;
+        keywords?: string;
+        lastSyncedAt?: number | null;
+        streamSelectionProfileId?: string | null;
+        programs?: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgram;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgram;
+            };
+        }>;
+    };
+};
+
+export type PutApiCollectionsByIdResponse = PutApiCollectionsByIdResponses[keyof PutApiCollectionsByIdResponses];
+
+export type GetApiCollectionsByIdProgramsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/collections/{id}/programs';
+};
+
+export type GetApiCollectionsByIdProgramsErrors = {
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type GetApiCollectionsByIdProgramsResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<{
+        type: 'content';
+        duration: number;
+        icon?: string;
+        id: string;
+        startOffsetMs?: number;
+        program: TerminalProgram;
+    } | {
+        type: 'custom';
+        duration: number;
+        icon?: string;
+        id: string;
+        customShowId: string;
+        index: number;
+        startOffsetMs?: number;
+        program?: {
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgram;
+        };
+    }>;
+};
+
+export type GetApiCollectionsByIdProgramsResponse = GetApiCollectionsByIdProgramsResponses[keyof GetApiCollectionsByIdProgramsResponses];
+
+export type PostApiCollectionsByIdSyncData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/collections/{id}/sync';
+};
+
+export type PostApiCollectionsByIdSyncErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: string;
+    };
+    /**
+     * Default Response
+     */
+    404: unknown;
+    /**
+     * Default Response
+     */
+    503: {
+        error: string;
+    };
+};
+
+export type PostApiCollectionsByIdSyncError = PostApiCollectionsByIdSyncErrors[keyof PostApiCollectionsByIdSyncErrors];
+
+export type PostApiCollectionsByIdSyncResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        name: string;
+        kind: 'manual' | 'smart';
+        contentCount: number;
+        filter?: SearchFilter;
+        filterString?: string;
+        keywords?: string;
+        lastSyncedAt?: number | null;
+        streamSelectionProfileId?: string | null;
+        programs?: Array<{
+            type: 'content';
+            duration: number;
+            icon?: string;
+            id: string;
+            startOffsetMs?: number;
+            program: TerminalProgram;
+        } | {
+            type: 'custom';
+            duration: number;
+            icon?: string;
+            id: string;
+            customShowId: string;
+            index: number;
+            startOffsetMs?: number;
+            program?: {
+                type: 'content';
+                duration: number;
+                icon?: string;
+                id: string;
+                startOffsetMs?: number;
+                program: TerminalProgram;
+            };
+        }>;
+    };
+};
+
+export type PostApiCollectionsByIdSyncResponse = PostApiCollectionsByIdSyncResponses[keyof PostApiCollectionsByIdSyncResponses];
 
 export type GetApiEtvPlayoutItemData = {
     body?: never;
@@ -15359,6 +15879,7 @@ export type GetApiAutoChannelsPresetsResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -15404,6 +15925,7 @@ export type GetApiAutoChannelsPresetsResponses = {
                 filler?: Array<{
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
+                    fillerSourceType: 'collection' | 'custom-show';
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
                 }>;
                 midRoll?: {
@@ -15650,6 +16172,7 @@ export type PostApiAutoChannelsCreateResponses = {
         }>;
         fillerCollections?: Array<{
             id: string;
+            sourceType?: 'collection' | 'custom-show';
             weight: number;
             cooldownSeconds: number;
         }>;

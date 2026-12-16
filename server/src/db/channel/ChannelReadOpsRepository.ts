@@ -39,6 +39,7 @@ export class ChannelReadOpsRepository {
           channelFiller: {
             with: {
               collection: true,
+              customShow: true,
             },
           },
         },
@@ -51,15 +52,25 @@ export class ChannelReadOpsRepository {
         return {
           ...maybeChannel,
           fillerShows: seq.collect(maybeChannel.channelFiller, (show) => {
-            if (!show.collectionUuid) {
-              return;
+            if (show.collectionUuid) {
+              return {
+                channelUuid: maybeChannel.uuid,
+                cooldown: show.cooldown,
+                fillerShowUuid: show.collectionUuid,
+                sourceType: 'collection' as const,
+                weight: show.weight,
+              };
             }
-            return {
-              channelUuid: maybeChannel.uuid,
-              cooldown: show.cooldown,
-              fillerShowUuid: show.collectionUuid,
-              weight: show.weight,
-            };
+            if (show.customShowUuid) {
+              return {
+                channelUuid: maybeChannel.uuid,
+                cooldown: show.cooldown,
+                fillerShowUuid: show.customShowUuid,
+                sourceType: 'custom-show' as const,
+                weight: show.weight,
+              };
+            }
+            return;
           }),
         } satisfies MarkRequired<
           ChannelOrmWithRelations,
@@ -92,15 +103,25 @@ export class ChannelReadOpsRepository {
       ...result,
       fillerShows: includeFiller
         ? seq.collect(result.channelFiller ?? [], (show) => {
-            if (!show.collectionUuid) {
-              return;
+            if (show.collectionUuid) {
+              return {
+                channelUuid: result.uuid,
+                cooldown: show.cooldown,
+                fillerShowUuid: show.collectionUuid,
+                sourceType: 'collection' as const,
+                weight: show.weight,
+              };
             }
-            return {
-              channelUuid: result.uuid,
-              cooldown: show.cooldown,
-              fillerShowUuid: show.collectionUuid,
-              weight: show.weight,
-            };
+            if (show.customShowUuid) {
+              return {
+                channelUuid: result.uuid,
+                cooldown: show.cooldown,
+                fillerShowUuid: show.customShowUuid,
+                sourceType: 'custom-show' as const,
+                weight: show.weight,
+              };
+            }
+            return;
           })
         : undefined,
     };

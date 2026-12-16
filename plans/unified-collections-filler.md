@@ -1,6 +1,6 @@
 # Unified Collections and Lifted Filler Assignments
 
-> **Status (12/16/2026):** In progress — Phase 1 (schema, migration, `CollectionDB`, `SmartCollectionMaterializer`, and `CollectionSnapshotSyncService`) underway in branch `feat/1750-collections-phase-1`. Supersedes `plans/obsolete/filler-smart-collection-backing.md`.
+> **Status (12/16/2026):** In progress — Phase 1 (`feat/1750-collections-phase-1`, PR #2696) and Phase 2 (`feat/1750-collections-phase-2`: lifted filler assignments across channel/slot/streaming + `/api/collections` API + regenerated OpenAPI/web client) complete; Phase 3 (Web UI, docs & E2E) remains. Supersedes `plans/obsolete/filler-smart-collection-backing.md`.
 
 Issue: [#1750](https://github.com/chrisbenincasa/tunarr/issues/1750)
 

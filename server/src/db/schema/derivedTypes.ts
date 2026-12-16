@@ -2,7 +2,8 @@ import type {
   TranscodeConfig,
   TranscodeConfigOrm,
 } from '@/db/schema/TranscodeConfig.js';
-import type { MarkNonNullable, Nullable } from '@/types/util.js';
+import type { Nullable } from '@/types/util.js';
+import type { FillerSourceType } from '@tunarr/types';
 import type { DeepNullable, MarkRequired, StrictOmit } from 'ts-essentials';
 import type { Artwork, NewArtwork } from './Artwork.ts';
 import type { MediaSourceType } from './base.ts';
@@ -164,6 +165,7 @@ export type EpisodeProgramWithRelations = EpisodeProgram & {
 export type ChannelFillerShowCompat = {
   channelUuid: string;
   fillerShowUuid: string;
+  sourceType: FillerSourceType;
   cooldown: number;
   weight: number;
 };
@@ -208,7 +210,7 @@ export type ChannelOrmWithTranscodeConfig = MarkRequired<
 >;
 
 export type ChannelFillerShowWithRelations = ChannelFillerShowCompat & {
-  fillerShow: MarkNonNullable<DeepNullable<CollectionOrm>, 'uuid'>;
+  fillerShow: Pick<CollectionOrm, 'uuid' | 'name'>;
   fillerContent?: ProgramOrmWithExternalIds[];
 };
 

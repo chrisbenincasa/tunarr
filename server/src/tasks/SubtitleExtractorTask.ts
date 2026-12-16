@@ -10,6 +10,7 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { tmpName } from 'tmp-promise';
 import z from 'zod';
+import { CustomShowDB } from '../db/CustomShowDB.ts';
 import type { Lineup } from '../db/derived_types/Lineup.ts';
 import type { IChannelDB } from '../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../db/interfaces/IFillerListDB.ts';
@@ -117,6 +118,7 @@ export class SubtitleExtractorTask extends Task2<
     @inject(StreamSelectionProfileResolver)
     private profileResolver: StreamSelectionProfileResolver,
     @inject(KEYS.FillerListDB) private fillerListDB: IFillerListDB,
+    @inject(CustomShowDB) private customShowDB: CustomShowDB,
   ) {
     super();
   }
@@ -218,28 +220,18 @@ export class SubtitleExtractorTask extends Task2<
 
   /**
    * Filler plays when a slot needs it, so the guide can't say which filler
-   * program comes next. Every program in a list that may get a subtitle on
-   * some channel is prepared instead. Programs with every embedded text subtitle
-   * already cached are skipped without fetching stream details.
+   * program comes next. Every program in a collection (manual or smart) or
+   * playlist that may get a subtitle on some channel is prepared instead.
+   * Programs with every embedded text subtitle already cached are skipped
+   * without fetching stream details.
    */
   private async handleFillerLists(
     mediaSources: MediaSourceWithRelations[],
     channelIds: string[],
   ) {
     const seen = new Set<string>();
-    for (const fillerListId of await this.fillerListDB.getAllFillerIds()) {
-      if (
-        !(await this.profileResolver.fillerListMayPickSubtitles(
-          fillerListId,
-          channelIds,
-        ))
-      ) {
-        continue;
-      }
-
-      for (const program of await this.fillerListDB.getFillerPrograms(
-        fillerListId,
-      )) {
+    const preparePrograms = async (programs: ProgramWithRelationsOrm[]) => {
+      for (const program of programs) {
         if (seen.has(program.uuid)) {
           continue;
         }
@@ -256,6 +248,36 @@ export class SubtitleExtractorTask extends Task2<
           skipWhenCached: true,
         });
       }
+    };
+
+    for (const fillerListId of await this.fillerListDB.getAllFillerIds()) {
+      if (
+        !(await this.profileResolver.fillerListMayPickSubtitles(
+          fillerListId,
+          channelIds,
+        ))
+      ) {
+        continue;
+      }
+
+      await preparePrograms(
+        await this.fillerListDB.getFillerPrograms(fillerListId),
+      );
+    }
+
+    for (const customShowId of await this.customShowDB.getAllShowIds()) {
+      if (
+        !(await this.profileResolver.customShowMayPickSubtitles(
+          customShowId,
+          channelIds,
+        ))
+      ) {
+        continue;
+      }
+
+      await preparePrograms(
+        await this.customShowDB.getShowPrograms(customShowId),
+      );
     }
   }
 
