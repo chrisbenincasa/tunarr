@@ -75,3 +75,13 @@ jobs:
 
       - name: Run tests
         run: pnpm turbo test -- run
+
+  docker-entrypoint-test:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[nobuild]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run Docker entrypoint tests
+        run: ./scripts/test-docker-entrypoint.sh

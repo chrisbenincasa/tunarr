@@ -1,5 +1,5 @@
 ARG base_image=ghcr.io/ersatztv/ersatztv-ffmpeg
-ARG base_image_tag=8.1.2-9
+ARG base_image_tag=9.1-2
 ARG STREAMLINK_VERSION=8.6.3
 ARG YT_DLP_VERSION=2026.11.23
 ARG YT_DLP_SHA256=e8665ed64d6b9172773e812f891fb707a0cb1ee8d9ef4fc1acb00cabee4c5256
@@ -128,9 +128,10 @@ RUN pnpm turbo make-bin -- --target ${exec_target} --no-include-version
 ### Full stack ###
 FROM ffmpeg-base AS full-stack
 ARG exec_target=linux-x64
-# The entrypoint remaps this user to PUID/PGID at startup.
+# The entrypoint remaps this user to PUID/PGID at startup. Use a nonexistent
+# passwd home so `usermod -u` never walks and chowns a mounted /config tree.
 RUN groupadd -g 1000 tunarr && \
-    useradd -u 1000 -g tunarr -s /bin/bash -d /config tunarr
+    useradd -u 1000 -g tunarr -s /bin/bash -d /nonexistent -M tunarr
 RUN mkdir -p /config && chown tunarr:tunarr /config
 # Docker sets HOME=/ for a --user uid missing from /etc/passwd. pkg caches
 # native modules under $HOME. The entrypoint falls back to /tmp when another

@@ -171,16 +171,16 @@ export const SlotFillerDialogPanel = () => {
                   })?.helperText;
                   return (
                     <FormControl fullWidth>
-                      <InputLabel>Order</InputLabel>
-                      <Select label="Order" {...field}>
+                      <InputLabel>{t`Order`}</InputLabel>
+                      <Select label={t`Order`} {...field}>
                         {map(opts, ({ description, value }) => (
                           <MenuItem key={value} value={value}>
-                            {description}
+                            {t(description)}
                           </MenuItem>
                         ))}
                       </Select>
                       {helperText && (
-                        <FormHelperText>{helperText}</FormHelperText>
+                        <FormHelperText>{t(helperText)}</FormHelperText>
                       )}
                     </FormControl>
                   );

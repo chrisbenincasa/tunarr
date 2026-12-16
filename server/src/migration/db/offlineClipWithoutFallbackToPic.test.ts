@@ -7,12 +7,12 @@ const migrationSql = fs.readFileSync(
   path.join(
     import.meta.dirname,
     'sql',
-    '0060_offline_clip_without_fallback_to_pic.sql',
+    '0061_offline_clip_without_fallback_to_pic.sql',
   ),
   'utf-8',
 );
 
-describe('0060 offline clip without fallback to pic', () => {
+describe('0061 offline clip without fallback to pic', () => {
   let db: BetterSqlite3.Database;
 
   beforeEach(() => {

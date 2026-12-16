@@ -1,8 +1,8 @@
 {
-  "id": "abd6046b-189a-433b-8729-5b7683007736",
-  "prevId": "5a242cfc-8c3d-40d9-9a6f-c9d722d28853",
   "version": "6",
   "dialect": "sqlite",
+  "id": "1be60f5e-1479-4acd-89fa-d11ebd5a077b",
+  "prevId": "5a242cfc-8c3d-40d9-9a6f-c9d722d28853",
   "tables": {
     "artwork": {
       "name": "artwork",
@@ -112,41 +112,41 @@
         "artwork_program_id_program_uuid_fk": {
           "name": "artwork_program_id_program_uuid_fk",
           "tableFrom": "artwork",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "artwork_grouping_id_program_grouping_uuid_fk": {
           "name": "artwork_grouping_id_program_grouping_uuid_fk",
           "tableFrom": "artwork",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "grouping_id"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "artwork_credit_id_credit_uuid_fk": {
           "name": "artwork_credit_id_credit_uuid_fk",
           "tableFrom": "artwork",
+          "tableTo": "credit",
           "columnsFrom": [
             "credit_id"
           ],
-          "tableTo": "credit",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -360,15 +360,15 @@
         "channel_stream_selection_profile_id_stream_selection_profiles_uuid_fk": {
           "name": "channel_stream_selection_profile_id_stream_selection_profiles_uuid_fk",
           "tableFrom": "channel",
+          "tableTo": "stream_selection_profiles",
           "columnsFrom": [
             "stream_selection_profile_id"
           ],
-          "tableTo": "stream_selection_profiles",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -411,28 +411,28 @@
         "channel_fallback_channel_uuid_channel_uuid_fk": {
           "name": "channel_fallback_channel_uuid_channel_uuid_fk",
           "tableFrom": "channel_fallback",
+          "tableTo": "channel",
           "columnsFrom": [
             "channel_uuid"
           ],
-          "tableTo": "channel",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "channel_fallback_program_uuid_program_uuid_fk": {
           "name": "channel_fallback_program_uuid_program_uuid_fk",
           "tableFrom": "channel_fallback",
+          "tableTo": "program",
           "columnsFrom": [
             "program_uuid"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -484,28 +484,28 @@
         "channel_filler_show_channel_uuid_channel_uuid_fk": {
           "name": "channel_filler_show_channel_uuid_channel_uuid_fk",
           "tableFrom": "channel_filler_show",
+          "tableTo": "channel",
           "columnsFrom": [
             "channel_uuid"
           ],
-          "tableTo": "channel",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "channel_filler_show_filler_show_uuid_filler_show_uuid_fk": {
           "name": "channel_filler_show_filler_show_uuid_filler_show_uuid_fk",
           "tableFrom": "channel_filler_show",
+          "tableTo": "filler_show",
           "columnsFrom": [
             "filler_show_uuid"
           ],
-          "tableTo": "filler_show",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -551,28 +551,28 @@
         "channel_programs_channel_uuid_channel_uuid_fk": {
           "name": "channel_programs_channel_uuid_channel_uuid_fk",
           "tableFrom": "channel_programs",
+          "tableTo": "channel",
           "columnsFrom": [
             "channel_uuid"
           ],
-          "tableTo": "channel",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "channel_programs_program_uuid_program_uuid_fk": {
           "name": "channel_programs_program_uuid_program_uuid_fk",
           "tableFrom": "channel_programs",
+          "tableTo": "program",
           "columnsFrom": [
             "program_uuid"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -674,28 +674,28 @@
         "credit_program_id_program_uuid_fk": {
           "name": "credit_program_id_program_uuid_fk",
           "tableFrom": "credit",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "credit_grouping_id_program_grouping_uuid_fk": {
           "name": "credit_grouping_id_program_grouping_uuid_fk",
           "tableFrom": "credit",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "grouping_id"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -774,28 +774,28 @@
         "custom_show_sync_media_source_id_media_source_uuid_fk": {
           "name": "custom_show_sync_media_source_id_media_source_uuid_fk",
           "tableFrom": "custom_show",
+          "tableTo": "media_source",
           "columnsFrom": [
             "sync_media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "custom_show_stream_selection_profile_id_stream_selection_profiles_uuid_fk": {
           "name": "custom_show_stream_selection_profile_id_stream_selection_profiles_uuid_fk",
           "tableFrom": "custom_show",
+          "tableTo": "stream_selection_profiles",
           "columnsFrom": [
             "stream_selection_profile_id"
           ],
-          "tableTo": "stream_selection_profiles",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -832,54 +832,54 @@
         "custom_show_content_content_uuid_program_uuid_fk": {
           "name": "custom_show_content_content_uuid_program_uuid_fk",
           "tableFrom": "custom_show_content",
+          "tableTo": "program",
           "columnsFrom": [
             "content_uuid"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "custom_show_content_custom_show_uuid_custom_show_uuid_fk": {
           "name": "custom_show_content_custom_show_uuid_custom_show_uuid_fk",
           "tableFrom": "custom_show_content",
+          "tableTo": "custom_show",
           "columnsFrom": [
             "custom_show_uuid"
           ],
-          "tableTo": "custom_show",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "custom_show_content_content_uuid_foreign": {
           "name": "custom_show_content_content_uuid_foreign",
           "tableFrom": "custom_show_content",
+          "tableTo": "program",
           "columnsFrom": [
             "content_uuid"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "custom_show_content_custom_show_uuid_foreign": {
           "name": "custom_show_content_custom_show_uuid_foreign",
           "tableFrom": "custom_show_content",
+          "tableTo": "custom_show",
           "columnsFrom": [
             "custom_show_uuid"
           ],
-          "tableTo": "custom_show",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -971,28 +971,28 @@
         "external_collections_media_source_id_media_source_uuid_fk": {
           "name": "external_collections_media_source_id_media_source_uuid_fk",
           "tableFrom": "external_collections",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "external_collections_library_id_media_source_library_uuid_fk": {
           "name": "external_collections_library_id_media_source_library_uuid_fk",
           "tableFrom": "external_collections",
+          "tableTo": "media_source_library",
           "columnsFrom": [
             "library_id"
           ],
-          "tableTo": "media_source_library",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1037,41 +1037,41 @@
         "external_collection_programs_collection_id_external_collections_uuid_fk": {
           "name": "external_collection_programs_collection_id_external_collections_uuid_fk",
           "tableFrom": "external_collection_programs",
+          "tableTo": "external_collections",
           "columnsFrom": [
             "collection_id"
           ],
-          "tableTo": "external_collections",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "external_collection_programs_program_id_program_uuid_fk": {
           "name": "external_collection_programs_program_id_program_uuid_fk",
           "tableFrom": "external_collection_programs",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "external_collection_programs_grouping_id_program_grouping_uuid_fk": {
           "name": "external_collection_programs_grouping_id_program_grouping_uuid_fk",
           "tableFrom": "external_collection_programs",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "grouping_id"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1130,15 +1130,15 @@
         "filler_show_stream_selection_profile_id_stream_selection_profiles_uuid_fk": {
           "name": "filler_show_stream_selection_profile_id_stream_selection_profiles_uuid_fk",
           "tableFrom": "filler_show",
+          "tableTo": "stream_selection_profiles",
           "columnsFrom": [
             "stream_selection_profile_id"
           ],
-          "tableTo": "stream_selection_profiles",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1183,28 +1183,28 @@
         "filler_show_content_filler_show_uuid_filler_show_uuid_fk": {
           "name": "filler_show_content_filler_show_uuid_filler_show_uuid_fk",
           "tableFrom": "filler_show_content",
+          "tableTo": "filler_show",
           "columnsFrom": [
             "filler_show_uuid"
           ],
-          "tableTo": "filler_show",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "filler_show_content_program_uuid_program_uuid_fk": {
           "name": "filler_show_content_program_uuid_program_uuid_fk",
           "tableFrom": "filler_show_content",
+          "tableTo": "program",
           "columnsFrom": [
             "program_uuid"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1287,41 +1287,41 @@
         "genre_entity_genre_id_genre_uuid_fk": {
           "name": "genre_entity_genre_id_genre_uuid_fk",
           "tableFrom": "genre_entity",
+          "tableTo": "genre",
           "columnsFrom": [
             "genre_id"
           ],
-          "tableTo": "genre",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "genre_entity_program_id_program_uuid_fk": {
           "name": "genre_entity_program_id_program_uuid_fk",
           "tableFrom": "genre_entity",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "genre_entity_group_id_program_grouping_uuid_fk": {
           "name": "genre_entity_group_id_program_grouping_uuid_fk",
           "tableFrom": "genre_entity",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "group_id"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1427,15 +1427,15 @@
         "local_media_folder_library_id_media_source_library_uuid_fk": {
           "name": "local_media_folder_library_id_media_source_library_uuid_fk",
           "tableFrom": "local_media_folder",
+          "tableTo": "media_source_library",
           "columnsFrom": [
             "library_id"
           ],
-          "tableTo": "media_source_library",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1479,15 +1479,15 @@
         "local_media_source_path_media_source_id_media_source_uuid_fk": {
           "name": "local_media_source_path_media_source_id_media_source_uuid_fk",
           "tableFrom": "local_media_source_path",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1691,15 +1691,15 @@
         "media_source_library_media_source_id_media_source_uuid_fk": {
           "name": "media_source_library_media_source_id_media_source_uuid_fk",
           "tableFrom": "media_source_library",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1748,15 +1748,15 @@
         "media_source_library_replace_path_media_source_id_media_source_uuid_fk": {
           "name": "media_source_library_replace_path_media_source_id_media_source_uuid_fk",
           "tableFrom": "media_source_library_replace_path",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2128,119 +2128,119 @@
         "program_album_uuid_program_grouping_uuid_fk": {
           "name": "program_album_uuid_program_grouping_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "album_uuid"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "program_artist_uuid_program_grouping_uuid_fk": {
           "name": "program_artist_uuid_program_grouping_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "artist_uuid"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "program_media_source_id_media_source_uuid_fk": {
           "name": "program_media_source_id_media_source_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_library_id_media_source_library_uuid_fk": {
           "name": "program_library_id_media_source_library_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "media_source_library",
           "columnsFrom": [
             "library_id"
           ],
-          "tableTo": "media_source_library",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_local_media_folder_id_local_media_folder_uuid_fk": {
           "name": "program_local_media_folder_id_local_media_folder_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "local_media_folder",
           "columnsFrom": [
             "local_media_folder_id"
           ],
-          "tableTo": "local_media_folder",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "program_local_media_source_path_id_local_media_source_path_uuid_fk": {
           "name": "program_local_media_source_path_id_local_media_source_path_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "local_media_source_path",
           "columnsFrom": [
             "local_media_source_path_id"
           ],
-          "tableTo": "local_media_source_path",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "program_season_uuid_program_grouping_uuid_fk": {
           "name": "program_season_uuid_program_grouping_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "season_uuid"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "program_tv_show_uuid_program_grouping_uuid_fk": {
           "name": "program_tv_show_uuid_program_grouping_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "tv_show_uuid"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "program_stream_selection_profile_id_stream_selection_profiles_uuid_fk": {
           "name": "program_stream_selection_profile_id_stream_selection_profiles_uuid_fk",
           "tableFrom": "program",
+          "tableTo": "stream_selection_profiles",
           "columnsFrom": [
             "stream_selection_profile_id"
           ],
-          "tableTo": "stream_selection_profiles",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2323,15 +2323,15 @@
         "program_chapter_program_version_id_program_version_uuid_fk": {
           "name": "program_chapter_program_version_id_program_version_uuid_fk",
           "tableFrom": "program_chapter",
+          "tableTo": "program_version",
           "columnsFrom": [
             "program_version_id"
           ],
-          "tableTo": "program_version",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2427,8 +2427,8 @@
             "source_type",
             "external_source_id"
           ],
-          "where": "`external_source_id` is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "`external_source_id` is not null"
         },
         "unique_program_single_external_id": {
           "name": "unique_program_single_external_id",
@@ -2436,8 +2436,8 @@
             "program_uuid",
             "source_type"
           ],
-          "where": "`external_source_id` is null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "`external_source_id` is null"
         },
         "unique_program_multiple_external_id_media_source": {
           "name": "unique_program_multiple_external_id_media_source",
@@ -2446,8 +2446,8 @@
             "source_type",
             "media_source_id"
           ],
-          "where": "`media_source_id` is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "`media_source_id` is not null"
         },
         "unique_program_single_external_id_media_source": {
           "name": "unique_program_single_external_id_media_source",
@@ -2455,36 +2455,36 @@
             "program_uuid",
             "source_type"
           ],
-          "where": "`media_source_id` is null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "`media_source_id` is null"
         }
       },
       "foreignKeys": {
         "program_external_id_media_source_id_media_source_uuid_fk": {
           "name": "program_external_id_media_source_id_media_source_uuid_fk",
           "tableFrom": "program_external_id",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_external_id_program_uuid_program_uuid_fk": {
           "name": "program_external_id_program_uuid_program_uuid_fk",
           "tableFrom": "program_external_id",
+          "tableTo": "program",
           "columnsFrom": [
             "program_uuid"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2684,54 +2684,54 @@
         "program_grouping_media_source_id_media_source_uuid_fk": {
           "name": "program_grouping_media_source_id_media_source_uuid_fk",
           "tableFrom": "program_grouping",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_grouping_artist_uuid_program_grouping_uuid_fk": {
           "name": "program_grouping_artist_uuid_program_grouping_uuid_fk",
           "tableFrom": "program_grouping",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "artist_uuid"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_grouping_show_uuid_program_grouping_uuid_fk": {
           "name": "program_grouping_show_uuid_program_grouping_uuid_fk",
           "tableFrom": "program_grouping",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "show_uuid"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_grouping_library_id_media_source_library_uuid_fk": {
           "name": "program_grouping_library_id_media_source_library_uuid_fk",
           "tableFrom": "program_grouping",
+          "tableTo": "media_source_library",
           "columnsFrom": [
             "library_id"
           ],
-          "tableTo": "media_source_library",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2832,8 +2832,8 @@
             "source_type",
             "media_source_id"
           ],
-          "where": "`media_source_id is not null`",
-          "isUnique": true
+          "isUnique": true,
+          "where": "`media_source_id is not null`"
         },
         "unique_program_grouping_single_external_id_media_source": {
           "name": "unique_program_grouping_single_external_id_media_source",
@@ -2842,49 +2842,49 @@
             "source_type",
             "media_source_id"
           ],
-          "where": "`media_source_id is null`",
-          "isUnique": true
+          "isUnique": true,
+          "where": "`media_source_id is null`"
         }
       },
       "foreignKeys": {
         "program_grouping_external_id_media_source_id_media_source_uuid_fk": {
           "name": "program_grouping_external_id_media_source_id_media_source_uuid_fk",
           "tableFrom": "program_grouping_external_id",
+          "tableTo": "media_source",
           "columnsFrom": [
             "media_source_id"
           ],
-          "tableTo": "media_source",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_grouping_external_id_group_uuid_program_grouping_uuid_fk": {
           "name": "program_grouping_external_id_group_uuid_program_grouping_uuid_fk",
           "tableFrom": "program_grouping_external_id",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "group_uuid"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "cascade",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         },
         "program_grouping_external_id_library_id_media_source_library_uuid_fk": {
           "name": "program_grouping_external_id_library_id_media_source_library_uuid_fk",
           "tableFrom": "program_grouping_external_id",
+          "tableTo": "media_source_library",
           "columnsFrom": [
             "library_id"
           ],
-          "tableTo": "media_source_library",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2948,28 +2948,28 @@
         "program_media_file_program_version_id_program_version_uuid_fk": {
           "name": "program_media_file_program_version_id_program_version_uuid_fk",
           "tableFrom": "program_media_file",
+          "tableTo": "program_version",
           "columnsFrom": [
             "program_version_id"
           ],
-          "tableTo": "program_version",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_media_file_local_media_folder_id_local_media_folder_uuid_fk": {
           "name": "program_media_file_local_media_folder_id_local_media_folder_uuid_fk",
           "tableFrom": "program_media_file",
+          "tableTo": "local_media_folder",
           "columnsFrom": [
             "local_media_folder_id"
           ],
-          "tableTo": "local_media_folder",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3114,15 +3114,15 @@
         "program_media_stream_program_version_id_program_version_uuid_fk": {
           "name": "program_media_stream_program_version_id_program_version_uuid_fk",
           "tableFrom": "program_media_stream",
+          "tableTo": "program_version",
           "columnsFrom": [
             "program_version_id"
           ],
-          "tableTo": "program_version",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3219,41 +3219,41 @@
         "program_play_history_program_uuid_program_uuid_fk": {
           "name": "program_play_history_program_uuid_program_uuid_fk",
           "tableFrom": "program_play_history",
+          "tableTo": "program",
           "columnsFrom": [
             "program_uuid"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_play_history_channel_uuid_channel_uuid_fk": {
           "name": "program_play_history_channel_uuid_channel_uuid_fk",
           "tableFrom": "program_play_history",
+          "tableTo": "channel",
           "columnsFrom": [
             "channel_uuid"
           ],
-          "tableTo": "channel",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "program_play_history_filler_list_id_filler_show_uuid_fk": {
           "name": "program_play_history_filler_list_id_filler_show_uuid_fk",
           "tableFrom": "program_play_history",
+          "tableTo": "filler_show",
           "columnsFrom": [
             "filler_list_id"
           ],
-          "tableTo": "filler_show",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3386,15 +3386,15 @@
         "program_subtitles_program_id_program_uuid_fk": {
           "name": "program_subtitles_program_id_program_uuid_fk",
           "tableFrom": "program_subtitles",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3495,15 +3495,15 @@
         "program_version_program_id_program_uuid_fk": {
           "name": "program_version_program_id_program_uuid_fk",
           "tableFrom": "program_version",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3604,15 +3604,15 @@
         "remote_program_source_program_id_program_uuid_fk": {
           "name": "remote_program_source_program_id_program_uuid_fk",
           "tableFrom": "remote_program_source",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3826,41 +3826,41 @@
         "studio_entity_studio_id_studio_uuid_fk": {
           "name": "studio_entity_studio_id_studio_uuid_fk",
           "tableFrom": "studio_entity",
+          "tableTo": "studio",
           "columnsFrom": [
             "studio_id"
           ],
-          "tableTo": "studio",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "studio_entity_program_id_program_uuid_fk": {
           "name": "studio_entity_program_id_program_uuid_fk",
           "tableFrom": "studio_entity",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "studio_entity_group_id_program_grouping_uuid_fk": {
           "name": "studio_entity_group_id_program_grouping_uuid_fk",
           "tableFrom": "studio_entity",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "group_id"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3937,15 +3937,15 @@
         "channel_subtitle_preferences_channel_id_channel_uuid_fk": {
           "name": "channel_subtitle_preferences_channel_id_channel_uuid_fk",
           "tableFrom": "channel_subtitle_preferences",
+          "tableTo": "channel",
           "columnsFrom": [
             "channel_id"
           ],
-          "tableTo": "channel",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4022,15 +4022,15 @@
         "custom_show_subtitle_preferences_custom_show_id_custom_show_uuid_fk": {
           "name": "custom_show_subtitle_preferences_custom_show_id_custom_show_uuid_fk",
           "tableFrom": "custom_show_subtitle_preferences",
+          "tableTo": "custom_show",
           "columnsFrom": [
             "custom_show_id"
           ],
-          "tableTo": "custom_show",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4140,41 +4140,41 @@
         "tag_relations_tag_id_tags_uuid_fk": {
           "name": "tag_relations_tag_id_tags_uuid_fk",
           "tableFrom": "tag_relations",
+          "tableTo": "tags",
           "columnsFrom": [
             "tag_id"
           ],
-          "tableTo": "tags",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "tag_relations_program_id_program_uuid_fk": {
           "name": "tag_relations_program_id_program_uuid_fk",
           "tableFrom": "tag_relations",
+          "tableTo": "program",
           "columnsFrom": [
             "program_id"
           ],
-          "tableTo": "program",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "tag_relations_grouping_id_program_grouping_uuid_fk": {
           "name": "tag_relations_grouping_id_program_grouping_uuid_fk",
           "tableFrom": "tag_relations",
+          "tableTo": "program_grouping",
           "columnsFrom": [
             "grouping_id"
           ],
-          "tableTo": "program_grouping",
           "columnsTo": [
             "uuid"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4334,6 +4334,20 @@
           "notNull": false,
           "autoincrement": false
         },
+        "filler_audio_volume_percent": {
+          "name": "filler_audio_volume_percent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "filler_audio_loudnorm_config": {
+          "name": "filler_audio_loudnorm_config",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "normalize_frame_rate": {
           "name": "normalize_frame_rate",
           "type": "integer",
@@ -4417,9 +4431,9 @@
   "views": {},
   "enums": {},
   "_meta": {
-    "columns": {},
     "schemas": {},
-    "tables": {}
+    "tables": {},
+    "columns": {}
   },
   "internal": {
     "indexes": {}
