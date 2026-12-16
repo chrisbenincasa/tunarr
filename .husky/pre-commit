@@ -1,1 +1,11 @@
-pnpm lint-staged
+#!/usr/bin/env sh
+set -eu
+
+[ "${HUSKY-}" = "0" ] && exit 0
+
+repo_root="$(git rev-parse --show-toplevel)"
+common_root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+PATH="$repo_root/node_modules/.bin:$common_root/node_modules/.bin:$PATH"
+export PATH
+
+exec lint-staged --allow-empty

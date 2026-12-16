@@ -1,1 +1,16 @@
-pnpm commitlint --edit $1
+#!/usr/bin/env sh
+set -eu
+
+[ "${HUSKY-}" = "0" ] && exit 0
+
+repo_root="$(git rev-parse --show-toplevel)"
+common_root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+PATH="$repo_root/node_modules/.bin:$common_root/node_modules/.bin:$PATH"
+export PATH
+
+if [ ! -d "$repo_root/node_modules" ] && [ -d "$common_root/node_modules" ]; then
+  NODE_PATH="$common_root/node_modules${NODE_PATH:+:$NODE_PATH}"
+  export NODE_PATH
+fi
+
+exec commitlint --edit "$1"
