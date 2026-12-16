@@ -150,15 +150,15 @@
   },
   "ersatztvNext": {
     "releaseRepo": "ErsatzTV/next",
-    "releaseTag": "v0.2.7",
-    "commit": "aa0aedb516f60aa483043dc510137582d54abf26",
+    "releaseTag": "v0.2.11",
+    "commit": "b4bb136f39c578f4a81b5f1767b881eaab70d614",
     "sha256": {
-      "linux-x64": "a47dba8726f5f87ecbe116ab04cf7e8cbb0176377c02972b8c23307f53552391",
-      "linux-musl-x64": "2e4427e25fdb2a251de5912bdedef5681fbea5217e688761890139916d0981ce",
-      "linux-arm64": "312231fffe8502cc693c4a06fc5671b67f1465bcdd4e4f22019a452c38f2946a",
-      "macos-x64": "3569f68823d05f8fe7b7e092c00ed9ca85209e3220039645320125f716ab67ba",
-      "macos-arm64": "9958e3306a67fe17a1652292fb2fd3c6c75410f8ee22c06094f139f79b5acda1",
-      "windows-x64": "6a4ec2c6aa08437738e80254d45335b1011ca5e988df342fc696a84e001514a8"
+      "linux-x64": "5e29d402b3e76e93f1cbfea828ad019edd2b0688afeb987128c69af42123a2d4",
+      "linux-musl-x64": "51050343762394b915fc7b8c609648dc2bfd697d7e7e1fe37b96d316be93a406",
+      "linux-arm64": "1c41a23f1f9435181fac1fe525ea529b3e848e70157910d2ff3255116608dc76",
+      "macos-x64": "ce3b47a1dc5562f9d2ca5922504e2eabb9a8e3518ad312b51a8811af26404c49",
+      "macos-arm64": "d0d261ed9b7793bf57ffdc3c15f289dc3ce8a24aa20c1a2852903e1cee4f5122",
+      "windows-x64": "d340d562f5405cb1125b40c542ac1d3e21ca4988d9d17c75651a62008e2cbda9"
     },
     "note": "Schemas under src/stream/etv/schema are vendored from this commit. The server refuses a bundled worker whose version differs from releaseTag."
   }

@@ -34,6 +34,7 @@ const useProgramTypeToLabel = (): Record<ContentProgramType, string> => {
     movie: t`Movies`,
     music_video: t`Music Videos`,
     other_video: t`Other Videos`,
+    remote_stream: t`Remote Streams`,
     track: t`Artists`,
   };
 };
@@ -46,6 +47,7 @@ const ProgramTypeToGridType: Record<
   movie: 'movie',
   music_video: 'music_video',
   other_video: 'other_video',
+  remote_stream: 'remote_stream',
   track: 'artist',
 };
 
@@ -187,6 +189,8 @@ export const ChannelPrograms = ({ channelId }: Props) => {
             return 3;
           case 'other_video':
             return 4;
+          case 'remote_stream':
+            return 5;
         }
       }
     }

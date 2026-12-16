@@ -6,6 +6,7 @@ export const SmartCollection = sqliteTable('smart_collection', {
   name: text().notNull(),
   filter: text('query'),
   keywords: text(),
+  searchFields: text('search_fields'),
 });
 
 export type SmartCollection = InferSelectModel<typeof SmartCollection>;

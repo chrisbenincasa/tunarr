@@ -393,6 +393,34 @@
       "when": 1793564678401,
       "tag": "0055_outstanding_maelstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "6",
+      "when": 1795387942545,
+      "tag": "0056_silent_glorian",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "6",
+      "when": 1796697008058,
+      "tag": "0057_curvy_omega_sentinel",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "6",
+      "when": 1796705858074,
+      "tag": "0058_chubby_drax",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1796845040932,
+      "tag": "0059_complete_oracle",
+      "breakpoints": true
     }
   ]
 }

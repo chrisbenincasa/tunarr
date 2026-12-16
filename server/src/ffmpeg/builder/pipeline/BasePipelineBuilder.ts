@@ -72,6 +72,7 @@ import {
   OutputFormatTypes,
   OutputLocations,
   VideoFormats,
+  HlsWrapperDtsDeltaThresholdSeconds,
 } from '../constants.ts';
 import {
   CopyAllEncoder,
@@ -97,6 +98,8 @@ import {
   AudioSampleRateOutputOption,
 } from '../options/AudioOutputOptions.ts';
 import {
+  CopyFormatFlags,
+  DtsDeltaThresholdOption,
   HideBannerOption,
   makeConstantGlobalOption,
   NoStdInOption,
@@ -255,6 +258,10 @@ export abstract class BasePipelineBuilder implements PipelineBuilder {
       new HideBannerOption(),
       new NoStatsOption(),
       new LogLevelOption(state.logLevel),
+      // This path also stream-copies, but it keeps StandardFormatFlags
+      // (igndts) on purpose for now: it reads through the concat demuxer, and
+      // the DTS problem fixed in hlsWrap (see CopyFormatFlags) has only been
+      // observed and tested on the HLS wrapper.
       new StandardFormatFlags(),
       NoDemuxDecodeDelayOutputOption(),
       FastStartOutputOption(),
@@ -305,7 +312,14 @@ export abstract class BasePipelineBuilder implements PipelineBuilder {
       new ThreadCountOption(1),
       new LogLevelOption(state.logLevel),
       new NoStatsOption(),
-      new StandardFormatFlags(),
+      // Not StandardFormatFlags: this copies HLS whose DTS are correct and must
+      // reach the output unchanged (see CopyFormatFlags).
+      new CopyFormatFlags(),
+      // Tunarr's HLS timeline is continuous across programmes, so a large jump
+      // is a real gap in one stream (e.g. video ending before the padded
+      // audio), not broken timestamps. Keep it instead of letting ffmpeg's
+      // 10 second default shift that stream and desync audio and video.
+      new DtsDeltaThresholdOption(HlsWrapperDtsDeltaThresholdSeconds),
       MapAllStreamsOutputOption(),
       new CopyAllEncoder(),
     ];

@@ -18,7 +18,6 @@ import {
   useTheme,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { prettifySnakeCaseString } from '@tunarr/shared/util';
 import type { ProgramLike, TupleToUnion } from '@tunarr/types';
 import { isStructuralItemType, isTerminalItemType } from '@tunarr/types';
 import type { Dayjs } from 'dayjs';
@@ -30,6 +29,7 @@ import {
   getApiProgramGroupingsByIdOptions,
   getApiProgramsByIdOptions,
 } from '../../generated/@tanstack/react-query.gen.ts';
+import { ProgramTypeLabels } from '../../helpers/programTypeLabels.ts';
 import type { Nullable } from '../../types/util.ts';
 import { ProgramMetadataDialogContent } from '../ProgramMetadataDialogContent.tsx';
 import { ProgramStreamDetails } from '../ProgramStreamDetails.tsx';
@@ -179,7 +179,7 @@ function ProgramDetailsDialogContent({
             {visibility.program_details && (
               <Tab
                 value="program_details"
-                label={t`${prettifySnakeCaseString(programType)} Info`}
+                label={t`${t(ProgramTypeLabels[programType])} Info`}
               />
             )}
           </Tabs>

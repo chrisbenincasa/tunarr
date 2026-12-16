@@ -5,6 +5,7 @@ import { KEYS } from '../../types/inject.ts';
 import { InjectLogger } from '../../util/inject.ts';
 import type { Logger } from '../../util/logging/LoggerFactory.ts';
 import Fixer from './fixer.ts';
+import { MediaSourceTypes, type MediaSourceType } from '@/db/schema/base.js';
 import { ProgramGroupingTypes } from '@/db/schema/ProgramGrouping.js';
 
 @injectable()
@@ -115,7 +116,13 @@ export class BackfillMediaSourceIdFixer extends Fixer {
             eb
               .selectFrom('program')
               .whereRef(`program.${field}`, '=', 'programGrouping.uuid')
-              .select('program.sourceType')
+              .where('program.sourceType', 'in', [...MediaSourceTypes])
+              .select((sb) =>
+                sb
+                  .ref('program.sourceType')
+                  .$castTo<MediaSourceType>()
+                  .as('sourceType'),
+              )
               .limit(1),
         })
         .where('programGrouping.sourceType', 'is', null)

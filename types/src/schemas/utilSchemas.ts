@@ -168,6 +168,7 @@ export const ContentProgramTypeSchema = z.enum([
   'track',
   'music_video',
   'other_video',
+  'remote_stream',
 ]);
 
 export type Schedule = z.infer<typeof ScheduleSchema>;

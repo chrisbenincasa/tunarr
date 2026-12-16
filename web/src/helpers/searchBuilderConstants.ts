@@ -89,6 +89,16 @@ export const SearchFieldSpecs: NonEmptyArray<
     >,
   } satisfies SearchFieldSpec<'string'>,
   {
+    key: 'parent.title',
+    name: 'season_title',
+    type: 'string' as const,
+    displayName: 'Season Title',
+    uiVisible: true,
+    visibleForLibraryTypes: ['shows'] as NoInfer<
+      ReadonlyArray<MediaSourceLibrary['mediaType']>
+    >,
+  } satisfies SearchFieldSpec<'string'>,
+  {
     key: 'seasonIndex',
     name: 'season',
     type: 'numeric' as const,

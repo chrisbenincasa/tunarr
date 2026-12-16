@@ -194,6 +194,20 @@ function vaapiSelection(
   };
 }
 
+function amfDeviceSelection(
+  accel: HardwareAccel | undefined,
+  transcodeConfig: TranscodeConfigOrm,
+): number | undefined {
+  if (
+    accel !== 'amf' ||
+    transcodeConfig.amfDevice === null ||
+    transcodeConfig.amfDevice === undefined
+  ) {
+    return;
+  }
+  return transcodeConfig.amfDevice;
+}
+
 /** The hardware a config asks the backend to encode with. */
 export type HardwareSelection = {
   accel: HardwareAccel;
@@ -203,6 +217,7 @@ export type HardwareSelection = {
   bufferKbps: number;
   vaapiDevice?: string;
   vaapiDriver?: VaapiDriver;
+  amfDevice?: number;
 };
 
 /**
@@ -219,6 +234,7 @@ export function findHardwareSelection(
 
   const { accel, videoFormat } = check.codecs;
   const vaapi = vaapiSelection(accel, transcodeConfig);
+  const amfDevice = amfDeviceSelection(accel, transcodeConfig);
   return {
     accel,
     videoFormat,
@@ -231,6 +247,7 @@ export function findHardwareSelection(
     bufferKbps: transcodeConfig.videoBufferSize,
     vaapiDevice: vaapi.device,
     vaapiDriver: vaapi.driver,
+    ...(amfDevice !== undefined ? { amfDevice } : {}),
   };
 }
 
@@ -310,7 +327,7 @@ export function findIgnoredSettings(
  * a config without it.
  */
 export const ChannelConfigVersion =
-  'https://ersatztv.org/channel/version/0.1.5';
+  'https://ersatztv.org/channel/version/0.1.8';
 
 /** How long the worker's fallback item plays after a failed callback. */
 export const FallbackDurationSeconds =
@@ -364,6 +381,7 @@ export function toChannelConfig({
   const usesAccel = !!accel;
 
   const vaapi = vaapiSelection(accel, transcodeConfig);
+  const amfDevice = amfDeviceSelection(accel, transcodeConfig);
 
   const deinterlace = transcodeConfig.deinterlaceVideo === true;
 
@@ -400,6 +418,9 @@ export function toChannelConfig({
           : {}),
         ...(usesAccel && isNonEmptyString(vaapi.driver)
           ? { vaapi_driver: vaapi.driver }
+          : {}),
+        ...(usesAccel && amfDevice !== undefined
+          ? { amf_device: amfDevice }
           : {}),
         filters,
       },

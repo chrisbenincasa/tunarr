@@ -36,6 +36,7 @@ import { VideoInputSource } from '../../input/VideoInputSource.ts';
 import { WatermarkInputSource } from '../../input/WatermarkInputSource.ts';
 import {
   EmbeddedSubtitleStream,
+  ExternalSubtitleStream,
   StillImageStream,
   SubtitleMethods,
   VideoStream,
@@ -196,7 +197,52 @@ function buildPipeline(opts: {
 }
 
 describe('QsvPipelineBuilder', () => {
-  test('should work', () => {
+  test.each([
+    {
+      method: SubtitleMethods.Burn,
+      expectedFilter: 'subtitles=/path/to/subtitles.srt',
+      unexpectedFilter: 'setpts=PTS-STARTPTS',
+    },
+    {
+      method: SubtitleMethods.Convert,
+      expectedFilter: 'setpts=PTS-STARTPTS',
+      unexpectedFilter: 'subtitles=',
+    },
+  ])(
+    'builds the correct text subtitle filters for $method',
+    ({ method, expectedFilter, unexpectedFilter }) => {
+      const video = makeH264VideoInput('1:1');
+      const subtitles = new SubtitlesInputSource(
+        new FileStreamSource('/path/to/subtitles.srt'),
+        [new ExternalSubtitleStream('srt', method)],
+        method,
+      );
+      const builder = new QsvPipelineBuilder(
+        fullCapabilities,
+        EmptyFfmpegCapabilities,
+        video,
+        null,
+        null,
+        null,
+        subtitles,
+      );
+      const pipeline = builder.build(
+        FfmpegState.create({
+          version: ffmpegVersion,
+          start: dayjs.duration({ seconds: 24 }),
+        }),
+        makeDesiredFrameState(video),
+        DefaultPipelineOptions,
+      );
+
+      const args = pipeline.getCommandArgs().join(' ');
+      expect(args).toContain('-c:v h264_qsv');
+      expect(args).toContain(expectedFilter);
+      expect(args).not.toContain(unexpectedFilter);
+    },
+  );
+
+  test('burns PGS subtitles before applying the watermark', () => {
     const capabilities = new VaapiHardwareCapabilities([]);
     const video = VideoInputSource.withStream(
       new FileStreamSource('/path/to/video.mkv'),
@@ -265,7 +311,10 @@ describe('QsvPipelineBuilder', () => {
       DefaultPipelineOptions,
     );
 
-    console.log(out.getCommandArgs().join(' '));
+    const args = out.getCommandArgs().join(' ');
+    expect(args).toContain('[v][sub]overlay=');
+    expect(args).toContain('[vsub][wm]overlay=');
+    expect(args).toContain('setpts=PTS-STARTPTS');
   });
 
   test('should work, decoding disabled', () => {

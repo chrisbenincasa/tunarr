@@ -16,6 +16,7 @@ import { isUndefined } from 'lodash-es';
 import { FeatureFlagService } from '../../../services/FeatureFlagService.ts';
 import { KEYS } from '../../../types/inject.ts';
 import { bindFactoryFunc } from '../../../util/inject.ts';
+import { LoggerFactory } from '../../../util/logging/LoggerFactory.ts';
 import type { SubtitlesInputSource } from '../input/SubtitlesInputSource.ts';
 import type { PipelineBuilder } from './PipelineBuilder.js';
 import { QsvPipelineBuilder } from './hardware/QsvPipelineBuilder.ts';
@@ -47,7 +48,10 @@ export const FfmpegPipelineBuilderModule = new ContainerModule(({ bind }) => {
   );
 });
 
-class PipelineBuilderFactory$Builder {
+export class PipelineBuilderFactory$Builder {
+  private logger = LoggerFactory.child({
+    className: PipelineBuilderFactory$Builder.name,
+  });
   private videoInputSource: Nullable<VideoInputSource> = null;
   private audioInputSource: Nullable<AudioInputSource> = null;
   private concatInputSource: Nullable<ConcatInputSource> = null;
@@ -157,7 +161,22 @@ class PipelineBuilderFactory$Builder {
           this.watermarkInputSource,
           this.subtiitleInputSource,
         ).setFeatureFlagService(this.featureFlagService);
-      default:
+      case HardwareAccelerationMode.Amf:
+      case HardwareAccelerationMode.Rkmpp:
+      case HardwareAccelerationMode.Vulkan:
+        this.logger.warn(
+          'Hardware acceleration mode "%s" is only supported by the ErsatzTV next backend; falling back to software transcoding.',
+          this.hardwareAccelerationMode,
+        );
+        return new SoftwarePipelineBuilder(
+          this.videoInputSource,
+          this.audioInputSource,
+          this.watermarkInputSource,
+          this.subtiitleInputSource,
+          this.concatInputSource,
+          binaryCapabilities,
+        ).setFeatureFlagService(this.featureFlagService);
+      case HardwareAccelerationMode.None:
         return new SoftwarePipelineBuilder(
           this.videoInputSource,
           this.audioInputSource,

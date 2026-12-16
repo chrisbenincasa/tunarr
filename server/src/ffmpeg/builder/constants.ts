@@ -238,3 +238,11 @@ export type OutputFormat =
   | MpegTsOutputFormat;
 
 export const OneWeekMillis = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * `-dts_delta_threshold` (seconds) for the HLS wrapper remux. ffmpeg's default
+ * for HLS/MPEG-TS input is 10: a larger forward timestamp jump is treated as
+ * broken and closed up. Tunarr's HLS timeline is continuous, so a jump there is
+ * a real gap in one stream and must be kept; see BasePipelineBuilder#hlsWrap.
+ */
+export const HlsWrapperDtsDeltaThresholdSeconds = 1000;
