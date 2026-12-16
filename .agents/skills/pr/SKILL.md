@@ -34,7 +34,7 @@ Tunarr uses CalVer, so a release number says when it shipped, not what changed. 
 **Steps:**
 1. Determine the correct target branch using the rules above
 2. If there are uncommitted changes, stop and tell the user to commit first
-3. Run `pnpm preflight` and confirm every gate passes (oxlint, Prettier, commitlint, server typecheck, web build, and full tests). Git worktrees skip Husky pre-commit hooks, so do not assume committed files are formatted or linted. If any gate fails, stop and fix it before pushing.
+3. Run `pnpm preflight` and confirm every gate passes (oxlint, Prettier, commitlint, server typecheck, web build, and full tests). If any gate fails, stop and fix it before pushing.
 4. Push the current branch to origin if not already pushed
 5. Draft a PR title and body based on the commits and diff:
    - Title: concise, follows conventional commit style
