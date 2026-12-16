@@ -2,7 +2,10 @@ import {
   findLastItemInRowIndex,
   getImagesPerRow,
 } from '@/helpers/inlineModalUtil.ts';
-import { readShellHeaderHeight } from '@/components/ui/patterns/AppShell';
+import {
+  readShellHeaderHeight,
+  shellHeaderHeightCss,
+} from '@/components/ui/patterns/AppShell';
 import type { Nullable } from '@/types/util';
 import { Trans } from '@lingui/react/macro';
 import {
@@ -375,7 +378,7 @@ export function MediaItemGrid<PageDataType, ItemType>(
       <LinearProgress
         sx={{
           position: 'sticky',
-          top: '125px',
+          top: `calc(${shellHeaderHeightCss(shellBarHeight)} + ${StickyHeaderPaddingPx}px)`,
           zIndex: 1000,
           visibility: isLoading || isFetchingNextPage ? 'visible' : 'hidden',
         }}
