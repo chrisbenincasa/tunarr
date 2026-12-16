@@ -16,7 +16,7 @@ import {
   type ChannelTranscodingSettings,
   type ChannelWatermark,
 } from './base.ts';
-import { ChannelFillerShow } from './ChannelFillerShow.ts';
+import { ChannelFiller } from './ChannelFiller.ts';
 import { ChannelPrograms } from './ChannelPrograms.ts';
 import type { KyselifyBetter } from './KyselifyBetter.ts';
 import { ProgramPlayHistory } from './ProgramPlayHistory.ts';
@@ -84,7 +84,7 @@ export type NewChannelOrm = InferInsertModel<typeof Channel>;
 
 export const ChannelRelations = relations(Channel, ({ many, one }) => ({
   channelPrograms: many(ChannelPrograms),
-  channelFillerShow: many(ChannelFillerShow),
+  channelFiller: many(ChannelFiller),
   playHistory: many(ProgramPlayHistory),
   transcodeConfig: one(TranscodeConfig, {
     fields: [Channel.transcodeConfigId],

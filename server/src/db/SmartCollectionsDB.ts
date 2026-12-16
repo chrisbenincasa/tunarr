@@ -3,7 +3,7 @@ import type { SmartCollection as SmartCollectionDto } from '@tunarr/types';
 import type { SearchFilter } from '@tunarr/types/schemas';
 import { Mutex } from 'async-mutex';
 import dayjs from 'dayjs';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
 import { head } from 'lodash-es';
 import NodeCache from 'node-cache';
@@ -17,8 +17,9 @@ import { Result } from '../types/result.ts';
 import type { Maybe } from '../types/util.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
+import type { CollectionOrm } from './schema/Collection.ts';
+import { Collection } from './schema/Collection.ts';
 import type { DrizzleDBAccess } from './schema/index.ts';
-import { SmartCollection } from './schema/SmartCollection.ts';
 
 @injectable()
 export class SmartCollectionsDB {
@@ -38,19 +39,24 @@ export class SmartCollectionsDB {
   ) {}
 
   async getAll() {
-    const collections = await this.db.query.smartCollection.findMany();
+    const collections = await this.db.query.collection.findMany({
+      where: (fields, { eq }) => eq(fields.kind, 'smart'),
+    });
     return Promise.all(
       collections.map((coll) => this.convertSmartCollectionDao(coll)),
     );
   }
 
   async getAllRaw() {
-    return await this.db.query.smartCollection.findMany();
+    return await this.db.query.collection.findMany({
+      where: (fields, { eq }) => eq(fields.kind, 'smart'),
+    });
   }
 
   async getById(id: string): Promise<Maybe<SmartCollectionDto>> {
-    const smartCollection = await this.db.query.smartCollection.findFirst({
-      where: (fields, { eq }) => eq(fields.uuid, id),
+    const smartCollection = await this.db.query.collection.findFirst({
+      where: (fields, { and, eq }) =>
+        and(eq(fields.uuid, id), eq(fields.kind, 'smart')),
     });
 
     if (!smartCollection) {
@@ -61,7 +67,7 @@ export class SmartCollectionsDB {
   }
 
   private async convertSmartCollectionDao(
-    smartCollection: SmartCollection,
+    smartCollection: CollectionOrm,
   ): Promise<SmartCollectionDto> {
     let searchFilter: Maybe<SearchFilter>;
     if (isNonEmptyString(smartCollection.filter)) {
@@ -103,8 +109,9 @@ export class SmartCollectionsDB {
       return [];
     }
 
-    const colls = await this.db.query.smartCollection.findMany({
-      where: (fields, { inArray }) => inArray(fields.uuid, ids),
+    const colls = await this.db.query.collection.findMany({
+      where: (fields, { and, eq, inArray }) =>
+        and(inArray(fields.uuid, ids), eq(fields.kind, 'smart')),
     });
 
     return Promise.all(
@@ -114,18 +121,22 @@ export class SmartCollectionsDB {
 
   async delete(id: string) {
     return await this.db
-      .delete(SmartCollection)
-      .where(eq(SmartCollection.uuid, id));
+      .delete(Collection)
+      .where(and(eq(Collection.uuid, id), eq(Collection.kind, 'smart')));
   }
 
   async insert(
     collection: StrictOmit<SmartCollectionDto, 'uuid'>,
   ): Promise<Result<SmartCollectionDto>> {
+    const now = +dayjs();
     const insertResult = await Result.attemptAsync(() =>
       this.db
-        .insert(SmartCollection)
+        .insert(Collection)
         .values({
           uuid: v4(),
+          createdAt: now,
+          updatedAt: now,
+          kind: 'smart',
           keywords: collection.keywords,
           name: collection.name,
           filter: collection.filter
@@ -147,15 +158,16 @@ export class SmartCollectionsDB {
     return (
       await Result.attemptAsync(() =>
         this.db
-          .update(SmartCollection)
+          .update(Collection)
           .set({
+            updatedAt: +dayjs(),
             name: collection.name,
             filter: collection.filter
               ? search.searchFilterToString(collection.filter)
               : undefined,
             keywords: collection.keywords,
           })
-          .where(eq(SmartCollection.uuid, id))
+          .where(and(eq(Collection.uuid, id), eq(Collection.kind, 'smart')))
           .returning(),
       ).then((_) => _.map((r) => head(r)!))
     ).mapAsync((updated) => this.convertSmartCollectionDao(updated));
@@ -164,9 +176,11 @@ export class SmartCollectionsDB {
   async materializeSmartCollection(
     id: string,
     failOnNotFound: boolean = false,
+    options?: { throwOnParseError?: boolean },
   ) {
-    const maybeCollection = await this.db.query.smartCollection.findFirst({
-      where: (fields, { eq }) => eq(fields.uuid, id),
+    const maybeCollection = await this.db.query.collection.findFirst({
+      where: (fields, { and, eq }) =>
+        and(eq(fields.uuid, id), eq(fields.kind, 'smart')),
     });
 
     if (!maybeCollection) {
@@ -193,6 +207,8 @@ export class SmartCollectionsDB {
             searchFilter = filter;
             SmartCollectionsDB.cache.set(maybeCollection.filter, searchFilter);
           }
+        } else if (parseResult.isFailure() && options?.throwOnParseError) {
+          throw parseResult.error;
         }
       }
     }

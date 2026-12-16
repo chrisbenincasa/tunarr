@@ -16,7 +16,7 @@ import type { MediaSourceName } from './base.ts';
 import { MediaSourceTypes, ProgramStates, type MediaSourceId } from './base.ts';
 import { ChannelPrograms } from './ChannelPrograms.ts';
 import { Credit } from './Credit.ts';
-import { FillerShowContent } from './FillerShowContent.ts';
+import { CollectionContent } from './CollectionContent.ts';
 import { EntityGenre } from './Genre.ts';
 import { type KyselifyBetter } from './KyselifyBetter.ts';
 import { LocalMediaFolder } from './LocalMediaFolder.ts';
@@ -177,7 +177,7 @@ export const ProgramRelations = relations(Program, ({ many, one }) => ({
   tags: many(TagRelations),
   playHistory: many(ProgramPlayHistory),
   channelProgram: many(ChannelPrograms),
-  fillerPrograms: many(FillerShowContent),
+  collectionContent: many(CollectionContent),
 }));
 
 export type ProgramTable = KyselifyBetter<typeof Program>;

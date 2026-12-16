@@ -8,14 +8,16 @@ import {
   ChannelFallback,
   ChannelFallbackRelations,
 } from './ChannelFallback.ts';
-import {
-  ChannelFillerShow,
-  ChannelFillerShowRelations,
-} from './ChannelFillerShow.ts';
+import { ChannelFiller, ChannelFillerRelations } from './ChannelFiller.ts';
 import {
   ChannelPrograms,
   ChannelProgramsRelations,
 } from './ChannelPrograms.ts';
+import { Collection, CollectionRelations } from './Collection.ts';
+import {
+  CollectionContent,
+  CollectionContentRelations,
+} from './CollectionContent.ts';
 import { Credit, CreditRelations } from './Credit.ts';
 import { CustomShow, CustomShowRelations } from './CustomShow.ts';
 import {
@@ -28,11 +30,6 @@ import {
   ExternalCollectionPrograms,
   ExternalCollectionRelations,
 } from './ExternalCollection.ts';
-import { FillerShow, FillerShowRelations } from './FillerShow.ts';
-import {
-  FillerShowContent,
-  FillerShowContentRelations,
-} from './FillerShowContent.ts';
 import { EntityGenre, Genre, GenreRelations } from './Genre.ts';
 import {
   LocalMediaFolder,
@@ -82,7 +79,6 @@ import {
   ProgramSubtitlesRelations,
 } from './ProgramSubtitles.ts';
 import { ProgramVersion, ProgramVersionRelations } from './ProgramVersion.ts';
-import { SmartCollection } from './SmartCollection.ts';
 import { Studio, StudioEntity, StudioRelations } from './Studio.ts';
 import {
   Tag,
@@ -101,17 +97,17 @@ export const schema = {
   channelPrograms: ChannelPrograms,
   channelFallback: ChannelFallback,
   channelFallbackRelations: ChannelFallbackRelations,
-  channelFillerShow: ChannelFillerShow,
-  channelFillerShowRelations: ChannelFillerShowRelations,
+  channelFiller: ChannelFiller,
+  channelFillerRelations: ChannelFillerRelations,
   channelProgramRelations: ChannelProgramsRelations,
+  collection: Collection,
+  collectionRelations: CollectionRelations,
+  collectionContent: CollectionContent,
+  collectionContentRelations: CollectionContentRelations,
   customShow: CustomShow,
   customShowRelations: CustomShowRelations,
   customShowContent: CustomShowContent,
   customShowContentRelations: CustomShowContentRelations,
-  fillerShows: FillerShow,
-  fillerShowRelations: FillerShowRelations,
-  fillerShowContent: FillerShowContent,
-  fillerShowContentRelations: FillerShowContentRelations,
   program: Program,
   programVersion: ProgramVersion,
   programRelations: ProgramRelations,
@@ -145,7 +141,6 @@ export const schema = {
   artworkRelations: ArtworkRelations,
   programSubtitles: ProgramSubtitles,
   programSubtitlesRelations: ProgramSubtitlesRelations,
-  smartCollection: SmartCollection,
   credit: Credit,
   creditRelations: CreditRelations,
   genre: Genre,

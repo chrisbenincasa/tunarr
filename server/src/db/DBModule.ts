@@ -6,8 +6,10 @@ import { KEYS } from '@/types/inject.js';
 import type { Factory } from 'inversify';
 import { ContainerModule } from 'inversify';
 import type { Kysely } from 'kysely';
+import { CollectionDB } from './CollectionDB.ts';
 import { DBAccess } from './DBAccess.ts';
 import { FillerDB } from './FillerListDB.ts';
+import type { ICollectionDB } from './interfaces/ICollectionDB.ts';
 import { ProgramPlayHistoryDB } from './ProgramPlayHistoryDB.ts';
 import { BasicChannelRepository } from './channel/BasicChannelRepository.ts';
 import { ChannelConfigRepository } from './channel/ChannelConfigRepository.ts';
@@ -86,6 +88,7 @@ const DBModule = new ContainerModule(({ bind }) => {
   bind<Factory<DrizzleDBAccess>>(KEYS.DrizzleDatabaseFactory).toFactory(
     (ctx) => () => ctx.get<DrizzleDBAccess>(KEYS.DrizzleDB),
   );
+  bind<ICollectionDB>(KEYS.CollectionDB).to(CollectionDB).inSingletonScope();
   bind(KEYS.FillerListDB).to(FillerDB).inSingletonScope();
   bind(ProgramPlayHistoryDB).toSelf().inSingletonScope();
 

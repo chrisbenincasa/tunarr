@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { container } from '../src/container.ts';
 import type { ChannelDB } from '../src/db/ChannelDB.ts';
 import type { ISettingsDB } from '../src/db/interfaces/ISettingsDB.ts';
-import { FillerShow } from '../src/db/schema/FillerShow.ts';
+import { Collection } from '../src/db/schema/Collection.ts';
 import type { DrizzleDBAccess } from '../src/db/schema/index.ts';
 import { Program } from '../src/db/schema/Program.ts';
 import { TranscodeConfigDB } from '../src/db/TranscodeConfigDB.ts';
@@ -330,7 +330,7 @@ describe('source assignment', () => {
     const fillerId = v4();
     await container
       .get<DrizzleDBAccess>(KEYS.DrizzleDB)
-      .insert(FillerShow)
+      .insert(Collection)
       .values({ uuid: fillerId, name: 'Bumpers', createdAt: 0, updatedAt: 0 });
 
     const res = await app.inject({
@@ -357,7 +357,7 @@ describe('source assignment', () => {
     const fillerId = v4();
     await container
       .get<DrizzleDBAccess>(KEYS.DrizzleDB)
-      .insert(FillerShow)
+      .insert(Collection)
       .values({ uuid: fillerId, name: 'Promos', createdAt: 0, updatedAt: 0 });
 
     const res = await app.inject({

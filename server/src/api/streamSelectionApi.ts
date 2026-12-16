@@ -16,7 +16,7 @@ import { z } from 'zod/v4';
 import { container } from '../container.ts';
 import { Channel } from '../db/schema/Channel.ts';
 import { CustomShow } from '../db/schema/CustomShow.ts';
-import { FillerShow } from '../db/schema/FillerShow.ts';
+import { Collection } from '../db/schema/Collection.ts';
 import type { DrizzleDBAccess } from '../db/schema/index.ts';
 import { Program } from '../db/schema/Program.ts';
 import { StreamSelectionProfile } from '../db/schema/StreamSelectionProfile.ts';
@@ -80,12 +80,12 @@ export const streamSelectionRouter: RouterPluginCallback = (
             .where(isNotNull(Channel.streamSelectionProfileId)),
           drizzle
             .select({
-              uuid: FillerShow.uuid,
-              name: FillerShow.name,
-              profileId: FillerShow.streamSelectionProfileId,
+              uuid: Collection.uuid,
+              name: Collection.name,
+              profileId: Collection.streamSelectionProfileId,
             })
-            .from(FillerShow)
-            .where(isNotNull(FillerShow.streamSelectionProfileId)),
+            .from(Collection)
+            .where(isNotNull(Collection.streamSelectionProfileId)),
           drizzle
             .select({
               uuid: CustomShow.uuid,
@@ -295,9 +295,9 @@ export const streamSelectionRouter: RouterPluginCallback = (
           .set({ streamSelectionProfileId: null })
           .where(eq(Channel.streamSelectionProfileId, id))
           .run();
-        tx.update(FillerShow)
+        tx.update(Collection)
           .set({ streamSelectionProfileId: null })
-          .where(eq(FillerShow.streamSelectionProfileId, id))
+          .where(eq(Collection.streamSelectionProfileId, id))
           .run();
         tx.update(CustomShow)
           .set({ streamSelectionProfileId: null })

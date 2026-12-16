@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { container } from '../src/container.ts';
 import type { ChannelDB } from '../src/db/ChannelDB.ts';
 import { DBAccess } from '../src/db/DBAccess.ts';
-import { ChannelFillerShow } from '../src/db/schema/ChannelFillerShow.ts';
+import { ChannelFiller } from '../src/db/schema/ChannelFiller.ts';
 import type { IFillerListDB } from '../src/db/interfaces/IFillerListDB.ts';
 import { TranscodeConfigDB } from '../src/db/TranscodeConfigDB.ts';
 import { KEYS } from '../src/types/inject.ts';
@@ -25,9 +25,9 @@ function insertFillerShow(name: string) {
   const uuid = v4();
   conn.sqlite
     .prepare(
-      'INSERT INTO filler_show (uuid, created_at, updated_at, name) VALUES (?, ?, ?, ?)',
+      'INSERT INTO collection (uuid, created_at, updated_at, name, kind) VALUES (?, ?, ?, ?, ?)',
     )
-    .run(uuid, 0, 0, name);
+    .run(uuid, 0, 0, name, 'manual');
   return uuid;
 }
 
@@ -38,9 +38,15 @@ function fillersFor(channelId: string) {
   }
   return drizzle
     .select()
-    .from(ChannelFillerShow)
-    .where(eq(ChannelFillerShow.channelUuid, channelId))
-    .all();
+    .from(ChannelFiller)
+    .where(eq(ChannelFiller.channelUuid, channelId))
+    .all()
+    .map((row) => ({
+      channelUuid: row.channelUuid,
+      fillerShowUuid: row.collectionUuid,
+      weight: row.weight,
+      cooldown: row.cooldown,
+    }));
 }
 
 function bulkAssign(payload: unknown) {

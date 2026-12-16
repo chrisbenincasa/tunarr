@@ -8,7 +8,7 @@ import { inject, injectable } from 'inversify';
 import type { ISettingsDB } from '../db/interfaces/ISettingsDB.ts';
 import { Channel } from '../db/schema/Channel.ts';
 import { CustomShow } from '../db/schema/CustomShow.ts';
-import { FillerShow } from '../db/schema/FillerShow.ts';
+import { Collection } from '../db/schema/Collection.ts';
 import type { DrizzleDBAccess } from '../db/schema/index.ts';
 import { Program } from '../db/schema/Program.ts';
 import { StreamSelectionProfile as StreamSelectionProfileTable } from '../db/schema/StreamSelectionProfile.ts';
@@ -241,15 +241,15 @@ export class StreamSelectionProfileResolver {
   ): Promise<StreamSelectionProfile | undefined> {
     const [result] = await this.drizzle
       .select(profileColumns)
-      .from(FillerShow)
+      .from(Collection)
       .innerJoin(
         StreamSelectionProfileTable,
         eq(
-          FillerShow.streamSelectionProfileId,
+          Collection.streamSelectionProfileId,
           StreamSelectionProfileTable.uuid,
         ),
       )
-      .where(eq(FillerShow.uuid, fillerListId))
+      .where(eq(Collection.uuid, fillerListId))
       .limit(1);
     return result;
   }
