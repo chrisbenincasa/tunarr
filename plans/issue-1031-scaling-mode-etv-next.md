@@ -10,7 +10,7 @@
 
 The pinned `etv-next` channel config schema (`https://ersatztv.org/channel/version/0.1.5`) already supports `normalization.video.scaling_mode` in `server/src/stream/etv/schema/channel_config.json` (and generated Zod schema `server/src/stream/etv/generated/channelConfig.ts`):
 
-- `scale_and_pad` *(default)* — Scale to fit inside the frame and pad the rest with black.
+- `scale_and_pad` _(default)_ — Scale to fit inside the frame and pad the rest with black.
 - `crop` — Scale to cover the frame and crop the overflow (e.g. 16:9 → 4:3 or 2.39:1 → 16:9 without bars).
 - `stretch` — Scale to fill the frame, ignoring the aspect ratio.
 
@@ -29,6 +29,7 @@ This is a channel-level setting in `channel_config.json` (not per-item in `playo
 ## Implementation Steps
 
 ### 1. Database Schema & Migration
+
 - **`server/src/db/schema/TranscodeConfig.ts`**
   - Define `TranscodeVideoScalingModes = ['scale_and_pad', 'crop', 'stretch'] as const`, its union type `TranscodeVideoScalingMode`, and const object if matching sibling enums.
   - Add column to `transcode_config`:
@@ -46,6 +47,7 @@ This is a channel-level setting in `channel_config.json` (not per-item in `playo
   - `transcodeConfigOrmToDto` spreads `...config`; verify `scalingMode` passes through with the exact DTO type (no nullability mismatch since the column is `NOT NULL`).
 
 ### 2. Shared Types & API Client
+
 - **`types/src/schemas/transcodeConfigSchemas.ts`**
   - Add `SupportedTranscodeVideoScalingModes = ['scale_and_pad', 'crop', 'stretch'] as const`.
   - Add `scalingMode: z.enum(SupportedTranscodeVideoScalingModes).default('scale_and_pad')` to `TranscodeConfigSchema`.
@@ -55,6 +57,7 @@ This is a channel-level setting in `channel_config.json` (not per-item in `playo
   - Run the `regen-api` workflow so `web/src/generated/types.gen.ts` and SDK hooks include `scalingMode`.
 
 ### 3. `etv-next` Config Mapping
+
 - **`server/src/stream/etv/EtvNextChannelConfigMapper.ts`**
   - Import `ScalingMode` and `ScalingModeSchema` from `./generated/channelConfig.ts`.
   - Derive `supportedScalingModes = new Set<string>(ScalingModeSchema.options)` and `isSupportedScalingMode`, matching `videoFormat`, `audioFormat`, and `accel`.
@@ -63,18 +66,19 @@ This is a channel-level setting in `channel_config.json` (not per-item in `playo
   - Both `EtvNextSession.ts` and `EtvNextTroubleshootRunner.ts` already build `channel.json` via `toChannelConfig`, so no session changes are required.
 
 ### 4. Web UI
+
 - **`web/src/components/settings/ffmpeg/defaultNewTranscodeConfig.ts`**
   - Add `scalingMode: 'scale_and_pad'`.
 - **`web/src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx`**
   - Add a **Scaling Mode** `BasicSelectInput` directly below the `Resolution` field with options:
-    - `scale_and_pad` — *Scale and Pad* (default)
-    - `crop` — *Crop to Fill*
-    - `stretch` — *Stretch*
+    - `scale_and_pad` — _Scale and Pad_ (default)
+    - `crop` — _Crop to Fill_
+    - `stretch` — _Stretch_
   - Add concise helper text explaining each mode and noting that `crop` and `stretch` require the ErsatzTV next backend.
 - **`web/src/components/settings/ffmpeg/TranscodeConfigsTable.tsx`**
-  - Add a **Scaling Mode** column displaying the human-readable mode label (*Scale and Pad*, *Crop to Fill*, *Stretch*) so users maintaining padded and cropped profiles at the same resolution can distinguish them at a glance.
+  - Add a **Scaling Mode** column displaying the human-readable mode label (_Scale and Pad_, _Crop to Fill_, _Stretch_) so users maintaining padded and cropped profiles at the same resolution can distinguish them at a glance.
 - **`web/src/components/channel_config/ChannelTranscodingConfig.tsx`**
-  - When a channel is *not* routed through ErsatzTV next (neither `etvNextEnabledGlobally` nor `useEtvNext`) and its selected `TranscodeConfig` has `scalingMode !== 'scale_and_pad'`, display a warning `Alert` noting that non-default scaling modes require the ErsatzTV next backend and the channel will fall back to scale-and-pad.
+  - When a channel is _not_ routed through ErsatzTV next (neither `etvNextEnabledGlobally` nor `useEtvNext`) and its selected `TranscodeConfig` has `scalingMode !== 'scale_and_pad'`, display a warning `Alert` noting that non-default scaling modes require the ErsatzTV next backend and the channel will fall back to scale-and-pad.
 - **Test / story fixtures**
   - Update any fixtures constructing a full `TranscodeConfig` or `TranscodeConfigOrm`:
     - `web/src/components/settings/ffmpeg/TranscodeConfigsTable.test.tsx`
