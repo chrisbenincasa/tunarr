@@ -37,7 +37,6 @@ import {
   nth,
   sortBy,
   uniq,
-  upperFirst,
 } from 'lodash-es';
 import type {
   MRT_ColumnDef,
@@ -51,7 +50,7 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { match, P } from 'ts-pattern';
 import { formatSlotOrder } from '../../helpers/slots.ts';
-import { localeWeekdays, startOfSlotPeriod } from '../../helpers/weekdays.ts';
+import { formatTimeSlotStart, localeWeekdays } from '../../helpers/weekdays.ts';
 import { useTimeSlotFormContext } from '../../hooks/slot_scheduler/useTimeSlotFormContext.ts';
 import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useStoreBackedTableSettings } from '../../hooks/useTableSettings.ts';
@@ -123,7 +122,6 @@ export const TimeSlotTable = ({
   const { watch, slotArray, setValue, getValues } = useTimeSlotFormContext();
   const [currentPeriod, overflow] = watch(['period', 'overflow']);
   const programOptions = useSlotProgramOptionsContext();
-  const startOfPeriod = startOfSlotPeriod(dayjs(), currentPeriod);
   const slotIds = useMemo(
     () => uniq(map(slotArray.fields, (slot) => getTimeSlotId(slot))),
     [slotArray.fields],
@@ -321,11 +319,11 @@ export const TimeSlotTable = ({
         header: t`Start Time`,
         accessorKey: 'startTime',
         Cell: ({ cell }) => {
-          const value = cell.getValue<number>();
-          const dateTime = startOfPeriod.add(value);
-          return currentPeriod === 'day'
-            ? dateTime.format('LT')
-            : upperFirst(dateTime.format('dddd LT'));
+          return formatTimeSlotStart(
+            dayjs(),
+            currentPeriod,
+            cell.getValue<number>(),
+          );
         },
         size: 100,
         grow: false,
@@ -402,7 +400,7 @@ export const TimeSlotTable = ({
         },
       },
     ];
-  }, [currentPeriod, startOfPeriod, t]);
+  }, [currentPeriod, t]);
 
   const handleDeleteSlot = (row: MRT_Row<TimeSlotTableRowType>) => {
     const index = row.original.originalIndex;

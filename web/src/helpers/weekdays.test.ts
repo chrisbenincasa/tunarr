@@ -9,7 +9,11 @@ import localeData from 'dayjs/plugin/localeData';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import { describe, expect, test } from 'vitest';
 import { OneDayMillis } from './constants.ts';
-import { localeWeekdays, startOfSlotPeriod } from './weekdays.ts';
+import {
+  formatTimeSlotStart,
+  localeWeekdays,
+  startOfSlotPeriod,
+} from './weekdays.ts';
 
 dayjs.extend(localeData);
 dayjs.extend(localizedFormat);
@@ -116,5 +120,49 @@ describe('startOfSlotPeriod', () => {
         'YYYY-MM-DD HH:mm',
       ),
     ).toBe('2026-12-16 00:00');
+  });
+});
+
+describe('formatTimeSlotStart', () => {
+  // Tuesday 8:00, counted from Sunday 00:00 like stored weekly slots.
+  const tuesdayAtEight = 2 * OneDayMillis + 8 * 60 * 60 * 1000;
+
+  test('labels a weekly slot with its own day in Italian', () => {
+    const now = wednesday.locale('it');
+    expect(formatTimeSlotStart(now, 'week', tuesdayAtEight)).toBe(
+      'Martedì 08:00',
+    );
+    // The slot linking menu uses the short name.
+    expect(formatTimeSlotStart(now, 'week', tuesdayAtEight, 'short')).toBe(
+      'Mar 08:00',
+    );
+  });
+
+  test('labels a weekly slot with its own day with the 24-hour English locale', () => {
+    expect(
+      formatTimeSlotStart(
+        wednesday.locale('en-gb'),
+        'week',
+        tuesdayAtEight,
+        'short',
+      ),
+    ).toBe('Tue 08:00');
+  });
+
+  test('labels a weekly slot in US English', () => {
+    expect(
+      formatTimeSlotStart(
+        wednesday.locale('en'),
+        'week',
+        tuesdayAtEight,
+        'short',
+      ),
+    ).toBe('Tue 8:00 AM');
+  });
+
+  test('shows only the time for a daily slot', () => {
+    expect(
+      formatTimeSlotStart(wednesday.locale('it'), 'day', 8 * 60 * 60 * 1000),
+    ).toBe('08:00');
   });
 });

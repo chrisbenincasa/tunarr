@@ -1,8 +1,10 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import localeData from 'dayjs/plugin/localeData';
+import localizedFormat from 'dayjs/plugin/localizedFormat';
 import { range, upperFirst } from 'lodash-es';
 
 dayjs.extend(localeData);
+dayjs.extend(localizedFormat);
 
 export type LocaleWeekday = {
   // dayjs numbering: 0 is Sunday, whatever the locale.
@@ -43,5 +45,27 @@ export function startOfSlotPeriod(date: Dayjs, period: 'day' | 'week'): Dayjs {
       return date.startOf('day');
     case 'week':
       return date.day(0).startOf('day');
+  }
+}
+
+/**
+ * Labels a time slot by its start: "08:00" for a daily slot, and the weekday
+ * and time for a weekly one, such as "Martedì 08:00" or "Mar 08:00" in
+ * Italian. `now` picks the locale.
+ */
+export function formatTimeSlotStart(
+  now: Dayjs,
+  period: 'day' | 'week',
+  startTime: number,
+  weekday: 'short' | 'long' = 'long',
+): string {
+  const start = startOfSlotPeriod(now, period).add(startTime);
+  switch (period) {
+    case 'day':
+      return start.format('LT');
+    case 'week':
+      return upperFirst(
+        start.format(weekday === 'short' ? 'ddd LT' : 'dddd LT'),
+      );
   }
 }
