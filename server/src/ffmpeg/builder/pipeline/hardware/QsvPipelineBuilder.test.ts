@@ -242,7 +242,7 @@ describe('QsvPipelineBuilder', () => {
     },
   );
 
-  test('should work', () => {
+  test('burns PGS subtitles before applying the watermark', () => {
     const capabilities = new VaapiHardwareCapabilities([]);
     const video = VideoInputSource.withStream(
       new FileStreamSource('/path/to/video.mkv'),
@@ -311,7 +311,10 @@ describe('QsvPipelineBuilder', () => {
       DefaultPipelineOptions,
     );
 
-    console.log(out.getCommandArgs().join(' '));
+    const args = out.getCommandArgs().join(' ');
+    expect(args).toContain('[v][sub]overlay=');
+    expect(args).toContain('[vsub][wm]overlay=');
+    expect(args).toContain('setpts=PTS-STARTPTS');
   });
 
   test('should work, decoding disabled', () => {
