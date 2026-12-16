@@ -45,6 +45,7 @@ export class SoftwarePipelineBuilder extends BasePipelineBuilder {
       isAnamorphic: videoStream.isAnamorphic,
       scaledSize: videoStream.frameSize,
       paddedSize: videoStream.frameSize,
+      pixelFormat: videoStream.pixelFormat,
       colorFormat: videoStream.colorFormat,
     });
 

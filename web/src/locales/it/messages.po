@@ -37,7 +37,7 @@ msgstr "I canali “nascosti” non compaiono nelle guide TV, nel finto sintoniz
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "\"Use environment settings\" reads the LOG_LEVEL variable, or Info when it isn't set. Debug and Trace log a lot, so use them while you track down a problem."
-msgstr ""
+msgstr "“Usa le impostazioni dell'ambiente” legge la variabile LOG_LEVEL, oppure usa Info se non è impostata. Debug e Trace scrivono molto nei log, quindi usali mentre cerchi la causa di un problema."
 
 #. placeholder {0}: badge.count
 #: src/components/ui/patterns/AppShell/NavBadge.tsx
@@ -193,7 +193,7 @@ msgstr "{block} ore"
 #: src/components/ui/patterns/Form/SaveBar.tsx
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "{changes, plural, one {unsaved change} other {unsaved changes}}"
-msgstr ""
+msgstr "{changes, plural, one {modifica non salvata} other {modifiche non salvate}}"
 
 #. placeholder {0}: <> <MonoText>{count}</MonoText> selected </>
 #. placeholder {1}: <> <MonoText>{count}</MonoText> selected </>
@@ -258,7 +258,7 @@ msgstr "{count, plural, one {secondo} other {secondi}}"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "{count, plural, one {Slot reset. Rebuilding after the program currently on air.} other {# linked slots reset. Rebuilding after the program currently on air.}}"
-msgstr ""
+msgstr "{count, plural, one {Slot riavviato. Viene ricostruito dopo il programma in onda.} other {# slot collegati riavviati. Vengono ricostruiti dopo il programma in onda.}}"
 
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {track} other {tracks}}"
@@ -279,7 +279,7 @@ msgstr "{enabled} di {total} attive"
 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "{errors, plural, one {Fix # error to save.} other {Fix # errors to save.}}"
-msgstr ""
+msgstr "{errors, plural, one {Correggi # errore per salvare.} other {Correggi # errori per salvare.}}"
 
 #: src/components/ui/table/TablePager.tsx
 msgid "{from}–{to} of {count}"
@@ -312,7 +312,7 @@ msgstr "{more, plural, one {e un altro} other {e altri #}}"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "{name} is already in the list"
-msgstr ""
+msgstr "{name} è già nell'elenco"
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{newWhilePaused, plural, one {Paused, # new line} other {Paused, # new lines}}"
@@ -320,7 +320,7 @@ msgstr "{newWhilePaused, plural, one {In pausa, # nuova riga} other {In pausa, #
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "{otherLinkedCount, plural, one {This slot shares its place with # other linked slot. All linked slots will start over together after the program currently on air. Other slots keep their places.} other {This slot shares its place with # other linked slots. All linked slots will start over together after the program currently on air. Other slots keep their places.}}"
-msgstr ""
+msgstr "{otherLinkedCount, plural, one {Questo slot condivide la sua posizione con # altro slot collegato. Tutti gli slot collegati ripartiranno insieme dall'inizio dopo il programma in onda. Gli altri slot mantengono la loro posizione.} other {Questo slot condivide la sua posizione con altri # slot collegati. Tutti gli slot collegati ripartiranno insieme dall'inizio dopo il programma in onda. Gli altri slot mantengono la loro posizione.}}"
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -333,7 +333,7 @@ msgstr "{remainingTime} rimanenti"
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "{set} set"
-msgstr ""
+msgstr "{set} personalizzati"
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{shownCount, plural, one {Download last # line} other {Download last # lines}}"
@@ -369,12 +369,12 @@ msgstr "+ altri {more}"
 #. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0}"
-msgstr ""
+msgstr "<0>{changes}</0> {0}"
 
 #. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0} on <1>{changedSections}</1> tabs"
-msgstr ""
+msgstr "<0>{changes}</0> {0} in <1>{changedSections}</1> schede"
 
 #: src/components/channels/ChannelsView.tsx
 msgid "<0>{channelCount}</0> {channelCount, plural, one {channel} other {channels}} · <1>{streaming}</1> streaming"
@@ -531,7 +531,7 @@ msgstr "circa "
 #. placeholder {0}: formatBytes(size)
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "About {0}"
-msgstr ""
+msgstr "Circa {0}"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -608,7 +608,7 @@ msgstr "Aggiungi gruppo"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Add language"
-msgstr ""
+msgstr "Aggiungi lingua"
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -752,7 +752,7 @@ msgstr "Tutte le cartelle"
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "all follow Log Level"
-msgstr ""
+msgstr "tutti seguono il livello di log"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "All lists are used"
@@ -794,11 +794,11 @@ msgstr "Corrisponde sempre"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "AMD AMF (ErsatzTV next only)"
-msgstr ""
+msgstr "AMD AMF (solo ErsatzTV next)"
 
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "AMF Device"
-msgstr ""
+msgstr "Dispositivo AMF"
 
 #: src/components/search/DateSearchValueNode.tsx
 msgid "Amount"
@@ -891,7 +891,7 @@ msgstr "Assegna ai canali"
 
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "at"
-msgstr ""
+msgstr "alle"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -1000,7 +1000,7 @@ msgstr "Deinterlacciamento automatico"
 
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Auto follows the language you picked."
-msgstr ""
+msgstr "Segue automaticamente la lingua che hai scelto."
 
 #: src/components/settings/general/WebSettings.tsx
 #~ msgid "Auto uses the time convention for the selected language."
@@ -1009,7 +1009,7 @@ msgstr ""
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Auto-detect from PATH"
-msgstr ""
+msgstr "Rilevamento automatico dal PATH"
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Auto-Update Guide"
@@ -1064,7 +1064,7 @@ msgstr "Gruppo di pulsanti"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Behavior"
-msgstr ""
+msgstr "Tipo di durata"
 
 #: src/helpers/slotSchedulerUtil.ts
 msgid "Between videos"
@@ -1178,7 +1178,7 @@ msgstr "Calcolo degli slot..."
 #: src/components/settings/general/ServerSettingsTab.tsx
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "Can't reach the server"
-msgstr ""
+msgstr "Impossibile raggiungere il server"
 
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/channels/BulkAssignFillersDialog.tsx
@@ -1263,7 +1263,7 @@ msgstr "Espressione CEL. Usa “true” perché corrisponda sempre."
 
 #: src/components/ui/patterns/Form/FieldRow.tsx
 msgid "Changed"
-msgstr ""
+msgstr "Modificato"
 
 #: src/components/programming_controls/AddRedirectModal.tsx
 #: src/components/programming_controls/AddRedirectModal.tsx
@@ -1433,7 +1433,7 @@ msgstr "Codec"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Collapse to one line"
-msgstr ""
+msgstr "Riduci a una riga"
 
 #: src/helpers/programTypeLabels.ts
 msgid "Collection"
@@ -1506,7 +1506,7 @@ msgstr "Collega una sorgente multimediale"
 #: src/components/settings/general/ServerSettingsTab.tsx
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "Connected"
-msgstr ""
+msgstr "Connesso"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Console"
@@ -1577,7 +1577,7 @@ msgstr "URL XMLTV copiato negli appunti"
 
 #: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Copies the database and settings to an archive on a schedule. Turning backups on makes the first one right away."
-msgstr ""
+msgstr "Copia il database e le impostazioni in un archivio secondo una pianificazione. Quando attivi i backup, il primo viene creato subito."
 
 #: src/pages/system/SystemDebugPage.tsx
 #: src/pages/system/SystemDebugPage.tsx
@@ -1632,11 +1632,11 @@ msgstr "Impossibile interpretare questa espressione di filtro. Consulta la <0>do
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Could not run streamlink at this path. Check that the executable exists and is runnable."
-msgstr ""
+msgstr "Impossibile avviare streamlink da questo percorso. Controlla che l'eseguibile esista e si possa avviare."
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Could not run yt-dlp at this path. Check that the executable exists and is runnable."
-msgstr ""
+msgstr "Impossibile avviare yt-dlp da questo percorso. Controlla che l'eseguibile esista e si possa avviare."
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Could not save setup progress. {message}"
@@ -1769,7 +1769,7 @@ msgstr "Configurazione predefinita"
 
 #: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Default location"
-msgstr ""
+msgstr "Posizione predefinita"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Default only"
@@ -1817,7 +1817,7 @@ msgstr "Elimina “{0}”"
 #. placeholder {0}: deleteTarget.title
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Delete \"{0}\"? This will permanently remove the stream and remove it from any channel lineups that reference it."
-msgstr ""
+msgstr "Eliminare “{0}”? Il flusso verrà eliminato definitivamente e rimosso da tutti i palinsesti dei canali che lo usano."
 
 #. placeholder {0}: collection.name
 #. placeholder {0}: filler.name
@@ -1860,7 +1860,7 @@ msgstr "Eliminare il profilo “{0}”?"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Delete Remote Stream?"
-msgstr ""
+msgstr "Eliminare il flusso remoto?"
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
@@ -2062,7 +2062,7 @@ msgstr "Durata (secondi)"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Duration Behavior"
-msgstr ""
+msgstr "Tipo di durata"
 
 #: src/components/programming_controls/AddFlexModal.tsx
 msgid "Duration must be greater than 0."
@@ -2157,7 +2157,7 @@ msgstr "Modifica profilo"
 
 #: src/pages/library/EditRemoteSourcePage.tsx
 msgid "Edit Remote Stream"
-msgstr ""
+msgstr "Modifica flusso remoto"
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
@@ -2243,7 +2243,7 @@ msgstr "Attiva l'estrazione dei sottotitoli incorporati"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. Old files are deleted automatically."
-msgstr ""
+msgstr "Attiva i log di FFmpeg verso diverse destinazioni. Se scegli il file, ogni processo FFmpeg avviato crea un nuovo file di log nella cartella dei log di Tunarr. I file vecchi vengono eliminati automaticamente."
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #~ msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. These files are automatically cleaned up by a background process."
@@ -2308,7 +2308,7 @@ msgstr "Fa iniziare i programmi solo a intervalli precisi all'interno dell'ora, 
 
 #: src/components/settings/general/generalSettingsForm.ts
 msgid "Enter 0 or a whole number above it."
-msgstr ""
+msgstr "Inserisci 0 o un numero intero maggiore."
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Enter a cron expression."
@@ -2316,11 +2316,11 @@ msgstr "Inserisci un'espressione cron."
 
 #: src/components/settings/general/generalSettingsForm.ts
 msgid "Enter a full URL, such as http://192.168.1.10:8000, or leave it empty."
-msgstr ""
+msgstr "Inserisci un URL completo, ad esempio http://192.168.1.10:8000, oppure lascia vuoto."
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Enter a language name or a 2- or 3-letter code"
-msgstr ""
+msgstr "Inserisci il nome di una lingua o un codice di 2 o 3 lettere"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter a name for your Emby Server"
@@ -2340,16 +2340,16 @@ msgstr "Inserisci un numero di minuti, 0 o più."
 
 #: src/components/settings/general/generalSettingsForm.ts
 msgid "Enter a port from 1 to 65535."
-msgstr ""
+msgstr "Inserisci una porta da 1 a 65535."
 
 #: src/components/settings/general/generalSettingsForm.ts
 msgid "Enter a size of at least 1 byte."
-msgstr ""
+msgstr "Inserisci una dimensione di almeno 1 byte."
 
 #: src/components/settings/general/generalSettingsForm.ts
 #: src/components/settings/general/generalSettingsForm.ts
 msgid "Enter a whole number of at least 1."
-msgstr ""
+msgstr "Inserisci un numero intero di almeno 1."
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter your Emby password to generate a new access token."
@@ -2424,7 +2424,7 @@ msgstr "Errore durante la rimozione del palinsesto. {message}"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Error resetting schedule. {message}"
-msgstr ""
+msgstr "Impossibile riavviare il palinsesto. {message}"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Error saving new Emby server. See browser console and server logs for details"
@@ -2537,7 +2537,7 @@ msgstr "esterno"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "External tools used for Streamlink and yt-dlp remote stream sources. Raw HTTP/HLS/DASH streams work without either tool. Leave paths empty to auto-detect from the server PATH."
-msgstr ""
+msgstr "Strumenti esterni usati dalle sorgenti di flussi remoti Streamlink e yt-dlp. I flussi HTTP/HLS/DASH diretti funzionano senza nessuno dei due. Lascia vuoti i percorsi per rilevarli automaticamente dal PATH del server."
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade In and Out"
@@ -2549,7 +2549,7 @@ msgstr "Periodo di dissolvenza (min)"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Failed to delete remote stream"
-msgstr ""
+msgstr "Impossibile eliminare il flusso remoto"
 
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Failed to load channels."
@@ -2578,11 +2578,11 @@ msgstr "Impossibile caricare i dettagli del flusso! Controlla i log"
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Failed to probe stream"
-msgstr ""
+msgstr "Impossibile analizzare il flusso"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Failed to re-detect remote stream tools"
-msgstr ""
+msgstr "Impossibile rilevare di nuovo gli strumenti per i flussi remoti"
 
 #: src/pages/settings/FeaturesSettingsPage.tsx
 msgid "Failed to save feature flags."
@@ -2590,7 +2590,7 @@ msgstr "Impossibile salvare le funzionalità."
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Failed to update remote stream tool settings"
-msgstr ""
+msgstr "Impossibile aggiornare le impostazioni degli strumenti per i flussi remoti"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Failed to update scanner settings. {message}"
@@ -2640,7 +2640,7 @@ msgstr "Log di FFmpeg"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "FFMPEG Log Files to Keep"
-msgstr ""
+msgstr "File di log di FFmpeg da conservare"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
@@ -2760,7 +2760,7 @@ msgstr "Liste filler"
 
 #: src/components/fillers/BulkAssignChannelLimitAlert.tsx
 msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
-msgstr ""
+msgstr "Le liste filler si possono assegnare al massimo a {max} canali alla volta. Deseleziona {excess, plural, one {# canale} other {# canali}} per continuare."
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Options"
@@ -2787,7 +2787,7 @@ msgstr "Fine"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Finite (known duration)"
-msgstr ""
+msgstr "Finita (durata nota)"
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "First Episode"
@@ -2811,7 +2811,7 @@ msgstr "Correggi gli errori nelle regole qui sopra per avviare un test."
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Fix the filter to format it"
-msgstr ""
+msgstr "Correggi il filtro per formattarlo"
 
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
@@ -2851,7 +2851,7 @@ msgstr "Cartella"
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Follow Log Level"
-msgstr ""
+msgstr "Segui il livello di log"
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Follow these steps to set up your first channel. Each step will update upon completion. You can skip setup at any time and do all of this from the menu later."
@@ -2879,11 +2879,11 @@ msgstr "Solo forzati"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Format as multiple lines"
-msgstr ""
+msgstr "Formatta su più righe"
 
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Format filter"
-msgstr ""
+msgstr "Formatta il filtro"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
@@ -2904,7 +2904,7 @@ msgstr "Generale"
 
 #: src/components/settings/general/GeneralSettingsView.tsx
 msgid "General settings sections"
-msgstr ""
+msgstr "Sezioni delle impostazioni generali"
 
 #: src/pages/ErrorPage.tsx
 msgid "Generating Bug Report Link..."
@@ -2970,11 +2970,11 @@ msgstr "Accelerazione hardware"
 
 #: src/components/ui/patterns/Form/SectionTabs.tsx
 msgid "has an error"
-msgstr ""
+msgstr "contiene un errore"
 
 #: src/components/ui/patterns/Form/SectionTabs.tsx
 msgid "has changes"
-msgstr ""
+msgstr "contiene modifiche"
 
 #: src/components/shell/useShellNav.tsx
 msgid "HDHR"
@@ -3065,7 +3065,7 @@ msgstr "Quanto dura ogni pausa pubblicitaria"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "How long this live stream plays in a channel slot (e.g. 1800 for 30 minutes)."
-msgstr ""
+msgstr "Per quanto tempo questo flusso in diretta va in onda in uno slot del canale (es. 1800 per 30 minuti)."
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "How often the XMLTV file is regenerated"
@@ -3167,11 +3167,11 @@ msgstr "Inserisci pause a queste percentuali della durata del programma"
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Installed"
-msgstr ""
+msgstr "Installato"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Intel QuickSync"
-msgstr ""
+msgstr "Intel QuickSync"
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Interval (minutes)"
@@ -3249,7 +3249,7 @@ msgstr "Lingue"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Last Probed"
-msgstr ""
+msgstr "Ultima analisi"
 
 #: src/components/system/tasks/TaskCard.tsx
 msgid "Last run"
@@ -3287,7 +3287,7 @@ msgstr "Lascia vuoto per usare l'icona del canale."
 
 #: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Leave it empty to save backups in the server's run directory, or in /config/tunarr/backups when running in Docker."
-msgstr ""
+msgstr "Lascia vuoto per salvare i backup nella cartella di esecuzione del server, oppure in /config/tunarr/backups se usi Docker."
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Level"
@@ -3360,7 +3360,7 @@ msgstr "In diretta"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Live (indefinite stream)"
-msgstr ""
+msgstr "In diretta (flusso senza fine)"
 
 #: src/components/programs/Actors.tsx
 msgid "Load More"
@@ -3482,7 +3482,7 @@ msgstr "Gestisci profili"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Manage remote HTTP, yt-dlp, and Streamlink sources for ErsatzTV next channels."
-msgstr ""
+msgstr "Gestisci le sorgenti remote HTTP, yt-dlp e Streamlink per i canali ErsatzTV next."
 
 #: src/components/programming_controls/AdjustWeightsModal.tsx
 msgid "Manual"
@@ -3687,11 +3687,11 @@ msgstr "sposta"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Move {label} down"
-msgstr ""
+msgstr "Sposta {label} in basso"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Move {label} up"
-msgstr ""
+msgstr "Sposta {label} in alto"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -3848,7 +3848,7 @@ msgstr "Nuovo profilo"
 #: src/pages/library/NewRemoteSourcePage.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "New Remote Stream"
-msgstr ""
+msgstr "Nuovo flusso remoto"
 
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "New Stream Selection Profile"
@@ -3946,11 +3946,11 @@ msgstr "Nessun dato da mostrare"
 
 #: src/components/remote_sources/RemoteProgramSelector.tsx
 msgid "No remote streams configured yet. Create one on the <0>Remote Streams</0> page."
-msgstr ""
+msgstr "Non hai ancora configurato flussi remoti. Creane uno nella pagina <0>Flussi remoti</0>."
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "No remote streams yet. Click “New Remote Stream” to add a URL, YouTube video, or live stream."
-msgstr ""
+msgstr "Ancora nessun flusso remoto. Fai clic su “Nuovo flusso remoto” per aggiungere un URL, un video di YouTube o un flusso in diretta."
 
 #: src/components/channel_config/MediaItemGrid.tsx
 #: src/components/channel_config/MediaItemList.tsx
@@ -4027,7 +4027,7 @@ msgstr "Non assegnato"
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Not found"
-msgstr ""
+msgstr "Non trovato"
 
 #: src/routes/__root.tsx
 msgid "Not found!"
@@ -4061,7 +4061,7 @@ msgstr "Numero di copie"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Nvidia (CUDA)"
-msgstr ""
+msgstr "Nvidia (CUDA)"
 
 #: src/pages/system/SystemDebugPage.tsx
 msgid "Nvidia Capabilities"
@@ -4130,15 +4130,15 @@ msgstr "Operatore"
 
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "Optional AMF adapter index (Windows only). Leave blank to automatically select the discrete AMD adapter."
-msgstr ""
+msgstr "Indice facoltativo della scheda AMF (solo Windows). Lascia vuoto per scegliere automaticamente la scheda video AMD dedicata."
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Optional custom path to the streamlink executable (for non-Docker installs)."
-msgstr ""
+msgstr "Percorso personalizzato facoltativo dell'eseguibile di streamlink (per installazioni senza Docker)."
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Optional custom path to the yt-dlp executable (for non-Docker installs)."
-msgstr ""
+msgstr "Percorso personalizzato facoltativo dell'eseguibile di yt-dlp (per installazioni senza Docker)."
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Optional friendly name for this rule"
@@ -4202,11 +4202,11 @@ msgstr "Comportamento in caso di sforamento"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Overridden by TUNARR_STREAMLINK_PATH environment variable."
-msgstr ""
+msgstr "Sostituito dalla variabile d'ambiente TUNARR_STREAMLINK_PATH."
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Overridden by TUNARR_YT_DLP_PATH environment variable."
-msgstr ""
+msgstr "Sostituito dalla variabile d'ambiente TUNARR_YT_DLP_PATH."
 
 #: src/components/slot_scheduler/TimeSlotConfigDialogPanel.tsx
 msgid "Override how far past its boundary this slot's content can extend."
@@ -4271,7 +4271,7 @@ msgstr "Pagine"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Passed to yt-dlp -f. Defaults to bv*[height<=1080]+ba/b."
-msgstr ""
+msgstr "Passato a yt-dlp -f. Predefinito: bv*[height<=1080]+ba/b."
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Passthrough audio unchanged. Other settings will not apply."
@@ -4443,20 +4443,20 @@ msgstr "Preimpostazioni"
 #: src/pages/library/RemoteSourcesPage.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Probe stream"
-msgstr ""
+msgstr "Analizza il flusso"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Probe Stream"
-msgstr ""
+msgstr "Analizza il flusso"
 
 #. placeholder {0}: parts.join(', ')
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Probe succeeded: {0}"
-msgstr ""
+msgstr "Analisi riuscita: {0}"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Probe succeeded."
-msgstr ""
+msgstr "Analisi riuscita."
 
 #: src/components/settings/UnsavedNavigationAlert.tsx
 msgid "Proceed"
@@ -4576,7 +4576,7 @@ msgstr "Il protocollo deve essere HTTP o HTTPS"
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Provider"
-msgstr ""
+msgstr "Provider"
 
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "QSV Device"
@@ -4585,7 +4585,7 @@ msgstr "Dispositivo QSV"
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Quality Preference"
-msgstr ""
+msgstr "Qualità preferita"
 
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Query"
@@ -4630,15 +4630,15 @@ msgstr "Intervallo"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Raw (HTTP / HLS / DASH / RTSP)"
-msgstr ""
+msgstr "Diretto (HTTP / HLS / DASH / RTSP)"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Re-detect"
-msgstr ""
+msgstr "Rileva di nuovo"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Re-detected remote stream tools"
-msgstr ""
+msgstr "Strumenti per i flussi remoti rilevati di nuovo"
 
 #: src/components/programs/MediaDetailCard.tsx
 msgid "Read Less"
@@ -4735,38 +4735,38 @@ msgstr "Ricarica il flusso"
 
 #: src/helpers/programTypeLabels.ts
 msgid "Remote Stream"
-msgstr ""
+msgstr "Flusso remoto"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Remote stream deleted"
-msgstr ""
+msgstr "Flusso remoto eliminato"
 
 #: src/pages/library/EditRemoteSourcePage.tsx
 msgid "Remote stream not found."
-msgstr ""
+msgstr "Flusso remoto non trovato."
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Remote stream tool settings updated"
-msgstr ""
+msgstr "Impostazioni degli strumenti per i flussi remoti aggiornate"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Remote Stream Tools"
-msgstr ""
+msgstr "Strumenti per i flussi remoti"
 
 #: src/components/channel_config/ProgrammingSelector.tsx
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Remote Streams"
-msgstr ""
+msgstr "Flussi remoti"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Remote streams require the ErsatzTV next streaming backend."
-msgstr ""
+msgstr "I flussi remoti richiedono il backend di streaming ErsatzTV next."
 
 #: src/components/remote_sources/RemoteProgramSelector.tsx
 msgid "Remote streams require the ErsatzTV next streaming backend. Enable <0>ersatzTvNextEnabled</0> in <1>Feature Flags</1> or remote stream items will play an error screen."
-msgstr ""
+msgstr "I flussi remoti richiedono il backend di streaming ErsatzTV next. Attiva <0>ersatzTvNextEnabled</0> in <1>Funzionalità</1>, altrimenti i flussi remoti mostreranno una schermata di errore."
 
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
@@ -4780,7 +4780,7 @@ msgstr "Rimuovi {count} {0}"
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Remove {label}"
-msgstr ""
+msgstr "Rimuovi {label}"
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "Remove All"
@@ -4923,11 +4923,11 @@ msgstr "Riporta i programmi all'ultimo stato salvato"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Reset schedule"
-msgstr ""
+msgstr "Riavvia palinsesto"
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "Reset schedule?"
-msgstr ""
+msgstr "Riavviare il palinsesto?"
 
 #: src/pages/guide/GuidePage.tsx
 msgid "Reset to current date/time"
@@ -4942,11 +4942,11 @@ msgstr "Risoluzione"
 
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "Restart required"
-msgstr ""
+msgstr "Riavvio necessario"
 
 #: src/components/settings/general/GeneralSettingsView.tsx
 msgid "Restart Tunarr to use the new port."
-msgstr ""
+msgstr "Riavvia Tunarr per usare la nuova porta."
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 msgid "Restore default logo"
@@ -4992,7 +4992,7 @@ msgstr "Rivedi la selezione"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Rockchip MPP (ErsatzTV next only)"
-msgstr ""
+msgstr "Rockchip MPP (solo ErsatzTV next)"
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Roll based on size"
@@ -5107,16 +5107,16 @@ msgstr "Salva come raccolta smart"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Save Changes"
-msgstr ""
+msgstr "Salva le modifiche"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Save changes before probing the updated stream settings."
-msgstr ""
+msgstr "Salva le modifiche prima di analizzare il flusso con le nuove impostazioni."
 
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Save or discard changes before starting a slot over"
-msgstr ""
+msgstr "Salva o scarta le modifiche prima di riavviare uno slot"
 
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 msgid "Save Smart Collection"
@@ -5128,7 +5128,7 @@ msgstr "Salvataggio..."
 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "Saving…"
-msgstr ""
+msgstr "Salvataggio…"
 
 #: src/components/MediaSourceLibraryTable.tsx
 msgid "Scan"
@@ -5163,7 +5163,7 @@ msgstr "Scansiona tutte le librerie attive secondo questa pianificazione. Anche 
 #: src/components/settings/general/BackupSettingsTab.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Schedule"
-msgstr ""
+msgstr "Pianificazione"
 
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "Schedule programming in blocks that are either count or duration based. Can be used to generate random schedules."
@@ -5181,7 +5181,7 @@ msgstr "Palinsesto rimosso"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Schedule reset. Rebuilding after the program currently on air."
-msgstr ""
+msgstr "Palinsesto riavviato. Viene ricostruito dopo il programma in onda."
 
 #: src/components/system/tasks/TaskStatusPill.tsx
 msgid "Scheduled"
@@ -5189,7 +5189,7 @@ msgstr "Pianificata"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Scheduled play duration (seconds)"
-msgstr ""
+msgstr "Durata di messa in onda (secondi)"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
@@ -5202,7 +5202,7 @@ msgstr "Le scansioni pianificate sono disattivate. Puoi comunque scansionare una
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Scheduling"
-msgstr ""
+msgstr "Programmazione"
 
 #: src/components/ui/table/DataTable.tsx
 #: src/components/ui/table/DataTable.tsx
@@ -5325,7 +5325,7 @@ msgstr "Selezione"
 #: src/components/settings/general/GeneralSettingsView.tsx
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "Server"
-msgstr ""
+msgstr "Server"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
@@ -5368,7 +5368,7 @@ msgstr "Impostata da variabile d'ambiente"
 
 #: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Set to 0 to keep every backup."
-msgstr ""
+msgstr "Imposta 0 per conservare tutti i backup."
 
 #: src/components/settings/general/BackupForm.tsx
 #~ msgid "Set to 0 to never delete backups"
@@ -5596,7 +5596,7 @@ msgstr "Raccolte smart"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Software (no GPU)"
-msgstr ""
+msgstr "Software (senza GPU)"
 
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 msgid "Software (No GPU)"
@@ -5685,11 +5685,11 @@ msgstr "Inizio"
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 msgid "Start over"
-msgstr ""
+msgstr "Riavvia"
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "Start slot over?"
-msgstr ""
+msgstr "Riavviare lo slot?"
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
@@ -5708,15 +5708,15 @@ msgstr "Episodio iniziale"
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Starts a new file at set times, whatever its size."
-msgstr ""
+msgstr "Inizia un nuovo file a orari fissi, qualunque sia la sua dimensione."
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Starts a new file when the current one passes a size."
-msgstr ""
+msgstr "Inizia un nuovo file quando quello attuale supera una certa dimensione."
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Starts a new log file on a schedule or at a size, so one file never grows forever."
-msgstr ""
+msgstr "Inizia un nuovo file di log secondo una pianificazione o a una certa dimensione, così nessun file cresce all'infinito."
 
 #: src/components/channels/ChannelsView.tsx
 #: src/components/shell/useShellNav.tsx
@@ -5760,7 +5760,7 @@ msgstr "Modalità di streaming"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Stream probed successfully"
-msgstr ""
+msgstr "Flusso analizzato correttamente"
 
 #: src/components/shell/useShellNav.tsx
 #: src/pages/system/TroubleshootPage.tsx
@@ -5792,7 +5792,7 @@ msgstr "Trasmette questo canale tramite il backend sperimentale ErsatzTV next in
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Stream URL"
-msgstr ""
+msgstr "URL del flusso"
 
 #: src/components/channel_config/EditChannelForm.tsx
 #: src/components/channels/ChannelsView.tsx
@@ -5802,15 +5802,15 @@ msgstr "Streaming"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Streamlink (Live streams, e.g. Twitch / YouTube Live)"
-msgstr ""
+msgstr "Streamlink (flussi in diretta, es. Twitch / YouTube Live)"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Streamlink (Not installed on server)"
-msgstr ""
+msgstr "Streamlink (non installato sul server)"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Streamlink Executable Path"
-msgstr ""
+msgstr "Percorso dell'eseguibile di Streamlink"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Subs"
@@ -5998,7 +5998,7 @@ msgstr "Il server multimediale ha smesso di mostrare questa libreria il {since}.
 
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "The port the Tunarr server listens on."
-msgstr ""
+msgstr "La porta su cui è in ascolto il server Tunarr."
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "The rules, program, or channel changed since this test ran. Run it again."
@@ -6007,11 +6007,11 @@ msgstr "Regole, programma o canale sono cambiati dall'ultima prova. Ripetila."
 #. placeholder {0}: selectedConfig.hardwareAccelerationMode
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "The selected transcode config uses <0>{0}</0> hardware acceleration, which is only supported by the ErsatzTV next backend. This channel will fall back to software transcoding unless it streams through ErsatzTV next."
-msgstr ""
+msgstr "La configurazione di transcodifica selezionata usa l'accelerazione hardware <0>{0}</0>, supportata solo dal backend ErsatzTV next. Questo canale userà la transcodifica software, a meno che non trasmetta tramite ErsatzTV next."
 
 #: src/components/settings/general/ServerSettingsTab.tsx
 msgid "The server address this browser uses. Leave it empty to use the address this page loaded from."
-msgstr ""
+msgstr "L'indirizzo del server usato da questo browser. Lascia vuoto per usare l'indirizzo da cui è stata caricata questa pagina."
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "The streaming mode affects the type of underlying transcoding process used to create the channel's video stream.<0/>Learn more about Tunarr's stream modes <1>here</1>!"
@@ -6051,7 +6051,7 @@ msgstr "Si è verificato un errore durante l'invio del modulo. Controlla la cons
 
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "These apply right away and only in this browser. They don't need Save."
-msgstr ""
+msgstr "Si applicano subito e solo in questo browser. Non serve premere Salva."
 
 #: src/components/settings/general/WebSettings.tsx
 #~ msgid "These settings are stored in your browser and are saved automatically when changed."
@@ -6073,7 +6073,7 @@ msgstr "Ti permette di scegliere il peso di ogni serie, così puoi decidere che 
 #: src/components/settings/general/BrowserSettingsTab.tsx
 #: src/components/settings/general/GeneralSettingsView.tsx
 msgid "This browser"
-msgstr ""
+msgstr "Questo browser"
 
 #: src/pages/channels/RandomSlotEditorPage.tsx
 msgid "This channel has an existing time slot schedule. A channel can only use one scheduling type at a time. Saving a schedule here will remove the existing time slot schedule."
@@ -6122,11 +6122,11 @@ msgstr "Questa lista filler risulta mancante nel database."
 
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "This hardware acceleration mode is only supported by the ErsatzTV next backend. Channels using Tunarr's built-in pipeline will fall back to software transcoding."
-msgstr ""
+msgstr "Questa modalità di accelerazione hardware è supportata solo dal backend ErsatzTV next. I canali che usano la pipeline integrata di Tunarr useranno la transcodifica software."
 
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "This hardware acceleration mode requires the ErsatzTV next backend, which is not currently enabled. Channels using this config will fall back to software transcoding on Tunarr's built-in pipeline."
-msgstr ""
+msgstr "Questa modalità di accelerazione hardware richiede il backend ErsatzTV next, che al momento non è attivo. I canali che usano questa configurazione useranno la transcodifica software con la pipeline integrata di Tunarr."
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "This is the default profile. The built-in profile will become the default."
@@ -6180,7 +6180,7 @@ msgstr "Rimuove tutte le liste filler assegnate ora a {0, plural, one {# canale}
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "This resets every slot back to the beginning and picks a new random seed. The program currently on air stays, and everything after it is rebuilt."
-msgstr ""
+msgstr "Tutti gli slot ripartono dall'inizio con una nuova sequenza casuale. Il programma in onda resta, e tutto quello che segue viene ricostruito."
 
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
@@ -6199,7 +6199,7 @@ msgstr "Questo slot ritrasmette i contenuti andati in onda negli slot “Continu
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "This slot will start over from the beginning after the program currently on air. Other slots keep their places."
-msgstr ""
+msgstr "Questo slot ripartirà dall'inizio dopo il programma in onda. Gli altri slot mantengono la loro posizione."
 
 #: src/components/slot_scheduler/SlotUnavailableCustomShowWarningDetails.tsx
 msgid "This slot's playlist has no programs, so the slot cannot be scheduled. Add programs to the playlist, choose another playlist, or remove the slot."
@@ -6252,7 +6252,7 @@ msgstr "Limite di tempo"
 
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "Time of day"
-msgstr ""
+msgstr "Ora del giorno"
 
 #: src/hooks/useRouteName.ts
 msgid "Time Slot Editor"
@@ -6332,7 +6332,7 @@ msgstr "In alto a destra"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Total duration of the video in seconds."
-msgstr ""
+msgstr "Durata totale del video in secondi."
 
 #. placeholder {0}: isNonEmptyString(query.query) && totalHits >= 1000 ? '>1000' : totalHits
 #: src/components/library/LibraryProgramGrid.tsx
@@ -6423,7 +6423,7 @@ msgstr "Predefinito di Tunarr"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
-msgstr ""
+msgstr "Ogni ora Tunarr elimina i rapporti e i log di errore di FFmpeg più vecchi oltre questo numero, qualunque sia la destinazione dei log. I log di errore vengono scritti in ogni modalità. Non vengono mai eliminati i file scritti negli ultimi 10 minuti, né i rapporti dei processi FFmpeg avviati da questo processo di Tunarr."
 
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx
@@ -6469,7 +6469,7 @@ msgstr "Tunarr usa FFmpeg per transcodificare i flussi. L'immagine del tuo conta
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Tunarr uses the highest language in the list that the program has a track for. Drag to reorder."
-msgstr ""
+msgstr "Tunarr usa la lingua più in alto nell'elenco per cui il programma ha una traccia. Trascina per riordinare."
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Tunarr will attempt to get Plex to pull Tunarr's updated XMLTV upon regeneration"
@@ -6552,11 +6552,11 @@ msgstr "URL"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "URL looks valid and reachable."
-msgstr ""
+msgstr "L'URL sembra valido e raggiungibile."
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "URL validation failed."
-msgstr ""
+msgstr "Verifica dell'URL non riuscita."
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Use channel default"
@@ -6564,7 +6564,7 @@ msgstr "Usa quella del canale"
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Use environment settings"
-msgstr ""
+msgstr "Usa le impostazioni dell'ambiente"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Use ErsatzTV next Backend (Experimental)"
@@ -6608,11 +6608,11 @@ msgstr "Funzionalità VAAPI"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Validate URL"
-msgstr ""
+msgstr "Verifica URL"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Validation failed"
-msgstr ""
+msgstr "Verifica non riuscita"
 
 #: src/components/search/DateSearchValueNode.tsx
 #: src/components/search/DateSearchValueNode.tsx
@@ -6641,7 +6641,7 @@ msgstr "Video"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Video Acceleration API (VA-API)"
-msgstr ""
+msgstr "Video Acceleration API (VA-API)"
 
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "Video Bitrate"
@@ -6670,7 +6670,7 @@ msgstr "I video della lista filler vengono scelti a caso, a meno che non ci sian
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "VideoToolbox"
-msgstr ""
+msgstr "VideoToolbox"
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -6709,7 +6709,7 @@ msgstr "Visualizza profilo di selezione dei flussi"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Vulkan (ErsatzTV next only)"
-msgstr ""
+msgstr "Vulkan (solo ErsatzTV next)"
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Waiting for the first scan to finish..."
@@ -6895,16 +6895,16 @@ msgstr "La lista verrà copiata {0} volte"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "yt-dlp (Finite VODs, e.g. YouTube)"
-msgstr ""
+msgstr "yt-dlp (video on demand, es. YouTube)"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "yt-dlp (Not installed on server)"
-msgstr ""
+msgstr "yt-dlp (non installato sul server)"
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "yt-dlp Executable Path"
-msgstr ""
+msgstr "Percorso dell'eseguibile di yt-dlp"
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "yt-dlp Format Selector"
-msgstr ""
+msgstr "Selettore di formato di yt-dlp"
