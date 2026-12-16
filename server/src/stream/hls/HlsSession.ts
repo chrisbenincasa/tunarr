@@ -20,6 +20,7 @@ import type {
 } from '@/stream/types.js';
 import { Result } from '@/types/result.js';
 import type { Maybe } from '@/types/util.js';
+import { ChildProcessHelper } from '@/util/ChildProcessHelper.js';
 import { fileExists } from '@/util/fsUtil.js';
 import { wait } from '@/util/index.js';
 import { seq } from '@tunarr/shared/util';
@@ -46,6 +47,12 @@ import {
   subtitlePlaylistFromVideo,
   subtitleWindowVtt,
 } from './HlsSubtitlePlaylist.js';
+
+type DirectSubtitleProgram = {
+  firstSegment: number;
+  firstCueFile: number;
+  cutoff: number;
+};
 
 export type HlsSessionProvider = (
   channel: ChannelOrmWithTranscodeConfig,
@@ -80,6 +87,8 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
   #playlistStartOffset = 0;
 
   #cueFiles = new Map<number, Cue[]>();
+  #directSubtitlePrograms: DirectSubtitleProgram[] = [];
+  #directPts = new Map<number, Promise<number>>();
   #isFirstTranscode = true;
   #runLoopRunning = false;
   #lastDiscontinuitySequence: number | undefined;
@@ -184,8 +193,7 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
    * Subtitle playlist aligned segment for segment with the last video playlist
    * served. The segment muxer only writes a .vtt when there is a cue, so its
    * own playlist covers far less time than the video and players that lay
-   * segments out by EXTINF (AVPlayer) never show the cues. Transcoded HLS
-   * only: hls_direct_v2 keeps cues on the source clock (-copyts).
+   * segments out by EXTINF (AVPlayer) never show the cues.
    */
   async alignedSubtitlePlaylist() {
     if (this.#lastServedPlaylist === undefined) {
@@ -202,31 +210,108 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     return subtitlePlaylistFromVideo(served);
   }
 
-  /** WebVTT holding the cues that start inside video segment `segmentNumber`. */
-  async subtitleWindow(segmentNumber: number) {
-    const window = await this.segmentWindow(segmentNumber);
-    if (!window) {
-      return;
+  /** WebVTT for video segment `segment`. */
+  async subtitleWindow(segment: number) {
+    const windows = await this.readSegmentWindows();
+    const window = windows?.get(segment);
+    if (!windows || !window) return;
+
+    if (this.sessionType === 'hls') {
+      const cues = await this.readCueFiles();
+      return subtitleWindowVtt([...cues.values()].flat(), ...window);
     }
-    const cueFiles = await this.readCueFiles();
-    return subtitleWindowVtt([...cueFiles.values()].flat(), ...window);
+
+    const index = this.directSubtitleProgramIndex(segment);
+    const program = this.#directSubtitlePrograms[index];
+    if (!program) return;
+
+    // Copied video and cues use source timestamps, which reset at each program.
+    const next = this.#directSubtitlePrograms[index + 1];
+    const start = await this.directSegmentStart(segment);
+    let cutoff = program.cutoff;
+    if (next) {
+      const last = next.firstSegment - 1;
+      const window = windows.get(last);
+      if (window) {
+        cutoff = Math.min(
+          cutoff,
+          (await this.directSegmentStart(last)) + (window[1] - window[0]),
+        );
+      }
+    }
+
+    const cues = await this.readCueFiles(
+      program.firstCueFile,
+      next?.firstCueFile,
+    );
+    return subtitleWindowVtt(
+      [...cues.values()].flat(),
+      start,
+      start + (window[1] - window[0]),
+      cutoff,
+    );
   }
 
-  private async segmentWindow(segmentNumber: number) {
-    const playlistLines = await this.readPlaylist();
-    return playlistLines
-      ? segmentWindows(playlistLines.join('\n'), this.#playlistStartOffset).get(
-          segmentNumber,
+  private directSubtitleProgramIndex(segment: number) {
+    return this.#directSubtitlePrograms.findLastIndex(
+      (program) => program.firstSegment <= segment,
+    );
+  }
+
+  private directSegmentStart(segment: number) {
+    let probe = this.#directPts.get(segment);
+    if (!probe) {
+      const file = BaseHlsSession.SegmentNameFormat.replace(
+        '%06d',
+        String(segment).padStart(6, '0'),
+      );
+      probe = new ChildProcessHelper()
+        .getStdout(
+          this.settingsDB.ffprobePath,
+          [
+            '-v',
+            'error',
+            '-select_streams',
+            'v:0',
+            '-show_entries',
+            'packet=pts_time',
+            '-of',
+            'csv=p=0',
+            path.join(this.workingDirectory, file),
+          ],
+          { isPath: true, swallowError: false, timeout: 5000 },
         )
-      : undefined;
+        .then((output) => {
+          const times = output
+            .split('\n')
+            .map(Number.parseFloat)
+            .filter(Number.isFinite);
+          if (times.length === 0)
+            throw new Error('No video PTS in direct HLS segment');
+          return Math.min(...times);
+        })
+        .catch((error: unknown) => {
+          this.#directPts.delete(segment);
+          throw error;
+        });
+      this.#directPts.set(segment, probe);
+    }
+    return probe;
   }
 
-  private async readCueFiles() {
+  private async readSegmentWindows() {
+    const lines = await this.readPlaylist();
+    return lines && segmentWindows(lines.join('\n'), this.#playlistStartOffset);
+  }
+
+  private async readCueFiles(first = 0, end = Infinity) {
     const files = seq.collect(
       await fs.readdir(this._workingDirectory),
       (file) => {
-        const n = file.match(/^sub(\d+)\.vtt$/)?.[1];
-        return n === undefined ? undefined : ([parseInt(n), file] as const);
+        const number = Number(file.match(/^sub(\d+)\.vtt$/)?.[1]);
+        return number >= first && number < end
+          ? ([number, file] as const)
+          : undefined;
       },
     );
     const newest = Math.max(...files.map(([n]) => n));
@@ -257,14 +342,23 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     const firstSegment = servedPlaylist.match(
       /#EXT-X-MEDIA-SEQUENCE:(\d+)/,
     )?.[1];
-    const window =
-      firstSegment === undefined
-        ? undefined
-        : await this.segmentWindow(parseInt(firstSegment));
-    if (!window) {
-      return;
+    if (firstSegment === undefined) return;
+    const segmentNumber = parseInt(firstSegment);
+
+    let keepFrom: number | undefined;
+    if (this.sessionType === 'hls_direct_v2') {
+      const index = this.directSubtitleProgramIndex(segmentNumber);
+      if (index < 0) return;
+      keepFrom = this.#directSubtitlePrograms[index]!.firstCueFile;
+      this.#directSubtitlePrograms.splice(0, index);
+      for (const number of this.#directPts.keys()) {
+        if (number < segmentNumber) this.#directPts.delete(number);
+      }
+    } else {
+      const window = (await this.readSegmentWindows())?.get(segmentNumber);
+      if (!window) return;
+      keepFrom = firstNeededCueFile(await this.readCueFiles(), window[0]);
     }
-    const keepFrom = firstNeededCueFile(await this.readCueFiles(), window[0]);
     if (keepFrom === undefined) {
       return;
     }
@@ -390,8 +484,15 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     // naturally yields 0, and hls_direct_v2's subs.m3u8 has the same
     // restart-numbering problem as hls (only the video/audio -copyts
     // handling is hls_direct_v2-specific).
-    const subtitleSegmentStartNumber =
-      await this.getLastSubtitleSegmentNumber();
+    const subtitleSegmentStartNumber = Math.max(
+      await this.getLastSubtitleSegmentNumber(),
+      this.#directSubtitlePrograms.at(-1)?.firstCueFile ?? 0,
+    );
+
+    const lastDirectSegment =
+      this.sessionType === 'hls_direct_v2'
+        ? await this.getLastSegment()
+        : undefined;
 
     const lineupItemResult = await this.programCalculator.getCurrentLineupItem({
       allowSkip: true,
@@ -481,6 +582,18 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
 
       if (this.sessionOptions.streamMode === 'hls') {
         // await this.trimPlaylistAndDeleteSegments();
+      }
+      if (this.sessionType === 'hls_direct_v2') {
+        const previousNumber = lastDirectSegment?.match(SegmentNameRegex)?.[1];
+        this.#directSubtitlePrograms.push({
+          firstSegment: Number(previousNumber ?? -1) + 1,
+          firstCueFile: subtitleSegmentStartNumber,
+          cutoff:
+            ((result.lineupItem.startOffset ?? 0) +
+              (result.lineupItem.streamDuration ??
+                result.lineupItem.duration)) /
+            1000,
+        });
       }
       await programStream.start();
       return programStream.transcodeSession!.wait();

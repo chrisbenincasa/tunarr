@@ -67,6 +67,28 @@ describe('HlsSubtitlePlaylist', () => {
     expect(vtt.startsWith('WEBVTT\n')).toBe(true);
   });
 
+  test('clips crossing cues at a program cut and preserves cue settings', () => {
+    const cues = parseCues(
+      'WEBVTT\n\ncue-1\n00:10.500 --> 00:13.200 line:80%\nCrossing\n\n00:12.000 --> 00:13.000\nLate\n',
+    );
+
+    const vtt = subtitleWindowVtt(cues, 8, 13, 12);
+    expect(vtt).toContain(
+      'cue-1\n00:10.500 --> 00:00:12.000 line:80%\nCrossing',
+    );
+    expect(vtt).not.toContain('Late');
+  });
+
+  test('serves an already-active direct cue in every overlapping window', () => {
+    const cues = parseCues(
+      'WEBVTT\n\n00:02.000 --> 00:10.000\nAlready active\n',
+    );
+    const vtt = subtitleWindowVtt(cues, 4, 8, 12);
+    expect(vtt).toContain('00:02.000 --> 00:10.000\nAlready active');
+    expect(subtitleWindowVtt(cues, 10, 12, 12)).not.toContain('Already active');
+    expect(subtitleWindowVtt(cues, 4, 8)).not.toContain('Already active');
+  });
+
   test('keeps cue files from the oldest window still being served', () => {
     const files = new Map([
       [3, parseCues('WEBVTT\n\n00:01.000 --> 00:02.000\nOld\n')],

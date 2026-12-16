@@ -364,7 +364,7 @@ describe('HlsSession', () => {
     });
   });
 
-  describe('getLastSubtitleSegmentNumber (private)', () => {
+  describe('subtitle cue files', () => {
     let dir: tmp.DirResult;
 
     beforeEach(() => {
@@ -373,6 +373,21 @@ describe('HlsSession', () => {
 
     afterEach(() => {
       dir.removeCallback();
+    });
+
+    test('reads only cue files from the selected Direct v2 program', async () => {
+      const session = makeSession(dir.name);
+      await fs.mkdir(session.workingDirectory, { recursive: true });
+      for (const number of [0, 1, 2]) {
+        await fs.writeFile(
+          path.join(session.workingDirectory, `sub00000${number}.vtt`),
+          'WEBVTT\n\n00:02.000 --> 00:08.000\nCue\n',
+        );
+      }
+      const internals = session as unknown as {
+        readCueFiles(first: number, end: number): Promise<Map<number, unknown>>;
+      };
+      expect([...(await internals.readCueFiles(1, 2)).keys()]).toEqual([1]);
     });
 
     test('returns 0 when no .vtt segments exist', async () => {
