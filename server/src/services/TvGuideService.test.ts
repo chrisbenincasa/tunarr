@@ -1402,7 +1402,9 @@ describe('TVGuideService', () => {
           { push: vi.fn() } as any,
           {
             loadAllLineups: vi.fn().mockResolvedValue(channels),
-            getChannelOrm: vi.fn().mockImplementation(() => Promise.resolve(channel)),
+            getChannelOrm: vi
+              .fn()
+              .mockImplementation(() => Promise.resolve(channel)),
             syncChannelDuration: vi.fn().mockResolvedValue(false),
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
           } as any,
@@ -1551,7 +1553,9 @@ describe('TVGuideService', () => {
           { push: vi.fn() } as any,
           {
             loadAllLineups: vi.fn().mockResolvedValue(channels),
-            getChannelOrm: vi.fn().mockImplementation(() => Promise.resolve(channel)),
+            getChannelOrm: vi
+              .fn()
+              .mockImplementation(() => Promise.resolve(channel)),
             syncChannelDuration: vi.fn().mockResolvedValue(false),
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
           } as any,
