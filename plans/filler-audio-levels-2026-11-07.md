@@ -4,7 +4,7 @@
 
 ## 1. What v1 does
 
-- Two nullable transcode config columns, `filler_audio_volume_percent` and `filler_audio_loudnorm_config` (migration `0056_dashing_molly_hayes.sql`).
+- Two nullable transcode config columns, `filler_audio_volume_percent` and `filler_audio_loudnorm_config` (migration `0060_next_christian_walker.sql`).
 - Null means the filler uses the channel's level. Each field falls back on its own.
 - "Filler" means lineup items of type `commercial` (filler lists) and `fallback` (channel fallback filler).
 - `resolveAudioLevels` (`server/src/ffmpeg/AudioLevels.ts`) picks the levels. `FfmpegStreamFactory.buildTranscodeInputs` calls it once per program.
