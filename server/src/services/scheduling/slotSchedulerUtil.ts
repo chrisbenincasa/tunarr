@@ -122,24 +122,55 @@ export type SlotSchedulerProgram = ProgramWithRelationsOrm & {
   parentSmartCollections: string[];
 };
 
+// One copy of a program in a playlist. `customShowOccurrence` counts earlier
+// copies of the same program, so it survives edits that shift `index`.
 export type CustomShowSlotProgram = SlotSchedulerProgram & {
   customShowIndex: number;
+  customShowOccurrence: number;
 };
 
-export function customShowEntryKey(programId: string, index: number): string {
-  return `${programId}:${index}`;
+// Snapshot key for a playlist copy. The first copy keeps the bare program ID,
+// so playlists without repeats store the same keys as content iterators.
+export function customShowEntryKey(
+  programId: string,
+  occurrence: number,
+): string {
+  return occurrence === 0 ? programId : `${programId}:${occurrence}`;
 }
 
 export function customShowProgramKey(program: CustomShowSlotProgram): string {
-  return customShowEntryKey(program.uuid, program.customShowIndex);
+  return customShowEntryKey(program.uuid, program.customShowOccurrence);
 }
 
 export function isCustomShowSlotProgram(
   program: SlotSchedulerProgram,
 ): program is CustomShowSlotProgram {
   return (
-    'customShowIndex' in program && typeof program.customShowIndex === 'number'
+    'customShowIndex' in program &&
+    typeof program.customShowIndex === 'number' &&
+    'customShowOccurrence' in program &&
+    typeof program.customShowOccurrence === 'number'
   );
+}
+
+// Every copy of `program` in the playlist, in playlist order.
+function customShowCopies(
+  program: SlotSchedulerProgram,
+  customShowId: string,
+): CustomShowSlotProgram[] {
+  return sortBy(
+    uniqBy(
+      program.parentCustomShows.filter(
+        (cs) => cs.customShowId === customShowId,
+      ),
+      (cs) => cs.index,
+    ),
+    (cs) => cs.index,
+  ).map((cs, occurrence) => ({
+    ...program,
+    customShowIndex: cs.index,
+    customShowOccurrence: occurrence,
+  }));
 }
 
 export function expandCustomShowPrograms(
@@ -153,23 +184,14 @@ export function expandCustomShowPrograms(
   const seen = new Set<string>();
   const expanded: CustomShowSlotProgram[] = [];
   for (const program of programs) {
-    if (isCustomShowSlotProgram(program)) {
-      const key = customShowProgramKey(program);
+    const copies = isCustomShowSlotProgram(program)
+      ? [program]
+      : customShowCopies(program, customShowId);
+    for (const copy of copies) {
+      const key = customShowProgramKey(copy);
       if (!seen.has(key)) {
         seen.add(key);
-        expanded.push(program);
-      }
-      continue;
-    }
-
-    for (const cs of program.parentCustomShows) {
-      if (cs.customShowId !== customShowId) {
-        continue;
-      }
-      const key = customShowEntryKey(program.uuid, cs.index);
-      if (!seen.has(key)) {
-        seen.add(key);
-        expanded.push({ ...program, customShowIndex: cs.index });
+        expanded.push(copy);
       }
     }
   }
@@ -206,7 +228,7 @@ export function deduplicatePrograms(
       );
       existing.parentCustomShows = uniqBy(
         existing.parentCustomShows.concat(program.parentCustomShows),
-        (cs) => customShowEntryKey(cs.customShowId, cs.index),
+        (cs) => `${cs.customShowId}:${cs.index}`,
       );
       existing.parentSmartCollections = uniq(
         existing.parentSmartCollections.concat(program.parentSmartCollections),
@@ -276,10 +298,12 @@ export function createProgramMap(
         acc.content[id] = existing;
       }
 
-      for (const customShow of program.parentCustomShows) {
-        const id = `custom-show.${customShow.customShowId}` as const;
+      for (const customShowId of uniq(
+        program.parentCustomShows.map((cs) => cs.customShowId),
+      )) {
+        const id = `custom-show.${customShowId}` as const;
         const existing = acc.custom[id] ?? [];
-        existing.push({ ...program, customShowIndex: customShow.index });
+        existing.push(...customShowCopies(program, customShowId));
         acc.custom[id] = existing;
       }
 
@@ -674,8 +698,10 @@ export function assignIteratorKeys(slots: BaseSlot[]): string[] {
 }
 
 // Only content iterators sit in link groups, so a recording never holds flex
-// or a redirect.
+// or a redirect. A playlist copy is stored under its iterator key, so a
+// repeated program restores as the same copy.
 function recordedProgramId(
+  recorder: RecordingProgramIterator,
   program: CondensedChannelProgram,
 ): string | undefined {
   switch (program.type) {
@@ -683,7 +709,7 @@ function recordedProgramId(
     case 'filler':
       return program.id;
     case 'custom':
-      return customShowEntryKey(program.id, program.index);
+      return recorder.programKey(program) ?? program.id;
     case 'redirect':
     case 'flex':
       return;
@@ -856,7 +882,7 @@ export function createSlotIterators(
       const [first, ...rest] = recorder.periodBuffer
         .slice(replayed)
         .flatMap((program) => {
-          const programId = recordedProgramId(program);
+          const programId = recordedProgramId(recorder, program);
           return programId ? [programId] : [];
         });
       if (first === undefined) {

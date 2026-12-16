@@ -31,9 +31,28 @@ export interface ProgramIterator<
   // The program this iterator would play for an ID, or null when it has no
   // such program. Restores a recording from stored IDs.
   programById?(programId: string): Nullable<ProgramT>;
+  // The stored ID for a program this iterator played. `programById` maps it
+  // back to the same program.
+  programKey?(program: ProgramT): string | undefined;
 }
 
 const defaultProgramKey = (program: SlotSchedulerProgram) => program.uuid;
+
+// Finds the entry stored under `key`. A key for a repeated playlist copy
+// (`<programId>:<n>`) whose copy is gone falls back to the program's first
+// copy.
+export function findProgramIndexByKey<EntryT extends SlotSchedulerProgram>(
+  programs: readonly EntryT[],
+  key: string,
+  getProgramKey: (program: EntryT) => string,
+): number {
+  const exact = programs.findIndex((program) => getProgramKey(program) === key);
+  if (exact >= 0) {
+    return exact;
+  }
+  const [programId] = key.split(':');
+  return programs.findIndex((program) => program.uuid === programId);
+}
 
 abstract class BaseProgramIterator<
   ProgramT extends CondensedChannelProgram,
@@ -60,6 +79,7 @@ export abstract class IndexBasedProgramIterator<
 > extends BaseProgramIterator<ProgramT, EntryT> {
   protected position: number = 0;
   protected lastPlayedId: string | undefined;
+  #keyByMinted = new WeakMap<ProgramT, string>();
 
   constructor(
     programs: EntryT[],
@@ -77,29 +97,19 @@ export abstract class IndexBasedProgramIterator<
 
   programById(programId: string): ProgramT | null {
     const all = this.allPrograms();
-    const index = this.findProgramIndex(all, programId);
+    const index = findProgramIndexByKey(all, programId, this.getProgramKey);
     const program = index >= 0 ? all[index] : undefined;
     return program ? this.minted(program) : null;
+  }
+
+  programKey(program: ProgramT): string | undefined {
+    return this.#keyByMinted.get(program);
   }
 
   // Every program this iterator can play, including any a resumed pass has
   // left out of `programs`.
   protected allPrograms(): EntryT[] {
     return this.programs;
-  }
-
-  protected findProgramIndex(
-    programs: readonly EntryT[],
-    programId: string,
-  ): number {
-    const exact = programs.findIndex(
-      (program) => this.getProgramKey(program) === programId,
-    );
-    if (exact >= 0) {
-      return exact;
-    }
-    // Legacy snapshots store bare program UUIDs without an occurrence index.
-    return programs.findIndex((program) => program.uuid === programId);
   }
 
   private minted(program: EntryT): ProgramT {
@@ -110,6 +120,7 @@ export abstract class IndexBasedProgramIterator<
     }
     const minted = this.mint(program);
     this.mintCache.set(key, minted);
+    this.#keyByMinted.set(minted, key);
     return minted;
   }
 
@@ -138,7 +149,11 @@ export abstract class IndexBasedProgramIterator<
   // Moves to the program after `programId`. Returns false, leaving the
   // position alone, when the program is no longer in the list.
   protected resumeAfter(programId: string): boolean {
-    const index = this.findProgramIndex(this.programs, programId);
+    const index = findProgramIndexByKey(
+      this.programs,
+      programId,
+      this.getProgramKey,
+    );
     if (index < 0) {
       return false;
     }
@@ -254,6 +269,10 @@ export class RecordingProgramIterator<
     });
     this.#periodBuffer = buffer;
     return positions;
+  }
+
+  programKey(program: ProgramT): string | undefined {
+    return this.inner.programKey?.(program);
   }
 
   fork(): ProgramIterator<ProgramT> {

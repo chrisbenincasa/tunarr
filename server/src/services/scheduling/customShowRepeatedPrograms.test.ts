@@ -34,7 +34,6 @@ import {
 } from './slotIteratorState.ts';
 import {
   createProgramMap,
-  customShowEntryKey,
   type SlotSchedulerProgram,
 } from './slotSchedulerUtil.ts';
 import { scheduleTimeSlots } from './TimeSlotService.ts';
@@ -59,11 +58,19 @@ const expectedPlaylist: ReadonlyArray<{ id: string; index: number }> = [
   { id: 'B2', index: 7 },
 ];
 
+// The same playlist after a new episode N is inserted at the front, which
+// shifts every other entry's index by one.
+const editedPlaylist: ReadonlyArray<{ id: string; index: number }> = [
+  { id: 'N', index: 0 },
+  ...expectedPlaylist.map(({ id, index }) => ({ id, index: index + 1 })),
+];
+
 function makeRepeatedPlaylistPrograms(
   durationMs = oneHour,
+  playlist: ReadonlyArray<{ id: string; index: number }> = expectedPlaylist,
 ): SlotSchedulerProgram[] {
   const byId = new Map<string, SlotSchedulerProgram>();
-  for (const { id, index } of expectedPlaylist) {
+  for (const { id, index } of playlist) {
     const existing = byId.get(id);
     if (existing) {
       existing.parentCustomShows.push({ customShowId, index });
@@ -109,6 +116,18 @@ function takeEntries(
     iterator.next();
   }
   return out;
+}
+
+function entryId({ id, index }: { id: string; index: number }): string {
+  return `${id}@${index}`;
+}
+
+function countById(entries: { id: string }[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const { id } of entries) {
+    counts[id] = (counts[id] ?? 0) + 1;
+  }
+  return counts;
 }
 
 function random(seed = 42) {
@@ -251,15 +270,9 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
         { stable: true },
       );
       const pass = takeEntries(iter, 8);
-      const keys = pass.map(({ id, index }) => customShowEntryKey(id, index));
+      const keys = pass.map(entryId);
       expect(new Set(keys).size).toBe(8);
-      expect(new Set(keys)).toEqual(
-        new Set(
-          expectedPlaylist.map(({ id, index }) =>
-            customShowEntryKey(id, index),
-          ),
-        ),
-      );
+      expect(new Set(keys)).toEqual(new Set(expectedPlaylist.map(entryId)));
       const firstB1 = pass.findIndex((e) => e.id === 'B1');
       const secondB1 = pass.findIndex((e, i) => i > firstB1 && e.id === 'B1');
       if (secondB1 - firstB1 > 1) {
@@ -325,9 +338,7 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
     );
     const rest = takeEntries(resumed, 5);
 
-    const combinedKeys = [...played, ...rest].map(({ id, index }) =>
-      customShowEntryKey(id, index),
-    );
+    const combinedKeys = [...played, ...rest].map(entryId);
     expect(new Set(combinedKeys).size).toBe(8);
   });
 
@@ -340,7 +351,7 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
     const snapshot = first.snapshot();
     expect(snapshot).toEqual({
       type: 'ordered',
-      lastProgramId: 'B1:5',
+      lastProgramId: 'B1:1',
     });
 
     const resumed = new CustomProgramOrderedIterator(
@@ -378,7 +389,7 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
     const snapshot = replay.snapshot();
     expect(snapshot).toEqual({
       type: 'ordered',
-      lastProgramId: 'B1:5',
+      lastProgramId: 'B1:1',
     });
 
     const resumed = new CustomProgramChunkedShuffle(
@@ -395,7 +406,7 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
     ]);
   });
 
-  test('legacy bare-UUID snapshots validate and fall back cleanly to the first occurrence', () => {
+  test('bare-UUID snapshots resolve to the first copy of a repeated program', () => {
     const programs = makeRepeatedPlaylistPrograms();
 
     const orderedLegacy: ProgramIteratorSnapshot =
@@ -460,9 +471,9 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
     const base = new CustomProgramOrderedIterator(customShowId, programs);
     const recorder = new RecordingProgramIterator(base);
 
-    // Direct restorePeriod with occurrence-keyed ID restores B1 at index 5
-    // rather than index 1, and bare UUID falls back to index 1.
-    const positions = recorder.restorePeriod(['B1:5', 'B1']);
+    // The second copy's key restores B1 at index 5, and the bare UUID
+    // restores the first copy at index 1.
+    const positions = recorder.restorePeriod(['B1:1', 'B1']);
     expect(positions).toEqual([0, 1]);
     expect(recorder.periodBuffer).toMatchObject([
       { type: 'custom', id: 'B1', index: 5 },
@@ -511,7 +522,7 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
     });
     expect(customEntries(cycle1.lineup)).toEqual(expectedPlaylist.slice(0, 6));
     expect(cycle1.iteratorState.periodPlays?.['group:grp']?.programIds).toEqual(
-      ['A1:0', 'B1:1', 'A2:2', 'B2:3', 'A3:4', 'B1:5'],
+      ['A1', 'B1', 'A2', 'B2', 'A3', 'B1:1'],
     );
 
     // Cycle 2 resumes at 06:00 and runs the rerun slot, which must replay
@@ -530,6 +541,93 @@ describe('slot scheduling with repeated programs in a playlist (#2642)', () => {
     expect(customEntries(cycle2.lineup).slice(0, 6)).toEqual(
       expectedPlaylist.slice(0, 6),
     );
+  });
+
+  test('ordered snapshots survive a playlist edit that shifts indices', () => {
+    const first = new CustomProgramOrderedIterator(
+      customShowId,
+      makeRepeatedPlaylistPrograms(),
+    );
+    takeEntries(first, 6);
+    const snapshot = first.snapshot();
+
+    const edited = makeRepeatedPlaylistPrograms(oneHour, editedPlaylist);
+    const ordered = new CustomProgramOrderedIterator(
+      customShowId,
+      edited,
+      true,
+      snapshot,
+    );
+    expect(takeEntries(ordered, 2)).toEqual([
+      { id: 'A4', index: 7 },
+      { id: 'B2', index: 8 },
+    ]);
+
+    const chunked = new CustomProgramChunkedShuffle(
+      customShowId,
+      edited,
+      random(999),
+      true,
+      snapshot,
+    );
+    expect(takeEntries(chunked, 2)).toEqual([
+      { id: 'A4', index: 7 },
+      { id: 'B2', index: 8 },
+    ]);
+  });
+
+  test('stable shuffle resumes across a playlist edit without replaying or skipping copies', () => {
+    for (const seed of [1, 2, 3, 4, 5, 42]) {
+      const first = new CustomProgramShuffleIterator(
+        customShowId,
+        makeRepeatedPlaylistPrograms(),
+        random(seed),
+        undefined,
+        { stable: true },
+      );
+      const played = takeEntries(first, 5);
+
+      const resumed = new CustomProgramShuffleIterator(
+        customShowId,
+        makeRepeatedPlaylistPrograms(oneHour, editedPlaylist),
+        random(999),
+        first.snapshot(),
+        { stable: true },
+      );
+      const rest = takeEntries(resumed, editedPlaylist.length - 5);
+
+      expect(countById([...played, ...rest])).toEqual(
+        countById([...editedPlaylist]),
+      );
+    }
+  });
+
+  test('a recorded period restores the same copy after a playlist edit', () => {
+    const recorder = new RecordingProgramIterator(
+      new CustomProgramOrderedIterator(
+        customShowId,
+        makeRepeatedPlaylistPrograms(oneHour, editedPlaylist),
+      ),
+    );
+    recorder.restorePeriod(['B1', 'B1:1']);
+    expect(recorder.periodBuffer).toMatchObject([
+      { type: 'custom', id: 'B1', index: 2 },
+      { type: 'custom', id: 'B1', index: 6 },
+    ]);
+  });
+
+  test('a removed repeated copy falls back to the first copy', () => {
+    const withoutSecondB1 = makeRepeatedPlaylistPrograms(
+      oneHour,
+      expectedPlaylist.filter(({ id, index }) => !(id === 'B1' && index === 5)),
+    );
+    const ordered = new CustomProgramOrderedIterator(
+      customShowId,
+      withoutSecondB1,
+      true,
+      { type: 'ordered', lastProgramId: 'B1:1' },
+    );
+    expect(takeEntries(ordered, 1)).toEqual([{ id: 'A2', index: 2 }]);
   });
 
   test('non-custom-show iterators keep bare UUID snapshot format', () => {

@@ -44,32 +44,6 @@ function shuffleRank(seed: number, pass: number, programId: string): number {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)) / 2 ** 53;
 }
 
-// Maps stored played IDs onto this iterator's entry keys. Legacy custom-show
-// snapshots store bare program UUIDs without an occurrence index; those fall
-// back to the first matching occurrence in `programs`.
-function resolvePlayedKeys<EntryT extends SlotSchedulerProgram>(
-  programs: readonly EntryT[],
-  playedIds: readonly string[],
-  getProgramKey: (program: EntryT) => string,
-): Set<string> {
-  const validKeys = new Set(programs.map(getProgramKey));
-  const firstKeyByUuid = new Map<string, string>();
-  for (const program of programs) {
-    if (!firstKeyByUuid.has(program.uuid)) {
-      firstKeyByUuid.set(program.uuid, getProgramKey(program));
-    }
-  }
-  const played = new Set<string>();
-  for (const id of playedIds) {
-    if (validKeys.has(id)) {
-      played.add(id);
-    } else {
-      played.add(firstKeyByUuid.get(id) ?? id);
-    }
-  }
-  return played;
-}
-
 // The rest of a stable pass. Unplayed programs ranked after the last one
 // played follow in rank order. Programs ranked before it joined the library
 // mid-pass, so they play at the end of the pass instead of never.
@@ -112,11 +86,7 @@ abstract class ShuffleProgramIterator<
     options: ShuffleOptions = {},
     getProgramKey: (program: EntryT) => string = (program) => program.uuid,
   ) {
-    const played = resolvePlayedKeys(
-      programs,
-      resume?.type === 'shuffle' ? resume.playedIds : [],
-      getProgramKey,
-    );
+    const played = new Set(resume?.type === 'shuffle' ? resume.playedIds : []);
 
     if (options.stable) {
       const stable = {

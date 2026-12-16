@@ -6,7 +6,10 @@ import type {
 import type { CondensedCustomProgram } from '@tunarr/types/schemas';
 import { orderBy } from 'lodash-es';
 import type { Random } from 'random-js';
-import { IndexBasedProgramIterator } from './ProgramIterator.js';
+import {
+  findProgramIndexByKey,
+  IndexBasedProgramIterator,
+} from './ProgramIterator.js';
 import type { ProgramIteratorSnapshot } from './slotIteratorState.ts';
 import {
   customShowProgramKey,
@@ -33,11 +36,7 @@ abstract class ProgramChunkedShuffle<
     // rotation does not change which program follows which.
     const canResume =
       resume?.type === 'ordered' &&
-      sorted.some(
-        (program) =>
-          getProgramKey(program) === resume.lastProgramId ||
-          program.uuid === resume.lastProgramId,
-      );
+      findProgramIndexByKey(sorted, resume.lastProgramId, getProgramKey) >= 0;
     super(
       canResume
         ? sorted
