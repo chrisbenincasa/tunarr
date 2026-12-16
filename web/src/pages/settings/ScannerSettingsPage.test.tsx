@@ -19,7 +19,7 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ScannerSettingsPage } from './ScannerSettingsPage.tsx';
 
-const mocks = vi.hoisted(() => ({ save: vi.fn() }));
+const mocks = vi.hoisted(() => ({ save: vi.fn(), dirty: vi.fn() }));
 
 vi.mock('@/generated/@tanstack/react-query.gen.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof Gen>()),
@@ -29,6 +29,13 @@ vi.mock('@/generated/@tanstack/react-query.gen.ts', async (importOriginal) => ({
       return Promise.resolve(vars.body);
     },
   }),
+}));
+
+vi.mock('@/components/settings/UnsavedNavigationAlert.tsx', () => ({
+  default: ({ isDirty }: { isDirty: boolean }) => {
+    mocks.dirty(isDirty);
+    return null;
+  },
 }));
 
 const nextEpoch = 1_800_000_000;
@@ -60,6 +67,8 @@ const savedSchedule = () =>
   (mocks.save.mock.calls[0]?.[0] as { body: { scanSchedule: unknown } }).body
     .scanSchedule;
 
+const lastDirty = () => mocks.dirty.mock.calls.at(-1)?.[0] as boolean;
+
 describe('ScannerSettingsPage', () => {
   beforeAll(() => {
     dayjs.extend(localeData);
@@ -74,86 +83,36 @@ describe('ScannerSettingsPage', () => {
     renderPage({ type: 'interval', hours: 6, minute: 30 });
 
     const next = dayjs(nextEpoch * 1000).format('llll');
+    expect(screen.getByText(next)).toBeInTheDocument();
     expect(
-      screen.getByText(`Next scan: ${next} (your time zone)`),
+      screen.getByText(/Scan times use the server's time zone/),
     ).toBeInTheDocument();
   });
 
   test('says scans are off when the saved schedule is off', () => {
     renderPage({ type: 'off' });
 
-    expect(screen.getByText(/Scheduled scans are off/)).toBeInTheDocument();
-  });
-
-  test("says scan times use the server's time zone", () => {
-    renderPage({ type: 'interval', hours: 6, minute: 30 });
-
     expect(
-      screen.getByText(/Scan times use the server's time zone/),
+      screen.getByText(/Off\. You can still scan a library by hand/),
     ).toBeInTheDocument();
-  });
-
-  test('hides the time zone note when scans are off', () => {
-    renderPage({ type: 'off' });
-
     expect(
       screen.queryByText(/Scan times use the server's time zone/),
     ).not.toBeInTheDocument();
   });
 
-  test('shows the time zone note for an unsaved schedule when saved scans are off', async () => {
-    const { user } = renderPage({ type: 'off' });
-
-    await user.click(screen.getByRole('combobox', { name: 'Scheduled scans' }));
-    await user.click(screen.getByRole('option', { name: 'Every few hours' }));
-
-    expect(
-      screen.getByText(/Scan times use the server's time zone/),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/your time zone/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Scheduled scans are off/)).toBeInTheDocument();
-  });
-
-  test('keeps the next scan time zone label when the form is switched to off', async () => {
-    const { user } = renderPage({ type: 'interval', hours: 6, minute: 30 });
-
-    await user.click(screen.getByRole('combobox', { name: 'Scheduled scans' }));
-    await user.click(screen.getByRole('option', { name: 'Off' }));
-
-    const next = dayjs(nextEpoch * 1000).format('llll');
-    expect(
-      screen.getByText(`Next scan: ${next} (your time zone)`),
-    ).toBeInTheDocument();
-  });
-
   test('saves scans as off', async () => {
     const { user } = renderPage({ type: 'interval', hours: 6, minute: 30 });
 
-    await user.click(screen.getByRole('combobox', { name: 'Scheduled scans' }));
-    await user.click(screen.getByRole('option', { name: 'Off' }));
+    await user.click(screen.getByRole('button', { name: 'Off' }));
+    expect(lastDirty()).toBe(true);
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
     expect(savedSchedule()).toEqual({ type: 'off' });
+    await waitFor(() => expect(lastDirty()).toBe(false));
   });
 
-  test('saves a new interval', async () => {
-    const { user } = renderPage({ type: 'interval', hours: 6, minute: 30 });
-
-    await user.click(screen.getByRole('combobox', { name: 'Frequency' }));
-    await user.click(screen.getByRole('option', { name: 'Every 12 hours' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-
-    await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
-    expect(savedSchedule()).toEqual({
-      type: 'interval',
-      hours: 12,
-      minute: 30,
-      startHour: 0,
-    });
-  });
-
-  test('keeps the first scan time when the frequency changes', async () => {
+  test('saves a new interval and keeps the first scan time', async () => {
     const { user } = renderPage({
       type: 'interval',
       hours: 6,
@@ -174,7 +133,7 @@ describe('ScannerSettingsPage', () => {
     });
   });
 
-  test('saves the selected days', async () => {
+  test('saves the selected days with FilterChips', async () => {
     const { user } = renderPage({
       type: 'days',
       daysOfWeek: [1, 3],
@@ -182,8 +141,8 @@ describe('ScannerSettingsPage', () => {
       minute: 0,
     });
 
-    await user.click(screen.getByRole('checkbox', { name: 'Fri' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Mon' }));
+    await user.click(screen.getByRole('button', { name: 'Fri' }));
+    await user.click(screen.getByRole('button', { name: 'Mon' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
@@ -195,7 +154,7 @@ describe('ScannerSettingsPage', () => {
     });
   });
 
-  test('requires at least one day', async () => {
+  test('requires at least one day and blocks Save', async () => {
     const { user } = renderPage({
       type: 'days',
       daysOfWeek: [1],
@@ -203,25 +162,46 @@ describe('ScannerSettingsPage', () => {
       minute: 0,
     });
 
-    await user.click(screen.getByRole('checkbox', { name: 'Mon' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Mon' }));
 
-    expect(
-      await screen.findByText('Pick at least one day.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Pick at least one day.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     expect(mocks.save).not.toHaveBeenCalled();
   });
 
-  test('requires a cron expression', async () => {
+  test('validates cron expressions and blocks Save when empty or wrong field count', async () => {
     const { user } = renderPage({ type: 'interval', hours: 6, minute: 30 });
 
-    await user.click(screen.getByRole('combobox', { name: 'Scheduled scans' }));
-    await user.click(screen.getByRole('option', { name: 'Custom (cron)' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Cron' }));
 
+    expect(screen.getByText('Enter a cron expression.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+    const cronInput = screen.getByLabelText('Cron Expression');
+    await user.type(cronInput, '0 4 *');
     expect(
-      await screen.findByText('Enter a cron expression.'),
-    ).toBeInTheDocument();
-    expect(mocks.save).not.toHaveBeenCalled();
+      screen.getByText(
+        'Use five fields, or six with seconds first. This one has 3.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+    await user.clear(cronInput);
+    await user.type(cronInput, '0 4 * * 0');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
+
+  test('every label with a for target points at a control', async () => {
+    const { user } = renderPage({ type: 'interval', hours: 6, minute: 30 });
+    for (const mode of ['Every few hours', 'On days', 'Cron', 'Off']) {
+      await user.click(screen.getByRole('button', { name: mode }));
+      for (const label of document.querySelectorAll('label[for]')) {
+        const target = label.getAttribute('for') ?? '';
+        expect(
+          document.getElementById(target),
+          `${mode}: "${label.textContent}"`,
+        ).not.toBeNull();
+      }
+    }
   });
 });
