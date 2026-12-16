@@ -258,7 +258,7 @@ msgstr "{count, plural, one {secondo} other {secondi}}"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "{count, plural, one {Slot reset. Rebuilding after the program currently on air.} other {# linked slots reset. Rebuilding after the program currently on air.}}"
-msgstr "{count, plural, one {Lo slot ricomincia. Viene ricostruito dopo il programma in onda.} other {# slot collegati ricominciano. Vengono ricostruiti dopo il programma in onda.}}"
+msgstr "{count, plural, one {Slot riavviato. Viene ricostruito dopo il programma in onda.} other {# slot collegati riavviati. Vengono ricostruiti dopo il programma in onda.}}"
 
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {track} other {tracks}}"
@@ -320,7 +320,7 @@ msgstr "{newWhilePaused, plural, one {In pausa, # nuova riga} other {In pausa, #
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "{otherLinkedCount, plural, one {This slot shares its place with # other linked slot. All linked slots will start over together after the program currently on air. Other slots keep their places.} other {This slot shares its place with # other linked slots. All linked slots will start over together after the program currently on air. Other slots keep their places.}}"
-msgstr "{otherLinkedCount, plural, one {Questo slot condivide la sua posizione con # altro slot collegato. Tutti gli slot collegati ricominceranno insieme dopo il programma in onda. Gli altri slot mantengono la loro posizione.} other {Questo slot condivide la sua posizione con altri # slot collegati. Tutti gli slot collegati ricominceranno insieme dopo il programma in onda. Gli altri slot mantengono la loro posizione.}}"
+msgstr "{otherLinkedCount, plural, one {Questo slot condivide la sua posizione con # altro slot collegato. Tutti gli slot collegati ripartiranno insieme dall'inizio dopo il programma in onda. Gli altri slot mantengono la loro posizione.} other {Questo slot condivide la sua posizione con altri # slot collegati. Tutti gli slot collegati ripartiranno insieme dall'inizio dopo il programma in onda. Gli altri slot mantengono la loro posizione.}}"
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -2327,7 +2327,7 @@ msgstr "Errore durante la rimozione del palinsesto. {message}"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Error resetting schedule. {message}"
-msgstr "Impossibile far ricominciare il palinsesto. {message}"
+msgstr "Impossibile riavviare il palinsesto. {message}"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Error saving new Emby server. See browser console and server logs for details"
@@ -4781,11 +4781,11 @@ msgstr "Riporta i programmi all'ultimo stato salvato"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Reset schedule"
-msgstr "Ricomincia il palinsesto"
+msgstr "Riavvia palinsesto"
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "Reset schedule?"
-msgstr "Ricominciare il palinsesto?"
+msgstr "Riavviare il palinsesto?"
 
 #: src/pages/guide/GuidePage.tsx
 msgid "Reset to current date/time"
@@ -4974,7 +4974,7 @@ msgstr "Salva le modifiche prima di analizzare il flusso con le nuove impostazio
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Save or discard changes before starting a slot over"
-msgstr "Salva o scarta le modifiche prima di far ricominciare uno slot"
+msgstr "Salva o scarta le modifiche prima di riavviare uno slot"
 
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 msgid "Save Smart Collection"
@@ -5039,7 +5039,7 @@ msgstr "Palinsesto rimosso"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Schedule reset. Rebuilding after the program currently on air."
-msgstr "Il palinsesto ricomincia. Viene ricostruito dopo il programma in onda."
+msgstr "Palinsesto riavviato. Viene ricostruito dopo il programma in onda."
 
 #: src/components/system/tasks/TaskStatusPill.tsx
 msgid "Scheduled"
@@ -5516,11 +5516,11 @@ msgstr "Inizio"
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 msgid "Start over"
-msgstr "Ricomincia"
+msgstr "Riavvia"
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "Start slot over?"
-msgstr "Ricominciare lo slot?"
+msgstr "Riavviare lo slot?"
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
@@ -6011,7 +6011,7 @@ msgstr "Rimuove tutte le liste filler assegnate ora a {0, plural, one {# canale}
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "This resets every slot back to the beginning and picks a new random seed. The program currently on air stays, and everything after it is rebuilt."
-msgstr "Tutti gli slot ricominciano dall'inizio con una nuova sequenza casuale. Il programma in onda resta, e tutto quello che segue viene ricostruito."
+msgstr "Tutti gli slot ripartono dall'inizio con una nuova sequenza casuale. Il programma in onda resta, e tutto quello che segue viene ricostruito."
 
 #: src/components/slot_scheduler/TimeSlotTable.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
@@ -6030,7 +6030,7 @@ msgstr "Questo slot ritrasmette i contenuti andati in onda negli slot “Continu
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "This slot will start over from the beginning after the program currently on air. Other slots keep their places."
-msgstr "Questo slot ricomincerà dall'inizio dopo il programma in onda. Gli altri slot mantengono la loro posizione."
+msgstr "Questo slot ripartirà dall'inizio dopo il programma in onda. Gli altri slot mantengono la loro posizione."
 
 #: src/components/slot_scheduler/SlotUnavailableCustomShowWarningDetails.tsx
 msgid "This slot's playlist has no programs, so the slot cannot be scheduled. Add programs to the playlist, choose another playlist, or remove the slot."
