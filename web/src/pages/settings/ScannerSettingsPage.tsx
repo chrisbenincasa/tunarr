@@ -6,6 +6,7 @@ import {
   putApiSettingsMediaSourceMutation,
 } from '@/generated/@tanstack/react-query.gen.ts';
 import { getApiErrorMessage } from '@/helpers/apiError.ts';
+import { localeWeekdays } from '@/helpers/weekdays.ts';
 import { useDayjs } from '@/hooks/useDayjs.ts';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -33,7 +34,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query';
 import { LibraryScanIntervalHours } from '@tunarr/types/schemas';
-import { isNumber, minBy, range } from 'lodash-es';
+import { isNumber, minBy } from 'lodash-es';
 import { useSnackbar } from 'notistack';
 import { useCallback, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -63,15 +64,7 @@ export const ScannerSettingsPage = () => {
   const { control, watch, setValue } = settingsForm;
   const scheduleType = watch('type');
 
-  const weekdays = useMemo(() => {
-    const localeData = dayjs().localeData();
-    const names = localeData.weekdaysShort();
-    const first = localeData.firstDayOfWeek();
-    return range(0, 7).map((offset) => {
-      const day = (first + offset) % 7;
-      return { day, name: names[day] };
-    });
-  }, [dayjs]);
+  const weekdays = useMemo(() => localeWeekdays(dayjs()), [dayjs]);
 
   const nextScanEpoch = minBy(
     tasks

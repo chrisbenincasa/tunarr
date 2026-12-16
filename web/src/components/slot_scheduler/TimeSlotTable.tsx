@@ -35,9 +35,9 @@ import {
   isNil,
   map,
   nth,
-  range,
   sortBy,
   uniq,
+  upperFirst,
 } from 'lodash-es';
 import type {
   MRT_ColumnDef,
@@ -51,6 +51,7 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { match, P } from 'ts-pattern';
 import { formatSlotOrder } from '../../helpers/slots.ts';
+import { localeWeekdays, startOfSlotPeriod } from '../../helpers/weekdays.ts';
 import { useTimeSlotFormContext } from '../../hooks/slot_scheduler/useTimeSlotFormContext.ts';
 import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useStoreBackedTableSettings } from '../../hooks/useTableSettings.ts';
@@ -118,16 +119,17 @@ export const TimeSlotTable = ({
 }: Props) => {
   const { t } = useLingui();
   const providedDjs = useDayjs();
-  const localeData = useMemo(() => providedDjs().localeData(), [providedDjs]);
+  const weekdays = useMemo(() => localeWeekdays(providedDjs()), [providedDjs]);
   const { watch, slotArray, setValue, getValues } = useTimeSlotFormContext();
   const [currentPeriod, overflow] = watch(['period', 'overflow']);
   const programOptions = useSlotProgramOptionsContext();
-  const startOfPeriod = dayjs().startOf(currentPeriod);
+  const startOfPeriod = startOfSlotPeriod(dayjs(), currentPeriod);
   const slotIds = useMemo(
     () => uniq(map(slotArray.fields, (slot) => getTimeSlotId(slot))),
     [slotArray.fields],
   );
-  const [selectedDay, setSelectedDay] = useState(0);
+  // The first tab: Sunday or Monday, depending on the language.
+  const [selectedDay, setSelectedDay] = useState(() => weekdays[0]?.day ?? 0);
 
   const tableState = useStoreBackedTableSettings(
     'TimeSlots',
@@ -323,7 +325,7 @@ export const TimeSlotTable = ({
           const dateTime = startOfPeriod.add(value);
           return currentPeriod === 'day'
             ? dateTime.format('LT')
-            : dateTime.format('dddd LT');
+            : upperFirst(dateTime.format('dddd LT'));
         },
         size: 100,
         grow: false,
@@ -575,12 +577,8 @@ export const TimeSlotTable = ({
             value={selectedDay}
             onChange={(_, v) => setSelectedDay(v as number)}
           >
-            {range(0, 7).map((idx) => (
-              <Tab
-                key={idx}
-                value={idx}
-                label={<span>{localeData.weekdaysShort()[idx]}</span>}
-              />
+            {weekdays.map(({ day, name }) => (
+              <Tab key={day} value={day} label={<span>{name}</span>} />
             ))}
           </Tabs>
         </Box>

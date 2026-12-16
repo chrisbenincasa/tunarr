@@ -21,7 +21,7 @@ import dayOfYear from 'dayjs/plugin/dayOfYear';
 import 'dayjs/plugin/duration';
 import 'dayjs/plugin/localeData';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
-import { range } from 'lodash-es';
+import { range, upperFirst } from 'lodash-es';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { P, match } from 'ts-pattern';
 import { getTextContrast } from '../../helpers/colors.ts';
@@ -61,7 +61,6 @@ export const ProgramWeekCalendarView = ({
 }: Props) => {
   const providedDjs = useDayjs();
   const now = providedDjs();
-  const localeData = useMemo(() => providedDjs().localeData(), [providedDjs]);
   const prevCalendarDate = usePrevious(!!providedCalendarState);
   const isControlled = !!providedCalendarState;
 
@@ -250,7 +249,7 @@ export const ProgramWeekCalendarView = ({
         sx={{ textAlign: 'center', width: `${DayWidth}px`, flexGrow: 1 }}
       >
         <Typography component="span">
-          {localeData.weekdaysShort()[idx]}
+          {upperFirst(weekDay.format('ddd'))}
         </Typography>
         <br />
         <Typography
