@@ -35,6 +35,7 @@ Stored in SQLite via Drizzle (new migration). All foreign keys cascade on delete
 ### Tables
 
 1. **`episode_group`**
+
    - `uuid`: `text` primary key
    - `showUuid`: `text` not null, references `program_grouping.uuid` (`onDelete: 'cascade'`)
    - `name`: `text` nullable (optional user label; defaults to derived base title for auto groups)
@@ -44,6 +45,7 @@ Stored in SQLite via Drizzle (new migration). All foreign keys cascade on delete
    - Index on `(showUuid)`
 
 2. **`episode_group_member`**
+
    - `episodeGroupUuid`: `text` not null, references `episode_group.uuid` (`onDelete: 'cascade'`)
    - `programUuid`: `text` not null, references `program.uuid` (`onDelete: 'cascade'`)
    - `position`: `integer` not null (0-based order within the group)
@@ -190,12 +192,12 @@ REST endpoints (with Zod validation and regenerated OpenAPI / web client via `re
 
 ## Implementation slices
 
-| Slice | Scope | Key deliverables |
-| --- | --- | --- |
-| **1. Data model & detection** | `server` DB + scanner + `CONTEXT.md` | Drizzle migration (`episode_group`, `episode_group_member`, `episode_group_dismissal`), repository, `EpisodeGroupDetectionService` hooked into TV scanners, `CONTEXT.md` update, unit tests |
-| **2. API & show UI** | `types`, `server` API, `web` | CRUD endpoints, OpenAPI/client regen, show-level Episode Groups management UI |
-| **3. Shared iterators & schedulers** | `types`, `server` scheduling | `buildProgramUnits`, `ShuffleProgramIterator` + `stableShuffle` mid-group resume, ordered & `ordered_shuffle` unit sorting, `sequence` vs `atomic` slot boundaries, `slotIteratorRemap`, property/unit tests |
-| **4. Slot & lineup UI** | `web` | Slot editor controls for grouping & boundary mode, `ShuffleProgrammingModal` integration |
+| Slice                                | Scope                                | Key deliverables                                                                                                                                                                                             |
+| ------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1. Data model & detection**        | `server` DB + scanner + `CONTEXT.md` | Drizzle migration (`episode_group`, `episode_group_member`, `episode_group_dismissal`), repository, `EpisodeGroupDetectionService` hooked into TV scanners, `CONTEXT.md` update, unit tests                  |
+| **2. API & show UI**                 | `types`, `server` API, `web`         | CRUD endpoints, OpenAPI/client regen, show-level Episode Groups management UI                                                                                                                                |
+| **3. Shared iterators & schedulers** | `types`, `server` scheduling         | `buildProgramUnits`, `ShuffleProgramIterator` + `stableShuffle` mid-group resume, ordered & `ordered_shuffle` unit sorting, `sequence` vs `atomic` slot boundaries, `slotIteratorRemap`, property/unit tests |
+| **4. Slot & lineup UI**              | `web`                                | Slot editor controls for grouping & boundary mode, `ShuffleProgrammingModal` integration                                                                                                                     |
 
 ## Edge cases to verify during implementation
 
