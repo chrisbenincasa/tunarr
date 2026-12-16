@@ -90,7 +90,7 @@ Two timing settings behave a little differently:
 
 ## Remote streams
 
-Channels using the ErsatzTV next backend can play [Remote Streams](../library/remote-streams.md) (raw HTTP/HLS/DASH/RTSP/RTMP URLs, `yt-dlp` VODs, and `Streamlink` live streams).
+Channels using the ErsatzTV next backend can play [Remote Streams](../library/remote-streams.md) (raw HTTP/HLS/DASH/RTSP URLs, `yt-dlp` VODs, and `Streamlink` live streams).
 
 ## Known gaps
 

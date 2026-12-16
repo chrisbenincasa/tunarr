@@ -12,9 +12,13 @@ Each remote stream uses one of three providers, depending on the kind of source:
 
 | Provider | Best For | Duration Behavior | External Tool Required |
 | -------- | -------- | ----------------- | ---------------------- |
-| **Raw** | Direct HTTP, HLS (`.m3u8`), DASH (`.mpd`), RTSP, or RTMP streams | **Finite** or **Live** | None |
+| **Raw** | Direct HTTP, HLS (`.m3u8`), DASH (`.mpd`), or RTSP streams | **Finite** or **Live** | None |
 | **yt-dlp** | Online VODs (e.g. YouTube videos) | **Finite** only | `yt-dlp` |
 | **Streamlink** | Live streams (e.g. Twitch, YouTube Live) | **Live** only | `streamlink` |
+
+!!! note "RTMP is not supported yet"
+
+    Tunarr rejects `rtmp://` URLs, because the ErsatzTV next backend cannot open RTMP streams yet. If the server also offers the stream over HTTP, HLS, or RTSP, use that URL instead.
 
 ### Duration Behavior
 
@@ -25,7 +29,7 @@ Each remote stream uses one of three providers, depending on the kind of source:
 
 Go to **Library → Remote Streams** and click **New Remote Stream**.
 
-1. **Stream URL:** Enter the `http://`, `https://`, `rtsp://`, or `rtmp://` URL. Click **Validate URL** to check that the URL is well-formed and reachable (and that the selected provider's tool is available on the server).
+1. **Stream URL:** Enter the `http://`, `https://`, or `rtsp://` URL. Click **Validate URL** to check that the URL is well-formed and reachable (and that the selected provider's tool is available on the server).
 2. **Provider:** Choose **Raw**, **yt-dlp**, or **Streamlink**. If `yt-dlp` or `streamlink` is not detected on the server, its option is disabled until the tool is installed or configured.
 3. **Duration Behavior & Duration:** Choose **Finite** or **Live** (when using Raw) and set the duration in seconds.
 4. **Metadata:** Set a **Title** (required), plus optional **Description** and **Thumbnail URL** for the EPG and UI.
@@ -48,7 +52,7 @@ After creating a remote stream, you can probe it from the **Remote Streams** tab
 
 ## Configuring `streamlink` and `yt-dlp`
 
-Raw HTTP/HLS/DASH/RTSP/RTMP streams work out of the box with no extra tools. To use the **Streamlink** or **yt-dlp** providers, the corresponding binary must be available to the Tunarr server.
+Raw HTTP/HLS/DASH/RTSP streams work out of the box with no extra tools. To use the **Streamlink** or **yt-dlp** providers, the corresponding binary must be available to the Tunarr server.
 
 By default, Tunarr searches your system `PATH` at startup for `streamlink` and `yt-dlp`.
 
