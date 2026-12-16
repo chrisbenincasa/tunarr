@@ -276,4 +276,92 @@ describe('ExternalCollectionRepo', () => {
       (await repo.getCollectionPrograms(coll2Id)).map((p) => p?.uuid),
     ).toEqual([movie2Id]);
   });
+
+  test('finds collections by title holding given programs or groupings', async ({
+    drizzle,
+    repo,
+  }) => {
+    const { mediaSourceId, mediaSourceName, libraryId } =
+      await createMediaSourceAndLibrary(drizzle);
+
+    const fav1 = v4();
+    const fav2 = v4();
+    const other = v4();
+    await repo.insertCollection({
+      uuid: fav1,
+      mediaSourceId,
+      libraryId,
+      externalKey: 'fav-1',
+      sourceType: 'jellyfin',
+      title: 'Favorites',
+    });
+    await repo.insertCollection({
+      uuid: fav2,
+      mediaSourceId,
+      libraryId,
+      externalKey: 'fav-2',
+      sourceType: 'jellyfin',
+      title: 'Favorites',
+    });
+    await repo.insertCollection({
+      uuid: other,
+      mediaSourceId,
+      libraryId,
+      externalKey: 'other-1',
+      sourceType: 'jellyfin',
+      title: 'Other',
+    });
+
+    const movieShared = await insertProgram(
+      drizzle,
+      mediaSourceId,
+      mediaSourceName,
+      libraryId,
+      'm-shared',
+    );
+    const movieOnlyOther = await insertProgram(
+      drizzle,
+      mediaSourceId,
+      mediaSourceName,
+      libraryId,
+      'm-other',
+    );
+    const showShared = await insertGrouping(
+      drizzle,
+      mediaSourceId,
+      libraryId,
+      'show',
+      's-shared',
+    );
+
+    await repo.addPrograms(fav1, [movieShared]);
+    await repo.addPrograms(fav2, [movieShared]);
+    await repo.addPrograms(other, [movieShared, movieOnlyOther]);
+    await repo.addProgramGroupings(fav1, [showShared]);
+    await repo.addProgramGroupings(fav2, [showShared]);
+
+    const programMap = await repo.getProgramCollectionIdsByTitle('Favorites', [
+      movieShared,
+      movieOnlyOther,
+    ]);
+    expect([...(programMap.get(movieShared) ?? [])].sort()).toEqual(
+      [fav1, fav2].sort(),
+    );
+    expect(programMap.has(movieOnlyOther)).toBe(false);
+
+    const groupingMap = await repo.getGroupingCollectionIdsByTitle(
+      'Favorites',
+      [showShared],
+    );
+    expect([...(groupingMap.get(showShared) ?? [])].sort()).toEqual(
+      [fav1, fav2].sort(),
+    );
+
+    expect(
+      (await repo.getProgramCollectionIdsByTitle('Favorites', [])).size,
+    ).toBe(0);
+    expect(
+      (await repo.getGroupingCollectionIdsByTitle('Favorites', [])).size,
+    ).toBe(0);
+  });
 });

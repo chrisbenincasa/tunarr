@@ -198,4 +198,84 @@ export class ExternalCollectionRepo {
         );
     }
   }
+
+  async getProgramCollectionIdsByTitle(
+    title: string,
+    programIds: string[],
+  ): Promise<Map<string, Set<string>>> {
+    const result = new Map<string, Set<string>>();
+    if (programIds.length === 0) {
+      return result;
+    }
+
+    for (const idChunk of chunk(uniq(programIds), 500)) {
+      const rows = await this.drizzleDB
+        .select({
+          programId: ExternalCollectionPrograms.programId,
+          collectionId: ExternalCollectionPrograms.collectionId,
+        })
+        .from(ExternalCollectionPrograms)
+        .innerJoin(
+          ExternalCollection,
+          eq(ExternalCollectionPrograms.collectionId, ExternalCollection.uuid),
+        )
+        .where(
+          and(
+            eq(ExternalCollection.title, title),
+            inArray(ExternalCollectionPrograms.programId, idChunk),
+          ),
+        );
+
+      for (const row of rows) {
+        if (!row.programId) {
+          continue;
+        }
+        const set = result.get(row.programId) ?? new Set<string>();
+        set.add(row.collectionId);
+        result.set(row.programId, set);
+      }
+    }
+
+    return result;
+  }
+
+  async getGroupingCollectionIdsByTitle(
+    title: string,
+    groupingIds: string[],
+  ): Promise<Map<string, Set<string>>> {
+    const result = new Map<string, Set<string>>();
+    if (groupingIds.length === 0) {
+      return result;
+    }
+
+    for (const idChunk of chunk(uniq(groupingIds), 500)) {
+      const rows = await this.drizzleDB
+        .select({
+          groupingId: ExternalCollectionPrograms.groupingId,
+          collectionId: ExternalCollectionPrograms.collectionId,
+        })
+        .from(ExternalCollectionPrograms)
+        .innerJoin(
+          ExternalCollection,
+          eq(ExternalCollectionPrograms.collectionId, ExternalCollection.uuid),
+        )
+        .where(
+          and(
+            eq(ExternalCollection.title, title),
+            inArray(ExternalCollectionPrograms.groupingId, idChunk),
+          ),
+        );
+
+      for (const row of rows) {
+        if (!row.groupingId) {
+          continue;
+        }
+        const set = result.get(row.groupingId) ?? new Set<string>();
+        set.add(row.collectionId);
+        result.set(row.groupingId, set);
+      }
+    }
+
+    return result;
+  }
 }
