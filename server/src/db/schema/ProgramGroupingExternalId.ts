@@ -46,6 +46,11 @@ export const ProgramGroupingExternalId = sqliteTable(
   },
   (table) => [
     index('program_grouping_group_uuid_index').on(table.groupUuid),
+    index('program_grouping_external_id_lookup_index').on(
+      table.externalKey,
+      table.sourceType,
+      table.mediaSourceId,
+    ),
     check(
       'source_type_check',
       inArray(table.sourceType, table.sourceType.enumValues).inlineParams(),
