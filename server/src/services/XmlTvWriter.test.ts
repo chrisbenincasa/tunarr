@@ -223,6 +223,99 @@ describe('XmlTvWriter', () => {
       );
       await expect(fs.readdir(tmpDir)).resolves.toEqual(['xmltv.xml']);
     });
+
+    test('does not corrupt an in-flight reader when replacing the guide', async () => {
+      const outputPath = path.join(tmpDir, 'xmltv.xml');
+      const writer = makeWriter(outputPath);
+
+      const firstChannels: MaterializedChannelPrograms[] = [
+        {
+          channel: createChannelOrm({ number: 1, name: 'Channel One' }),
+          programs: Array.from({ length: 50 }, (_, i) => {
+            const program = makeProgram({
+              title: `First Batch Program ${i}`,
+              summary: `Stardate ${i} `.repeat(20),
+            });
+            return {
+              programming: { type: 'program' as const, program },
+              title: program.title,
+              start: i * 1_800_000,
+              stop: (i + 1) * 1_800_000,
+              durationMs: 1_800_000,
+            };
+          }),
+        },
+      ];
+      const secondChannels: MaterializedChannelPrograms[] = [
+        {
+          channel: createChannelOrm({ number: 2, name: 'Channel Two' }),
+          programs: Array.from({ length: 10 }, (_, i) => {
+            const program = makeProgram({
+              title: `Second Batch Program ${i}`,
+              summary: `Replacement summary ${i}`,
+            });
+            return {
+              programming: { type: 'program' as const, program },
+              title: program.title,
+              start: i * 1_800_000,
+              stop: (i + 1) * 1_800_000,
+              durationMs: 1_800_000,
+            };
+          }),
+        },
+      ];
+
+      await writer.write(firstChannels);
+      const expectedFirst = await fs.readFile(outputPath, 'utf8');
+
+      // Open the file and read only the first 1024 bytes, simulating a client
+      // actively streaming GET /api/xmltv.xml when a guide rebuild lands.
+      const reader = await fs.open(outputPath, 'r');
+      try {
+        const prefixBuf = Buffer.alloc(1024);
+        const { bytesRead } = await reader.read(prefixBuf, 0, 1024, 0);
+        const prefix = prefixBuf.subarray(0, bytesRead).toString('utf8');
+
+        // Overwrite the guide while the reader still holds the old handle.
+        await writer.write(secondChannels);
+
+        // Drain the rest of the open handle from offset bytesRead.
+        const chunks: Buffer[] = [];
+        let offset = bytesRead;
+        while (true) {
+          const buf = Buffer.alloc(4096);
+          const res = await reader.read(buf, 0, buf.length, offset);
+          if (res.bytesRead === 0) break;
+          chunks.push(buf.subarray(0, res.bytesRead));
+          offset += res.bytesRead;
+        }
+        const fullRead = prefix + Buffer.concat(chunks).toString('utf8');
+
+        // Atomic rename keeps the old inode intact until the reader closes it.
+        expect(fullRead).toBe(expectedFirst);
+        expect(() => parseXmltv(fullRead)).not.toThrow();
+      } finally {
+        await reader.close();
+      }
+
+      // New readers see the replacement guide.
+      const latest = await fs.readFile(outputPath, 'utf8');
+      expect(latest).toContain('Second Batch Program 0');
+      expect(latest).not.toContain('First Batch Program 0');
+      expect(() => parseXmltv(latest)).not.toThrow();
+    });
+
+    test('preserves permissions on an existing output file', async () => {
+      const outputPath = path.join(tmpDir, 'xmltv.xml');
+      await fs.writeFile(outputPath, 'previous guide');
+      await fs.chmod(outputPath, 0o640);
+      const writer = makeWriter(outputPath);
+
+      await writer.write([]);
+
+      const stat = await fs.stat(outputPath);
+      expect(stat.mode & 0o777).toBe(0o640);
+    });
   });
 
   describe('serialize', () => {
