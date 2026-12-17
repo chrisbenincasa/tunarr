@@ -164,12 +164,19 @@ export class BasicChannelRepository {
           )
           .returning()
           .all()
-          .map((row) => ({
-            channelUuid: row.channelUuid,
-            cooldown: row.cooldown,
-            fillerShowUuid: row.collectionUuid!,
-            weight: row.weight,
-          }));
+          .map((row) => {
+            if (!row.collectionUuid) {
+              throw new Error(
+                `Channel filler row ${row.uuid} was saved without a collection`,
+              );
+            }
+            return {
+              channelUuid: row.channelUuid,
+              cooldown: row.cooldown,
+              fillerShowUuid: row.collectionUuid,
+              weight: row.weight,
+            };
+          });
       }
 
       const subtitlePreferences = createReq.subtitlePreferences?.map(
