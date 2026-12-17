@@ -48,6 +48,7 @@ These translate to nothing on the worker. The channel streams; it streams withou
 | Thread count | The worker chooses its own. |
 | Video preset and profile | The worker exposes neither yet. |
 | Audio volume | The worker has no volume filter. |
+| Filler audio levels | The worker sets audio per channel, not per item. |
 | Normalize frame rate | The worker does not normalize frame rate. |
 | VAAPI driver `nouveau` | It has no counterpart. `i965`, `ihd` and `radeonsi` translate. |
 
@@ -90,7 +91,7 @@ Two timing settings behave a little differently:
 
 ## Remote streams
 
-Channels using the ErsatzTV next backend can play [Remote Streams](../library/remote-streams.md) (raw HTTP/HLS/DASH/RTSP/RTMP URLs, `yt-dlp` VODs, and `Streamlink` live streams).
+Channels using the ErsatzTV next backend can play [Remote Streams](../library/remote-streams.md) (raw HTTP/HLS/DASH/RTSP URLs, `yt-dlp` VODs, and `Streamlink` live streams).
 
 ## Known gaps
 

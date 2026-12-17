@@ -1,137 +1,34 @@
-import { Trans, useLingui } from '@lingui/react/macro';
 import {
-  Box,
-  Button,
-  Chip,
-  FormControl,
-  FormControlLabel,
-  FormHelperText,
-  Stack,
-  Switch,
-  Typography,
-} from '@mui/material';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSnackbar } from 'notistack';
-import type { SubmitHandler } from 'react-hook-form';
-import { Controller, useForm } from 'react-hook-form';
+  type FeatureFlagsFormValues,
+  featuresSettingsSections,
+  useFeaturesSettingsForm,
+} from '@/components/settings/features/featuresSettingsForm.ts';
+import { FeaturesSettingsView } from '@/components/settings/features/FeaturesSettingsView.tsx';
+import UnsavedNavigationAlert from '@/components/settings/UnsavedNavigationAlert.tsx';
+import { useFormStatus } from '@/components/ui/patterns/Form';
 import {
   getApiSystemFeatureFlagsOptions,
   getApiSystemFeatureFlagsQueryKey,
   putApiSystemFeatureFlagsMutation,
-} from '../../generated/@tanstack/react-query.gen.ts';
-
-type FlagKey =
-  | 'proxyArtwork'
-  | 'tonemapEnabled'
-  | 'webvttSidecarEnabled'
-  | 'disableSearchSnapshotInBackup'
-  | 'disableVulkan'
-  | 'disableVaapiPad';
-
-type FlagFormValues = Record<FlagKey, boolean>;
-
-type MetaEntry = {
-  key: string;
-  displayName: string;
-  description: string;
-  category: 'experimental' | 'escape-hatch';
-  envOverride: boolean;
-};
-
-function FlagSection({
-  title,
-  flags,
-  control,
-}: {
-  title: string;
-  flags: MetaEntry[];
-  control: ReturnType<typeof useForm<FlagFormValues>>['control'];
-}) {
-  if (flags.length === 0) return null;
-
-  return (
-    <Box>
-      <Typography variant="h6" gutterBottom>
-        {title}
-      </Typography>
-      <Stack spacing={2}>
-        {flags.map((meta) => (
-          <FormControl key={meta.key} component="fieldset" fullWidth>
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <Controller
-                name={meta.key as FlagKey}
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel
-                    label={meta.displayName}
-                    control={
-                      <Switch
-                        {...field}
-                        checked={field.value}
-                        disabled={meta.envOverride}
-                      />
-                    }
-                  />
-                )}
-              />
-              {meta.envOverride && (
-                <Chip
-                  label={<Trans>Set by environment variable</Trans>}
-                  size="small"
-                />
-              )}
-            </Stack>
-            <FormHelperText sx={{ ml: 0 }}>{meta.description}</FormHelperText>
-          </FormControl>
-        ))}
-      </Stack>
-    </Box>
-  );
-}
+} from '@/generated/@tanstack/react-query.gen.ts';
+import type { GetApiSystemFeatureFlagsResponse } from '@/generated/types.gen.ts';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { Typography } from '@mui/material';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
+import { useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export default function FeaturesSettingsPage() {
-  const { t } = useLingui();
   const { data, isPending, error } = useQuery(
     getApiSystemFeatureFlagsOptions(),
   );
-  const snackbar = useSnackbar();
-  const queryClient = useQueryClient();
-
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { isDirty, isSubmitting },
-  } = useForm<FlagFormValues>({
-    defaultValues: data?.flags as FlagFormValues,
-    values: data?.flags as FlagFormValues,
-  });
-
-  const updateMutation = useMutation({
-    ...putApiSystemFeatureFlagsMutation(),
-    onSuccess: (result) => {
-      snackbar.enqueueSnackbar(t`Feature flags saved!`, { variant: 'success' });
-      reset(result.flags, { keepValues: true });
-      return queryClient.invalidateQueries({
-        queryKey: getApiSystemFeatureFlagsQueryKey(),
-      });
-    },
-    onError: () => {
-      snackbar.enqueueSnackbar(t`Failed to save feature flags.`, {
-        variant: 'error',
-      });
-    },
-  });
-
-  const onSubmit: SubmitHandler<FlagFormValues> = (values) => {
-    updateMutation.mutate({ body: values });
-  };
 
   if (isPending) {
     return null;
   }
 
-  if (error) {
+  if (error || !data) {
     return (
       <Typography color="error">
         <Trans>Failed to load feature flags.</Trans>
@@ -139,42 +36,59 @@ export default function FeaturesSettingsPage() {
     );
   }
 
-  const metadata = data?.metadata ?? [];
-  const experimental = metadata.filter((m) => m.category === 'experimental');
-  const escapeHatches = metadata.filter((m) => m.category === 'escape-hatch');
+  return <FeaturesSettingsContent data={data} />;
+}
+
+const FeaturesSettingsContent = ({
+  data,
+}: {
+  data: GetApiSystemFeatureFlagsResponse;
+}) => {
+  const { t } = useLingui();
+  const snackbar = useSnackbar();
+  const queryClient = useQueryClient();
+
+  const [defaultValues, setDefaultValues] = useState<FeatureFlagsFormValues>(
+    () => ({ ...data.flags }),
+  );
+
+  const updateMutation = useMutation({
+    ...putApiSystemFeatureFlagsMutation(),
+  });
+
+  const save = async (values: FeatureFlagsFormValues) => {
+    try {
+      const result = await updateMutation.mutateAsync({ body: values });
+      const next = { ...result.flags };
+      flushSync(() => setDefaultValues(next));
+      form.reset(next);
+      snackbar.enqueueSnackbar(t`Feature flags saved!`, { variant: 'success' });
+      await queryClient.invalidateQueries({
+        queryKey: getApiSystemFeatureFlagsQueryKey(),
+      });
+    } catch (err) {
+      console.error(err);
+      snackbar.enqueueSnackbar(t`Failed to save feature flags.`, {
+        variant: 'error',
+      });
+    }
+  };
+
+  const form = useFeaturesSettingsForm(defaultValues, save);
+  const sections = useMemo(
+    () => featuresSettingsSections(data.metadata),
+    [data.metadata],
+  );
+  const status = useFormStatus(form, defaultValues, sections);
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-      <Stack spacing={4}>
-        <FlagSection
-          title={t`Experimental Features`}
-          flags={experimental}
-          control={control}
-        />
-        <FlagSection
-          title={t`Escape Hatches`}
-          flags={escapeHatches}
-          control={control}
-        />
-      </Stack>
-      <Stack direction="row" justifyContent="right" spacing={2} sx={{ mt: 3 }}>
-        {isDirty && (
-          <Button
-            variant="outlined"
-            onClick={() => reset(data?.flags)}
-            disabled={isSubmitting}
-          >
-            <Trans>Reset Changes</Trans>
-          </Button>
-        )}
-        <Button
-          variant="contained"
-          type="submit"
-          disabled={!isDirty || isSubmitting}
-        >
-          <Trans>Save</Trans>
-        </Button>
-      </Stack>
-    </Box>
+    <>
+      <FeaturesSettingsView
+        form={form}
+        defaultValues={defaultValues}
+        metadata={data.metadata}
+      />
+      <UnsavedNavigationAlert isDirty={status.changes > 0} />
+    </>
   );
-}
+};

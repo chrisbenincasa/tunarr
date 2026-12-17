@@ -142,6 +142,11 @@ msgstr ""
 msgid "{0, plural, one {Selected Item} other {Selected Items}}"
 msgstr ""
 
+#. placeholder {0}: meta.description
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "{0} An environment variable sets this, so it can't change here."
+msgstr ""
+
 #. placeholder {0}: result.audioStreams.length
 #. placeholder {1}: result.subtitleStreams.length
 #. placeholder {2}: result.program.title
@@ -385,8 +390,8 @@ msgid "{value, plural, one {# program} other {# programs}}"
 msgstr ""
 
 #: src/pages/settings/HdhrSettingsPage.tsx
-msgid "* Restart required"
-msgstr ""
+#~ msgid "* Restart required"
+#~ msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "# of Programs"
@@ -402,12 +407,12 @@ msgstr ""
 msgid "+{more} more"
 msgstr ""
 
-#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0}"
 msgstr ""
 
-#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0} on <1>{changedSections}</1> tabs"
 msgstr ""
@@ -462,22 +467,79 @@ msgstr ""
 msgid "<0>Pad Slot:</0> Align slot start times to the specified pad time.<1/><2>Pad Episode:</2> Align episode start times (within a slot) to the specified pad time. <3>NOTE:</3> Depending on slot length and the chosen pad time, this could potentially create a lot of flex."
 msgstr ""
 
-#. placeholder {0}: new URL( '/api/xmltv.xml', isEmpty(backendUri) ? document.location.href : backendUri, ).href
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "<0>You can edit this location in your settings.json within your Tunarr data directory<1/><2>NOTE:</2> When manually adding the XMLTV location to a client like Plex, do not use this file directly. Instead, use the generated XMLTV from the Tunarr API endpoint: {0}</0>"
-msgstr ""
+#~ msgid "<0>You can edit this location in your settings.json within your Tunarr data directory<1/><2>NOTE:</2> When manually adding the XMLTV location to a client like Plex, do not use this file directly. Instead, use the generated XMLTV from the Tunarr API endpoint: {0}</0>"
+#~ msgstr ""
 
 #: src/components/channels/ChannelSummaryQuickStats.tsx
 #: src/helpers/dayjs.ts
 msgid "0 mins"
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:05, 0:10, ..., 0:55"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:10, 0:20, ..., 0:50"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:15, 0:30, ..., 0:45"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:30"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "1 hour"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "10 minutes"
+msgstr ""
+
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "12-hour"
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "15 minutes"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "2 hours"
+msgstr ""
+
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "24-hour"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "30 minutes"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "4 hours"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "5 minutes"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "8 hours"
 msgstr ""
 
 #: src/components/fillers/FillerListsView.tsx
@@ -826,6 +888,10 @@ msgstr ""
 msgid "Alphabetically"
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Alphanumeric"
+msgstr ""
+
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 #~ msgid "Alternate programs in blocks. You can pick the number of programs in each block, whether episodes play in order, and whether shows take turns or come up at random."
 #~ msgstr ""
@@ -871,6 +937,10 @@ msgstr ""
 
 #: src/components/profiles/condition/ConditionGroupEditor.tsx
 msgid "ANY"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Any amount"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
@@ -1125,6 +1195,10 @@ msgstr ""
 msgid "Behavior"
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Between videos"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Bit Depth"
 msgstr ""
@@ -1167,6 +1241,11 @@ msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Break Positioning"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Break Rule"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
@@ -1292,6 +1371,7 @@ msgid "Cannot use a channel number <= 0"
 msgstr ""
 
 #: src/components/programs/Actors.tsx
+#: src/components/search/searchFieldRestrict.ts
 msgid "Cast & Crew"
 msgstr ""
 
@@ -1314,6 +1394,10 @@ msgstr ""
 #: src/components/settings/general/GeneralSettingsForm.tsx
 #~ msgid "Change the verbosity of specific categories of logs. Useful if debugging a specific feature."
 #~ msgstr ""
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Change this in settings.json, in the Tunarr data folder."
+msgstr ""
 
 #: src/components/ui/patterns/Form/FieldRow.tsx
 msgid "Changed"
@@ -1362,6 +1446,10 @@ msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 msgid "Channel Number"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Channel Redirect"
 msgstr ""
 
 #: src/components/channel_config/ChannelEditActions.tsx
@@ -1436,6 +1524,10 @@ msgstr ""
 msgid "Chooses audio and subtitle streams when programs from this list play as filler."
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Chronological"
+msgstr ""
+
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
 msgid "Clear"
@@ -1503,6 +1595,10 @@ msgstr ""
 
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Comfortable"
+msgstr ""
+
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
+msgid "Commentary"
 msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotsWeightAdjustDialog.tsx
@@ -1645,6 +1741,10 @@ msgstr ""
 msgid "Copied Channel ID!"
 msgstr ""
 
+#: src/pages/settings/XmlTvSettingsPage.tsx
+msgid "Copied Guide URL"
+msgstr ""
+
 #: src/components/shell/HelpMenuContainer.tsx
 msgid "Copied M3U URL to clipboard"
 msgstr ""
@@ -1665,6 +1765,7 @@ msgstr ""
 msgid "Copies the database and settings to an archive on a schedule. Turning backups on makes the first one right away."
 msgstr ""
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
 #: src/pages/system/SystemDebugPage.tsx
 #: src/pages/system/SystemDebugPage.tsx
 #: src/pages/system/SystemDebugPage.tsx
@@ -1778,8 +1879,21 @@ msgstr ""
 msgid "Cron expression"
 msgstr ""
 
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Custom"
+msgstr ""
+
+#: src/components/channels/ChannelNowPlayingCard.tsx
+msgctxt "custom show"
+msgid "Custom"
+msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Custom (cron)"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Custom (loudnorm)"
 msgstr ""
 
 #: src/components/guide/TvGuide.tsx
@@ -1881,6 +1995,8 @@ msgstr ""
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
@@ -1911,6 +2027,14 @@ msgstr ""
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "Default profile"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Default uses the Audio Loudness Normalization setting above."
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Default uses the Audio Volume and Audio Loudness Normalization settings above. Custom sets separate levels for filler items (not the offline fallback image/soundtrack)."
 msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingDeleteOptions.tsx
@@ -2142,8 +2266,17 @@ msgstr ""
 msgid "Divides the programming in blocks of 4, 6, 8 or 12 hours then repeats each of the blocks the specified number of times."
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Do not allow"
+msgstr ""
+
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Do not group programs at all. Normal shuffle."
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Do not pad"
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
@@ -2229,6 +2362,10 @@ msgid "Duration must be numeric"
 msgstr ""
 
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
+msgid "Duration type"
+msgstr ""
+
+#: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 msgid "Dynamic"
 msgstr ""
 
@@ -2236,8 +2373,16 @@ msgstr ""
 msgid "Each next block comes from a random show. Shows with more episodes come up more often unless Loop Short Programs is on."
 msgstr ""
 
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Each one turns off a part of Tunarr that misbehaves on some systems. Leave them off unless a fix or the docs say otherwise."
+msgstr ""
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Eager"
+msgstr ""
+
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Early features. They may change or go away in a later release."
 msgstr ""
 
 #: src/components/custom-shows/CustomShowCard.tsx
@@ -2430,8 +2575,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/pages/settings/HdhrSettingsPage.tsx
-msgid "Enable SSDP server"
-msgstr ""
+#~ msgid "Enable SSDP server"
+#~ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 #~ msgid "Enable Subtitles"
@@ -2456,6 +2601,10 @@ msgstr ""
 
 #: src/hooks/useEmptyTrash.ts
 msgid "Encountered an error when emptying trash. Check console logs for details."
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "End of the slot"
 msgstr ""
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
@@ -2515,6 +2664,15 @@ msgstr ""
 msgid "Enter a whole number of at least 1."
 msgstr ""
 
+#: src/components/settings/xmltv/xmlTvSettingsForm.ts
+#: src/components/settings/xmltv/xmlTvSettingsForm.ts
+msgid "Enter at least 1 hour."
+msgstr ""
+
+#: src/components/settings/hdhr/hdhrSettingsForm.ts
+msgid "Enter at least 1 tuner."
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter your Emby password to generate a new access token."
 msgstr ""
@@ -2529,8 +2687,8 @@ msgstr ""
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "EPG (Hours)"
-msgstr ""
+#~ msgid "EPG (Hours)"
+#~ msgstr ""
 
 #: src/components/profiles/condition/types.ts
 #: src/helpers/programTypeLabels.ts
@@ -2544,7 +2702,12 @@ msgstr ""
 
 #: src/components/library/TrashView.tsx
 #: src/components/programs/Episodes.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Episodes"
+msgstr ""
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Episodes show their show's poster instead of their own image."
 msgstr ""
 
 #: src/components/system/system-logs/LogDetail.tsx
@@ -2565,6 +2728,10 @@ msgstr ""
 
 #: src/hooks/useCopyToClipboard.ts
 msgid "Error copying to clipboard!"
+msgstr ""
+
+#: src/hooks/smartCollectionHooks.ts
+msgid "Error deleting Smart Collection. Check server logs and browser console for details."
 msgstr ""
 
 #: src/components/programming_controls/AddRedirectModal.tsx
@@ -2598,6 +2765,7 @@ msgid "Error saving new Jellyfin server. See browser console and server logs for
 msgstr ""
 
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
+#: src/hooks/smartCollectionHooks.ts
 msgid "Error saving new Smart Collection. Check server logs and browser console for details."
 msgstr ""
 
@@ -2626,8 +2794,16 @@ msgstr ""
 msgid "Error updating Smart Collection. Check logs for details."
 msgstr ""
 
+#: src/hooks/smartCollectionHooks.ts
+msgid "Error updating Smart Collection. Check server logs and browser console for details."
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Error while copying to clipboard. Check browser logs for details"
+msgstr ""
+
+#: src/hooks/media-sources/mediaSourceHooks.ts
+msgid "Error while creating media source. Please check browser and server logs for details."
 msgstr ""
 
 #: src/pages/system/StatusPage.tsx
@@ -2635,6 +2811,8 @@ msgid "Error while running system fixer {fixerId}. Check server logs for details
 msgstr ""
 
 #: src/pages/settings/GeneralSettingsPage.tsx
+#: src/pages/settings/HdhrSettingsPage.tsx
+#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Error while saving settings. Please check console for details."
 msgstr ""
 
@@ -2652,6 +2830,10 @@ msgstr ""
 #~ msgid "Error while scheduling {taskId}. Check server logs for details"
 #~ msgstr ""
 
+#: src/hooks/media-sources/mediaSourceHooks.ts
+msgid "Error while updating media source. Please check browser and server logs for details."
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Errors"
 msgstr ""
@@ -2665,9 +2847,13 @@ msgstr ""
 msgid "Esc, close search"
 msgstr ""
 
-#: src/pages/settings/FeaturesSettingsPage.tsx
-msgid "Escape Hatches"
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Escape hatches"
 msgstr ""
+
+#: src/pages/settings/FeaturesSettingsPage.tsx
+#~ msgid "Escape Hatches"
+#~ msgstr ""
 
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "Every"
@@ -2689,9 +2875,13 @@ msgstr ""
 msgid "Existing query: {filterString}"
 msgstr ""
 
-#: src/pages/settings/FeaturesSettingsPage.tsx
-msgid "Experimental Features"
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Experimental"
 msgstr ""
+
+#: src/pages/settings/FeaturesSettingsPage.tsx
+#~ msgid "Experimental Features"
+#~ msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Experimental: Make perfect schedule loop"
@@ -2716,6 +2906,11 @@ msgstr ""
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade Period (mins)"
+msgstr ""
+
+#. placeholder {0}: result.testTranscode.exitCode
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Failed ({0})"
 msgstr ""
 
 #: src/pages/library/RemoteSourcesPage.tsx
@@ -2788,6 +2983,7 @@ msgstr ""
 msgid "Feature flags saved!"
 msgstr ""
 
+#: src/components/settings/features/FeaturesSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "Features"
 msgstr ""
@@ -2845,6 +3041,10 @@ msgstr ""
 
 #: src/hooks/useRouteName.ts
 msgid "FFmpeg Settings"
+msgstr ""
+
+#: src/pages/system/TroubleshootPage.tsx
+msgid "FFmpeg stderr"
 msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
@@ -2905,6 +3105,19 @@ msgstr ""
 msgid "Filler - {0}"
 msgstr ""
 
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio Levels"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio Volume"
+msgstr ""
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Content"
 msgstr ""
@@ -2930,6 +3143,7 @@ msgstr ""
 #: src/components/channel_config/ChannelFlexConfig.tsx
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Filler List"
 msgstr ""
 
@@ -2958,6 +3172,23 @@ msgstr ""
 
 #: src/components/fillers/BulkAssignChannelLimitAlert.tsx
 msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Normalization"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Range Target"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Target"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Max True Peak"
 msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
@@ -3031,6 +3262,8 @@ msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
 #: src/components/channel_config/EditChannelForm.tsx
+#: src/components/channels/ChannelNowPlayingCard.tsx
+#: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/slot_scheduler/useSlotName.ts
@@ -3124,6 +3357,10 @@ msgstr ""
 msgid "Genre"
 msgstr ""
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Give this address to Plex, Jellyfin or Emby. Don't point them at the file on disk."
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Global Options"
 msgstr ""
@@ -3165,8 +3402,20 @@ msgstr ""
 msgid "Guide"
 msgstr ""
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Guide File"
+msgstr ""
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Guide Length (hours)"
+msgstr ""
+
 #: src/pages/guide/GuidePage.tsx
 msgid "Guide Start Time"
+msgstr ""
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Guide URL"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
@@ -3185,17 +3434,26 @@ msgstr ""
 msgid "has changes"
 msgstr ""
 
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Has no effect while loudness normalization applies to filler. Set a lower filler loudness target instead."
+msgstr ""
+
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "HDHomeRun Settings"
 #~ msgstr ""
 
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "HDHomeRun tuner"
+msgstr ""
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "HDHR"
 msgstr ""
 
 #: src/pages/settings/HdhrSettingsPage.tsx
-msgid "HDHR: Loading..."
-msgstr ""
+#~ msgid "HDHR: Loading..."
+#~ msgstr ""
 
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "Head"
@@ -3272,6 +3530,10 @@ msgstr ""
 msgid "Horizontal Margin %"
 msgstr ""
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "How far ahead the guide lists programs."
+msgstr ""
+
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "How far past its boundary can a slot's content extend? 'One extra item' allows exactly one more program that crosses the boundary."
 msgstr ""
@@ -3288,12 +3550,20 @@ msgstr ""
 msgid "How long this live stream plays in a channel slot (e.g. 1800 for 30 minutes)."
 msgstr ""
 
-#: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "How often the XMLTV file is regenerated"
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "How many channels apps can watch at once through the tuner."
 msgstr ""
+
+#: src/pages/settings/XmlTvSettingsPage.tsx
+#~ msgid "How often the XMLTV file is regenerated"
+#~ msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "How often to insert a break"
+msgstr ""
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "How often Tunarr writes a fresh guide file."
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
@@ -3317,8 +3587,8 @@ msgid "If a previous slot ran long, should this slot still play? Controls how la
 msgstr ""
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "If enabled, TV show episodes will use the poster of their show, instead of the individual episode poster."
-msgstr ""
+#~ msgid "If enabled, TV show episodes will use the poster of their show, instead of the individual episode poster."
+#~ msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 msgid "If no more programs can fit into a duration-based slot, flex time is added to fill the gap. This setting determines how flex is added <0>within</0> the slot to ensure all time is filled.<1/><2>Between:</2> Flex time is added between videos within a slot, if there are multiple<3/><4>End:</4> Flex time is added at the end of the slot"
@@ -3531,6 +3801,10 @@ msgstr ""
 #~ msgid "Let's get started..."
 #~ msgstr ""
 
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Lets apps on your network find Tunarr on their own. Turn it off if you add Tunarr by its address."
+msgstr ""
+
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Level"
 msgstr ""
@@ -3577,6 +3851,10 @@ msgstr ""
 #: src/components/channel_config/plex/PlexFilterBuilder.tsx
 #~ msgid "Limit must be numeric"
 #~ msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Limits"
+msgstr ""
 
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 msgid "Linear"
@@ -3783,6 +4061,10 @@ msgstr ""
 msgid "Max Backups"
 msgstr ""
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Max Breaks"
+msgstr ""
+
 #: src/components/programming_controls/AddBreaksModal.tsx
 msgid "Max Duration"
 msgstr ""
@@ -3972,6 +4254,7 @@ msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Movies"
 msgstr ""
 
@@ -3981,6 +4264,10 @@ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "MPEG-TS (legacy)"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Music Tracks"
 msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
@@ -3994,6 +4281,7 @@ msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Music Videos"
 msgstr ""
 
@@ -4037,6 +4325,10 @@ msgstr ""
 
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "Need at least one path"
+msgstr ""
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Network Discovery (SSDP)"
 msgstr ""
 
 #: src/components/settings/media_source/EditMediaSourceLibrariesDialog.tsx
@@ -4110,6 +4402,10 @@ msgstr ""
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "Next"
 #~ msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Next Episode"
+msgstr ""
 
 #: src/components/system/tasks/TaskCard.tsx
 msgid "Next run"
@@ -4250,6 +4546,7 @@ msgstr ""
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "None"
 msgstr ""
@@ -4320,8 +4617,8 @@ msgid "Number"
 msgstr ""
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Number of hours to include in the XMLTV file"
-msgstr ""
+#~ msgid "Number of hours to include in the XMLTV file"
+#~ msgstr ""
 
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/programming_controls/AddReplicateModal.tsx
@@ -4365,6 +4662,10 @@ msgstr ""
 #: src/pages/channels/ChannelsPage.tsx
 #~ msgid "On-Demand?"
 #~ msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "One extra item"
+msgstr ""
 
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
@@ -4429,6 +4730,8 @@ msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
+#: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
@@ -4437,6 +4740,10 @@ msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 msgid "Order of programming within the slot"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Ordered Shuffle"
 msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
@@ -4450,11 +4757,11 @@ msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Other Videos"
 msgstr ""
 
 #: src/components/settings/general/BackupSettingsTab.tsx
-#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Output Path"
 msgstr ""
 
@@ -4498,6 +4805,14 @@ msgstr ""
 
 #: src/components/programs/ProgramDetailsDialog.tsx
 msgid "Overview"
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Pad Episodes"
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Pad Slot"
 msgstr ""
 
 #: src/components/programming_controls/AddPaddingModal.tsx
@@ -4607,6 +4922,7 @@ msgstr ""
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/helpers/programTypeLabels.ts
+#: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/useProgramTitleFormatter.ts
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Playlist"
@@ -4677,6 +4993,10 @@ msgstr ""
 
 #: src/components/settings/media_source/AddMediaSourceButton.tsx
 msgid "Plex (Manual)"
+msgstr ""
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Plex, Jellyfin and Emby can add Tunarr as a network TV tuner."
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
@@ -4908,6 +5228,10 @@ msgstr ""
 msgid "Random…"
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Randomizes filler items with no weighting"
+msgstr ""
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Range"
 msgstr ""
@@ -4936,6 +5260,10 @@ msgstr ""
 msgid "Rebuild each cycle"
 msgstr ""
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Rebuild Every (hours)"
+msgstr ""
+
 #: src/components/programming_controls/AddRedirectModal.tsx
 msgid "Redirect duration"
 msgstr ""
@@ -4947,9 +5275,11 @@ msgstr ""
 msgid "Redirect to \"{0}\""
 msgstr ""
 
+#. placeholder {0}: c.channelNumber
 #. placeholder {0}: now.redirectChannel
 #. placeholder {0}: nowPlaying.redirectChannel
 #: src/components/channels/ChannelCard.tsx
+#: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/components/channels/ChannelsView.tsx
 msgid "Redirect to channel {0}"
 msgstr ""
@@ -4989,8 +5319,8 @@ msgstr ""
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Refresh Timer (Hours)"
-msgstr ""
+#~ msgid "Refresh Timer (Hours)"
+#~ msgstr ""
 
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
@@ -5076,6 +5406,10 @@ msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
 msgid "Remove All Flex"
+msgstr ""
+
+#: src/components/channel_config/ChannelPropertiesEditor.tsx
+msgid "Remove channel icon"
 msgstr ""
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
@@ -5195,10 +5529,7 @@ msgstr ""
 #: src/components/channel_config/ChannelEditActions.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FeaturesSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-#: src/pages/settings/HdhrSettingsPage.tsx
-#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Reset Changes"
 msgstr ""
 
@@ -5238,11 +5569,20 @@ msgid "Resolution"
 msgstr ""
 
 #: src/components/settings/general/ServerSettingsTab.tsx
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
 msgid "Restart required"
+msgstr ""
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Restart Tunarr to apply the discovery change."
 msgstr ""
 
 #: src/components/settings/general/GeneralSettingsView.tsx
 msgid "Restart Tunarr to use the new port."
+msgstr ""
+
+#: src/components/channel_config/ChannelPropertiesEditor.tsx
+msgid "Restore default channel logo"
 msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
@@ -5251,7 +5591,12 @@ msgstr ""
 
 #: src/pages/settings/HdhrSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Restore Default Settings"
+#~ msgid "Restore Default Settings"
+#~ msgstr ""
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Restore defaults"
 msgstr ""
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
@@ -5386,11 +5731,8 @@ msgstr ""
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FeaturesSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-#: src/pages/settings/HdhrSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
-#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Save"
 msgstr ""
 
@@ -5565,6 +5907,10 @@ msgstr ""
 msgid "Season"
 msgstr ""
 
+#: src/components/search/searchFieldRestrict.ts
+msgid "Season / Album"
+msgstr ""
+
 #: src/components/programs/Seasons.tsx
 msgid "Seasons"
 msgstr ""
@@ -5659,7 +6005,7 @@ msgstr ""
 msgid "Set as default"
 msgstr ""
 
-#: src/pages/settings/FeaturesSettingsPage.tsx
+#: src/components/settings/features/FeaturesSettingsView.tsx
 msgid "Set by environment variable"
 msgstr ""
 
@@ -5698,12 +6044,21 @@ msgstr ""
 msgid "Settings Saved!"
 msgstr ""
 
+#: src/pages/settings/HdhrSettingsPage.tsx
+msgid "Settings saved. Restart Tunarr to apply the discovery change."
+msgstr ""
+
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 #: src/components/slot_scheduler/ShowSearchSlotProgrammingForm.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/helpers/programTypeLabels.ts
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Show"
+msgstr ""
+
+#: src/components/search/searchFieldRestrict.ts
+msgid "Show / Artist"
 msgstr ""
 
 #: src/pages/profiles/TranscodeConfigPage.tsx
@@ -5807,6 +6162,23 @@ msgstr ""
 msgid "Shuffle"
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+msgctxt "slot order"
+msgid "Shuffle"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (prefer long)"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (prefer short)"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (uniform)"
+msgstr ""
+
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Shuffle Grouping"
@@ -5818,6 +6190,14 @@ msgstr ""
 
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Shuffle programming in a channel, optionally grouping programs by certain criteria."
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffles filler items, prefering those with longer duration"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffles filler items, prefering those with shorter duration"
 msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -5854,6 +6234,7 @@ msgid "Smart collection"
 msgstr ""
 
 #: src/components/slot_scheduler/SmartCollectionSlotProgrammingForm.tsx
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Smart Collection"
 msgstr ""
 
@@ -5907,6 +6288,10 @@ msgstr ""
 #: src/components/channel_config/ChannelProgrammingSort.tsx
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
 msgid "Sort By..."
+msgstr ""
+
+#: src/components/channel_config/ChannelProgrammingSort.tsx
+msgid "Sort tools"
 msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
@@ -6152,7 +6537,19 @@ msgid "Subtitles:"
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
+msgid "Success"
+msgstr ""
+
+#: src/pages/system/TroubleshootPage.tsx
 msgid "Successfully copied to clipboard!"
+msgstr ""
+
+#: src/hooks/smartCollectionHooks.ts
+msgid "Successfully created Smart Collection \"{name}\""
+msgstr ""
+
+#: src/hooks/smartCollectionHooks.ts
+msgid "Successfully deleted Smart Collection"
 msgstr ""
 
 #: src/pages/library/TrashPage.tsx
@@ -6183,6 +6580,14 @@ msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Successfully updated scanner settings."
+msgstr ""
+
+#: src/hooks/smartCollectionHooks.ts
+msgid "Successfully updated Smart Collection \"{name}\""
+msgstr ""
+
+#: src/components/search/searchFieldRestrict.ts
+msgid "Summary"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
@@ -6244,6 +6649,10 @@ msgstr ""
 #: src/pages/system/StatusPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "System Info"
+msgstr ""
+
+#: src/components/search/searchFieldRestrict.ts
+msgid "Tagline"
 msgstr ""
 
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
@@ -6638,6 +7047,7 @@ msgstr ""
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
 #: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/components/search/searchFieldRestrict.ts
 #: src/pages/library/RemoteSourcesPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
@@ -6873,8 +7283,7 @@ msgstr ""
 msgid "Tunarr will update Plex's \"now playing\" state while channels are active."
 msgstr ""
 
-#: src/pages/settings/HdhrSettingsPage.tsx
-#: src/pages/settings/HdhrSettingsPage.tsx
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
 msgid "Tuner Count"
 msgstr ""
 
@@ -6895,9 +7304,17 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
+#: src/hooks/plex/usePlexLogin.tsx
+msgid "Unable to find any successful Plex connections.<0/>Please check your browser console log for details."
+msgstr ""
+
 #: src/components/UnavailableLibraryIndicator.tsx
 #: src/components/UnavailableLibraryIndicator.tsx
 msgid "Unavailable"
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Uniform"
 msgstr ""
 
 #: src/components/search/DateSearchValueNode.tsx
@@ -6920,6 +7337,10 @@ msgstr ""
 
 #: src/components/settings/media_source/MediaSourceHealthPill.tsx
 msgid "Unreachable"
+msgstr ""
+
+#: src/components/ui/patterns/Form/SaveBar.tsx
+msgid "Unsaved changes"
 msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -6966,7 +7387,11 @@ msgid "Use schedule default"
 msgstr ""
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Use Show Poster"
+#~ msgid "Use Show Poster"
+#~ msgstr ""
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Use Show Posters"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
@@ -7138,6 +7563,11 @@ msgstr ""
 msgid "Watermark Image URL"
 msgstr ""
 
+#. placeholder {0}: transcodeConfig.name
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Watermarks are disabled in this channel's selected transcode config (<0>{0}</0>). Watermarks will not appear on stream until \"Disable Watermarks\" is turned off in that config."
+msgstr ""
+
 #: src/components/settings/general/WebSettings.tsx
 #~ msgid "Web Settings"
 #~ msgstr ""
@@ -7171,6 +7601,10 @@ msgstr ""
 
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Weight is relative to the channel's other filler lists. Channels that already have this list get the new weight and cooldown."
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Weighted"
 msgstr ""
 
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
@@ -7226,6 +7660,8 @@ msgstr ""
 msgid "Will force use of a software filters (e.g. scale, pad, etc.) despite hardware acceleration settings."
 msgstr ""
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "XMLTV"
 msgstr ""

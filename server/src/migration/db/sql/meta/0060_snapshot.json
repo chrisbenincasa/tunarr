@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "3f6f088c-060a-4cb0-a88f-ade196708806",
+  "id": "1be60f5e-1479-4acd-89fa-d11ebd5a077b",
   "prevId": "5a242cfc-8c3d-40d9-9a6f-c9d722d28853",
   "tables": {
     "artwork": {
@@ -2420,15 +2420,6 @@
           ],
           "isUnique": false
         },
-        "program_external_id_lookup_index": {
-          "name": "program_external_id_lookup_index",
-          "columns": [
-            "external_key",
-            "source_type",
-            "media_source_id"
-          ],
-          "isUnique": false
-        },
         "unique_program_multiple_external_id": {
           "name": "unique_program_multiple_external_id",
           "columns": [
@@ -2831,15 +2822,6 @@
           "name": "program_grouping_group_uuid_index",
           "columns": [
             "group_uuid"
-          ],
-          "isUnique": false
-        },
-        "program_grouping_external_id_lookup_index": {
-          "name": "program_grouping_external_id_lookup_index",
-          "columns": [
-            "external_key",
-            "source_type",
-            "media_source_id"
           ],
           "isUnique": false
         },
@@ -4347,6 +4329,20 @@
         },
         "audio_loudnorm_config": {
           "name": "audio_loudnorm_config",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "filler_audio_volume_percent": {
+          "name": "filler_audio_volume_percent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "filler_audio_loudnorm_config": {
+          "name": "filler_audio_loudnorm_config",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

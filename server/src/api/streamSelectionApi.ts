@@ -198,6 +198,12 @@ export const streamSelectionRouter: RouterPluginCallback = (
         .where(eq(StreamSelectionProfile.uuid, uuid))
         .limit(1);
 
+      if (!profile) {
+        throw new Error(
+          `Stream selection profile ${uuid} missing after insert`,
+        );
+      }
+
       return res.status(201).send(profile);
     },
   );

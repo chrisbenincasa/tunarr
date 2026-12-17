@@ -229,6 +229,12 @@ function makeMocks() {
     getCollectionByExternalId: vi.fn().mockResolvedValue(undefined),
     getCollectionProgramGroupings: vi.fn().mockResolvedValue([]),
     getCollectionPrograms: vi.fn().mockResolvedValue([]),
+    addPrograms: vi.fn().mockResolvedValue(undefined),
+    addProgramGroupings: vi.fn().mockResolvedValue(undefined),
+    removePrograms: vi.fn().mockResolvedValue(undefined),
+    removeProgramGroupings: vi.fn().mockResolvedValue(undefined),
+    getProgramCollectionIdsByTitle: vi.fn().mockResolvedValue(new Map()),
+    getGroupingCollectionIdsByTitle: vi.fn().mockResolvedValue(new Map()),
   } as unknown as ExternalCollectionRepo;
 
   const searchService: MeilisearchService = {
@@ -245,6 +251,7 @@ function makeMocks() {
   } as unknown as IProgramDB;
 
   const tagRepo: TagRepo = {
+    getTagByName: vi.fn().mockResolvedValue(undefined),
     upsertTag: vi.fn(),
     tagPrograms: vi.fn().mockResolvedValue(undefined),
     tagProgramGroupings: vi.fn().mockResolvedValue(undefined),
@@ -431,6 +438,10 @@ describe('ExternalCollectionScanner', () => {
       expect(mocks.tagRepo.tagPrograms).toHaveBeenCalledWith(tag.uuid, [
         programUuid,
       ]);
+      expect(mocks.externalCollectionsRepo.addPrograms).toHaveBeenCalledWith(
+        expect.any(String),
+        [programUuid],
+      );
     });
 
     it('tags new grouping items (shows, artists) added to a collection', async () => {
@@ -472,6 +483,9 @@ describe('ExternalCollectionScanner', () => {
       expect(mocks.tagRepo.tagProgramGroupings).toHaveBeenCalledWith(tag.uuid, [
         groupingUuid,
       ]);
+      expect(
+        mocks.externalCollectionsRepo.addProgramGroupings,
+      ).toHaveBeenCalledWith(expect.any(String), [groupingUuid]);
     });
 
     it('handles mixed-type collections (programs + groupings) from Jellyfin/Emby', async () => {
@@ -530,9 +544,16 @@ describe('ExternalCollectionScanner', () => {
       expect(mocks.tagRepo.tagPrograms).toHaveBeenCalledWith(tag.uuid, [
         programUuid,
       ]);
+      expect(mocks.externalCollectionsRepo.addPrograms).toHaveBeenCalledWith(
+        expect.any(String),
+        [programUuid],
+      );
       expect(mocks.tagRepo.tagProgramGroupings).toHaveBeenCalledWith(tag.uuid, [
         groupingUuid,
       ]);
+      expect(
+        mocks.externalCollectionsRepo.addProgramGroupings,
+      ).toHaveBeenCalledWith(expect.any(String), [groupingUuid]);
     });
 
     it('untags programs removed from an existing collection', async () => {
@@ -580,6 +601,10 @@ describe('ExternalCollectionScanner', () => {
       expect(mocks.tagRepo.untagPrograms).toHaveBeenCalledWith(tag.uuid, [
         removedProgramUuid,
       ]);
+      expect(mocks.externalCollectionsRepo.removePrograms).toHaveBeenCalledWith(
+        existingColl.uuid,
+        [removedProgramUuid],
+      );
     });
 
     it('untags groupings removed from an existing collection', async () => {
@@ -626,6 +651,9 @@ describe('ExternalCollectionScanner', () => {
         tag.uuid,
         [removedGroupingUuid],
       );
+      expect(
+        mocks.externalCollectionsRepo.removeProgramGroupings,
+      ).toHaveBeenCalledWith(existingColl.uuid, [removedGroupingUuid]);
     });
 
     it('deletes and untags items from collections that no longer exist in the source', async () => {
@@ -643,22 +671,87 @@ describe('ExternalCollectionScanner', () => {
         title: 'Gone Collection',
       });
       const taggedProgramUuid = v4();
+      const taggedGroupingUuid = v4();
+      const descendantSeasonUuid = v4();
+      const descendantEpisodeUuid = v4();
+      const tag = makeTag(missingColl.title);
 
       vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
       vi.mocked(
         mocks.externalCollectionsRepo.getByMediaSourceId,
       ).mockResolvedValue([missingColl]);
+      vi.mocked(mocks.tagRepo.getTagByName).mockResolvedValue(tag);
       // API returns no collections now
       scanner.getAllLibraryCollections.mockReturnValue(asyncOf());
-      // getById for the missing collection returns it with its programs
+      // getById for the missing collection returns it with its programs and groupings
       vi.mocked(mocks.externalCollectionsRepo.getById).mockResolvedValue({
         ...missingColl,
         programs: [{ program: { uuid: taggedProgramUuid, type: 'movie' } }],
-        groupings: [],
+        groupings: [{ grouping: { uuid: taggedGroupingUuid, type: 'show' } }],
       } as never);
+      vi.mocked(mocks.programDB.getChildren).mockResolvedValue({
+        results: [{ uuid: descendantSeasonUuid, type: 'season' } as never],
+        total: 1,
+      });
+      vi.mocked(
+        mocks.programDB.getProgramGroupingDescendants,
+      ).mockResolvedValue([
+        { uuid: descendantEpisodeUuid, type: 'episode' } as never,
+      ]);
+      vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+        {
+          id: taggedProgramUuid,
+          tags: [missingColl.title, 'KeepTag'],
+          type: 'movie',
+        } as TerminalProgramSearchDocument,
+        {
+          id: taggedGroupingUuid,
+          tags: [missingColl.title],
+          type: 'show',
+        } as ProgramSearchDocument,
+        {
+          id: descendantSeasonUuid,
+          tags: [],
+          parent: { id: taggedGroupingUuid, tags: [missingColl.title] },
+          type: 'season',
+        } as ProgramSearchDocument,
+        {
+          id: descendantEpisodeUuid,
+          tags: [],
+          grandparent: { id: taggedGroupingUuid, tags: [missingColl.title] },
+          type: 'episode',
+        } as TerminalProgramSearchDocument,
+      ]);
 
       await scanner.scan({ mediaSourceId: msId });
 
+      expect(mocks.tagRepo.untagPrograms).toHaveBeenCalledWith(tag.uuid, [
+        taggedProgramUuid,
+      ]);
+      expect(mocks.tagRepo.untagProgramGroupings).toHaveBeenCalledWith(
+        tag.uuid,
+        [taggedGroupingUuid],
+      );
+      expect(mocks.searchService.updatePrograms).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: taggedProgramUuid,
+            tags: ['KeepTag'],
+          }),
+          expect.objectContaining({
+            id: taggedGroupingUuid,
+            tags: [],
+          }),
+          expect.objectContaining({
+            id: descendantSeasonUuid,
+            parent: expect.objectContaining({ tags: [] }),
+          }),
+          expect.objectContaining({
+            id: descendantEpisodeUuid,
+            grandparent: expect.objectContaining({ tags: [] }),
+          }),
+        ]),
+      );
       expect(
         mocks.externalCollectionsRepo.deleteCollection,
       ).toHaveBeenCalledWith(missingCollUuid);
@@ -956,6 +1049,944 @@ describe('ExternalCollectionScanner', () => {
         mocks.externalCollectionsRepo.insertCollection,
       ).toHaveBeenCalledOnce();
       expect(scanner.getCollectionItems).toHaveBeenCalledOnce();
+    });
+
+    describe('incremental collection membership (#2649)', () => {
+      function useMembershipStore(
+        repo: ExternalCollectionRepo,
+        programsByUuid: Map<
+          string,
+          { uuid: string; type: string; externalKey: string }
+        >,
+        groupingsByUuid: Map<
+          string,
+          { uuid: string; type: string; externalKey: string }
+        >,
+      ) {
+        const rows = useCollectionTable(repo);
+        const programMembers = new Map<string, Set<string>>();
+        const groupingMembers = new Map<string, Set<string>>();
+
+        vi.mocked(repo.addPrograms).mockImplementation((collId, ids) => {
+          const set = programMembers.get(collId) ?? new Set<string>();
+          for (const id of ids) {
+            set.add(id);
+          }
+          programMembers.set(collId, set);
+          return Promise.resolve();
+        });
+        vi.mocked(repo.addProgramGroupings).mockImplementation(
+          (collId, ids) => {
+            const set = groupingMembers.get(collId) ?? new Set<string>();
+            for (const id of ids) {
+              set.add(id);
+            }
+            groupingMembers.set(collId, set);
+            return Promise.resolve();
+          },
+        );
+        vi.mocked(repo.removePrograms).mockImplementation((collId, ids) => {
+          const set = programMembers.get(collId);
+          if (set) {
+            for (const id of ids) {
+              set.delete(id);
+            }
+          }
+          return Promise.resolve();
+        });
+        vi.mocked(repo.removeProgramGroupings).mockImplementation(
+          (collId, ids) => {
+            const set = groupingMembers.get(collId);
+            if (set) {
+              for (const id of ids) {
+                set.delete(id);
+              }
+            }
+            return Promise.resolve();
+          },
+        );
+        vi.mocked(repo.getCollectionPrograms).mockImplementation((collId) => {
+          const set = programMembers.get(collId) ?? new Set<string>();
+          return Promise.resolve(
+            [...set]
+              .map((id) => programsByUuid.get(id))
+              .filter(Boolean) as never,
+          );
+        });
+        vi.mocked(repo.getCollectionProgramGroupings).mockImplementation(
+          (collId) => {
+            const set = groupingMembers.get(collId) ?? new Set<string>();
+            return Promise.resolve(
+              [...set]
+                .map((id) => groupingsByUuid.get(id))
+                .filter(Boolean) as never,
+            );
+          },
+        );
+        vi.mocked(repo.getById).mockImplementation((id) => {
+          const row = rows.get(id);
+          if (!row) {
+            return Promise.resolve(undefined);
+          }
+          const programs = [...(programMembers.get(id) ?? [])]
+            .map((pid) => programsByUuid.get(pid))
+            .filter(Boolean)
+            .map((program) => ({ program }));
+          const groupings = [...(groupingMembers.get(id) ?? [])]
+            .map((gid) => groupingsByUuid.get(gid))
+            .filter(Boolean)
+            .map((grouping) => ({ grouping }));
+          return Promise.resolve({ ...row, programs, groupings } as never);
+        });
+        vi.mocked(repo.deleteCollection).mockImplementation((id) => {
+          rows.delete(id);
+          programMembers.delete(id);
+          groupingMembers.delete(id);
+          return Promise.resolve(undefined as never);
+        });
+        vi.mocked(repo.getProgramCollectionIdsByTitle).mockImplementation(
+          (title, ids) => {
+            const idSet = new Set(ids);
+            const result = new Map<string, Set<string>>();
+            for (const row of rows.values()) {
+              if (row.title !== title) {
+                continue;
+              }
+              for (const pid of programMembers.get(row.uuid) ?? []) {
+                if (!idSet.has(pid)) {
+                  continue;
+                }
+                const set = result.get(pid) ?? new Set<string>();
+                set.add(row.uuid);
+                result.set(pid, set);
+              }
+            }
+            return Promise.resolve(result);
+          },
+        );
+        vi.mocked(repo.getGroupingCollectionIdsByTitle).mockImplementation(
+          (title, ids) => {
+            const idSet = new Set(ids);
+            const result = new Map<string, Set<string>>();
+            for (const row of rows.values()) {
+              if (row.title !== title) {
+                continue;
+              }
+              for (const gid of groupingMembers.get(row.uuid) ?? []) {
+                if (!idSet.has(gid)) {
+                  continue;
+                }
+                const set = result.get(gid) ?? new Set<string>();
+                set.add(row.uuid);
+                result.set(gid, set);
+              }
+            }
+            return Promise.resolve(result);
+          },
+        );
+
+        return { rows, programMembers, groupingMembers };
+      }
+
+      it('skips external ID lookups and search updates on a second sync when unchanged', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const collection = makeCollection({
+          externalId: 'coll-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Sci-Fi',
+        });
+        const tag = makeTag(collection.title);
+
+        const movieUuid = v4();
+        const movieExtId = 'movie-ext-1';
+        const showUuid = v4();
+        const showExtId = 'show-ext-1';
+
+        useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [
+              movieUuid,
+              { uuid: movieUuid, type: 'movie', externalKey: movieExtId },
+            ],
+          ]),
+          new Map([
+            [
+              showUuid,
+              { uuid: showUuid, type: 'show', externalKey: showExtId },
+            ],
+          ]),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(collection),
+        );
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeMovieItem(movieExtId), makeShowItem(showExtId)),
+        );
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+          {
+            uuid: movieUuid,
+            type: 'movie',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: movieExtId }],
+          } as never,
+        ]);
+        vi.mocked(
+          mocks.programDB.getProgramGroupingsByExternalIds,
+        ).mockResolvedValue([
+          {
+            uuid: showUuid,
+            type: 'show',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: showExtId }],
+          } as never,
+        ]);
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: [],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+          {
+            id: showUuid,
+            tags: [],
+            type: 'show',
+          } as ProgramSearchDocument,
+        ]);
+
+        // First sync: resolves members, tags them, records membership, updates search
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(mocks.programDB.lookupByExternalIds).toHaveBeenCalledOnce();
+        expect(
+          mocks.programDB.getProgramGroupingsByExternalIds,
+        ).toHaveBeenCalledOnce();
+        expect(mocks.searchService.updatePrograms).toHaveBeenCalledOnce();
+
+        // Reset call history before second sync
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockClear();
+        vi.mocked(mocks.programDB.getProgramGroupingsByExternalIds).mockClear();
+        vi.mocked(mocks.tagRepo.tagPrograms).mockClear();
+        vi.mocked(mocks.tagRepo.tagProgramGroupings).mockClear();
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+
+        // Second sync over the exact same collection
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(mocks.programDB.lookupByExternalIds).not.toHaveBeenCalled();
+        expect(
+          mocks.programDB.getProgramGroupingsByExternalIds,
+        ).not.toHaveBeenCalled();
+        expect(mocks.tagRepo.tagPrograms).not.toHaveBeenCalled();
+        expect(mocks.tagRepo.tagProgramGroupings).not.toHaveBeenCalled();
+        expect(mocks.searchService.updatePrograms).not.toHaveBeenCalled();
+      });
+
+      it('removes tag, membership, and search entry when a program or grouping is removed between syncs', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const collection = makeCollection({
+          externalId: 'coll-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const tag = makeTag(collection.title);
+
+        const movieUuid = v4();
+        const movieExtId = 'movie-ext-1';
+        const showUuid = v4();
+        const showExtId = 'show-ext-1';
+
+        const { programMembers, groupingMembers } = useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [
+              movieUuid,
+              { uuid: movieUuid, type: 'movie', externalKey: movieExtId },
+            ],
+          ]),
+          new Map([
+            [
+              showUuid,
+              { uuid: showUuid, type: 'show', externalKey: showExtId },
+            ],
+          ]),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(collection),
+        );
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+          {
+            uuid: movieUuid,
+            type: 'movie',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: movieExtId }],
+          } as never,
+        ]);
+        vi.mocked(
+          mocks.programDB.getProgramGroupingsByExternalIds,
+        ).mockResolvedValue([
+          {
+            uuid: showUuid,
+            type: 'show',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: showExtId }],
+          } as never,
+        ]);
+
+        // First sync: both items present
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeMovieItem(movieExtId), makeShowItem(showExtId)),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        // Reset mocks and prepare search docs with the tag already applied
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: [collection.title, 'Other'],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+          {
+            id: showUuid,
+            tags: [collection.title],
+            type: 'show',
+          } as ProgramSearchDocument,
+        ]);
+
+        // Second sync: both items removed from collection
+        scanner.getCollectionItems.mockImplementation(() => asyncOf());
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(mocks.tagRepo.untagPrograms).toHaveBeenCalledWith(tag.uuid, [
+          movieUuid,
+        ]);
+        expect(mocks.tagRepo.untagProgramGroupings).toHaveBeenCalledWith(
+          tag.uuid,
+          [showUuid],
+        );
+        expect(
+          mocks.externalCollectionsRepo.removePrograms,
+        ).toHaveBeenCalledWith(expect.any(String), [movieUuid]);
+        expect(
+          mocks.externalCollectionsRepo.removeProgramGroupings,
+        ).toHaveBeenCalledWith(expect.any(String), [showUuid]);
+        expect([...programMembers.values()].flatMap((s) => [...s])).toEqual([]);
+        expect([...groupingMembers.values()].flatMap((s) => [...s])).toEqual(
+          [],
+        );
+        expect(mocks.searchService.updatePrograms).toHaveBeenCalledWith(
+          expect.arrayContaining([
+            expect.objectContaining({ id: movieUuid, tags: ['Other'] }),
+            expect.objectContaining({ id: showUuid, tags: [] }),
+          ]),
+        );
+      });
+
+      it('keeps membership separate for same-titled collections on different media sources', async () => {
+        const ms1Id = makeMediaSourceId();
+        const ms2Id = makeMediaSourceId();
+        const lib1 = makeLibrary(ms1Id, { externalKey: 'lib-1' });
+        const lib2 = makeLibrary(ms2Id, { externalKey: 'lib-2' });
+        const ms1 = makeMediaSource([lib1], { uuid: ms1Id });
+        const ms2 = makeMediaSource([lib2], { uuid: ms2Id });
+
+        const coll1 = makeCollection({
+          externalId: 'coll-ext-1',
+          libraryId: lib1.uuid,
+          mediaSourceId: ms1Id,
+          title: 'Action',
+        });
+        const coll2 = makeCollection({
+          externalId: 'coll-ext-2',
+          libraryId: lib2.uuid,
+          mediaSourceId: ms2Id,
+          title: 'Action',
+        });
+        const sharedTag = makeTag('Action');
+
+        const movie1Uuid = v4();
+        const movie2Uuid = v4();
+
+        const { rows, programMembers } = useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [
+              movie1Uuid,
+              { uuid: movie1Uuid, type: 'movie', externalKey: 'm1' },
+            ],
+            [
+              movie2Uuid,
+              { uuid: movie2Uuid, type: 'movie', externalKey: 'm2' },
+            ],
+          ]),
+          new Map(),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockImplementation((id) =>
+          Promise.resolve(id === ms1Id ? ms1 : ms2),
+        );
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockImplementation(
+          (ids) => {
+            const entries = [...ids];
+            if (entries.some(([, msId]) => msId === ms1Id)) {
+              return Promise.resolve([
+                {
+                  uuid: movie1Uuid,
+                  type: 'movie',
+                  externalIds: [{ sourceType: 'jellyfin', externalKey: 'm1' }],
+                } as never,
+              ]);
+            }
+            return Promise.resolve([
+              {
+                uuid: movie2Uuid,
+                type: 'movie',
+                externalIds: [{ sourceType: 'jellyfin', externalKey: 'm2' }],
+              } as never,
+            ]);
+          },
+        );
+
+        // Sync both sources
+        scanner.getAllLibraryCollections.mockImplementation((_, libKey) =>
+          asyncOf(libKey === 'lib-1' ? coll1 : coll2),
+        );
+        scanner.getCollectionItems.mockImplementation((_, __, collExtId) =>
+          asyncOf(makeMovieItem(collExtId === 'coll-ext-1' ? 'm1' : 'm2')),
+        );
+        await scanner.scan({ mediaSourceId: ms1Id });
+        await scanner.scan({ mediaSourceId: ms2Id });
+
+        const coll1Row = [...rows.values()].find(
+          (r) => r.mediaSourceId === ms1Id,
+        );
+        const coll2Row = [...rows.values()].find(
+          (r) => r.mediaSourceId === ms2Id,
+        );
+        expect(coll1Row).toBeDefined();
+        expect(coll2Row).toBeDefined();
+        if (!coll1Row || !coll2Row) {
+          throw new Error('Expected both collection rows to exist');
+        }
+        expect([...(programMembers.get(coll1Row.uuid) ?? [])]).toEqual([
+          movie1Uuid,
+        ]);
+        expect([...(programMembers.get(coll2Row.uuid) ?? [])]).toEqual([
+          movie2Uuid,
+        ]);
+
+        // Remove movie1 from ms1's "Action" collection
+        scanner.getCollectionItems.mockImplementation((_, __, collExtId) =>
+          collExtId === 'coll-ext-1' ? asyncOf() : asyncOf(makeMovieItem('m2')),
+        );
+        await scanner.scan({ mediaSourceId: ms1Id });
+
+        expect([...(programMembers.get(coll1Row.uuid) ?? [])]).toEqual([]);
+        expect([...(programMembers.get(coll2Row.uuid) ?? [])]).toEqual([
+          movie2Uuid,
+        ]);
+      });
+
+      it('does not commit membership when a later collection in the same library throws, so retry heals search', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const collA = makeCollection({
+          externalId: 'coll-a',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Collection A',
+        });
+        const collB = makeCollection({
+          externalId: 'coll-b',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Collection B',
+        });
+
+        const movieUuid = v4();
+        const { programMembers } = useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [movieUuid, { uuid: movieUuid, type: 'movie', externalKey: 'm1' }],
+          ]),
+          new Map(),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockImplementation((name) =>
+          Promise.resolve(makeTag(name)),
+        );
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+          {
+            uuid: movieUuid,
+            type: 'movie',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 'm1' }],
+          } as never,
+        ]);
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: [],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+        ]);
+
+        // First scan: collA enumerates fine, collB throws mid-library
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(collA, collB),
+        );
+        let shouldFailB = true;
+        scanner.getCollectionItems.mockImplementation((_, __, collExtId) => {
+          if (collExtId === 'coll-b' && shouldFailB) {
+            return (async function* () {
+              throw new Error('Jellyfin timeout');
+              // eslint-disable-next-line no-unreachable
+              yield makeMovieItem();
+            })();
+          }
+          if (collExtId === 'coll-a') {
+            return asyncOf(makeMovieItem('m1'));
+          }
+          return asyncOf();
+        });
+
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(mocks.logger.warn).toHaveBeenCalled();
+        expect(mocks.searchService.updatePrograms).not.toHaveBeenCalled();
+        expect(
+          mocks.externalCollectionsRepo.addPrograms,
+        ).not.toHaveBeenCalled();
+        expect(mocks.tagRepo.tagPrograms).not.toHaveBeenCalled();
+        expect([...programMembers.values()].flatMap((s) => [...s])).toEqual([]);
+
+        // Second scan: collB succeeds; collA's item is still new so search updates are sent
+        shouldFailB = false;
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(mocks.searchService.updatePrograms).toHaveBeenCalledWith(
+          expect.arrayContaining([
+            expect.objectContaining({
+              id: movieUuid,
+              tags: ['Collection A'],
+            }),
+          ]),
+        );
+        expect(
+          mocks.externalCollectionsRepo.addPrograms,
+        ).toHaveBeenCalledOnce();
+        expect(mocks.tagRepo.tagPrograms).toHaveBeenCalledOnce();
+      });
+
+      it('does not commit membership or deletions when searchService.updatePrograms throws, so retry heals search', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const coll = makeCollection({
+          externalId: 'coll-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Drama',
+        });
+        const tag = makeTag(coll.title);
+        const movieUuid = v4();
+
+        const { rows, programMembers } = useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [movieUuid, { uuid: movieUuid, type: 'movie', externalKey: 'm1' }],
+          ]),
+          new Map(),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
+        vi.mocked(mocks.tagRepo.getTagByName).mockResolvedValue(tag);
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+          {
+            uuid: movieUuid,
+            type: 'movie',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 'm1' }],
+          } as never,
+        ]);
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: [],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+        ]);
+
+        // 1. Add fails in Meilisearch
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(coll),
+        );
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeMovieItem('m1')),
+        );
+        vi.mocked(mocks.searchService.updatePrograms).mockRejectedValueOnce(
+          new Error('Meilisearch down'),
+        );
+
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(
+          mocks.externalCollectionsRepo.addPrograms,
+        ).not.toHaveBeenCalled();
+        expect([...programMembers.values()].flatMap((s) => [...s])).toEqual([]);
+
+        // Retry succeeds
+        await scanner.scan({ mediaSourceId: msId });
+        expect([...programMembers.values()].flatMap((s) => [...s])).toEqual([
+          movieUuid,
+        ]);
+
+        // 2. Removal fails in Meilisearch
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: [coll.title],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+        ]);
+        scanner.getCollectionItems.mockImplementation(() => asyncOf());
+        vi.mocked(mocks.searchService.updatePrograms).mockRejectedValueOnce(
+          new Error('Meilisearch down'),
+        );
+
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(
+          mocks.externalCollectionsRepo.removePrograms,
+        ).not.toHaveBeenCalled();
+        expect([...programMembers.values()].flatMap((s) => [...s])).toEqual([
+          movieUuid,
+        ]);
+
+        // 3. Collection deletion fails in Meilisearch
+        scanner.getAllLibraryCollections.mockImplementation(() => asyncOf());
+        vi.mocked(mocks.searchService.updatePrograms).mockRejectedValueOnce(
+          new Error('Meilisearch down'),
+        );
+
+        await expect(scanner.scan({ mediaSourceId: msId })).rejects.toThrow(
+          'Meilisearch down',
+        );
+        expect(rows.size).toBe(1);
+        expect(
+          mocks.externalCollectionsRepo.deleteCollection,
+        ).not.toHaveBeenCalled();
+
+        // Retry deletion succeeds
+        await scanner.scan({ mediaSourceId: msId });
+        expect(rows.size).toBe(0);
+        expect(mocks.tagRepo.untagPrograms).toHaveBeenCalledWith(tag.uuid, [
+          movieUuid,
+        ]);
+      });
+
+      it('keeps shared tag when an item is removed from one of two same-titled collections but stays in the other', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const fav1 = makeCollection({
+          externalId: 'fav-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const fav2 = makeCollection({
+          externalId: 'fav-2',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const sharedTag = makeTag('Favorites');
+
+        const movieUuid = v4();
+        const showUuid = v4();
+        const { rows, programMembers, groupingMembers } = useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [movieUuid, { uuid: movieUuid, type: 'movie', externalKey: 'm1' }],
+          ]),
+          new Map([
+            [showUuid, { uuid: showUuid, type: 'show', externalKey: 's1' }],
+          ]),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+          {
+            uuid: movieUuid,
+            type: 'movie',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 'm1' }],
+          } as never,
+        ]);
+        vi.mocked(
+          mocks.programDB.getProgramGroupingsByExternalIds,
+        ).mockResolvedValue([
+          {
+            uuid: showUuid,
+            type: 'show',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 's1' }],
+          } as never,
+        ]);
+
+        // First sync: both same-titled collections contain movie and show
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(fav1, fav2),
+        );
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeMovieItem('m1'), makeShowItem('s1')),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        vi.mocked(mocks.tagRepo.untagPrograms).mockClear();
+        vi.mocked(mocks.tagRepo.untagProgramGroupings).mockClear();
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: ['Favorites'],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+          {
+            id: showUuid,
+            tags: ['Favorites'],
+            type: 'show',
+          } as ProgramSearchDocument,
+        ]);
+
+        // Second sync: remove both items from fav1, keep them in fav2
+        scanner.getCollectionItems.mockImplementation((_, __, collExtId) =>
+          collExtId === 'fav-1'
+            ? asyncOf()
+            : asyncOf(makeMovieItem('m1'), makeShowItem('s1')),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        const fav1Row = [...rows.values()].find(
+          (r) => r.externalKey === 'fav-1',
+        );
+        const fav2Row = [...rows.values()].find(
+          (r) => r.externalKey === 'fav-2',
+        );
+        expect(fav1Row).toBeDefined();
+        expect(fav2Row).toBeDefined();
+        if (!fav1Row || !fav2Row) {
+          throw new Error('Expected both collection rows to exist');
+        }
+
+        // Membership removed from fav1, preserved in fav2
+        expect([...(programMembers.get(fav1Row.uuid) ?? [])]).toEqual([]);
+        expect([...(groupingMembers.get(fav1Row.uuid) ?? [])]).toEqual([]);
+        expect([...(programMembers.get(fav2Row.uuid) ?? [])]).toEqual([
+          movieUuid,
+        ]);
+        expect([...(groupingMembers.get(fav2Row.uuid) ?? [])]).toEqual([
+          showUuid,
+        ]);
+
+        // Neither tag relation nor search tag is removed
+        expect(mocks.tagRepo.untagPrograms).not.toHaveBeenCalled();
+        expect(mocks.tagRepo.untagProgramGroupings).not.toHaveBeenCalled();
+        expect(mocks.searchService.updatePrograms).not.toHaveBeenCalled();
+      });
+
+      it('untags an item when both same-titled collections remove it in the same scan', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const fav1 = makeCollection({
+          externalId: 'fav-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const fav2 = makeCollection({
+          externalId: 'fav-2',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const sharedTag = makeTag('Favorites');
+        const movieUuid = v4();
+
+        useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [movieUuid, { uuid: movieUuid, type: 'movie', externalKey: 'm1' }],
+          ]),
+          new Map(),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+          {
+            uuid: movieUuid,
+            type: 'movie',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 'm1' }],
+          } as never,
+        ]);
+
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(fav1, fav2),
+        );
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeMovieItem('m1')),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: ['Favorites'],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+        ]);
+
+        // Both collections drop m1 in the same scan
+        scanner.getCollectionItems.mockImplementation(() => asyncOf());
+        await scanner.scan({ mediaSourceId: msId });
+
+        expect(mocks.tagRepo.untagPrograms).toHaveBeenCalledWith(
+          sharedTag.uuid,
+          [movieUuid],
+        );
+        expect(mocks.searchService.updatePrograms).toHaveBeenCalledWith(
+          expect.arrayContaining([
+            expect.objectContaining({ id: movieUuid, tags: [] }),
+          ]),
+        );
+      });
+
+      it('keeps shared tag when one of two same-titled collections is deleted', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const fav1 = makeCollection({
+          externalId: 'fav-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const fav2 = makeCollection({
+          externalId: 'fav-2',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const sharedTag = makeTag('Favorites');
+        const sharedMovieUuid = v4();
+        const onlyFav1MovieUuid = v4();
+
+        useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [
+              sharedMovieUuid,
+              { uuid: sharedMovieUuid, type: 'movie', externalKey: 'm-shared' },
+            ],
+            [
+              onlyFav1MovieUuid,
+              {
+                uuid: onlyFav1MovieUuid,
+                type: 'movie',
+                externalKey: 'm-only1',
+              },
+            ],
+          ]),
+          new Map(),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
+        vi.mocked(mocks.tagRepo.getTagByName).mockResolvedValue(sharedTag);
+        vi.mocked(mocks.programDB.lookupByExternalIds).mockImplementation(
+          (ids) => {
+            const keys = new Set([...ids].map(([, , key]) => key));
+            const out: unknown[] = [];
+            if (keys.has('m-shared')) {
+              out.push({
+                uuid: sharedMovieUuid,
+                type: 'movie',
+                externalIds: [
+                  { sourceType: 'jellyfin', externalKey: 'm-shared' },
+                ],
+              });
+            }
+            if (keys.has('m-only1')) {
+              out.push({
+                uuid: onlyFav1MovieUuid,
+                type: 'movie',
+                externalIds: [
+                  { sourceType: 'jellyfin', externalKey: 'm-only1' },
+                ],
+              });
+            }
+            return Promise.resolve(out as never);
+          },
+        );
+
+        // First sync: fav1 has both movies; fav2 has m-shared
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(fav1, fav2),
+        );
+        scanner.getCollectionItems.mockImplementation((_, __, collExtId) =>
+          collExtId === 'fav-1'
+            ? asyncOf(makeMovieItem('m-shared'), makeMovieItem('m-only1'))
+            : asyncOf(makeMovieItem('m-shared')),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        vi.mocked(mocks.tagRepo.untagPrograms).mockClear();
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: sharedMovieUuid,
+            tags: ['Favorites'],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+          {
+            id: onlyFav1MovieUuid,
+            tags: ['Favorites'],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+        ]);
+
+        // Second sync: fav1 is deleted, fav2 still exists with m-shared
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(fav2),
+        );
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeMovieItem('m-shared')),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        // Only m-only1 is untagged; m-shared keeps 'Favorites'
+        expect(mocks.tagRepo.untagPrograms).toHaveBeenCalledWith(
+          sharedTag.uuid,
+          [onlyFav1MovieUuid],
+        );
+        expect(mocks.searchService.updatePrograms).toHaveBeenCalledWith([
+          expect.objectContaining({ id: onlyFav1MovieUuid, tags: [] }),
+        ]);
+      });
     });
   });
 

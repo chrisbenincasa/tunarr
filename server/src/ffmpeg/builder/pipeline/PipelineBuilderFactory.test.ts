@@ -42,6 +42,8 @@ const baseConfig = (
   disableHardwareDecoder: false,
   disableHardwareEncoding: false,
   disableHardwareFilters: false,
+  fillerAudioVolumePercent: null,
+  fillerAudioLoudnormConfig: null,
   ...overrides,
 });
 

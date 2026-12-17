@@ -50,6 +50,19 @@ export function makeLocalUrl(
   return urlBase;
 }
 
+/**
+ * Whether a URL points at this server through the `localhost` name. Such URLs
+ * skip the image cache and go straight to ffmpeg, which has no outbound guard,
+ * so the hostname must match exactly. A substring match would let a name like
+ * `localhost.169.254.169.254.nip.io` reach cloud metadata.
+ */
+export function isLocalServerUrl(url: URL): boolean {
+  return (
+    (url.protocol === 'http:' || url.protocol === 'https:') &&
+    url.hostname === 'localhost'
+  );
+}
+
 export function makeFfmpegPlaylistUrl(query: FfmpegPlaylistQuery) {
   return makeLocalUrl('/ffmpeg/playlist', query);
 }
