@@ -6,7 +6,7 @@ import {
   putApiSettingsMediaSourceMutation,
 } from '@/generated/@tanstack/react-query.gen.ts';
 import { getApiErrorMessage } from '@/helpers/apiError.ts';
-import { localeWeekdays } from '@/helpers/weekdays.ts';
+import { localeWeekdays } from '@/helpers/dayjs.ts';
 import { useDayjs } from '@/hooks/useDayjs.ts';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';

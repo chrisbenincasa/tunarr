@@ -13,7 +13,7 @@ import { useDaysInMonth } from '../../hooks/calendarHooks.ts';
 import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useSuspendedStore } from '../../hooks/useSuspendedStore.ts';
 import type { State } from '../../store/index.ts';
-import { localeWeekdays } from '../../helpers/weekdays.ts';
+import { localeWeekdays } from '../../helpers/dayjs.ts';
 import { materializedProgramListSelector } from '../../store/selectors.ts';
 import type {
   UIChannelProgram,

@@ -1,6 +1,7 @@
 import { OneDayMillis } from '@/helpers/constants.ts';
 import {
   customShowAvailability,
+  formatTimeSlotStart,
   getTimeSlotId,
   linkedSlotCountFor,
   OneWeekMillis,
@@ -50,7 +51,7 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { match, P } from 'ts-pattern';
 import { formatSlotOrder } from '../../helpers/slots.ts';
-import { formatTimeSlotStart, localeWeekdays } from '../../helpers/weekdays.ts';
+import { localeWeekdays } from '../../helpers/dayjs.ts';
 import { useTimeSlotFormContext } from '../../hooks/slot_scheduler/useTimeSlotFormContext.ts';
 import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useStoreBackedTableSettings } from '../../hooks/useTableSettings.ts';
@@ -126,8 +127,11 @@ export const TimeSlotTable = ({
     () => uniq(map(slotArray.fields, (slot) => getTimeSlotId(slot))),
     [slotArray.fields],
   );
-  // The first tab: Sunday or Monday, depending on the language.
-  const [selectedDay, setSelectedDay] = useState(() => weekdays[0]?.day ?? 0);
+  // Until a tab is picked, the language's first day is selected (Sunday or
+  // Monday). The dayjs locale can load after the first render, so this is
+  // derived on every render instead of fixed in the initial state.
+  const [pickedDay, setSelectedDay] = useState<number | null>(null);
+  const selectedDay = pickedDay ?? weekdays[0]?.day ?? 0;
 
   const tableState = useStoreBackedTableSettings(
     'TimeSlots',
@@ -320,7 +324,7 @@ export const TimeSlotTable = ({
         accessorKey: 'startTime',
         Cell: ({ cell }) => {
           return formatTimeSlotStart(
-            dayjs(),
+            providedDjs().locale(),
             currentPeriod,
             cell.getValue<number>(),
           );
@@ -400,7 +404,7 @@ export const TimeSlotTable = ({
         },
       },
     ];
-  }, [currentPeriod, t]);
+  }, [currentPeriod, providedDjs, t]);
 
   const handleDeleteSlot = (row: MRT_Row<TimeSlotTableRowType>) => {
     const index = row.original.originalIndex;

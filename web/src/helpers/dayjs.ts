@@ -1,10 +1,12 @@
 import { t, plural } from '@lingui/core/macro';
 import dayjs, { type Dayjs } from 'dayjs';
 import duration from 'dayjs/plugin/duration';
+import localeData from 'dayjs/plugin/localeData';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { merge, padStart, range, upperFirst } from 'lodash-es';
 
 dayjs.extend(duration);
+dayjs.extend(localeData);
 dayjs.extend(relativeTime);
 
 type Options = {
@@ -60,17 +62,30 @@ export function formatMonthDay(date: Dayjs, locale: string): string {
   }).format(date.toDate());
 }
 
+export type LocaleWeekday = {
+  // dayjs `day()` numbering: 0 is Sunday, whatever the locale.
+  day: number;
+  name: string;
+};
+
 /**
- * Weekday names in the given locale, starting from Sunday so the index
- * matches dayjs `day()`. The first letter is capitalized because the names
- * are used as standalone menu items ("Lunedì", not "lunedì").
+ * Weekday names in the order the date's locale starts the week: Sunday first
+ * in US English, Monday first in Italian and most other locales, Saturday
+ * first in Arabic. `day` keeps dayjs numbering, so values stored from it
+ * don't depend on the UI language. The first letter is capitalized because
+ * the names are used as standalone labels ("Lunedì", not "lunedì").
  */
-export function weekdayNames(locale: string): string[] {
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
-  // January 4, 2026 is a Sunday.
-  return range(7).map((day) =>
-    upperFirst(fmt.format(new Date(2026, 0, 4 + day, 12))),
-  );
+export function localeWeekdays(
+  date: Dayjs,
+  style: 'short' | 'long' = 'short',
+): LocaleWeekday[] {
+  const data = date.localeData();
+  const names = style === 'short' ? data.weekdaysShort() : data.weekdays();
+  const first = data.firstDayOfWeek();
+  return range(7).map((offset) => {
+    const day = (first + offset) % 7;
+    return { day, name: upperFirst(names[day]) };
+  });
 }
 
 export function betterHumanize(
