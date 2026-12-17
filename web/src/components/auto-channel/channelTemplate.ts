@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@tunarr/shared/util';
 import type { ChannelPreset } from '@tunarr/types/api';
 import { isEmpty } from 'lodash-es';
@@ -131,41 +132,43 @@ export function parseChannelTemplate(
   try {
     json = JSON.parse(text);
   } catch {
-    return { ok: false, error: "This file isn't valid JSON." };
+    return { ok: false, error: t`This file isn't valid JSON.` };
   }
 
   const version = z.object({ formatVersion: z.number() }).safeParse(json);
   if (!version.success) {
-    return { ok: false, error: "This file isn't a Tunarr channel template." };
+    return { ok: false, error: t`This file isn't a Tunarr channel template.` };
   }
   if (version.data.formatVersion > ChannelTemplateFormatVersion) {
     return {
       ok: false,
-      error:
-        'This template was made by a newer version of Tunarr. Update Tunarr to import it.',
+      error: t`This template was made by a newer version of Tunarr. Update Tunarr to import it.`,
     };
   }
 
   const parsed = ChannelTemplateSchema.safeParse(json);
   if (!parsed.success) {
+    const details = z.prettifyError(parsed.error);
     return {
       ok: false,
-      error: `This template is malformed. ${z.prettifyError(parsed.error)}`,
+      error: t`This template is malformed. ${details}`,
     };
   }
   const template = parsed.data;
 
-  const preset = presets.find((p) => p.id === template.presetId);
+  const presetId = template.presetId;
+  const preset = presets.find((p) => p.id === presetId);
   if (!preset) {
     return {
       ok: false,
-      error: `This template uses the "${template.presetId}" style, which this version of Tunarr doesn't have.`,
+      error: t`This template uses the "${presetId}" style, which this version of Tunarr doesn't have.`,
     };
   }
+  const presetName = preset.name;
   if (!canExportPreset(preset)) {
     return {
       ok: false,
-      error: `${preset.name} templates aren't supported yet.`,
+      error: t`${presetName} templates aren't supported yet.`,
     };
   }
 
@@ -181,14 +184,15 @@ export function parseChannelTemplate(
     const blocks = kind === 'weighted_mix' ? weightedGroups : timeBlocks;
     const { min, max } = blockLimits(preset);
     if (blocks.length < min || blocks.length > max) {
+      const count = blocks.length;
       return {
         ok: false,
-        error: `${preset.name} needs between ${min} and ${max} blocks, but this template has ${blocks.length}.`,
+        error: t`${presetName} needs between ${min} and ${max} blocks, but this template has ${count}.`,
       };
     }
     roles = blocks.map((b) => b.role);
     if (new Set(roles).size !== roles.length) {
-      return { ok: false, error: 'This template repeats a block name.' };
+      return { ok: false, error: t`This template repeats a block name.` };
     }
   }
 
@@ -198,7 +202,7 @@ export function parseChannelTemplate(
   if (unknownRole !== undefined) {
     return {
       ok: false,
-      error: `This template sets content for "${unknownRole}", which ${preset.name} doesn't have.`,
+      error: t`This template sets content for "${unknownRole}", which ${presetName} doesn't have.`,
     };
   }
 

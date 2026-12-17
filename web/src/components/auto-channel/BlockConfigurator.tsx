@@ -11,8 +11,10 @@ import {
 } from '@mui/material';
 import type React from 'react';
 import { useCallback, useMemo } from 'react';
+import { useDayjs } from '../../hooks/useDayjs.ts';
 import {
   duplicateStartTimeRoles,
+  formatBlockStartTime,
   nextFreeStartTime,
   type TimeBlock,
 } from './blockTimes.ts';
@@ -29,15 +31,6 @@ type Props = {
 
 const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
-
-function formatTime(ms: number): string {
-  const totalMinutes = Math.floor(ms / MS_PER_MINUTE);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  const period = hours >= 12 ? 'PM' : 'AM';
-  const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
-  return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
-}
 
 function nextBlockId(blocks: TimeBlock[]): string {
   let maxNum = 0;
@@ -60,6 +53,7 @@ export function BlockConfigurator({
   max,
   renderRoleContent,
 }: Props) {
+  const locale = useDayjs()().locale();
   const canRemove = blocks.length > min;
   const canAdd = blocks.length < max;
 
@@ -179,7 +173,7 @@ export function BlockConfigurator({
                   color="text.secondary"
                   sx={{ flexShrink: 0, minWidth: 72 }}
                 >
-                  {formatTime(block.startTime)}
+                  {formatBlockStartTime(block.startTime, locale)}
                 </Typography>
 
                 <IconButton
