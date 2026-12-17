@@ -366,12 +366,12 @@ msgstr "# Programmi"
 msgid "+{more} more"
 msgstr "+ altri {more}"
 
-#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0}"
 msgstr "<0>{changes}</0> {0}"
 
-#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label="Unsaved changes" sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0} on <1>{changedSections}</1> tabs"
 msgstr "<0>{changes}</0> {0} in <1>{changedSections}</1> schede"
@@ -1238,6 +1238,7 @@ msgid "Cannot use a channel number <= 0"
 msgstr "Il numero del canale deve essere maggiore di 0"
 
 #: src/components/programs/Actors.tsx
+#: src/components/search/searchFieldRestrict.ts
 msgid "Cast & Crew"
 msgstr "Cast e troupe"
 
@@ -1446,6 +1447,10 @@ msgstr "Colore"
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "Comfortable"
 msgstr "Comoda"
+
+#: src/components/profiles/StreamSelectionRuleEditor.tsx
+msgid "Commentary"
+msgstr "Commento"
 
 #: src/components/slot_scheduler/RandomSlotsWeightAdjustDialog.tsx
 msgid "Commit"
@@ -1691,6 +1696,11 @@ msgstr "Espressione cron"
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Custom"
 msgstr ""
+
+#: src/components/channels/ChannelNowPlayingCard.tsx
+msgctxt "custom show"
+msgid "Custom"
+msgstr "Personalizzato"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Custom (cron)"
@@ -2091,6 +2101,10 @@ msgid "Duration must be numeric"
 msgstr "La durata deve essere un numero"
 
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
+msgid "Duration type"
+msgstr "Tipo di durata"
+
+#: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 msgid "Dynamic"
 msgstr "Dinamico"
 
@@ -2422,6 +2436,10 @@ msgstr "Errore durante la copia del link M3U del canale"
 msgid "Error copying to clipboard!"
 msgstr "Errore durante la copia negli appunti!"
 
+#: src/hooks/smartCollectionHooks.ts
+msgid "Error deleting Smart Collection. Check server logs and browser console for details."
+msgstr "Errore durante l'eliminazione della raccolta smart. Controlla i log del server e la console del browser per i dettagli."
+
 #: src/components/programming_controls/AddRedirectModal.tsx
 msgid "Error occurred while loading channels, please try again soon."
 msgstr "Errore durante il caricamento dei canali, riprova tra poco."
@@ -2453,6 +2471,7 @@ msgid "Error saving new Jellyfin server. See browser console and server logs for
 msgstr "Errore durante il salvataggio del nuovo server Jellyfin. Controlla la console del browser e i log del server"
 
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
+#: src/hooks/smartCollectionHooks.ts
 msgid "Error saving new Smart Collection. Check server logs and browser console for details."
 msgstr "Errore durante il salvataggio della nuova raccolta smart. Controlla i log del server e la console del browser per i dettagli."
 
@@ -2477,9 +2496,17 @@ msgstr "Errore durante l'aggiornamento del canale.<0/>Controlla la console del b
 msgid "Error updating Smart Collection. Check logs for details."
 msgstr "Errore durante l'aggiornamento della raccolta smart. Controlla i log per i dettagli."
 
+#: src/hooks/smartCollectionHooks.ts
+msgid "Error updating Smart Collection. Check server logs and browser console for details."
+msgstr "Errore durante l'aggiornamento della raccolta smart. Controlla i log del server e la console del browser per i dettagli."
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Error while copying to clipboard. Check browser logs for details"
 msgstr "Errore durante la copia negli appunti. Controlla la console del browser"
+
+#: src/hooks/media-sources/mediaSourceHooks.ts
+msgid "Error while creating media source. Please check browser and server logs for details."
+msgstr "Errore durante la creazione della sorgente multimediale. Controlla i log del browser e del server per i dettagli."
 
 #: src/pages/system/StatusPage.tsx
 msgid "Error while running system fixer {fixerId}. Check server logs for details."
@@ -2498,6 +2525,10 @@ msgstr "Errore durante il salvataggio della configurazione di transcodifica. Con
 #: src/pages/settings/TaskSettingsPage.tsx
 msgid "Error while scheduling {0}. Check server logs for details"
 msgstr "Errore durante la pianificazione di {0}. Controlla i log del server"
+
+#: src/hooks/media-sources/mediaSourceHooks.ts
+msgid "Error while updating media source. Please check browser and server logs for details."
+msgstr "Errore durante l'aggiornamento della sorgente multimediale. Controlla i log del browser e del server per i dettagli."
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Errors"
@@ -2564,6 +2595,11 @@ msgstr "Dissolvenza in entrata e in uscita"
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade Period (mins)"
 msgstr "Periodo di dissolvenza (min)"
+
+#. placeholder {0}: result.testTranscode.exitCode
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Failed ({0})"
+msgstr "Non riuscito ({0})"
 
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Failed to delete remote stream"
@@ -2677,6 +2713,10 @@ msgstr "FFmpeg non trovato. Perché tutte le funzioni siano disponibili, install
 #: src/hooks/useRouteName.ts
 msgid "FFmpeg Settings"
 msgstr "Impostazioni FFmpeg"
+
+#: src/pages/system/TroubleshootPage.tsx
+msgid "FFmpeg stderr"
+msgstr "Output di errore di FFmpeg (stderr)"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "FFmpeg Transcode Path"
@@ -2873,6 +2913,7 @@ msgstr "Intervallo fisso"
 
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
 #: src/components/channel_config/EditChannelForm.tsx
+#: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
@@ -4715,9 +4756,11 @@ msgstr "Durata del reindirizzamento"
 msgid "Redirect to \"{0}\""
 msgstr "Reindirizza a “{0}”"
 
+#. placeholder {0}: c.channelNumber
 #. placeholder {0}: now.redirectChannel
 #. placeholder {0}: nowPlaying.redirectChannel
 #: src/components/channels/ChannelCard.tsx
+#: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/components/channels/ChannelsView.tsx
 msgid "Redirect to channel {0}"
 msgstr "Reindirizza al canale {0}"
@@ -4845,6 +4888,10 @@ msgstr "{movieCount, plural, one {Rimuovi il film} other {Rimuovi tutti i # film
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
 msgid "Remove All Flex"
 msgstr "Rimuovi tutto il Flex"
+
+#: src/components/channel_config/ChannelPropertiesEditor.tsx
+msgid "Remove channel icon"
+msgstr "Rimuovi l'icona del canale"
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
 msgid "Remove condition"
@@ -4999,6 +5046,10 @@ msgstr "Riavvio necessario"
 #: src/components/settings/general/GeneralSettingsView.tsx
 msgid "Restart Tunarr to use the new port."
 msgstr "Riavvia Tunarr per usare la nuova porta."
+
+#: src/components/channel_config/ChannelPropertiesEditor.tsx
+msgid "Restore default channel logo"
+msgstr "Ripristina il logo predefinito del canale"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 msgid "Restore default logo"
@@ -5312,6 +5363,10 @@ msgstr "Cerca nella libreria"
 msgid "Season"
 msgstr "Stagione"
 
+#: src/components/search/searchFieldRestrict.ts
+msgid "Season / Album"
+msgstr "Stagione / Album"
+
 #: src/components/programs/Seasons.tsx
 msgid "Seasons"
 msgstr "Stagioni"
@@ -5453,6 +5508,10 @@ msgstr "Impostazioni salvate!"
 #: src/helpers/slotSchedulerUtil.ts
 msgid "Show"
 msgstr "Serie"
+
+#: src/components/search/searchFieldRestrict.ts
+msgid "Show / Artist"
+msgstr "Serie / Artista"
 
 #: src/pages/profiles/TranscodeConfigPage.tsx
 msgid "Show Advanced"
@@ -5674,6 +5733,10 @@ msgstr "Ordina per {label} in modo decrescente"
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
 msgid "Sort By..."
 msgstr "Ordina per..."
+
+#: src/components/channel_config/ChannelProgrammingSort.tsx
+msgid "Sort tools"
+msgstr "Strumenti di ordinamento"
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
 msgid "Sort TV Shows"
@@ -5898,8 +5961,20 @@ msgid "Subtitles:"
 msgstr "Sottotitoli:"
 
 #: src/pages/system/TroubleshootPage.tsx
+msgid "Success"
+msgstr "Riuscito"
+
+#: src/pages/system/TroubleshootPage.tsx
 msgid "Successfully copied to clipboard!"
 msgstr "Copiato negli appunti!"
+
+#: src/hooks/smartCollectionHooks.ts
+msgid "Successfully created Smart Collection \"{name}\""
+msgstr "Raccolta smart “{name}” creata"
+
+#: src/hooks/smartCollectionHooks.ts
+msgid "Successfully deleted Smart Collection"
+msgstr "Raccolta smart eliminata"
 
 #: src/pages/system/StatusPage.tsx
 msgid "Successfully ran system fixer {fixerId}"
@@ -5918,6 +5993,14 @@ msgstr "{0} pianificato (in esecuzione in background)."
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Successfully updated scanner settings."
 msgstr "Impostazioni di scansione aggiornate."
+
+#: src/hooks/smartCollectionHooks.ts
+msgid "Successfully updated Smart Collection \"{name}\""
+msgstr "Raccolta smart “{name}” aggiornata"
+
+#: src/components/search/searchFieldRestrict.ts
+msgid "Summary"
+msgstr "Trama"
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Supplies the channel name and number to rule conditions."
@@ -5979,6 +6062,10 @@ msgstr "Stato del sistema"
 #: src/pages/system/TroubleshootPage.tsx
 msgid "System Info"
 msgstr "Informazioni di sistema"
+
+#: src/components/search/searchFieldRestrict.ts
+msgid "Tagline"
+msgstr "Tagline"
 
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "Tail"
@@ -6320,6 +6407,7 @@ msgstr "Fasce orarie..."
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
 #: src/components/remote_sources/RemoteSourceForm.tsx
+#: src/components/search/searchFieldRestrict.ts
 #: src/pages/library/RemoteSourcesPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
@@ -6557,6 +6645,10 @@ msgstr "Le serie TV vengono raggruppate per serie"
 msgid "Type"
 msgstr "Tipo"
 
+#: src/hooks/plex/usePlexLogin.tsx
+msgid "Unable to find any successful Plex connections.<0/>Please check your browser console log for details."
+msgstr "Nessuna connessione a Plex riuscita.<0/>Controlla il log della console del browser per i dettagli."
+
 #: src/components/UnavailableLibraryIndicator.tsx
 #: src/components/UnavailableLibraryIndicator.tsx
 msgid "Unavailable"
@@ -6583,6 +6675,10 @@ msgstr "Scollega"
 #: src/components/settings/media_source/MediaSourceHealthPill.tsx
 msgid "Unreachable"
 msgstr "Non raggiungibile"
+
+#: src/components/ui/patterns/Form/SaveBar.tsx
+msgid "Unsaved changes"
+msgstr "Modifiche non salvate"
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx

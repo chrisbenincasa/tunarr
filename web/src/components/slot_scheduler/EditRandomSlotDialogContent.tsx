@@ -431,7 +431,7 @@ export const EditRandomSlotDialogContent = ({
                         <ToggleButtonGroup
                           color="primary"
                           exclusive
-                          aria-label="Platform"
+                          aria-label={t`Duration type`}
                           {...field}
                           onChange={(_, value) =>
                             handleDurationTypeChange(
