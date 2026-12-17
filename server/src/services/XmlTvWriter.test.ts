@@ -23,7 +23,11 @@ import {
   inMemorySettingsDB,
   setTestGlobalOptions,
 } from '../testing/getFakeSettingsDb.ts';
-import { MaterializedChannelPrograms, XmlTvWriter } from './XmlTvWriter.ts';
+import {
+  MaterializedChannelPrograms,
+  writeChunksAtomically,
+  XmlTvWriter,
+} from './XmlTvWriter.ts';
 
 beforeAll(async () => {
   await setTestGlobalOptions();
@@ -315,6 +319,134 @@ describe('XmlTvWriter', () => {
 
       const stat = await fs.stat(outputPath);
       expect(stat.mode & 0o777).toBe(0o640);
+    });
+
+    test('does not corrupt an in-flight reader when replacing a symlinked output path', async () => {
+      const target = path.join(tmpDir, 'target.xml');
+      const link = path.join(tmpDir, 'xmltv.xml');
+      await fs.writeFile(target, '');
+      await fs.symlink(target, link);
+      const writer = makeWriter(link);
+
+      const firstChannels: MaterializedChannelPrograms[] = [
+        {
+          channel: createChannelOrm({ number: 1, name: 'Symlink Channel One' }),
+          programs: Array.from({ length: 40 }, (_, i) => {
+            const program = makeProgram({
+              title: `Symlink First ${i}`,
+              summary: `Long symlink description ${i} `.repeat(15),
+            });
+            return {
+              programming: { type: 'program' as const, program },
+              title: program.title,
+              start: i * 1_800_000,
+              stop: (i + 1) * 1_800_000,
+              durationMs: 1_800_000,
+            };
+          }),
+        },
+      ];
+      const secondChannels: MaterializedChannelPrograms[] = [
+        {
+          channel: createChannelOrm({ number: 2, name: 'Symlink Channel Two' }),
+          programs: [
+            {
+              programming: {
+                type: 'program' as const,
+                program: makeProgram({ title: 'Symlink Replacement' }),
+              },
+              title: 'Symlink Replacement',
+              start: 0,
+              stop: 1_800_000,
+              durationMs: 1_800_000,
+            },
+          ],
+        },
+      ];
+
+      await writer.write(firstChannels);
+      const expectedFirst = await fs.readFile(link, 'utf8');
+
+      const reader = await fs.open(link, 'r');
+      try {
+        const prefixBuf = Buffer.alloc(1024);
+        const { bytesRead } = await reader.read(prefixBuf, 0, 1024, 0);
+        const prefix = prefixBuf.subarray(0, bytesRead).toString('utf8');
+
+        await writer.write(secondChannels);
+
+        const chunks: Buffer[] = [];
+        let offset = bytesRead;
+        while (true) {
+          const buf = Buffer.alloc(4096);
+          const res = await reader.read(buf, 0, buf.length, offset);
+          if (res.bytesRead === 0) break;
+          chunks.push(buf.subarray(0, res.bytesRead));
+          offset += res.bytesRead;
+        }
+        const fullRead = prefix + Buffer.concat(chunks).toString('utf8');
+
+        expect(fullRead).toBe(expectedFirst);
+        expect(() => parseXmltv(fullRead)).not.toThrow();
+      } finally {
+        await reader.close();
+      }
+
+      expect((await fs.lstat(link)).isSymbolicLink()).toBe(true);
+      const latest = await fs.readFile(target, 'utf8');
+      expect(latest).toContain('Symlink Replacement');
+      expect(latest).not.toContain('Symlink First 0');
+      expect((await fs.readdir(tmpDir)).sort()).toEqual([
+        'target.xml',
+        'xmltv.xml',
+      ]);
+    });
+
+    test.each(['EBUSY', 'EXDEV', 'EPERM', 'EACCES'] as const)(
+      'falls back to streaming copy when rename fails with %s',
+      async (code) => {
+        const outputPath = path.join(tmpDir, 'xmltv.xml');
+        await fs.writeFile(outputPath, 'previous guide');
+        const err = Object.assign(new Error(`rename failed: ${code}`), {
+          code,
+        });
+
+        await writeChunksAtomically(
+          outputPath,
+          (async function* () {
+            yield '<tv>';
+            yield '<programme/>';
+            yield '</tv>';
+          })(),
+          () => Promise.reject(err),
+        );
+
+        await expect(fs.readFile(outputPath, 'utf8')).resolves.toBe(
+          '<tv><programme/></tv>',
+        );
+        await expect(fs.readdir(tmpDir)).resolves.toEqual(['xmltv.xml']);
+      },
+    );
+
+    test('rethrows non-fallback rename errors and cleans up the scratch file', async () => {
+      const outputPath = path.join(tmpDir, 'xmltv.xml');
+      await fs.writeFile(outputPath, 'previous guide');
+      const err = Object.assign(new Error('no space left'), { code: 'ENOSPC' });
+
+      await expect(
+        writeChunksAtomically(
+          outputPath,
+          (async function* () {
+            yield '<tv></tv>';
+          })(),
+          () => Promise.reject(err),
+        ),
+      ).rejects.toThrow('no space left');
+
+      await expect(fs.readFile(outputPath, 'utf8')).resolves.toBe(
+        'previous guide',
+      );
+      await expect(fs.readdir(tmpDir)).resolves.toEqual(['xmltv.xml']);
     });
   });
 

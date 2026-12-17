@@ -25,7 +25,16 @@ import { inject, injectable } from 'inversify';
 import throttle from '@/util/throttle.js';
 import { chunk, compact, escape, flatMap, isNil, map, round } from 'lodash-es';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { chmod, lstat, rename, rm } from 'node:fs/promises';
+import {
+  chmod,
+  lstat,
+  readlink,
+  realpath,
+  rename,
+  rm,
+  stat,
+} from 'node:fs/promises';
+import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { type ArtworkType } from '../db/schema/Artwork.ts';
@@ -78,52 +87,79 @@ function isDerivableArtworkSource(
 const RENAME_FALLBACK_CODES = new Set(['EBUSY', 'EXDEV', 'EPERM', 'EACCES']);
 
 /**
- * Streams each chunk to a scratch file, then atomically renames it over
- * `outputPath` so concurrent readers (such as `GET /api/xmltv.xml`) never see
- * a truncated or spliced file on the same inode.
- *
- * When `outputPath` is a symlink or `rename` cannot replace it in place (for
- * example, a Docker single-file bind mount returning `EBUSY` or a cross-device
- * `EXDEV`), falls back to a userspace stream copy into the existing file so
- * symlinks, bind mounts, and permissions keep working without relying on
- * `copy_file_range(2)`.
+ * Resolves `outputPath` to the concrete file path to replace. When `outputPath`
+ * is a symlink, returns its resolved target so atomic `rename` replaces the
+ * target's inode without overwriting the symlink itself.
  */
-async function writeChunksAtomically(
+async function resolveAtomicTargetPath(outputPath: string): Promise<string> {
+  const linkStat = await lstat(outputPath).catch((err: unknown) => {
+    if (isNodeError(err) && err.code === 'ENOENT') {
+      return undefined;
+    }
+    throw err;
+  });
+
+  if (!linkStat?.isSymbolicLink()) {
+    return outputPath;
+  }
+
+  try {
+    return await realpath(outputPath);
+  } catch (err) {
+    if (isNodeError(err) && err.code === 'ENOENT') {
+      // Dangling symlink: resolve relative to the symlink's directory so the
+      // target is created in place and the symlink stays intact.
+      const linkTarget = await readlink(outputPath);
+      return path.resolve(path.dirname(outputPath), linkTarget);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Streams each chunk to a scratch file beside the resolved target, then
+ * atomically renames it over the target so concurrent readers (such as
+ * `GET /api/xmltv.xml`) never see a truncated or spliced file on the same
+ * inode — including when `outputPath` is a symlink.
+ *
+ * When `rename` cannot replace the file in place (for example, a Docker
+ * single-file bind mount returning `EBUSY` or a cross-device `EXDEV`), falls
+ * back to a userspace stream copy into the existing file so bind mounts and
+ * permissions keep working without relying on `copy_file_range(2)`.
+ */
+export async function writeChunksAtomically(
   outputPath: string,
   chunks: AsyncIterable<string>,
+  renameFile: (oldPath: string, newPath: string) => Promise<void> = rename,
 ) {
+  const targetPath = await resolveAtomicTargetPath(outputPath);
   // A fixed name, so a write after a crash overwrites the leftover file. The
   // module lock keeps writes from overlapping.
-  const tempPath = `${outputPath}.tmp`;
+  const tempPath = `${targetPath}.tmp`;
   try {
     await pipeline(
       Readable.from(chunks),
       createWriteStream(tempPath, { encoding: 'utf8' }),
     );
 
-    const existingStat = await lstat(outputPath).catch((err: unknown) => {
+    const existingStat = await stat(targetPath).catch((err: unknown) => {
       if (isNodeError(err) && err.code === 'ENOENT') {
         return undefined;
       }
       throw err;
     });
 
-    if (existingStat?.isSymbolicLink()) {
-      await pipeline(createReadStream(tempPath), createWriteStream(outputPath));
-      return;
-    }
-
     if (existingStat) {
       await chmod(tempPath, existingStat.mode & 0o777).catch(() => {});
     }
 
     try {
-      await rename(tempPath, outputPath);
+      await renameFile(tempPath, targetPath);
     } catch (err) {
       if (isNodeError(err) && err.code && RENAME_FALLBACK_CODES.has(err.code)) {
         await pipeline(
           createReadStream(tempPath),
-          createWriteStream(outputPath),
+          createWriteStream(targetPath),
         );
         return;
       }

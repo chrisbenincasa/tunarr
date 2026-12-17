@@ -1,8 +1,9 @@
 # Issue #2707: XMLTV guide export produces truncated/spliced programme elements
 
+> **Status (12/16/2026):** Fix open in PR #2708 (atomic rename including symlink targets + stream writes); waiting on reporter confirmation on #2707.
+
 - **Issue:** https://github.com/chrisbenincasa/tunarr/issues/2707
 - **Date:** 2026-12-16
-- **Status:** Fix ready on branch `fix/2707-xmltv-write` (also needs reporter confirmation on whether the on-disk file itself was spliced)
 
 ## Summary
 
