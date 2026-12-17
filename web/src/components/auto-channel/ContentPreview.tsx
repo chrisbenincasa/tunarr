@@ -1,5 +1,6 @@
 import { programTypeCounts } from '@/components/auto-channel/programTypeCounts';
 import { MonoText } from '@/components/ui/MonoText';
+import { Plural, Trans } from '@lingui/react/macro';
 import {
   Alert,
   Box,
@@ -48,9 +49,10 @@ export function ContentPreview({
   }
 
   if (error) {
+    const errorMessage = error.message;
     return (
       <Alert severity="error" sx={{ mt: 2 }}>
-        Failed to preview content: {error.message}
+        <Trans>Failed to preview content: {errorMessage}</Trans>
       </Alert>
     );
   }
@@ -62,8 +64,10 @@ export function ContentPreview({
   if (preview.totalPrograms === 0) {
     return (
       <Alert severity="warning" sx={{ mt: 2 }}>
-        No content found matching the query. Try broadening your search or
-        checking your media sources.
+        <Trans>
+          No content found matching the query. Try broadening your search or
+          checking your media sources.
+        </Trans>
       </Alert>
     );
   }
@@ -75,13 +79,17 @@ export function ContentPreview({
           <MonoText fontWeight={600}>
             {preview.totalPrograms.toLocaleString()}
           </MonoText>{' '}
-          programs
+          <Plural
+            value={preview.totalPrograms}
+            one="program"
+            other="programs"
+          />
         </Typography>
         <Typography>
           <MonoText fontWeight={600}>
             {formatDuration(preview.totalDurationMs)}
           </MonoText>{' '}
-          total
+          <Trans context="content preview duration">total</Trans>
         </Typography>
         {programTypeCounts(preview.byType).map(({ type, count, noun }) => (
           <Typography key={type} color="text.secondary">
@@ -93,7 +101,7 @@ export function ContentPreview({
       {preview.topShows.length > 0 && (
         <Box>
           <Typography variant="subtitle2" color="text.secondary">
-            Top Shows
+            <Trans>Top Shows</Trans>
           </Typography>
           <List dense disablePadding>
             {preview.topShows.slice(0, 5).map((show) => (
@@ -102,7 +110,12 @@ export function ContentPreview({
                   primary={show.name}
                   secondary={
                     <>
-                      <MonoText>{show.episodeCount}</MonoText> episodes
+                      <MonoText>{show.episodeCount}</MonoText>{' '}
+                      <Plural
+                        value={show.episodeCount}
+                        one="episode"
+                        other="episodes"
+                      />
                     </>
                   }
                 />

@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import type { StatusPillStatus } from '@/components/ui/StatusPill.tsx';
 import type { RolePreview } from '@/hooks/useAutoChannel.ts';
 import type { ContentRequirement } from '@tunarr/types/api';
@@ -12,23 +13,27 @@ export function rolePreviewStatus(
   minPrograms: number,
 ): RolePreviewStatus {
   if (preview === undefined || preview.awaitingInput) {
-    return { status: 'idle', label: 'Needs a selection' };
+    return { status: 'idle', label: t`Needs a selection` };
   }
 
   if (preview.error !== null) {
-    return { status: 'error', label: 'Preview failed' };
+    return { status: 'error', label: t`Preview failed` };
   }
 
   if (preview.isLoading || preview.data === undefined) {
-    return { status: 'idle', label: 'Counting' };
+    return { status: 'idle', label: t`Counting` };
   }
 
   const total = preview.data.totalPrograms;
   if (total === 0) {
-    return { status: 'error', label: 'No matches' };
+    return { status: 'error', label: t`No matches` };
   }
 
-  const label = `${total.toLocaleString()} program${total === 1 ? '' : 's'}`;
+  const count = total.toLocaleString();
+  const label = plural(total, {
+    one: `${count} program`,
+    other: `${count} programs`,
+  });
   return { status: total < minPrograms ? 'warning' : 'live', label };
 }
 
