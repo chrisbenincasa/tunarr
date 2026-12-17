@@ -98,6 +98,54 @@ describe('ScheduledTask', () => {
       { channelId: 'call-2' },
     ]);
   });
+
+  test('skips overlapping scheduled and manual runs when skipIfRunning is true', async () => {
+    let runCount = 0;
+    let releaseFirstRun: () => void = () => {};
+    const firstRunStarted = new Promise<void>((resolve) => {
+      releaseFirstRun = resolve;
+    });
+    let finishFirstRun: () => void = () => {};
+    const firstRunGate = new Promise<void>((resolve) => {
+      finishFirstRun = resolve;
+    });
+
+    class BlockingTask extends Task2<typeof TestTaskRequest, void> {
+      public readonly ID = 'BlockingTask';
+      readonly schema = TestTaskRequest;
+
+      protected async runInternal(): Promise<void> {
+        runCount += 1;
+        releaseFirstRun();
+        await firstRunGate;
+      }
+    }
+
+    const task = new ScheduledTask<typeof TestTaskRequest, void>(
+      'skip-if-running',
+      dayjs().add(10, 'year').toDate(),
+      () => new BlockingTask(),
+      undefined,
+      { skipIfRunning: true },
+    );
+    scheduled.push(task);
+
+    const first = task.runNow(false);
+    await firstRunStarted;
+    expect(task.running).toBe(true);
+
+    // Overlapping manual runNow should be skipped
+    await task.runNow(false);
+    // Overlapping scheduled firing should also be skipped
+    await (task as unknown as { run(): Promise<unknown> }).run();
+
+    expect(runCount).toBe(1);
+    expect(task.running).toBe(true);
+
+    finishFirstRun();
+    await first;
+    expect(task.running).toBe(false);
+  });
 });
 
 class ActiveWorkTask extends SimpleTask<string[]> {
