@@ -29,6 +29,7 @@ import { useStore } from '@tanstack/react-form';
 import { Link } from '@tanstack/react-router';
 import type { FfmpegSettings } from '@tunarr/types';
 import { FfmpegLogLevels } from '@tunarr/types/schemas';
+import { isNonEmptyString } from '@tunarr/shared/util';
 import { capitalize } from 'lodash-es';
 import { type ReactNode, useId, useState } from 'react';
 import {
@@ -40,6 +41,9 @@ import {
   ffmpegSettingsSections,
   firstFormError,
 } from './ffmpegSettingsForm.ts';
+
+// The server reports this version when it can't run the configured ffmpeg.
+const UnknownFfmpegVersion = 'unknown';
 
 export type FfmpegSettingsTab =
   | 'general'
@@ -215,7 +219,7 @@ export const FfmpegSettingsView = ({
                                 htmlInput: { 'aria-describedby': ids.helpId },
                               }}
                             />
-                            {(changed || ffmpegVersion) && (
+                            {(changed || isNonEmptyString(ffmpegVersion)) && (
                               <Typography
                                 color="text.secondary"
                                 sx={{
@@ -226,6 +230,8 @@ export const FfmpegSettingsView = ({
                               >
                                 {changed ? (
                                   <Trans>Checked when you save</Trans>
+                                ) : ffmpegVersion === UnknownFfmpegVersion ? (
+                                  <Trans>FFmpeg not found at this path</Trans>
                                 ) : (
                                   <Trans>Found ffmpeg {ffmpegVersion}</Trans>
                                 )}

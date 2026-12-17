@@ -50,7 +50,11 @@ const baseSettings: FfmpegSettings = {
   ffprobeExecutablePath: '/usr/local/bin/ffprobe',
 };
 
-const renderPage = (isInContainer = false, settings = baseSettings) =>
+const renderPage = (
+  isInContainer = false,
+  settings = baseSettings,
+  ffmpegVersion = '7.1.1',
+) =>
   renderWithProviders(
     <StoryRouter path="/settings/ffmpeg">
       <FfmpegSettingsPage />
@@ -59,7 +63,7 @@ const renderPage = (isInContainer = false, settings = baseSettings) =>
       queryClient: seededQueryClient([
         [getApiFfmpegSettingsQueryKey(), settings],
         [getApiSystemStateQueryKey(), { isInContainer }],
-        [getApiVersionQueryKey(), { tunarr: 'v1.0.0', ffmpeg: '7.1.1' }],
+        [getApiVersionQueryKey(), { tunarr: 'v1.0.0', ffmpeg: ffmpegVersion }],
       ]),
     },
   );
@@ -133,6 +137,71 @@ describe('FfmpegSettingsPage', () => {
       defaultFfmpegSettings.ffmpegExecutablePath,
     );
     expect(lastDirty()).toBe(true);
+  });
+
+  test('Reset after Restore defaults puts the saved values back', async () => {
+    const { user } = renderPage();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Restore defaults' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(screen.getByLabelText('FFmpeg Executable')).toHaveValue(
+      baseSettings.ffmpegExecutablePath,
+    );
+    expect(lastDirty()).toBe(false);
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+
+  test('saving keeps settings the page does not show', async () => {
+    const { user } = renderPage(false, {
+      ...baseSettings,
+      scalingAlgorithm: 'lanczos',
+      deinterlaceFilter: 'yadif=1',
+      languagePreferences: {
+        preferences: [{ iso6391: 'fr', iso6392: 'fre', displayName: 'French' }],
+      },
+    });
+
+    await user.type(
+      await screen.findByLabelText('Transcode Folder'),
+      '/tmp/tunarr',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+    expect(
+      (mocks.save.mock.calls[0]?.[0] as { body: FfmpegSettings }).body,
+    ).toMatchObject({
+      transcodeDirectory: '/tmp/tunarr',
+      scalingAlgorithm: 'lanczos',
+      deinterlaceFilter: 'yadif=1',
+      languagePreferences: {
+        preferences: [{ iso6391: 'fr', iso6392: 'fre', displayName: 'French' }],
+      },
+    });
+  });
+
+  test('shows the remote tools panel on its own tab', async () => {
+    const { user } = renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'Remote tools' }));
+
+    expect(screen.getByText('Remote tools panel')).toBeVisible();
+  });
+
+  test('reports the ffmpeg version it found', async () => {
+    renderPage();
+    expect(await screen.findByText('Found ffmpeg 7.1.1')).toBeInTheDocument();
+  });
+
+  test('says ffmpeg was not found when the server reports unknown', async () => {
+    renderPage(false, baseSettings, 'unknown');
+    expect(
+      await screen.findByText('FFmpeg not found at this path'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Found ffmpeg/)).not.toBeInTheDocument();
   });
 
   test('invalid log retention count blocks Save and marks Logging tab', async () => {

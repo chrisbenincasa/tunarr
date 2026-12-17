@@ -212,8 +212,8 @@ export default function ChannelTranscodingConfig() {
                 <Trans>
                   Choose the transcode configuration to use for this channel.
                   Configure transcode configurations on the{' '}
-                  <RouterLink to="/settings/ffmpeg">
-                    FFmpeg settings page
+                  <RouterLink to="/profiles/transcode">
+                    Transcode Configs page
                   </RouterLink>
                   .
                 </Trans>

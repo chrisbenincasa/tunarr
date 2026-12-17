@@ -2,7 +2,7 @@ import { AppShell, resolveActiveNav } from '@/components/ui/patterns/AppShell';
 import { HelpMenu } from '@/components/ui/patterns/AppShell/HelpMenu.tsx';
 import { StoryRouter } from '@/components/ui/patterns/AppShell/storyComponents.tsx';
 import { storyNav } from '@/components/ui/patterns/AppShell/storyFixtures.tsx';
-import { Box, useColorScheme } from '@mui/material';
+import { Box, Typography, useColorScheme } from '@mui/material';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { defaultFfmpegSettings } from '@tunarr/types';
 import { useEffect, useState } from 'react';
@@ -28,6 +28,8 @@ type StoryProps = {
   layout: 'desktop' | 'phone';
   initialTab?: FfmpegSettingsTab;
   isInContainer?: boolean;
+  ffmpegVersion?: string;
+  withRemoteTools?: boolean;
   edit?: (form: FfmpegSettingsFormApi) => void;
 };
 
@@ -35,6 +37,8 @@ const Page = ({
   layout,
   initialTab = 'general',
   isInContainer = false,
+  ffmpegVersion = '7.1.1',
+  withRemoteTools = false,
   edit,
 }: StoryProps) => {
   const { colorScheme, setMode } = useColorScheme();
@@ -74,7 +78,14 @@ const Page = ({
         form={form}
         defaultValues={defaultValues}
         isInContainer={isInContainer}
-        ffmpegVersion="7.1.1"
+        ffmpegVersion={ffmpegVersion}
+        remoteToolsPanel={
+          withRemoteTools ? (
+            <Typography>
+              yt-dlp 2026.11.30 and streamlink 7.4.0 are installed.
+            </Typography>
+          ) : undefined
+        }
         initialTab={initialTab}
         layout={layout}
       />
@@ -140,3 +151,9 @@ export const ErrorBlocksSave: Story = {
 };
 
 export const Phone: Story = { args: { layout: 'phone' } };
+
+export const FfmpegNotFound: Story = { args: { ffmpegVersion: 'unknown' } };
+
+export const RemoteTools: Story = {
+  args: { initialTab: 'remoteTools', withRemoteTools: true },
+};
