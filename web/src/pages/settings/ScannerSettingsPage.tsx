@@ -13,6 +13,7 @@ import {
   getApiSettingsMediaSourceQueryKey,
   getApiTasksOptions,
   getApiTasksQueryKey,
+  getApiVersionOptions,
   putApiSettingsMediaSourceMutation,
 } from '@/generated/@tanstack/react-query.gen.ts';
 import { getApiErrorMessage } from '@/helpers/apiError.ts';
@@ -36,6 +37,7 @@ export const ScannerSettingsPage = () => {
     getApiSettingsMediaSourceOptions(),
   );
   const { data: tasks } = useQuery(getApiTasksOptions());
+  const { data: version } = useQuery(getApiVersionOptions());
 
   const nextScanEpoch = minBy(
     tasks
@@ -48,6 +50,7 @@ export const ScannerSettingsPage = () => {
     <ScannerSettingsContent
       scanSchedule={mediaSourceSettings.scanSchedule}
       nextScanEpoch={nextScanEpoch}
+      serverTimeZone={version?.timeZone}
     />
   );
 };
@@ -55,9 +58,11 @@ export const ScannerSettingsPage = () => {
 const ScannerSettingsContent = ({
   scanSchedule,
   nextScanEpoch,
+  serverTimeZone,
 }: {
   scanSchedule: LibraryScanSchedule;
   nextScanEpoch?: number;
+  serverTimeZone?: string;
 }) => {
   const { t } = useLingui();
   const queryClient = useQueryClient();
@@ -108,6 +113,7 @@ const ScannerSettingsContent = ({
         form={form}
         defaultValues={defaultValues}
         nextScanEpoch={nextScanEpoch}
+        serverTimeZone={serverTimeZone}
       />
       <UnsavedNavigationAlert isDirty={status.changes > 0} />
     </>

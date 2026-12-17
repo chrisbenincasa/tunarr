@@ -2,6 +2,7 @@ import type * as Gen from '@/generated/@tanstack/react-query.gen.ts';
 import {
   getApiSettingsMediaSourceQueryKey,
   getApiTasksQueryKey,
+  getApiVersionQueryKey,
 } from '@/generated/@tanstack/react-query.gen.ts';
 import {
   renderWithProviders,
@@ -16,7 +17,15 @@ import type { LibraryScanSchedule } from '@tunarr/types/schemas';
 import dayjs from 'dayjs';
 import localeData from 'dayjs/plugin/localeData';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
-import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest';
 import { ScannerSettingsPage } from './ScannerSettingsPage.tsx';
 
 const mocks = vi.hoisted(() => ({ save: vi.fn(), dirty: vi.fn() }));
@@ -50,7 +59,10 @@ const tasks: Task[] = [
   },
 ];
 
-const renderPage = (scanSchedule: LibraryScanSchedule) =>
+const renderPage = (
+  scanSchedule: LibraryScanSchedule,
+  serverTimeZone = 'UTC',
+) =>
   renderWithProviders(
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <ScannerSettingsPage />
@@ -59,6 +71,14 @@ const renderPage = (scanSchedule: LibraryScanSchedule) =>
       queryClient: seededQueryClient([
         [getApiSettingsMediaSourceQueryKey(), { scanSchedule }],
         [getApiTasksQueryKey(), tasks],
+        [
+          getApiVersionQueryKey(),
+          {
+            tunarr: '1.0.0',
+            ffmpeg: '7.1',
+            timeZone: serverTimeZone,
+          },
+        ],
       ]),
     },
   );
@@ -77,6 +97,10 @@ describe('ScannerSettingsPage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   test('shows when the next scheduled scan runs', () => {
@@ -99,6 +123,39 @@ describe('ScannerSettingsPage', () => {
       screen.queryByText(/Scan times use the server's time zone/),
     ).not.toBeInTheDocument();
   });
+
+  test('previews an unsaved schedule on the server clock, shown in local time', async () => {
+    // 10:00 UTC is 05:00 in New York.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+    const { user } = renderPage(
+      { type: 'interval', hours: 6, minute: 30, startHour: 0 },
+      'America/New_York',
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Frequency' }));
+    await user.click(screen.getByRole('option', { name: 'Every 8 hours' }));
+
+    // Slots at 0:30, 8:30, and 16:30 New York time. The next is 8:30 AM EST.
+    const preview = dayjs('2026-12-17T13:30:00Z').format('llll');
+    expect(screen.getByText(preview)).toBeInTheDocument();
+    expect(
+      screen.getByText(/A preview of the schedule above/),
+    ).toBeInTheDocument();
+  });
+
+  test.each(['Off', 'Cron'])(
+    'does not call the %s state a preview',
+    async (mode) => {
+      const { user } = renderPage({ type: 'interval', hours: 6, minute: 30 });
+
+      await user.click(screen.getByRole('button', { name: mode }));
+
+      expect(
+        screen.queryByText(/A preview of the schedule above/),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   test('saves scans as off', async () => {
     const { user } = renderPage({ type: 'interval', hours: 6, minute: 30 });

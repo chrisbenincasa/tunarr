@@ -64,6 +64,7 @@ const Page = ({ layout, initial = initialValues, edit }: StoryProps) => {
       <ScannerSettingsView
         form={form}
         defaultValues={defaultValues}
+        serverTimeZone="UTC"
         layout={layout}
       />
     </AppShell>

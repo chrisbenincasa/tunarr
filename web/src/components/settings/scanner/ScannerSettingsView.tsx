@@ -28,7 +28,7 @@ import {
   LibraryScanIntervalHours,
 } from '@tunarr/types/schemas';
 import { isNumber, range } from 'lodash-es';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import {
   type ScanScheduleFormValues,
   type ScannerSettingsFormApi,
@@ -44,6 +44,10 @@ export type ScannerSettingsViewProps = {
   defaultValues: ScanScheduleFormValues;
   nextScanEpoch?: number;
 
+  // IANA zone the server schedules scans in. Without it, unsaved edits show
+  // no preview.
+  serverTimeZone?: string;
+
   // Picks the layout from the viewport when unset.
   layout?: 'desktop' | 'phone';
 };
@@ -52,6 +56,7 @@ export const ScannerSettingsView = ({
   form,
   defaultValues,
   nextScanEpoch,
+  serverTimeZone,
   layout,
 }: ScannerSettingsViewProps) => {
   const { t } = useLingui();
@@ -83,7 +88,11 @@ export const ScannerSettingsView = ({
 
     if (values.intervalHours === 1) {
       const minute = String(values.intervalMinute).padStart(2, '0');
-      return t`Runs at minute ${minute} of every hour.`;
+      return (
+        <Trans>
+          Runs at minute <MonoText>{minute}</MonoText> of every hour.
+        </Trans>
+      );
     }
 
     const slots = intervalSlotHours(
@@ -93,24 +102,36 @@ export const ScannerSettingsView = ({
     if (slots.length > 6) {
       const step = values.intervalHours;
       const firstTime = start.format('LT');
-      return t`Runs every ${step} hours from ${firstTime}, around the clock.`;
+      return (
+        <Trans>
+          Runs every {step} hours from <MonoText>{firstTime}</MonoText>, around
+          the clock.
+        </Trans>
+      );
     }
 
     const times = slots.map((h) =>
       dayjs().startOf('day').hour(h).minute(values.intervalMinute).format('LT'),
     );
-    const list =
-      times.length > 1
-        ? `${times.slice(0, -1).join(', ')} and ${times[times.length - 1]}`
-        : (times[0] ?? '');
-    return t`Runs at ${list}, server time.`;
+    const list = times.map((time, i) => (
+      <Fragment key={time}>
+        {i > 0 && (i === times.length - 1 ? ' and ' : ', ')}
+        <MonoText>{time}</MonoText>
+      </Fragment>
+    ));
+    return <Trans>Runs at {list}, server time.</Trans>;
   }, [
     dayjs,
-    t,
     values.intervalHours,
     values.intervalMinute,
     values.intervalStartHour,
   ]);
+
+  const showSaved = status.changes === 0 && isNumber(nextScanEpoch);
+  const preview =
+    !showSaved && serverTimeZone
+      ? previewNextScanTime(values, Date.now(), serverTimeZone)
+      : null;
 
   const renderNextScanControl = () => {
     if (values.type === 'off') {
@@ -123,22 +144,7 @@ export const ScannerSettingsView = ({
       );
     }
 
-    if (values.type === 'cron') {
-      if (status.changes === 0 && isNumber(nextScanEpoch)) {
-        return (
-          <MonoText sx={{ fontWeight: 600 }}>
-            {dayjs(nextScanEpoch * 1000).format('llll')}
-          </MonoText>
-        );
-      }
-      return (
-        <Typography color="text.secondary" sx={{ fontSize: 'inherit' }}>
-          <Trans>Shown after you save.</Trans>
-        </Typography>
-      );
-    }
-
-    if (status.changes === 0 && isNumber(nextScanEpoch)) {
+    if (showSaved) {
       return (
         <MonoText sx={{ fontWeight: 600 }}>
           {dayjs(nextScanEpoch * 1000).format('llll')}
@@ -146,24 +152,41 @@ export const ScannerSettingsView = ({
       );
     }
 
-    const preview = previewNextScanTime(values, dayjs());
+    if (preview !== null) {
+      return (
+        <MonoText sx={{ fontWeight: 600 }}>
+          {dayjs(preview).format('llll')}
+        </MonoText>
+      );
+    }
+
     return (
-      <MonoText sx={{ fontWeight: 600 }}>
-        {preview ? preview.format('llll') : '—'}
-      </MonoText>
+      <Typography color="text.secondary" sx={{ fontSize: 'inherit' }}>
+        <Trans>Shown after you save.</Trans>
+      </Typography>
     );
   };
 
-  const nextScanHelp =
-    status.changes > 0 ? (
-      <Trans>
-        A preview of the schedule above. It takes effect when you save.
-      </Trans>
-    ) : values.type !== 'off' ? (
+  const renderNextScanHelp = () => {
+    if (values.type === 'off') {
+      return;
+    }
+
+    if (preview !== null && status.changes > 0) {
+      return (
+        <Trans>
+          A preview of the schedule above, in your time zone. It takes effect
+          when you save.
+        </Trans>
+      );
+    }
+
+    return (
       <Trans>
         Scan times use the server's time zone, which can differ from yours.
       </Trans>
-    ) : undefined;
+    );
+  };
 
   return (
     <Box
@@ -436,7 +459,7 @@ export const ScannerSettingsView = ({
           </form.Field>
         )}
 
-        <FieldRow label={<Trans>Next Scan</Trans>} help={nextScanHelp}>
+        <FieldRow label={<Trans>Next Scan</Trans>} help={renderNextScanHelp()}>
           {renderNextScanControl()}
         </FieldRow>
       </FormSection>

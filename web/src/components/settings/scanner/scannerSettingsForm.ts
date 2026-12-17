@@ -7,8 +7,14 @@ import {
   scanScheduleToFormValues,
 } from '@/pages/settings/scanScheduleForm.ts';
 import { t } from '@lingui/core/macro';
-import type dayjs from 'dayjs';
+import { isNonEmptyString } from '@tunarr/shared/util';
+import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
 import { isEmpty } from 'lodash-es';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 export {
   formValuesToScanSchedule,
@@ -54,7 +60,7 @@ export function validateScannerSettings(
 
   if (values.type === 'cron') {
     const trimmed = values.cron.trim();
-    const parts = trimmed ? trimmed.split(/\s+/) : [];
+    const parts = isNonEmptyString(trimmed) ? trimmed.split(/\s+/) : [];
     if (parts.length === 0) {
       errors.cron = t`Enter a cron expression.`;
     } else if (parts.length !== 5 && parts.length !== 6) {
@@ -94,39 +100,49 @@ export function intervalSlotHours(
   return out.sort((a, b) => a - b);
 }
 
+/**
+ * Returns the epoch millis of the next run of an interval or days schedule.
+ * The server runs these schedules in its own zone, so each slot is a wall
+ * time in `serverTimeZone`, not in the browser's zone.
+ */
 export function previewNextScanTime(
   values: ScanScheduleFormValues,
-  now: dayjs.Dayjs,
-): dayjs.Dayjs | null {
+  nowMs: number,
+  serverTimeZone: string,
+): number | null {
   if (values.type === 'off' || values.type === 'cron') {
     return null;
   }
 
-  const nowMin = now.hour() * 60 + now.minute();
-  const baseDay = now.startOf('day');
+  const slots: Array<[number, number]> =
+    values.type === 'interval'
+      ? intervalSlotHours(values.intervalStartHour, values.intervalHours).map(
+          (h) => [h, values.intervalMinute],
+        )
+      : [[values.hour, values.minute]];
+
+  // Step through calendar dates in UTC so the arithmetic ignores DST, then
+  // resolve each wall time in the server's zone.
+  const serverToday = dayjs.utc(
+    dayjs(nowMs).tz(serverTimeZone).format('YYYY-MM-DD'),
+  );
 
   for (let d = 0; d < 8; d++) {
-    const day = baseDay.add(d, 'day');
-    let candidates: Array<[number, number]> = [];
-
-    if (values.type === 'interval') {
-      candidates = intervalSlotHours(
-        values.intervalStartHour,
-        values.intervalHours,
-      ).map((h) => [h, values.intervalMinute]);
-    } else if (
-      values.type === 'days' &&
-      values.daysOfWeek.includes(day.day())
-    ) {
-      candidates = [[values.hour, values.minute]];
+    const date = serverToday.add(d, 'day');
+    if (values.type === 'days' && !values.daysOfWeek.includes(date.day())) {
+      continue;
     }
 
-    for (const [h, m] of candidates) {
-      if (d > 0 || h * 60 + m > nowMin) {
-        return day.hour(h).minute(m).second(0).millisecond(0);
+    for (const [h, m] of slots) {
+      const wall = `${date.format('YYYY-MM-DD')} ${pad2(h)}:${pad2(m)}`;
+      const at = dayjs.tz(wall, serverTimeZone).valueOf();
+      if (at > nowMs) {
+        return at;
       }
     }
   }
 
   return null;
 }
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
