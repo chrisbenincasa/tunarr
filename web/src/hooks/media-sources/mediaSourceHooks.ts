@@ -15,7 +15,7 @@ import { invalidateTaggedQueries } from '../../helpers/queryUtil.ts';
 
 type Callbacks = {
   onSuccess?: () => void;
-  onError?: (err: AxiosError<string | Error, unknown>) => void;
+  onError?: (err: AxiosError<unknown, unknown>) => void;
 };
 
 export const useMediaSource = (mediaSourceId: string) => {

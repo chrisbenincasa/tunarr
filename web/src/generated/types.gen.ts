@@ -10082,8 +10082,16 @@ export type PutApiMediaSourcesByIdErrors = {
     /**
      * Default Response
      */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
     500: unknown;
 };
+
+export type PutApiMediaSourcesByIdError = PutApiMediaSourcesByIdErrors[keyof PutApiMediaSourcesByIdErrors];
 
 export type PutApiMediaSourcesByIdResponses = {
     /**

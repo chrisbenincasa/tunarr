@@ -1,8 +1,10 @@
+import { BadRequestError } from '@/types/errors.js';
 import { KEYS } from '@/types/inject.js';
 import type { Maybe } from '@/types/util.js';
 import { isNonEmptyString } from '@/util/index.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import { booleanToNumber } from '@/util/sqliteUtil.js';
+import { isSameMediaSourceUri } from '@tunarr/shared/util';
 import { tag } from '@tunarr/types';
 import type {
   InsertMediaSourceRequest,
@@ -45,6 +47,15 @@ import { MediaSourceLibrary } from './schema/MediaSourceLibrary.ts';
 import { MediaSourceLibraryReplacePath } from './schema/MediaSourceLibraryReplacePath.ts';
 import { Program } from './schema/Program.ts';
 import { ProgramGrouping } from './schema/ProgramGrouping.ts';
+
+export class AccessTokenRequiredForUriChangeError extends BadRequestError {
+  constructor() {
+    super(
+      'Updating a remote media source URI requires providing a new accessToken.',
+    );
+    this.name = 'AccessTokenRequiredForUriChangeError';
+  }
+}
 
 const logger = LoggerFactory.child({ className: 'MediaSourceDB' });
 
@@ -384,6 +395,17 @@ export class MediaSourceDB {
         restoredGroupingIds,
       };
     } else {
+      const normalizedUri = trimEnd(updateReq.uri.trim(), '/');
+      const hasNewAccessToken =
+        isNonEmptyString(updateReq.accessToken) &&
+        updateReq.accessToken.trim().length > 0;
+      if (
+        !isSameMediaSourceUri(mediaSource.uri, normalizedUri) &&
+        !hasNewAccessToken
+      ) {
+        throw new AccessTokenRequiredForUriChangeError();
+      }
+
       const sendGuideUpdates =
         updateReq.type === 'plex'
           ? (updateReq.sendGuideUpdates ?? false)
@@ -393,7 +415,7 @@ export class MediaSourceDB {
         .updateTable('mediaSource')
         .set({
           name: tag<MediaSourceName>(updateReq.name),
-          uri: trimEnd(updateReq.uri, '/'),
+          uri: normalizedUri,
           accessToken: updateReq.accessToken,
           sendGuideUpdates: booleanToNumber(sendGuideUpdates),
           sendPlayStatusUpdates:
