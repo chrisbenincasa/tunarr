@@ -1,8 +1,8 @@
 ---
-draft: true
-date: 2026-01-01
+date: 2026-12-17
 categories:
   - Releases
+slug: "2026.12.1"
 ---
 
 # Tunarr 2026.12.1: Filler Audio Levels
