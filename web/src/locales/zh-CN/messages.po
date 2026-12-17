@@ -472,13 +472,71 @@ msgstr "<0>你可以在 Tunarr 数据目录下的 settings.json 中修改此位�
 msgid "0 mins"
 msgstr "0 分钟"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:05, 0:10, ..., 0:55"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:10, 0:20, ..., 0:50"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:15, 0:30, ..., 0:45"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "0:00, 0:30"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "1 hour"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "10 minutes"
+msgstr ""
+
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "12-hour"
 msgstr "12 小时制"
 
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "15 minutes"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "2 hours"
+msgstr ""
+
 #: src/components/settings/general/BrowserSettingsTab.tsx
 msgid "24-hour"
 msgstr "24 小时制"
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "30 minutes"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "4 hours"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "5 minutes"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "8 hours"
+msgstr ""
 
 #: src/components/fillers/FillerListsView.tsx
 msgid "A filler list holds videos that play during flex time, the parts of a channel with no program scheduled."
@@ -826,6 +884,10 @@ msgstr "按字母顺序"
 msgid "Alphabetically"
 msgstr "按字母顺序"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Alphanumeric"
+msgstr ""
+
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 #~ msgid "Alternate programs in blocks. You can pick the number of programs in each block, whether episodes play in order, and whether shows take turns or come up at random."
 #~ msgstr ""
@@ -871,6 +933,10 @@ msgstr ""
 
 #: src/components/profiles/condition/ConditionGroupEditor.tsx
 msgid "ANY"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Any amount"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
@@ -1125,6 +1191,10 @@ msgstr "基础按钮组"
 msgid "Behavior"
 msgstr ""
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Between videos"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Bit Depth"
 msgstr "色深"
@@ -1168,6 +1238,11 @@ msgstr "广告间隔（分钟）"
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Break Positioning"
 msgstr "广告位置"
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Break Rule"
+msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Buffer size cannot be changed when copying input audio"
@@ -1364,6 +1439,10 @@ msgstr "必须填写频道名称"
 msgid "Channel Number"
 msgstr "频道号"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Channel Redirect"
+msgstr ""
+
 #: src/components/channel_config/ChannelEditActions.tsx
 msgid "Channel settings saved!"
 msgstr "频道设置已保存！"
@@ -1434,6 +1513,10 @@ msgstr ""
 
 #: src/components/filler/EditFillerListForm.tsx
 msgid "Chooses audio and subtitle streams when programs from this list play as filler."
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Chronological"
 msgstr ""
 
 #: src/components/channel_config/SelectedProgrammingActions.tsx
@@ -1778,8 +1861,16 @@ msgstr "创建新合集"
 msgid "Cron expression"
 msgstr ""
 
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Custom"
+msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Custom (cron)"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Custom (loudnorm)"
 msgstr ""
 
 #: src/components/guide/TvGuide.tsx
@@ -1881,6 +1972,8 @@ msgstr "调试"
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
@@ -1911,6 +2004,14 @@ msgstr ""
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "Default profile"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Default uses the Audio Loudness Normalization setting above."
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Default uses the Audio Volume and Audio Loudness Normalization settings above. Custom sets separate levels for filler items (not the offline fallback image/soundtrack)."
 msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingDeleteOptions.tsx
@@ -2142,9 +2243,18 @@ msgstr "分布"
 msgid "Divides the programming in blocks of 4, 6, 8 or 12 hours then repeats each of the blocks the specified number of times."
 msgstr "将节目分成 4、6、8 或 12 小时的块，然后按指定次数重复每个块。"
 
+#: src/helpers/slotSchedulerUtil.ts
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Do not allow"
+msgstr ""
+
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Do not group programs at all. Normal shuffle."
 msgstr "不对节目做任何分组，普通随机。"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Do not pad"
+msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Docs"
@@ -2458,6 +2568,10 @@ msgstr "启用内嵌字幕提取后，系统会定期扫描即将播出的节目
 msgid "Encountered an error when emptying trash. Check console logs for details."
 msgstr "清空回收站时出错，详情请查看控制台日志。"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "End of the slot"
+msgstr ""
+
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 msgid "End Time"
 msgstr "结束时间"
@@ -2544,6 +2658,7 @@ msgstr ""
 
 #: src/components/library/TrashView.tsx
 #: src/components/programs/Episodes.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Episodes"
 msgstr "剧集"
 
@@ -2905,6 +3020,19 @@ msgstr "垫片"
 msgid "Filler - {0}"
 msgstr "垫片 - {0}"
 
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio Levels"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Audio Volume"
+msgstr ""
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Filler Content"
 msgstr "垫片内容"
@@ -2930,6 +3058,7 @@ msgstr ""
 #: src/components/channel_config/ChannelFlexConfig.tsx
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Filler List"
 msgstr "垫片列表"
 
@@ -2958,6 +3087,23 @@ msgstr "垫片列表"
 
 #: src/components/fillers/BulkAssignChannelLimitAlert.tsx
 msgid "Filler lists can be assigned to at most {max} channels at a time. Deselect {excess, plural, one {# channel} other {# channels}} to continue."
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Normalization"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Range Target"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Loudness Target"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Filler Max True Peak"
 msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
@@ -3031,6 +3177,7 @@ msgstr "固定间隔"
 
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
 #: src/components/channel_config/EditChannelForm.tsx
+#: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/slot_scheduler/useSlotName.ts
@@ -3183,6 +3330,10 @@ msgstr ""
 
 #: src/components/ui/patterns/Form/SectionTabs.tsx
 msgid "has changes"
+msgstr ""
+
+#: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
+msgid "Has no effect while loudness normalization applies to filler. Set a lower filler loudness target instead."
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
@@ -3578,6 +3729,10 @@ msgstr "媒体库：{0}"
 #~ msgid "Limit must be numeric"
 #~ msgstr "Limit must be numeric"
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Limits"
+msgstr ""
+
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 msgid "Linear"
 msgstr "线性"
@@ -3783,6 +3938,10 @@ msgstr ""
 msgid "Max Backups"
 msgstr "最大备份数"
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Max Breaks"
+msgstr ""
+
 #: src/components/programming_controls/AddBreaksModal.tsx
 msgid "Max Duration"
 msgstr "最大时长"
@@ -3972,6 +4131,7 @@ msgstr "电影，{0}"
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Movies"
 msgstr "电影"
 
@@ -3981,6 +4141,10 @@ msgstr "电影统一归为一组"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "MPEG-TS (legacy)"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Music Tracks"
 msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
@@ -3994,6 +4158,7 @@ msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Music Videos"
 msgstr "音乐视频"
 
@@ -4110,6 +4275,10 @@ msgstr ""
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "Next"
 #~ msgstr "下一步"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Next Episode"
+msgstr ""
 
 #: src/components/system/tasks/TaskCard.tsx
 msgid "Next run"
@@ -4250,6 +4419,7 @@ msgstr ""
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "None"
 msgstr "无"
@@ -4366,6 +4536,10 @@ msgstr "点播频道会从你上次观看的位置继续播放。频道停止播
 #~ msgid "On-Demand?"
 #~ msgstr "点播模式？"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgid "One extra item"
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "哎呀！"
@@ -4429,6 +4603,8 @@ msgstr "或"
 
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
+#: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
+#: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 #: src/components/slot_scheduler/TimeSlotTable.tsx
@@ -4438,6 +4614,10 @@ msgstr "顺序"
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 msgid "Order of programming within the slot"
 msgstr "时段内节目的排列顺序"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Ordered Shuffle"
+msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingOrganizeOptions.tsx
 msgid "Organize"
@@ -4450,6 +4630,7 @@ msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Other Videos"
 msgstr "其他视频"
 
@@ -4499,6 +4680,14 @@ msgstr "覆盖默认的 {0} 设备路径（Linux 下默认为 <0>/dev/dri/render
 #: src/components/programs/ProgramDetailsDialog.tsx
 msgid "Overview"
 msgstr "概览"
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Pad Episodes"
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Pad Slot"
+msgstr ""
 
 #: src/components/programming_controls/AddPaddingModal.tsx
 #: src/components/programming_controls/AddPaddingModal.tsx
@@ -4607,6 +4796,7 @@ msgstr "平台"
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/helpers/programTypeLabels.ts
+#: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/useProgramTitleFormatter.ts
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Playlist"
@@ -4909,6 +5099,10 @@ msgstr "随机…"
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
 msgid "Random…"
 msgstr "随机…"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Randomizes filler items with no weighting"
+msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Range"
@@ -5705,6 +5899,7 @@ msgstr "设置已保存！"
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/helpers/programTypeLabels.ts
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Show"
 msgstr "剧集"
 
@@ -5809,6 +6004,23 @@ msgstr ""
 msgid "Shuffle"
 msgstr "随机打乱"
 
+#: src/helpers/slotSchedulerUtil.ts
+msgctxt "slot order"
+msgid "Shuffle"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (prefer long)"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (prefer short)"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffle (uniform)"
+msgstr ""
+
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Shuffle Grouping"
@@ -5821,6 +6033,14 @@ msgstr "随机打乱节目"
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Shuffle programming in a channel, optionally grouping programs by certain criteria."
 msgstr "随机打乱频道中的节目，可选择按特定条件对节目分组。"
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffles filler items, prefering those with longer duration"
+msgstr ""
+
+#: src/helpers/slotSchedulerUtil.ts
+msgid "Shuffles filler items, prefering those with shorter duration"
+msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Skip mid-roll for programs shorter than this"
@@ -5856,6 +6076,7 @@ msgid "Smart collection"
 msgstr ""
 
 #: src/components/slot_scheduler/SmartCollectionSlotProgrammingForm.tsx
+#: src/helpers/slotSchedulerUtil.ts
 msgid "Smart Collection"
 msgstr "智能合集"
 
@@ -6902,6 +7123,10 @@ msgstr "类型"
 msgid "Unavailable"
 msgstr ""
 
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Uniform"
+msgstr ""
+
 #: src/components/search/DateSearchValueNode.tsx
 #: src/components/search/DateSearchValueNode.tsx
 #: src/components/settings/general/GeneralSettingsFields.tsx
@@ -7140,6 +7365,11 @@ msgstr "水印"
 msgid "Watermark Image URL"
 msgstr "水印图片链接"
 
+#. placeholder {0}: transcodeConfig.name
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Watermarks are disabled in this channel's selected transcode config (<0>{0}</0>). Watermarks will not appear on stream until \"Disable Watermarks\" is turned off in that config."
+msgstr ""
+
 #: src/components/settings/general/WebSettings.tsx
 #~ msgid "Web Settings"
 #~ msgstr "网页设置"
@@ -7173,6 +7403,10 @@ msgstr ""
 
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Weight is relative to the channel's other filler lists. Channels that already have this list get the new weight and cooldown."
+msgstr ""
+
+#: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
+msgid "Weighted"
 msgstr ""
 
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx

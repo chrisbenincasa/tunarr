@@ -177,6 +177,10 @@ export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
     }
 
     if (this.desiredState.videoFormat !== VideoFormats.Copy) {
+      if (this.context.hasSubtitleOverlay()) {
+        currentState = this.addSubtitles(currentState);
+      }
+
       if (this.context.hasSubtitleTextContext()) {
         // Keep source timestamps so the output seek lines up with the
         // subtitle cues when tuning in mid-program.

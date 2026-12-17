@@ -38,7 +38,7 @@ export type ProbeSpawnFn = typeof spawn;
 const PROBE_TIMEOUT_MS = 15_000;
 const VALIDATE_TIMEOUT_MS = 10_000;
 const MAX_STDERR_BYTES = 4096;
-const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'rtsp:', 'rtmp:']);
+const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'rtsp:']);
 const HEAD_FALLBACK_STATUSES = new Set([403, 405, 501]);
 
 const RemoteFfprobeStreamSchema = z.object({
@@ -190,10 +190,20 @@ export function validateRemoteUrlSyntax(
     return { valid: false, error: 'Invalid URL format' };
   }
 
+  // The ErsatzTV next worker has no source type whose ffmpeg protocol
+  // whitelist allows RTMP, so these streams could only play the fallback.
+  if (parsed.protocol === 'rtmp:') {
+    return {
+      valid: false,
+      error:
+        'RTMP streams are not supported yet. Use an HTTP, HLS, or RTSP URL for this stream if the server offers one.',
+    };
+  }
+
   if (!ALLOWED_PROTOCOLS.has(parsed.protocol)) {
     return {
       valid: false,
-      error: `Unsupported protocol '${parsed.protocol}'. Allowed: http, https, rtsp, rtmp`,
+      error: `Unsupported protocol '${parsed.protocol}'. Allowed: http, https, rtsp`,
     };
   }
 

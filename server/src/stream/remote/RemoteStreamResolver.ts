@@ -12,10 +12,18 @@ import { inject, injectable } from 'inversify';
 import type { ProbeHint } from '../etv/generated/playout.ts';
 import { ProbeHintSchema } from '../etv/generated/playout.ts';
 import type { StreamSource } from '../types.ts';
-import { HttpStreamSource, ScriptStreamSource } from '../types.ts';
+import {
+  HttpStreamSource,
+  RtspStreamSource,
+  ScriptStreamSource,
+} from '../types.ts';
 import { RemoteUrlCache } from './RemoteUrlCache.ts';
 
 export const DEFAULT_STREAMLINK_QUALITY = 'best';
+
+// The worker's `http` source only allows HTTP protocols in ffmpeg, so RTSP
+// needs its own source type to reach the RTP transport.
+const RTSP_URL_PATTERN = /^rtsp:\/\//i;
 
 export type ResolvedRemoteStream = {
   source: StreamSource;
@@ -105,7 +113,9 @@ export function resolveRemoteStreamShape(
         return;
       }
       return {
-        source: new HttpStreamSource(source.streamUrl),
+        source: RTSP_URL_PATTERN.test(source.streamUrl)
+          ? new RtspStreamSource(source.streamUrl)
+          : new HttpStreamSource(source.streamUrl),
         isLive: source.durationBehavior === 'live',
       };
 

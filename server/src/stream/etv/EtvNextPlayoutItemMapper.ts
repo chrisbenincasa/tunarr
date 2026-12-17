@@ -340,8 +340,8 @@ type ToSourceOpts = {
  * Turns Tunarr's stream source into the playout equivalent.
  *
  * Only finite `local` and `http` sources read `in_point_ms`/`out_point_ms`
- * upstream, so a seekable range is attached to those and omitted for `script`
- * and live HTTP sources.
+ * upstream, so a seekable range is attached to those and omitted for `rtsp`,
+ * `script`, and live HTTP sources. The worker always plays `rtsp` as live.
  */
 function toSource(
   streamSource: StreamSource,
@@ -378,6 +378,12 @@ function toSource(
         ...(opts?.probeHint ? { probe_hint: opts.probeHint } : {}),
       };
     }
+    case 'rtsp':
+      return {
+        source_type: 'rtsp',
+        uri: streamSource.path,
+        ...(opts?.probeHint ? { probe_hint: opts.probeHint } : {}),
+      };
     case 'script':
       return {
         source_type: 'script',
