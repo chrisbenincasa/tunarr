@@ -9,7 +9,7 @@ categories:
 
 Commercials and bumpers are often mastered louder than the shows around them. Transcode configs now let you set separate audio levels for filler content—either a custom volume percentage, separate EBU R128 loudness normalization targets, or both—so filler transitions don't blast over your programming.
 
-This release also rebuilds the **XMLTV**, **HDHR**, and **Features** settings pages with the new form layout and sticky save bar, adds a watermark conflict warning on channel settings, fixes RTSP remote streams and QSV bitmap subtitle burn-in, and overhauls external collection syncing for large libraries.
+This is mostly a bug-fix and security release—it includes several dependency vulnerability fixes alongside streaming, subtitle, guide, and external collection sync fixes—and also rebuilds the **XMLTV**, **HDHR**, and **Features** settings pages with the new form layout and sticky save bar.
 
 <!-- more -->
 
@@ -55,7 +55,7 @@ Following the rebuilt **Settings > General** page in 2026.12.0, three more setti
 - Cached guide recalculations on channels with **Rebuild each cycle** enabled no longer shrink the guide window on each pass or leave a leading flex gap over already-aired programs.
 - Tunarr now writes `xmltv.xml` to a temporary file and swaps it into place atomically (falling back to streaming writes when rename isn't supported, such as single-file Docker bind mounts), so clients fetching `/api/xmltv.xml` during a refresh don't receive truncated or spliced XML.
 - Opening the web UI with a saved non-English language or 24-hour clock now formats dates in that locale immediately on load instead of staying in English until a later re-render.
-- Updated server and web dependencies with upstream security fixes.
+- Updated server and web dependencies to resolve several upstream security vulnerabilities, including denial-of-service issues when parsing malformed audio files, NFO files, or uploads, HTTP body-validation bypasses, and cross-domain redirect header leaks.
 
 ## Breaking change for reverse proxy setups
 
