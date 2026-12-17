@@ -238,7 +238,7 @@ pnpm i  # Reinstall dependencies to set up hooks
 If hooks are misconfigured or you need to reinstall them:
 
 ```bash
-pnpm exec husky install
+git config core.hooksPath .husky
 ```
 
 ## Commit Messages

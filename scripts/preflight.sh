@@ -16,9 +16,8 @@
 # merge, and `turbo bundle` extracts before building.
 #
 # oxlint is deliberately included even though CI never runs it: it is enforced
-# only by the pre-commit hook, which is bypassed in git worktrees (where the
-# gitignored `.husky/_` directory does not exist) or when committing with
-# `--no-verify`.
+# only by the pre-commit hook, so a commit made with `--no-verify` reaches the
+# PR unlinted.
 #
 # Both oxlint (`--branch`) and Prettier (`--check .`) check already-committed
 # branch changes as well as working-tree edits, so running `pnpm preflight`
