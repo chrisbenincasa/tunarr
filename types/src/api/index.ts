@@ -258,6 +258,8 @@ export const VersionApiResponseSchema = z.object({
   tunarr: z.string(),
   ffmpeg: z.string(),
   etvNext: z.string().optional(),
+  // IANA zone the server schedules tasks in, such as "America/New_York".
+  timeZone: z.string(),
 });
 
 export type VersionApiResponse = z.infer<typeof VersionApiResponseSchema>;

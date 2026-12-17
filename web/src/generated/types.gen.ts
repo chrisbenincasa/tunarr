@@ -16561,6 +16561,7 @@ export type GetApiVersionResponses = {
         tunarr: string;
         ffmpeg: string;
         etvNext?: string;
+        timeZone: string;
     };
 };
 

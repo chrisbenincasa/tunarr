@@ -113,6 +113,14 @@ export function isValidCronExpression(expression: string): boolean {
 }
 
 /**
+ * Returns the IANA zone scheduled tasks run in. node-schedule evaluates cron
+ * rules in the process's local zone, which the `TZ` env var sets.
+ */
+export function getServerTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/**
  * Returns the cron expression for a library scan schedule, or null when
  * scheduled scans are off.
  */
