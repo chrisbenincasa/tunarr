@@ -502,6 +502,10 @@ msgstr "8 ore"
 msgid "A filler list holds videos that play during flex time, the parts of a channel with no program scheduled."
 msgstr "Una lista filler contiene i video da trasmettere durante il Flex, cioè nei momenti in cui sul canale non è programmato nulla."
 
+#: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
+msgid "A new URL needs a new access token, or your Jellyfin username and password."
+msgstr ""
+
 #: src/components/custom-shows/CustomShowsView.tsx
 msgid "A playlist is an ordered list of videos that channels schedule as if they were episodes of one TV show."
 msgstr "Una playlist è un elenco ordinato di video che i canali programmano come se fossero episodi di un'unica serie TV."
