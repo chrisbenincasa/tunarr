@@ -1,6 +1,15 @@
-import type { StreamSelectionProfile } from '@tunarr/types/schemas';
+import type { TroubleshootStreamSelectionTrace } from '@tunarr/types';
+import type {
+  ChannelStreamMode,
+  StreamSelectionProfile,
+} from '@tunarr/types/schemas';
 import { describe, expect, it, vi } from 'vitest';
-import type { StreamDetails, SubtitleStreamDetails } from '../stream/types.ts';
+import type { StreamEncoding } from '../ffmpeg/types.ts';
+import type {
+  AudioStreamDetails,
+  StreamDetails,
+  SubtitleStreamDetails,
+} from '../stream/types.ts';
 import { CelEvaluationService } from './CelEvaluationService.ts';
 import type { StreamSelectionProgramRef } from './StreamSelectionProgramContextLoader.ts';
 import type { StreamSelectionContext } from './StreamSelectionProfileResolver.ts';
@@ -53,7 +62,16 @@ function subtitle(
   };
 }
 
-async function trace(subtitleDetails: SubtitleStreamDetails[]) {
+type TraceOptions = {
+  audioDetails?: AudioStreamDetails[];
+  streamMode?: ChannelStreamMode;
+  encoding?: StreamEncoding;
+};
+
+async function trace(
+  subtitleDetails: SubtitleStreamDetails[],
+  options: TraceOptions = {},
+) {
   const resolveChain = vi.fn((_ctx: StreamSelectionContext) =>
     Promise.resolve([
       {
@@ -85,11 +103,14 @@ async function trace(subtitleDetails: SubtitleStreamDetails[]) {
   );
 
   const streamDetails: StreamDetails = {
-    audioDetails: [{ index: 1, codec: 'aac', channels: 2 }],
+    audioDetails:
+      'audioDetails' in options
+        ? options.audioDetails
+        : [{ index: 1, codec: 'aac', channels: 2 }],
     subtitleDetails,
   } as StreamDetails;
 
-  const result: { streamSelection?: unknown } = {};
+  const result: { streamSelection?: TroubleshootStreamSelectionTrace } = {};
   const errors: string[] = [];
 
   await (
@@ -97,7 +118,12 @@ async function trace(subtitleDetails: SubtitleStreamDetails[]) {
       traceStreamSelection(args: unknown): Promise<void>;
     }
   ).traceStreamSelection({
-    channel: { uuid: CHANNEL_ID, name: 'Channel', number: 1 },
+    channel: {
+      uuid: CHANNEL_ID,
+      name: 'Channel',
+      number: 1,
+      streamMode: options.streamMode ?? 'hls',
+    },
     lineup: {
       items: [
         {
@@ -120,21 +146,22 @@ async function trace(subtitleDetails: SubtitleStreamDetails[]) {
     streamDetails: { streamSource: {}, streamDetails },
     result,
     errors,
+    encoding: options.encoding,
   });
 
   expect(errors).toEqual([]);
+  if (!result.streamSelection) {
+    throw new Error('Expected streamSelection to be populated');
+  }
   return {
     resolveChain,
-    selection: result.streamSelection as {
-      selectedSubtitleStream?: { index: number } | null;
-      subtitleReason?: string;
-    },
+    selection: result.streamSelection,
   };
 }
 
 describe('TroubleshootService stream selection trace', () => {
   it('resolves the chain with the custom show from the channel lineup', async () => {
-    const { resolveChain } = await trace([]);
+    const { resolveChain, selection } = await trace([]);
 
     expect(resolveChain).toHaveBeenCalledExactlyOnceWith({
       channelId: CHANNEL_ID,
@@ -142,6 +169,7 @@ describe('TroubleshootService stream selection trace', () => {
       fillerListId: undefined,
       customShowId: CUSTOM_SHOW_ID,
     });
+    expect(selection.pipelinePath).toBe('transcode');
   });
 
   // The transcode session can't use an embedded text subtitle until it is
@@ -149,6 +177,7 @@ describe('TroubleshootService stream selection trace', () => {
   it('does not select an unextracted embedded text subtitle', async () => {
     const { selection } = await trace([subtitle({ type: 'embedded' })]);
 
+    expect(selection.pipelinePath).toBe('transcode');
     expect(selection.selectedSubtitleStream).toBeNull();
     expect(selection.subtitleReason).toBe(
       'No subtitle stream satisfied rule "German"',
@@ -162,5 +191,69 @@ describe('TroubleshootService stream selection trace', () => {
     ]);
 
     expect(selection.selectedSubtitleStream?.index).toBe(3);
+  });
+
+  it('still selects subtitles and keeps rule trace when content has no audio streams', async () => {
+    const { selection } = await trace(
+      [subtitle({ type: 'external', index: 4, path: '/subs/de.srt' })],
+      { audioDetails: [] },
+    );
+
+    expect(selection.pipelinePath).toBe('transcode');
+    expect(selection.selectedAudioStream).toBeUndefined();
+    expect(selection.selectedSubtitleStream?.index).toBe(4);
+    expect(selection.subtitleReason).toBeUndefined();
+    expect(selection.levels).toHaveLength(1);
+    expect(selection.levels[0]?.matched).toBe(true);
+    expect(selection.levels[0]?.rules[0]?.applied).toBe(true);
+  });
+
+  it('reports subtitleReason from the matched rule when no audio and no matching subtitle', async () => {
+    const { selection } = await trace([], { audioDetails: undefined });
+
+    expect(selection.selectedAudioStream).toBeUndefined();
+    expect(selection.selectedSubtitleStream).toBeNull();
+    expect(selection.subtitleReason).toBe(
+      'No subtitle stream satisfied rule "German"',
+    );
+  });
+
+  it('selects an unextracted embedded text subtitle on an HLS Direct v2 passthrough channel', async () => {
+    const { selection } = await trace(
+      [subtitle({ type: 'embedded', index: 5 })],
+      {
+        streamMode: 'hls_direct_v2',
+      },
+    );
+
+    expect(selection.pipelinePath).toBe('passthrough');
+    expect(selection.selectedSubtitleStream?.index).toBe(5);
+  });
+
+  it('selects an unextracted embedded text subtitle when encoding mode is remux', async () => {
+    const { selection } = await trace(
+      [subtitle({ type: 'embedded', index: 6 })],
+      {
+        streamMode: 'mpegts',
+        encoding: { mode: 'remux' },
+      },
+    );
+
+    expect(selection.pipelinePath).toBe('passthrough');
+    expect(selection.selectedSubtitleStream?.index).toBe(6);
+  });
+
+  it('selects an unextracted embedded text subtitle with no audio on a passthrough channel', async () => {
+    const { selection } = await trace(
+      [subtitle({ type: 'embedded', index: 7 })],
+      {
+        audioDetails: [],
+        streamMode: 'hls_direct_v2',
+      },
+    );
+
+    expect(selection.pipelinePath).toBe('passthrough');
+    expect(selection.selectedAudioStream).toBeUndefined();
+    expect(selection.selectedSubtitleStream?.index).toBe(7);
   });
 });

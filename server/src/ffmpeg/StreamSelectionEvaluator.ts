@@ -306,6 +306,37 @@ export async function evaluateStreamSelectionChain(
   return { ...result, levels, matchedRule: rule };
 }
 
+export type SubtitleSelectionChainResult = {
+  subtitleStream: SubtitleStreamDetails | null;
+  levels: StreamSelectionLevelTrace[];
+  matchedRule: StreamSelectionRule | null;
+};
+
+/**
+ * Chain counterpart of evaluateSubtitleSelection, returning the per-level
+ * evaluation trace alongside the selected subtitle stream.
+ */
+export async function evaluateSubtitleSelectionChainWithTrace(
+  chain: ResolvedStreamSelectionProfile[],
+  subtitleStreams: SubtitleStreamDetails[] | undefined,
+  celService: CelEvaluationService,
+  celContext: StreamSelectionCelContext,
+  lineupItem: ContentBackedStreamLineupItem,
+  hints?: StreamSelectionHints,
+): Promise<SubtitleSelectionChainResult> {
+  const { levels, rule } = walkChain(chain, celService, celContext);
+  if (!rule) {
+    return { subtitleStream: null, levels, matchedRule: null };
+  }
+  const subtitleStream = await resolveSubtitleAction(
+    rule.subtitleAction,
+    subtitleStreams,
+    lineupItem,
+    hints,
+  );
+  return { subtitleStream, levels, matchedRule: rule };
+}
+
 /**
  * Chain counterpart of evaluateSubtitleSelection, for passthrough output.
  */
@@ -317,16 +348,15 @@ export async function evaluateSubtitleSelectionChain(
   lineupItem: ContentBackedStreamLineupItem,
   hints?: StreamSelectionHints,
 ): Promise<SubtitleStreamDetails | null> {
-  const { rule } = walkChain(chain, celService, celContext);
-  if (!rule) {
-    return null;
-  }
-  return resolveSubtitleAction(
-    rule.subtitleAction,
+  const { subtitleStream } = await evaluateSubtitleSelectionChainWithTrace(
+    chain,
     subtitleStreams,
+    celService,
+    celContext,
     lineupItem,
     hints,
   );
+  return subtitleStream;
 }
 
 export type LanguageTaggedStream = {

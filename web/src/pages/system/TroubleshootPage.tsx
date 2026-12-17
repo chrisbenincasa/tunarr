@@ -752,9 +752,20 @@ export const TroubleshootPage = ({
             {result.streamSelection && (
               <Accordion defaultExpanded>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  <Typography variant="subtitle1">
-                    <Trans>Stream Selection</Trans>
-                  </Typography>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Typography variant="subtitle1">
+                      <Trans>Stream Selection</Trans>
+                    </Typography>
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={
+                        result.streamSelection.pipelinePath === 'passthrough'
+                          ? t`Passthrough`
+                          : t`Transcode`
+                      }
+                    />
+                  </Stack>
                 </AccordionSummary>
                 <AccordionDetails>
                   <Stack spacing={2}>
