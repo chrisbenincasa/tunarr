@@ -1,11 +1,11 @@
 import type { StreamLineupItem } from '@/db/derived_types/StreamLineup.js';
 import type { ChannelOrm } from '@/db/schema/Channel.js';
 import type { TranscodeConfigOrm } from '@/db/schema/TranscodeConfig.js';
-import { CacheImageService } from '@/services/cacheImageService.js';
+import { ChannelAssetResolver } from '@/services/ChannelAssetResolver.js';
 import type { Maybe } from '@/types/util.js';
 import { resolveIconUrl } from '@/util/iconUtil.js';
-import { attempt, isNonEmptyString, isSuccess } from '@/util/index.js';
-import { isLocalServerUrl, makeLocalUrl } from '@/util/serverUtil.js';
+import { isNonEmptyString } from '@/util/index.js';
+import { makeLocalUrl } from '@/util/serverUtil.js';
 import type { Watermark } from '@tunarr/types';
 import { inject, injectable } from 'inversify';
 
@@ -18,7 +18,8 @@ import { inject, injectable } from 'inversify';
 @injectable()
 export class WatermarkResolver {
   constructor(
-    @inject(CacheImageService) private cacheImageService: CacheImageService,
+    @inject(ChannelAssetResolver)
+    private channelAssetResolver: ChannelAssetResolver,
   ) {}
 
   /**
@@ -49,21 +50,23 @@ export class WatermarkResolver {
     }
 
     const watermark = { ...channel.watermark };
+    const defaultLogo = makeLocalUrl('/images/tunarr.png');
     const watermarkUrl = watermark.url;
     let icon: string;
 
-    if (isNonEmptyString(watermarkUrl) && URL.canParse(watermarkUrl)) {
-      icon = await this.guardedImageUrl(watermarkUrl);
+    if (isNonEmptyString(watermarkUrl)) {
+      const resolved =
+        await this.channelAssetResolver.resolveImageAsset(watermarkUrl);
+      icon = isNonEmptyString(resolved) ? resolved : defaultLogo;
     } else {
-      const defaultIcon = makeLocalUrl('/images/tunarr.png');
-      const resolvedIcon = resolveIconUrl(channel.icon, defaultIcon);
+      const resolvedIcon = resolveIconUrl(channel.icon, defaultLogo);
       if (!resolvedIcon) {
         return;
       }
-      icon =
-        resolvedIcon === defaultIcon
-          ? defaultIcon
-          : await this.guardedImageUrl(resolvedIcon);
+
+      const safeIcon =
+        await this.channelAssetResolver.resolveImageAsset(resolvedIcon);
+      icon = isNonEmptyString(safeIcon) ? safeIcon : defaultLogo;
     }
 
     return {
@@ -71,24 +74,5 @@ export class WatermarkResolver {
       enabled: true,
       url: icon,
     };
-  }
-
-  /**
-   * ffmpeg fetches the returned URL with no outbound guard. Any URL other than
-   * this server's own `localhost` address goes through the image cache, which
-   * has one. Strings that are not URLs are local paths and pass through.
-   */
-  private async guardedImageUrl(url: string): Promise<string> {
-    if (!URL.canParse(url) || isLocalServerUrl(new URL(url))) {
-      return url;
-    }
-
-    const cached = await attempt(() =>
-      this.cacheImageService.getOrDownloadImageUrl(url),
-    );
-
-    return isSuccess(cached) && isNonEmptyString(cached?.path)
-      ? cached.path
-      : makeLocalUrl('/images/tunarr.png');
   }
 }

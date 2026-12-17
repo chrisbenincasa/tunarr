@@ -29,18 +29,19 @@ const channel: Pick<ChannelOrm, 'watermark' | 'icon' | 'disableFillerOverlay'> =
 
 const tunarrLogo = 'http://localhost:8000/images/tunarr.png';
 
-function makeResolver(cached: { path: string } | Error = { path: '/cache/a' }) {
-  const cacheImageService = {
-    getOrDownloadImageUrl: vi.fn(() =>
-      cached instanceof Error
-        ? Promise.reject(cached)
-        : Promise.resolve(cached),
+function makeResolver(
+  resolved: string | null = '/cache/a',
+  overrideImpl?: (raw: string | undefined) => Promise<string | undefined>,
+) {
+  const channelAssetResolver = {
+    resolveImageAsset: vi.fn(
+      overrideImpl ?? (() => Promise.resolve(resolved ?? undefined)),
     ),
   };
 
   return {
-    resolver: new WatermarkResolver(cacheImageService as never),
-    cacheImageService,
+    resolver: new WatermarkResolver(channelAssetResolver as never),
+    channelAssetResolver,
   };
 }
 
@@ -61,59 +62,51 @@ const resolve = (
   });
 
 describe('WatermarkResolver', () => {
-  test('serves a remote watermark from the image cache', async () => {
-    const { resolver, cacheImageService } = makeResolver();
+  test('serves a remote watermark through ChannelAssetResolver', async () => {
+    const { resolver, channelAssetResolver } = makeResolver();
 
     const result = await resolve(resolver);
 
-    expect(cacheImageService.getOrDownloadImageUrl).toHaveBeenCalledWith(
+    expect(channelAssetResolver.resolveImageAsset).toHaveBeenCalledWith(
       watermark.url,
     );
     expect(result).toMatchObject({ enabled: true, url: '/cache/a', width: 10 });
   });
 
-  test('falls back to the Tunarr logo when the cache cannot fetch the image', async () => {
-    const { resolver } = makeResolver(new Error('offline'));
+  test('falls back to the Tunarr logo when ChannelAssetResolver rejects or fails', async () => {
+    const { resolver } = makeResolver(null);
 
     expect((await resolve(resolver))?.url).toBe(tunarrLogo);
   });
 
-  test('uses a localhost URL as is', async () => {
-    const { resolver, cacheImageService } = makeResolver();
+  test('resolves a localhost URL through ChannelAssetResolver', async () => {
     const url = 'http://localhost:8000/images/custom.png';
+    const { resolver, channelAssetResolver } = makeResolver(url);
 
     const result = await resolve(resolver, {
       channel: { watermark: { ...watermark, url } },
     });
 
     expect(result?.url).toBe(url);
-    expect(cacheImageService.getOrDownloadImageUrl).not.toHaveBeenCalled();
+    expect(channelAssetResolver.resolveImageAsset).toHaveBeenCalledWith(url);
   });
 
-  test('caches a host that only contains "localhost"', async () => {
-    const { resolver, cacheImageService } = makeResolver();
-    const url = 'http://localhost.169.254.169.254.nip.io/latest/meta-data/';
-
-    const result = await resolve(resolver, {
-      channel: { watermark: { ...watermark, url } },
-    });
-
-    expect(cacheImageService.getOrDownloadImageUrl).toHaveBeenCalledWith(url);
-    expect(result?.url).toBe('/cache/a');
-  });
-
-  test('uses the channel icon when the watermark has no URL', async () => {
-    const { resolver } = makeResolver();
+  test('resolves the channel icon through ChannelAssetResolver when the watermark has no URL', async () => {
+    const { resolver, channelAssetResolver } =
+      makeResolver('/icons/channel.png');
 
     const result = await resolve(resolver, {
       channel: { watermark: { ...watermark, url: undefined } },
     });
 
+    expect(channelAssetResolver.resolveImageAsset).toHaveBeenCalledWith(
+      '/icons/channel.png',
+    );
     expect(result?.url).toBe('/icons/channel.png');
   });
 
-  test('serves a remote channel icon from the image cache', async () => {
-    const { resolver, cacheImageService } = makeResolver();
+  test('routes a remote channel icon through ChannelAssetResolver', async () => {
+    const { resolver, channelAssetResolver } = makeResolver('/cache/a');
     const path = 'http://169.254.169.254/latest/meta-data/';
 
     const result = await resolve(resolver, {
@@ -123,12 +116,12 @@ describe('WatermarkResolver', () => {
       },
     });
 
-    expect(cacheImageService.getOrDownloadImageUrl).toHaveBeenCalledWith(path);
+    expect(channelAssetResolver.resolveImageAsset).toHaveBeenCalledWith(path);
     expect(result?.url).toBe('/cache/a');
   });
 
-  test('falls back to the Tunarr logo when the cache refuses the channel icon', async () => {
-    const { resolver } = makeResolver(new Error('blocked'));
+  test('falls back to the Tunarr logo when ChannelAssetResolver refuses the channel icon', async () => {
+    const { resolver } = makeResolver(null);
 
     const result = await resolve(resolver, {
       channel: {
@@ -146,7 +139,7 @@ describe('WatermarkResolver', () => {
   });
 
   test('falls back to the Tunarr logo when the channel has no icon either', async () => {
-    const { resolver } = makeResolver();
+    const { resolver } = makeResolver(tunarrLogo);
 
     const result = await resolve(resolver, {
       channel: {

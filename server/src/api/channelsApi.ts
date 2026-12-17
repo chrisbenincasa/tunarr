@@ -248,6 +248,13 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           if (profileError) {
             return res.status(400).send({ error: profileError });
           }
+          const assetError =
+            await req.serverCtx.channelAssetResolver.validateChannelAssets(
+              body.channel,
+            );
+          if (assetError) {
+            return res.status(400).send({ error: assetError });
+          }
           insertResult = await Result.attemptAsync(() =>
             req.serverCtx.channelDB.saveChannel(body.channel),
           );
@@ -316,6 +323,14 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         );
         if (profileError) {
           return res.status(400).send({ error: profileError });
+        }
+
+        const assetError =
+          await req.serverCtx.channelAssetResolver.validateChannelAssets(
+            req.body,
+          );
+        if (assetError) {
+          return res.status(400).send({ error: assetError });
         }
 
         const channelUpdate = {
