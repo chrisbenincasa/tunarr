@@ -129,6 +129,11 @@ msgstr "{0, plural, one {Le scansioni partono a questo minuto di ogni ora.} othe
 msgid "{0, plural, one {Selected Item} other {Selected Items}}"
 msgstr "{0, plural, one {Elemento selezionato} other {Elementi selezionati}}"
 
+#. placeholder {0}: meta.description
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "{0} An environment variable sets this, so it can't change here."
+msgstr ""
+
 #. placeholder {0}: result.audioStreams.length
 #. placeholder {1}: result.subtitleStreams.length
 #. placeholder {2}: result.program.title
@@ -349,8 +354,8 @@ msgid "{value, plural, one {# program} other {# programs}}"
 msgstr "{value, plural, one {# programma} other {# programmi}}"
 
 #: src/pages/settings/HdhrSettingsPage.tsx
-msgid "* Restart required"
-msgstr "* Richiede il riavvio"
+#~ msgid "* Restart required"
+#~ msgstr "* Richiede il riavvio"
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "# of Programs"
@@ -418,10 +423,9 @@ msgstr "<0>Nessuna:</0> gli slot vengono scelti nell'ordine della tabella (cioè
 msgid "<0>Pad Slot:</0> Align slot start times to the specified pad time.<1/><2>Pad Episode:</2> Align episode start times (within a slot) to the specified pad time. <3>NOTE:</3> Depending on slot length and the chosen pad time, this could potentially create a lot of flex."
 msgstr "<0>Allinea slot:</0> allinea l'inizio degli slot all'orario scelto.<1/><2>Allinea episodi:</2> allinea l'inizio degli episodi (dentro uno slot) all'orario scelto. <3>NOTA:</3> a seconda della durata dello slot e dell'allineamento scelto, questo può creare molto Flex."
 
-#. placeholder {0}: new URL( '/api/xmltv.xml', isEmpty(backendUri) ? document.location.href : backendUri, ).href
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "<0>You can edit this location in your settings.json within your Tunarr data directory<1/><2>NOTE:</2> When manually adding the XMLTV location to a client like Plex, do not use this file directly. Instead, use the generated XMLTV from the Tunarr API endpoint: {0}</0>"
-msgstr "<0>Puoi cambiare questo percorso nel file settings.json, dentro la cartella dei dati di Tunarr<1/><2>NOTA:</2> quando aggiungi a mano l'XMLTV a un'app come Plex, non usare direttamente questo file, ma l'XMLTV generato dall'indirizzo API di Tunarr: {0}</0>"
+#~ msgid "<0>You can edit this location in your settings.json within your Tunarr data directory<1/><2>NOTE:</2> When manually adding the XMLTV location to a client like Plex, do not use this file directly. Instead, use the generated XMLTV from the Tunarr API endpoint: {0}</0>"
+#~ msgstr "<0>Puoi cambiare questo percorso nel file settings.json, dentro la cartella dei dati di Tunarr<1/><2>NOTA:</2> quando aggiungi a mano l'XMLTV a un'app come Plex, non usare direttamente questo file, ma l'XMLTV generato dall'indirizzo API di Tunarr: {0}</0>"
 
 #: src/components/channels/ChannelSummaryQuickStats.tsx
 #: src/helpers/dayjs.ts
@@ -1262,6 +1266,10 @@ msgstr "Espressione CEL. Usa “true” perché corrisponda sempre."
 #~ msgid "Change the verbosity of specific categories of logs. Useful if debugging a specific feature."
 #~ msgstr "Cambia il livello di dettaglio di alcune categorie di log. Utile per indagare su una funzione specifica."
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Change this in settings.json, in the Tunarr data folder."
+msgstr ""
+
 #: src/components/ui/patterns/Form/FieldRow.tsx
 msgid "Changed"
 msgstr "Modificato"
@@ -1564,6 +1572,10 @@ msgstr "Link M3U del canale “{channelName}” copiato negli appunti"
 msgid "Copied Channel ID!"
 msgstr "ID del canale copiato!"
 
+#: src/pages/settings/XmlTvSettingsPage.tsx
+msgid "Copied Guide URL"
+msgstr ""
+
 #: src/components/shell/HelpMenuContainer.tsx
 msgid "Copied M3U URL to clipboard"
 msgstr "URL M3U copiato negli appunti"
@@ -1584,6 +1596,7 @@ msgstr "URL XMLTV copiato negli appunti"
 msgid "Copies the database and settings to an archive on a schedule. Turning backups on makes the first one right away."
 msgstr "Copia il database e le impostazioni in un archivio secondo una pianificazione. Quando attivi i backup, il primo viene creato subito."
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
 #: src/pages/system/SystemDebugPage.tsx
 #: src/pages/system/SystemDebugPage.tsx
 #: src/pages/system/SystemDebugPage.tsx
@@ -2112,9 +2125,17 @@ msgstr "Dinamico"
 msgid "Each next block comes from a random show. Shows with more episodes come up more often unless Loop Short Programs is on."
 msgstr "Ogni blocco successivo viene da una serie scelta a caso. Le serie con più episodi escono più spesso, a meno che non sia attivo “Ripeti i programmi brevi”."
 
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Each one turns off a part of Tunarr that misbehaves on some systems. Leave them off unless a fix or the docs say otherwise."
+msgstr ""
+
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Eager"
 msgstr "Anticipata"
+
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Early features. They may change or go away in a later release."
+msgstr ""
 
 #: src/components/custom-shows/CustomShowCard.tsx
 #: src/components/custom-shows/CustomShowsView.tsx
@@ -2298,8 +2319,8 @@ msgstr "Attiva la rotazione dei file di log"
 #~ msgstr "Ruota i file di log in base al tempo e/o alla dimensione"
 
 #: src/pages/settings/HdhrSettingsPage.tsx
-msgid "Enable SSDP server"
-msgstr "Attiva il server SSDP"
+#~ msgid "Enable SSDP server"
+#~ msgstr "Attiva il server SSDP"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Enable Watermark"
@@ -2383,6 +2404,15 @@ msgstr "Inserisci una dimensione di almeno 1 byte."
 msgid "Enter a whole number of at least 1."
 msgstr "Inserisci un numero intero di almeno 1."
 
+#: src/components/settings/xmltv/xmlTvSettingsForm.ts
+#: src/components/settings/xmltv/xmlTvSettingsForm.ts
+msgid "Enter at least 1 hour."
+msgstr ""
+
+#: src/components/settings/hdhr/hdhrSettingsForm.ts
+msgid "Enter at least 1 tuner."
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 msgid "Enter your Emby password to generate a new access token."
 msgstr "Inserisci la password di Emby per generare un nuovo token di accesso."
@@ -2397,8 +2427,8 @@ msgstr "EPG"
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "EPG (Hours)"
-msgstr "EPG (ore)"
+#~ msgid "EPG (Hours)"
+#~ msgstr "EPG (ore)"
 
 #: src/components/profiles/condition/types.ts
 #: src/helpers/programTypeLabels.ts
@@ -2415,6 +2445,10 @@ msgstr "Ordine degli episodi"
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Episodes"
 msgstr "Episodi"
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Episodes show their show's poster instead of their own image."
+msgstr ""
 
 #: src/components/system/system-logs/LogDetail.tsx
 msgid "Error"
@@ -2513,6 +2547,8 @@ msgid "Error while running system fixer {fixerId}. Check server logs for details
 msgstr "Errore durante la correzione automatica {fixerId}. Controlla i log del server."
 
 #: src/pages/settings/GeneralSettingsPage.tsx
+#: src/pages/settings/HdhrSettingsPage.tsx
+#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Error while saving settings. Please check console for details."
 msgstr "Errore durante il salvataggio delle impostazioni. Controlla la console per i dettagli."
 
@@ -2543,9 +2579,13 @@ msgstr "ErsatzTV Next {0}"
 msgid "Esc, close search"
 msgstr "Esc, chiudi la ricerca"
 
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Escape hatches"
+msgstr ""
+
 #: src/pages/settings/FeaturesSettingsPage.tsx
-msgid "Escape Hatches"
-msgstr "Opzioni di emergenza"
+#~ msgid "Escape Hatches"
+#~ msgstr "Opzioni di emergenza"
 
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "Every"
@@ -2567,9 +2607,13 @@ msgstr "Escludi stagioni"
 msgid "Existing query: {filterString}"
 msgstr "Ricerca attuale: {filterString}"
 
+#: src/components/settings/features/FeaturesSettingsView.tsx
+msgid "Experimental"
+msgstr ""
+
 #: src/pages/settings/FeaturesSettingsPage.tsx
-msgid "Experimental Features"
-msgstr "Funzionalità sperimentali"
+#~ msgid "Experimental Features"
+#~ msgstr "Funzionalità sperimentali"
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Experimental: Make perfect schedule loop"
@@ -2667,6 +2711,7 @@ msgstr "Modalità di riserva"
 msgid "Feature flags saved!"
 msgstr "Funzionalità salvate!"
 
+#: src/components/settings/features/FeaturesSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "Features"
 msgstr "Funzionalità"
@@ -3004,6 +3049,10 @@ msgstr "Creazione del link per la segnalazione..."
 msgid "Genre"
 msgstr "Genere"
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Give this address to Plex, Jellyfin or Emby. Don't point them at the file on disk."
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Global Options"
 msgstr "Opzioni globali"
@@ -3045,9 +3094,21 @@ msgstr "Il raggruppamento funziona così:"
 msgid "Guide"
 msgstr "Guida"
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Guide File"
+msgstr ""
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Guide Length (hours)"
+msgstr ""
+
 #: src/pages/guide/GuidePage.tsx
 msgid "Guide Start Time"
 msgstr "Ora di inizio della guida"
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Guide URL"
+msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 msgid "Hardware Accel."
@@ -3069,13 +3130,18 @@ msgstr "contiene modifiche"
 msgid "Has no effect while loudness normalization applies to filler. Set a lower filler loudness target instead."
 msgstr ""
 
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "HDHomeRun tuner"
+msgstr ""
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "HDHR"
 msgstr "HDHR"
 
 #: src/pages/settings/HdhrSettingsPage.tsx
-msgid "HDHR: Loading..."
-msgstr "HDHR: caricamento..."
+#~ msgid "HDHR: Loading..."
+#~ msgstr "HDHR: caricamento..."
 
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "Head"
@@ -3148,6 +3214,10 @@ msgstr "HLS non è supportato da questo browser!"
 msgid "Horizontal Margin %"
 msgstr "Margine orizzontale %"
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "How far ahead the guide lists programs."
+msgstr ""
+
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "How far past its boundary can a slot's content extend? 'One extra item' allows exactly one more program that crosses the boundary."
 msgstr "Di quanto può sforare il contenuto di uno slot oltre la sua fine? “Un elemento in più” consente esattamente un altro programma a cavallo della fine."
@@ -3160,13 +3230,21 @@ msgstr "Quanto dura ogni pausa pubblicitaria"
 msgid "How long this live stream plays in a channel slot (e.g. 1800 for 30 minutes)."
 msgstr "Per quanto tempo questo flusso in diretta va in onda in uno slot del canale (es. 1800 per 30 minuti)."
 
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "How many channels apps can watch at once through the tuner."
+msgstr ""
+
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "How often the XMLTV file is regenerated"
-msgstr "Ogni quanto viene rigenerato il file XMLTV"
+#~ msgid "How often the XMLTV file is regenerated"
+#~ msgstr "Ogni quanto viene rigenerato il file XMLTV"
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "How often to insert a break"
 msgstr "Ogni quanto inserire una pausa"
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "How often Tunarr writes a fresh guide file."
+msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "HW Accel"
@@ -3185,8 +3263,8 @@ msgid "If a previous slot ran long, should this slot still play? Controls how la
 msgstr "Se lo slot precedente è durato di più, questo slot deve andare in onda lo stesso? Stabilisce quanto in ritardo può iniziare uno slot."
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "If enabled, TV show episodes will use the poster of their show, instead of the individual episode poster."
-msgstr "Se attivo, gli episodi useranno la locandina della serie invece dell'immagine del singolo episodio."
+#~ msgid "If enabled, TV show episodes will use the poster of their show, instead of the individual episode poster."
+#~ msgstr "Se attivo, gli episodi useranno la locandina della serie invece dell'immagine del singolo episodio."
 
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 msgid "If no more programs can fit into a duration-based slot, flex time is added to fill the gap. This setting determines how flex is added <0>within</0> the slot to ensure all time is filled.<1/><2>Between:</2> Flex time is added between videos within a slot, if there are multiple<3/><4>End:</4> Flex time is added at the end of the slot"
@@ -3381,6 +3459,10 @@ msgstr "Lascia vuoto per usare l'icona del canale."
 #: src/components/settings/general/BackupSettingsTab.tsx
 msgid "Leave it empty to save backups in the server's run directory, or in /config/tunarr/backups when running in Docker."
 msgstr "Lascia vuoto per salvare i backup nella cartella di esecuzione del server, oppure in /config/tunarr/backups se usi Docker."
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Lets apps on your network find Tunarr on their own. Turn it off if you add Tunarr by its address."
+msgstr ""
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "Level"
@@ -3888,6 +3970,10 @@ msgstr "Il nome può contenere solo lettere, numeri, trattini e trattini bassi"
 msgid "Need at least one path"
 msgstr "Serve almeno un percorso"
 
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Network Discovery (SSDP)"
+msgstr ""
+
 #: src/components/settings/media_source/EditMediaSourceLibrariesDialog.tsx
 msgid "never"
 msgstr "mai"
@@ -4144,8 +4230,8 @@ msgid "Number"
 msgstr "Numero"
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Number of hours to include in the XMLTV file"
-msgstr "Numero di ore da includere nel file XMLTV"
+#~ msgid "Number of hours to include in the XMLTV file"
+#~ msgstr "Numero di ore da includere nel file XMLTV"
 
 #: src/components/programming_controls/AddReplicateModal.tsx
 #: src/components/programming_controls/AddReplicateModal.tsx
@@ -4280,7 +4366,6 @@ msgid "Other Videos"
 msgstr "Altri video"
 
 #: src/components/settings/general/BackupSettingsTab.tsx
-#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Output Path"
 msgstr "Cartella di destinazione"
 
@@ -4497,6 +4582,10 @@ msgstr "Plex (automatico)"
 #: src/components/settings/media_source/AddMediaSourceButton.tsx
 msgid "Plex (Manual)"
 msgstr "Plex (manuale)"
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Plex, Jellyfin and Emby can add Tunarr as a network TV tuner."
+msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
@@ -4745,6 +4834,10 @@ msgstr "Mostra tutto"
 msgid "Rebuild each cycle"
 msgstr "Ricostruisci a ogni ciclo"
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Rebuild Every (hours)"
+msgstr ""
+
 #: src/components/programming_controls/AddRedirectModal.tsx
 msgid "Redirect duration"
 msgstr "Durata del reindirizzamento"
@@ -4800,8 +4893,8 @@ msgstr "Aggiorna anteprima"
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Refresh Timer (Hours)"
-msgstr "Intervallo di aggiornamento (ore)"
+#~ msgid "Refresh Timer (Hours)"
+#~ msgstr "Intervallo di aggiornamento (ore)"
 
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
@@ -4997,10 +5090,7 @@ msgstr "Ripristina"
 #: src/components/channel_config/ChannelEditActions.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FeaturesSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-#: src/pages/settings/HdhrSettingsPage.tsx
-#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Reset Changes"
 msgstr "Annulla modifiche"
 
@@ -5040,8 +5130,13 @@ msgid "Resolution"
 msgstr "Risoluzione"
 
 #: src/components/settings/general/ServerSettingsTab.tsx
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
 msgid "Restart required"
 msgstr "Riavvio necessario"
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+msgid "Restart Tunarr to apply the discovery change."
+msgstr ""
 
 #: src/components/settings/general/GeneralSettingsView.tsx
 msgid "Restart Tunarr to use the new port."
@@ -5057,8 +5152,13 @@ msgstr "Ripristina il logo predefinito"
 
 #: src/pages/settings/HdhrSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Restore Default Settings"
-msgstr "Ripristina impostazioni predefinite"
+#~ msgid "Restore Default Settings"
+#~ msgstr "Ripristina impostazioni predefinite"
+
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Restore defaults"
+msgstr ""
 
 #: src/components/programming_controls/AddRestrictHoursModal.tsx
 msgid "Restrict Hours"
@@ -5192,11 +5292,8 @@ msgstr "La frequenza di campionamento non si può cambiare se l'audio viene copi
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FeaturesSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-#: src/pages/settings/HdhrSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
-#: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Save"
 msgstr "Salva"
 
@@ -5461,7 +5558,7 @@ msgstr "Percorso sul server"
 msgid "Set as default"
 msgstr "Imposta come predefinito"
 
-#: src/pages/settings/FeaturesSettingsPage.tsx
+#: src/components/settings/features/FeaturesSettingsView.tsx
 msgid "Set by environment variable"
 msgstr "Impostata da variabile d'ambiente"
 
@@ -5499,6 +5596,10 @@ msgstr "Impostazioni"
 #: src/pages/settings/XmlTvSettingsPage.tsx
 msgid "Settings Saved!"
 msgstr "Impostazioni salvate!"
+
+#: src/pages/settings/HdhrSettingsPage.tsx
+msgid "Settings saved. Restart Tunarr to apply the discovery change."
+msgstr ""
 
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 #: src/components/slot_scheduler/ShowSearchSlotProgrammingForm.tsx
@@ -6623,8 +6724,7 @@ msgstr "Tunarr aggiornerà lo stato “in riproduzione” di Jellyfin mentre i c
 msgid "Tunarr will update Plex's \"now playing\" state while channels are active."
 msgstr "Tunarr aggiornerà lo stato “in riproduzione” di Plex mentre i canali sono attivi."
 
-#: src/pages/settings/HdhrSettingsPage.tsx
-#: src/pages/settings/HdhrSettingsPage.tsx
+#: src/components/settings/hdhr/HdhrSettingsView.tsx
 msgid "Tuner Count"
 msgstr "Numero di sintonizzatori"
 
@@ -6724,8 +6824,12 @@ msgid "Use schedule default"
 msgstr "Usa l'impostazione del palinsesto"
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
-msgid "Use Show Poster"
-msgstr "Usa la locandina della serie"
+#~ msgid "Use Show Poster"
+#~ msgstr "Usa la locandina della serie"
+
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+msgid "Use Show Posters"
+msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Use these settings to override global ffmpeg settings for this channel."
@@ -6981,6 +7085,8 @@ msgstr "Forza l'uso di un codificatore software, anche con l'accelerazione hardw
 msgid "Will force use of a software filters (e.g. scale, pad, etc.) despite hardware acceleration settings."
 msgstr "Forza l'uso di filtri software (es. ridimensionamento, bordi, ecc.), anche con l'accelerazione hardware attiva."
 
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
+#: src/components/settings/xmltv/XmlTvSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "XMLTV"
 msgstr "XMLTV"
