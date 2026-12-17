@@ -17,7 +17,7 @@ let app: FastifyInstance;
 const channelIds: string[] = [];
 const fillerIds: string[] = [];
 
-function insertFillerShow(name: string) {
+function insertFillerShow(name: string, kind: 'manual' | 'smart' = 'manual') {
   const conn = DBAccess.instance.getConnection();
   if (!conn) {
     throw new Error('Expected a DB connection for the test');
@@ -27,7 +27,7 @@ function insertFillerShow(name: string) {
     .prepare(
       'INSERT INTO collection (uuid, created_at, updated_at, name, kind) VALUES (?, ?, ?, ?, ?)',
     )
-    .run(uuid, 0, 0, name, 'manual');
+    .run(uuid, 0, 0, name, kind);
   return uuid;
 }
 
@@ -179,6 +179,19 @@ describe('POST /channels/bulk/fillers', () => {
     }
   });
 
+  test('rejects a smart collection ID with a 400 and writes nothing', async () => {
+    const smartId = insertFillerShow('Bulk Smart', 'smart');
+    const res = await bulkAssign({
+      channelIds: [channelIds[0]],
+      fillers: [{ fillerShowId: smartId, weight: 1, cooldownSeconds: 0 }],
+      mode: 'add',
+    });
+
+    expect(res.statusCode, res.body).toBe(400);
+    expect(res.body).toContain(smartId);
+    expect(fillersFor(channelIds[0])).toHaveLength(0);
+  });
+
   test('add mode updates weight and cooldown on pairs that already exist', async () => {
     const first = await bulkAssign({
       channelIds: [channelIds[0]],
@@ -283,5 +296,38 @@ describe('FillerDB.bulkAssignFillers in chunks', () => {
         expect.objectContaining({ fillerShowUuid: fillerIds[0] }),
       ]);
     }
+  });
+});
+
+describe('filler list routes and smart collections', () => {
+  const collectionName = (uuid: string) =>
+    DBAccess.instance
+      .getConnection()
+      ?.sqlite.prepare('SELECT name FROM collection WHERE uuid = ?')
+      .get(uuid);
+
+  test('GET, PUT, and DELETE treat a smart collection ID as unknown', async () => {
+    const smartId = insertFillerShow('Smart Only', 'smart');
+
+    const get = await app.inject({
+      method: 'GET',
+      url: `/api/filler-lists/${smartId}`,
+    });
+    expect(get.statusCode, get.body).toBe(404);
+
+    const put = await app.inject({
+      method: 'PUT',
+      url: `/api/filler-lists/${smartId}`,
+      payload: { name: 'Renamed' },
+    });
+    expect(put.statusCode, put.body).toBe(404);
+
+    const del = await app.inject({
+      method: 'DELETE',
+      url: `/api/filler-lists/${smartId}`,
+    });
+    expect(del.statusCode, del.body).toBe(404);
+
+    expect(collectionName(smartId)).toEqual({ name: 'Smart Only' });
   });
 });

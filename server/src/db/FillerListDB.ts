@@ -61,9 +61,13 @@ export class FillerDB implements IFillerListDB {
     @inject(KEYS.DrizzleDB) private drizzle: DrizzleDBAccess,
   ) {}
 
+  // The collection table also holds smart collections. Every filler list
+  // lookup by ID matches only manual collections, so filler list APIs can't
+  // read, change, delete, or assign a smart collection.
   async getFiller(id: string): Promise<Maybe<FillerShowWithContent>> {
     const result = await this.drizzle.query.collection.findFirst({
-      where: (fields, { eq }) => eq(fields.uuid, id),
+      where: (fields, { and, eq }) =>
+        and(eq(fields.uuid, id), eq(fields.kind, 'manual')),
       with: {
         collectionContent: {
           with: {
@@ -97,7 +101,8 @@ export class FillerDB implements IFillerListDB {
 
     return this.drizzle.query.collection
       .findMany({
-        where: (fields, { inArray }) => inArray(fields.uuid, ids),
+        where: (fields, { and, eq, inArray }) =>
+          and(inArray(fields.uuid, ids), eq(fields.kind, 'manual')),
         with: {
           collectionContent: true,
         },
@@ -217,6 +222,15 @@ export class FillerDB implements IFillerListDB {
 
   deleteFiller(id: string): void {
     this.drizzle.transaction((tx) => {
+      const filler = tx
+        .select({ uuid: Collection.uuid })
+        .from(Collection)
+        .where(and(eq(Collection.uuid, id), eq(Collection.kind, 'manual')))
+        .get();
+      if (!filler) {
+        return;
+      }
+
       const relevantChannelFillers = tx
         .select()
         .from(ChannelFiller)
@@ -337,6 +351,15 @@ export class FillerDB implements IFillerListDB {
   }
 
   async getFillerPrograms(id: string): Promise<ProgramOrmWithExternalIds[]> {
+    const filler = await this.drizzle.query.collection.findFirst({
+      columns: { uuid: true },
+      where: (fields, { and, eq }) =>
+        and(eq(fields.uuid, id), eq(fields.kind, 'manual')),
+    });
+    if (!filler) {
+      return [];
+    }
+
     const content = await this.drizzle.query.collectionContent.findMany({
       where: (fields, { eq }) => eq(fields.collectionUuid, id),
       with: {
@@ -444,7 +467,9 @@ export class FillerDB implements IFillerListDB {
           tx
             .select({ uuid: Collection.uuid })
             .from(Collection)
-            .where(inArray(Collection.uuid, ids))
+            .where(
+              and(inArray(Collection.uuid, ids), eq(Collection.kind, 'manual')),
+            )
             .all()
             .map((row) => row.uuid),
         ),
