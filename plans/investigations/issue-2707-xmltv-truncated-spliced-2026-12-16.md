@@ -24,17 +24,15 @@ The reporter saw malformed XML from `GET /api/xmltv.xml` on `v2026.12.0` (Docker
 ## Fix (`fix/2707-xmltv-write`)
 
 - Replaced `writeChunksInPlace` with `writeChunksAtomically` in `server/src/services/XmlTvWriter.ts`:
-  - Streams `serializeChunks()` to `${outputPath}.tmp` via `pipeline(Readable.from(chunks), createWriteStream(tempPath, { encoding: 'utf8' }))`.
-  - For regular files, preserves permissions and atomically replaces `outputPath` with `rename(tempPath, outputPath)`, so any in-flight `GET /api/xmltv.xml` reader finishes reading the old inode intact.
-  - For symlinks, or when `rename` fails with `EBUSY` / `EXDEV` / `EPERM` / `EACCES` (e.g. Docker single-file bind mounts), falls back to a userspace stream copy (`pipeline(createReadStream(tempPath), createWriteStream(outputPath))`), avoiding `copy_file_range(2)`.
+  - Resolves symlinked `outputPath` targets via `realpath` (or `readlink` for dangling symlinks) so both regular files and symlinks get atomic replacement.
+  - Streams `serializeChunks()` to `${targetPath}.tmp` via `pipeline(Readable.from(chunks), createWriteStream(tempPath, { encoding: 'utf8' }))`, preserves permissions, and atomically replaces `targetPath` with `rename(tempPath, targetPath)`, so any in-flight `GET /api/xmltv.xml` reader finishes reading the old inode intact.
+  - Falls back to staging `${outputPath}.tmp` + userspace stream copy (`pipeline(createReadStream(tempPath), createWriteStream(targetPath))`) when a symlink's target directory is not writable or when `rename` fails with `EBUSY` / `EXDEV` / `EPERM` / `EACCES` (e.g. Docker single-file bind mounts), avoiding `copy_file_range(2)`. (Those in-place fallbacks still truncate the live inode because the OS cannot atomically swap the directory entry there.)
 - Added regression tests in `server/src/services/XmlTvWriter.test.ts` covering:
-  - Concurrent open reader during a guide rewrite (verifies the open reader receives the complete, parseable old document and new readers receive the new one).
+  - Concurrent open reader during a guide rewrite on both regular files and symlinks.
   - Permission preservation across atomic rename.
+  - Dangling symlinks, cross-directory symlinks, and symlinks pointing into a non-writable target directory.
+  - Rename-failure fallback (`EBUSY` / `EXDEV` / `EPERM` / `EACCES`) and non-fallback error propagation (`ENOSPC`).
 
-## Draft reply for #2707
+## Follow-up posted on #2707
 
-> Thanks for the detailed report and the raw XML snippet.
->
-> We tracked down an atomic-replacement bug in `XmlTvWriter` introduced when XMLTV writes moved to chunked scratch writes + in-place `copyFile` (which also uses `copy_file_range` on Linux/Docker and truncates the live `xmltv.xml` inode in place while `/api/xmltv.xml` is streaming it). We're switching `XmlTvWriter` to stream chunks via `createWriteStream` and atomically `rename` the scratch file into place (falling back to a userspace stream copy only for symlinks / single-file bind mounts).
->
-> Before we close this out, could you confirm one detail if you still have the broken output or can test the fix? Was the splice (`<desc>Stardat<programme ... channel="C1837.211.tunarr.com">`) present in the `xmltv.xml` file **on disk**, and did triggering a manual XMLTV refresh move/clear it or reproduce it at the exact same spot?
+Asked the reporter to confirm whether the `xmltv.xml` file on disk itself contains the splice, whether `POST /api/xmltv/refresh` reproduces it at the exact same spot or moves/clears it, and whether `xmltv.xml` is at the default `/config` path or a custom `outputPath` / single-file bind mount on the QNAP NAS.

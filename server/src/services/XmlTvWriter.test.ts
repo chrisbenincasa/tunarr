@@ -448,6 +448,64 @@ describe('XmlTvWriter', () => {
       );
       await expect(fs.readdir(tmpDir)).resolves.toEqual(['xmltv.xml']);
     });
+
+    test('writes through a dangling symlink and creates the target atomically', async () => {
+      const target = path.join(tmpDir, 'target.xml');
+      const link = path.join(tmpDir, 'xmltv.xml');
+      await fs.symlink(target, link);
+      const writer = makeWriter(link);
+
+      await writer.write([]);
+
+      expect((await fs.lstat(link)).isSymbolicLink()).toBe(true);
+      await expect(fs.readFile(target, 'utf8')).resolves.toContain('<tv');
+      expect((await fs.readdir(tmpDir)).sort()).toEqual([
+        'target.xml',
+        'xmltv.xml',
+      ]);
+    });
+
+    test('atomically renames across directories when outputPath symlinks to another directory', async () => {
+      const linkDir = path.join(tmpDir, 'links');
+      const targetDir = path.join(tmpDir, 'targets');
+      await fs.mkdir(linkDir);
+      await fs.mkdir(targetDir);
+      const target = path.join(targetDir, 'guide.xml');
+      const link = path.join(linkDir, 'xmltv.xml');
+      await fs.writeFile(target, 'previous guide');
+      await fs.symlink(target, link);
+      const writer = makeWriter(link);
+
+      await writer.write([]);
+
+      expect((await fs.lstat(link)).isSymbolicLink()).toBe(true);
+      await expect(fs.readFile(target, 'utf8')).resolves.toContain('<tv');
+      await expect(fs.readdir(linkDir)).resolves.toEqual(['xmltv.xml']);
+      await expect(fs.readdir(targetDir)).resolves.toEqual(['guide.xml']);
+    });
+
+    test('falls back to staging beside the symlink when the target directory is not writable', async () => {
+      const linkDir = path.join(tmpDir, 'links');
+      const targetDir = path.join(tmpDir, 'readonly-targets');
+      await fs.mkdir(linkDir);
+      await fs.mkdir(targetDir);
+      const target = path.join(targetDir, 'guide.xml');
+      const link = path.join(linkDir, 'xmltv.xml');
+      await fs.writeFile(target, 'previous guide');
+      await fs.symlink(target, link);
+      await fs.chmod(targetDir, 0o555);
+      try {
+        const writer = makeWriter(link);
+
+        await writer.write([]);
+
+        expect((await fs.lstat(link)).isSymbolicLink()).toBe(true);
+        await expect(fs.readFile(target, 'utf8')).resolves.toContain('<tv');
+        await expect(fs.readdir(linkDir)).resolves.toEqual(['xmltv.xml']);
+      } finally {
+        await fs.chmod(targetDir, 0o755);
+      }
+    });
   });
 
   describe('serialize', () => {

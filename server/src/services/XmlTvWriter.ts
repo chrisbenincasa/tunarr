@@ -24,8 +24,13 @@ import { Mutex } from 'async-mutex';
 import { inject, injectable } from 'inversify';
 import throttle from '@/util/throttle.js';
 import { chunk, compact, escape, flatMap, isNil, map, round } from 'lodash-es';
-import { createReadStream, createWriteStream } from 'node:fs';
 import {
+  constants as fsConstants,
+  createReadStream,
+  createWriteStream,
+} from 'node:fs';
+import {
+  access,
   chmod,
   lstat,
   readlink,
@@ -122,10 +127,14 @@ async function resolveAtomicTargetPath(outputPath: string): Promise<string> {
  * `GET /api/xmltv.xml`) never see a truncated or spliced file on the same
  * inode — including when `outputPath` is a symlink.
  *
- * When `rename` cannot replace the file in place (for example, a Docker
- * single-file bind mount returning `EBUSY` or a cross-device `EXDEV`), falls
- * back to a userspace stream copy into the existing file so bind mounts and
- * permissions keep working without relying on `copy_file_range(2)`.
+ * When `outputPath` is a symlink whose target lives in a non-writable
+ * directory, stages the scratch file beside `outputPath` and copies into the
+ * target instead. Similarly, when `rename` cannot replace the file in place
+ * (for example, a Docker single-file bind mount returning `EBUSY` or a
+ * cross-device `EXDEV`), falls back to a userspace stream copy without
+ * `copy_file_range(2)`. Note that these in-place fallback paths truncate the
+ * destination inode while copying, because the OS cannot atomically swap the
+ * directory entry in those configurations.
  */
 export async function writeChunksAtomically(
   outputPath: string,
@@ -133,14 +142,28 @@ export async function writeChunksAtomically(
   renameFile: (oldPath: string, newPath: string) => Promise<void> = rename,
 ) {
   const targetPath = await resolveAtomicTargetPath(outputPath);
+  const canStageBesideTarget =
+    targetPath === outputPath ||
+    (await access(path.dirname(targetPath), fsConstants.W_OK).then(
+      () => true,
+      () => false,
+    ));
+
   // A fixed name, so a write after a crash overwrites the leftover file. The
   // module lock keeps writes from overlapping.
-  const tempPath = `${targetPath}.tmp`;
+  const tempPath = canStageBesideTarget
+    ? `${targetPath}.tmp`
+    : `${outputPath}.tmp`;
   try {
     await pipeline(
       Readable.from(chunks),
       createWriteStream(tempPath, { encoding: 'utf8' }),
     );
+
+    if (!canStageBesideTarget) {
+      await pipeline(createReadStream(tempPath), createWriteStream(targetPath));
+      return;
+    }
 
     const existingStat = await stat(targetPath).catch((err: unknown) => {
       if (isNodeError(err) && err.code === 'ENOENT') {
@@ -156,7 +179,11 @@ export async function writeChunksAtomically(
     try {
       await renameFile(tempPath, targetPath);
     } catch (err) {
-      if (isNodeError(err) && err.code && RENAME_FALLBACK_CODES.has(err.code)) {
+      if (
+        isNodeError(err) &&
+        isNonEmptyString(err.code) &&
+        RENAME_FALLBACK_CODES.has(err.code)
+      ) {
         await pipeline(
           createReadStream(tempPath),
           createWriteStream(targetPath),
