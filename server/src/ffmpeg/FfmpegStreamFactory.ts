@@ -49,6 +49,7 @@ import type { FfmpegPlaybackParams } from './FfmpegPlaybackParamsCalculator.ts';
 import { FfmpegPlaybackParamsCalculator } from './FfmpegPlaybackParamsCalculator.ts';
 import { FfmpegProcess } from './FfmpegProcess.ts';
 import { FfmpegTranscodeSession } from './FfmpegTrancodeSession.ts';
+import { getCachedPgsSubtitle } from './PgsSubtitleCache.ts';
 import { StreamSelector } from './StreamSelector.ts';
 import {
   AudioStream,
@@ -350,13 +351,15 @@ export class FfmpegStreamFactory {
     let subtitleRendition: SubtitleRenditionInfo | undefined;
 
     if (!isPassthrough) {
+      const pgsTuneIn =
+        outputFormat.type === OutputFormatTypes.Hls && +startTime > 0;
       ({ audioInput, subtitleSource, subtitleRendition, watermarkSource } =
         await this.buildTranscodeInputs(
           streamSource,
           streamDetails,
           lineupItem,
           playbackParams!,
-          { duration, streamMode, watermark },
+          { duration, streamMode, watermark, pgsTuneIn },
         ));
     } else {
       ({ subtitleSource, subtitleRendition } =
@@ -502,6 +505,7 @@ export class FfmpegStreamFactory {
       duration: Duration;
       streamMode: ChannelStreamMode;
       watermark?: Watermark;
+      pgsTuneIn: boolean;
     },
   ): Promise<{
     audioInput: Nullable<AudioInputSource>;
@@ -560,7 +564,20 @@ export class FfmpegStreamFactory {
         // External subtitles are always resolved to a local file before they
         // get here -- downloaded during scanning, or read from storage shared
         // with the media source.
-        const source = match(subtitleStream.path)
+        const cachedPgs =
+          options.pgsTuneIn &&
+          streamSource.type === 'file' &&
+          subtitleStream.type === 'embedded' &&
+          subtitleStream.codec === 'hdmv_pgs_subtitle' &&
+          subtitleStream.index !== undefined &&
+          this.ffmpegSettings.enableSubtitleExtraction
+            ? await getCachedPgsSubtitle(
+                streamSource.path,
+                subtitleStream.index,
+                this.ffmpegSettings.ffmpegExecutablePath,
+              )
+            : undefined;
+        const source = match(cachedPgs ?? subtitleStream.path)
           .with(P.string, (path) => new FileStreamSource(path))
           .otherwise(() => streamSource);
 
@@ -579,7 +596,12 @@ export class FfmpegStreamFactory {
             );
 
         if (stream) {
-          subtitleSource = new SubtitlesInputSource(source, [stream], method);
+          subtitleSource = new SubtitlesInputSource(
+            source,
+            [stream],
+            method,
+            cachedPgs !== undefined,
+          );
 
           if (useSidecar) {
             subtitleRendition = {
