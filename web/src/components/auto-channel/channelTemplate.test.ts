@@ -5,7 +5,8 @@ import {
   GenrePreset,
   WeightedMixPreset,
 } from '@tunarr/shared/channel-templates';
-import { describe, expect, test } from 'vitest';
+import { loadCatalog } from '@/i18n.ts';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
   blockLimits,
   canExportPreset,
@@ -268,5 +269,25 @@ describe('templateFileName', () => {
         roles: {},
       }),
     ).toBe('genre-channel.tunarr-template.json');
+  });
+});
+
+describe('parseChannelTemplate in Italian', () => {
+  beforeEach(async () => {
+    await loadCatalog('it');
+  });
+
+  afterEach(async () => {
+    await loadCatalog('en');
+  });
+
+  test('translates the import errors', () => {
+    expect(parseChannelTemplate('{', BuiltInPresets)).toEqual({
+      ok: false,
+      error: 'Questo file non è un JSON valido.',
+    });
+    expect(
+      importError({ formatVersion: 1, presetId: 'binge-channel', roles: {} }),
+    ).toBe('I modelli Binge Channel non sono ancora supportati.');
   });
 });
