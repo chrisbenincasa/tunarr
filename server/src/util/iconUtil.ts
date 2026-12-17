@@ -21,11 +21,28 @@ export function extractLocalUploadFilename(url: string): string | null {
     return null;
   }
 
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return null;
+  }
+
   if (!parsed.pathname.startsWith(LocalUploadPathPrefix)) {
     return null;
   }
 
-  return parsed.pathname.slice(LocalUploadPathPrefix.length);
+  const filename = parsed.pathname.slice(LocalUploadPathPrefix.length);
+  // Uploads are stored flat under images/uploads. Reject empty names, dot
+  // segments, separators (including backslashes, which non-special URL schemes
+  // preserve and Windows treats as separators), drive/ADS colons, and NULs.
+  if (
+    !filename ||
+    filename === '.' ||
+    filename === '..' ||
+    /[/\\:\0]/.test(filename)
+  ) {
+    return null;
+  }
+
+  return filename;
 }
 
 /**
@@ -64,7 +81,11 @@ export async function deleteIfLocalAndCleared(
     return;
   }
 
-  await deleteUploadedFile(
-    path.join(databaseDirectory, 'images', 'uploads', filename),
-  );
+  const uploadsDir = path.resolve(databaseDirectory, 'images', 'uploads');
+  const targetPath = path.resolve(uploadsDir, filename);
+  if (path.dirname(targetPath) !== uploadsDir) {
+    return;
+  }
+
+  await deleteUploadedFile(targetPath);
 }

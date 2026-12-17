@@ -6088,6 +6088,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     filter?: SearchFilter;
                     filterString?: string;
                     keywords: string;
+                    searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
                 } | null;
                 isMissing: boolean;
             }>;
@@ -6886,6 +6887,25 @@ export type GetApiChannelsByIdTranscodeConfigResponses = {
         audioSampleRate: number;
         audioVolumePercent: number;
         audioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i: number;
+            /**
+             * loudness range target
+             */
+            lra: number;
+            /**
+             * maximum true peak
+             */
+            tp: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
+        fillerAudioVolumePercent: number | null;
+        fillerAudioLoudnormConfig: {
             /**
              * integrated loudness target
              */
@@ -8313,14 +8333,13 @@ export type PostApiProgramsSearchData = {
     body: {
         query: {
             query?: string | null;
-            restrictSearchTo?: Array<string>;
+            restrictSearchTo?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'>;
             filter?: SearchFilterInput | null;
             sort?: Array<{
                 field: 'title' | 'sortTitle' | 'duration' | 'originalReleaseDate' | 'originalReleaseYear' | 'addedAt' | 'index';
                 direction: 'asc' | 'desc';
             }> | null;
         };
-        restrictSeachTo?: Array<string>;
         mediaSourceId?: string;
         libraryId?: string;
         page?: number;
@@ -8791,6 +8810,293 @@ export type PostApiProgramsByIdScanResponses = {
      */
     202: unknown;
 };
+
+export type GetApiRemoteProgramsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/remote-programs';
+};
+
+export type GetApiRemoteProgramsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        total: number;
+        result: Array<{
+            id: string;
+            title: string;
+            description?: string;
+            thumbnailUrl?: string;
+            streamUrl: string;
+            provider: 'raw' | 'yt-dlp' | 'streamlink';
+            durationBehavior: 'finite' | 'live';
+            durationMs: number;
+            qualityPreference?: string;
+            lastProbeAt?: number;
+            createdAt: number;
+            updatedAt: number;
+        }>;
+        size: number;
+        offset?: number;
+    };
+};
+
+export type GetApiRemoteProgramsResponse = GetApiRemoteProgramsResponses[keyof GetApiRemoteProgramsResponses];
+
+export type PostApiRemoteProgramsData = {
+    body: {
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/remote-programs';
+};
+
+export type PostApiRemoteProgramsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+};
+
+export type PostApiRemoteProgramsError = PostApiRemoteProgramsErrors[keyof PostApiRemoteProgramsErrors];
+
+export type PostApiRemoteProgramsResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type PostApiRemoteProgramsResponse = PostApiRemoteProgramsResponses[keyof PostApiRemoteProgramsResponses];
+
+export type DeleteApiRemoteProgramsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type DeleteApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type DeleteApiRemoteProgramsByIdError = DeleteApiRemoteProgramsByIdErrors[keyof DeleteApiRemoteProgramsByIdErrors];
+
+export type DeleteApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    204: unknown;
+};
+
+export type GetApiRemoteProgramsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type GetApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type GetApiRemoteProgramsByIdError = GetApiRemoteProgramsByIdErrors[keyof GetApiRemoteProgramsByIdErrors];
+
+export type GetApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type GetApiRemoteProgramsByIdResponse = GetApiRemoteProgramsByIdResponses[keyof GetApiRemoteProgramsByIdResponses];
+
+export type PutApiRemoteProgramsByIdData = {
+    body?: {
+        title?: string;
+        description?: string | null;
+        thumbnailUrl?: string | null;
+        streamUrl?: string;
+        provider?: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior?: 'finite' | 'live';
+        durationMs?: number;
+        qualityPreference?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}';
+};
+
+export type PutApiRemoteProgramsByIdErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+};
+
+export type PutApiRemoteProgramsByIdError = PutApiRemoteProgramsByIdErrors[keyof PutApiRemoteProgramsByIdErrors];
+
+export type PutApiRemoteProgramsByIdResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        description?: string;
+        thumbnailUrl?: string;
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+        durationBehavior: 'finite' | 'live';
+        durationMs: number;
+        qualityPreference?: string;
+        lastProbeAt?: number;
+        createdAt: number;
+        updatedAt: number;
+    };
+};
+
+export type PutApiRemoteProgramsByIdResponse = PutApiRemoteProgramsByIdResponses[keyof PutApiRemoteProgramsByIdResponses];
+
+export type PostApiRemoteProgramsByIdProbeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/remote-programs/{id}/probe';
+};
+
+export type PostApiRemoteProgramsByIdProbeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        message: string;
+    };
+};
+
+export type PostApiRemoteProgramsByIdProbeError = PostApiRemoteProgramsByIdProbeErrors[keyof PostApiRemoteProgramsByIdProbeErrors];
+
+export type PostApiRemoteProgramsByIdProbeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        title?: string;
+        description?: string;
+        thumbnailUrl?: string;
+        durationMs?: number;
+        videoCodec?: string;
+        audioCodec?: string;
+        width?: number;
+        height?: number;
+        pixFmt?: string;
+        audioChannels?: number;
+        probedAt: number;
+    };
+};
+
+export type PostApiRemoteProgramsByIdProbeResponse = PostApiRemoteProgramsByIdProbeResponses[keyof PostApiRemoteProgramsByIdProbeResponses];
+
+export type PostApiRemoteProgramsValidateUrlData = {
+    body: {
+        streamUrl: string;
+        provider: 'raw' | 'yt-dlp' | 'streamlink';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/remote-programs/validate-url';
+};
+
+export type PostApiRemoteProgramsValidateUrlResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        valid: boolean;
+        error?: string;
+    };
+};
+
+export type PostApiRemoteProgramsValidateUrlResponse = PostApiRemoteProgramsValidateUrlResponses[keyof PostApiRemoteProgramsValidateUrlResponses];
 
 export type GetApiMediaSourcesData = {
     body?: never;
@@ -9776,8 +10082,16 @@ export type PutApiMediaSourcesByIdErrors = {
     /**
      * Default Response
      */
+    400: {
+        message: string;
+    };
+    /**
+     * Default Response
+     */
     500: unknown;
 };
+
+export type PutApiMediaSourcesByIdError = PutApiMediaSourcesByIdErrors[keyof PutApiMediaSourcesByIdErrors];
 
 export type PutApiMediaSourcesByIdResponses = {
     /**
@@ -10000,6 +10314,25 @@ export type GetApiTranscodeConfigsResponses = {
              */
             offsetGain?: number;
         } | null;
+        fillerAudioVolumePercent: number | null;
+        fillerAudioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i: number;
+            /**
+             * loudness range target
+             */
+            lra: number;
+            /**
+             * maximum true peak
+             */
+            tp: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
         normalizeFrameRate: boolean;
         deinterlaceVideo: boolean;
         disableChannelOverlay: boolean;
@@ -10039,6 +10372,25 @@ export type PostApiTranscodeConfigsData = {
         audioSampleRate: number;
         audioVolumePercent?: number;
         audioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i?: number;
+            /**
+             * loudness range target
+             */
+            lra?: number;
+            /**
+             * maximum true peak
+             */
+            tp?: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
+        fillerAudioVolumePercent?: number | null;
+        fillerAudioLoudnormConfig?: {
             /**
              * integrated loudness target
              */
@@ -10100,6 +10452,25 @@ export type PostApiTranscodeConfigsResponses = {
         audioSampleRate: number;
         audioVolumePercent: number;
         audioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i: number;
+            /**
+             * loudness range target
+             */
+            lra: number;
+            /**
+             * maximum true peak
+             */
+            tp: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
+        fillerAudioVolumePercent: number | null;
+        fillerAudioLoudnormConfig: {
             /**
              * integrated loudness target
              */
@@ -10216,6 +10587,25 @@ export type GetApiTranscodeConfigsByIdResponses = {
              */
             offsetGain?: number;
         } | null;
+        fillerAudioVolumePercent: number | null;
+        fillerAudioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i: number;
+            /**
+             * loudness range target
+             */
+            lra: number;
+            /**
+             * maximum true peak
+             */
+            tp: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
         normalizeFrameRate: boolean;
         deinterlaceVideo: boolean;
         disableChannelOverlay: boolean;
@@ -10256,6 +10646,25 @@ export type PutApiTranscodeConfigsByIdData = {
         audioSampleRate: number;
         audioVolumePercent?: number;
         audioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i?: number;
+            /**
+             * loudness range target
+             */
+            lra?: number;
+            /**
+             * maximum true peak
+             */
+            tp?: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
+        fillerAudioVolumePercent?: number | null;
+        fillerAudioLoudnormConfig?: {
             /**
              * integrated loudness target
              */
@@ -10336,6 +10745,25 @@ export type PutApiTranscodeConfigsByIdResponses = {
              */
             offsetGain?: number;
         } | null;
+        fillerAudioVolumePercent: number | null;
+        fillerAudioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i: number;
+            /**
+             * loudness range target
+             */
+            lra: number;
+            /**
+             * maximum true peak
+             */
+            tp: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
         normalizeFrameRate: boolean;
         deinterlaceVideo: boolean;
         disableChannelOverlay: boolean;
@@ -10399,6 +10827,25 @@ export type PostApiTranscodeConfigsByIdCopyResponses = {
         audioSampleRate: number;
         audioVolumePercent: number;
         audioLoudnormConfig: {
+            /**
+             * integrated loudness target
+             */
+            i: number;
+            /**
+             * loudness range target
+             */
+            lra: number;
+            /**
+             * maximum true peak
+             */
+            tp: number;
+            /**
+             * offset gain to add before peak limiter
+             */
+            offsetGain?: number;
+        } | null;
+        fillerAudioVolumePercent: number | null;
+        fillerAudioLoudnormConfig: {
             /**
              * integrated loudness target
              */
@@ -10662,15 +11109,66 @@ export type GetApiSystemRemoteStreamToolsResponses = {
         streamlink: {
             available: boolean;
             version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
         };
         ytDlp: {
             available: boolean;
             version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
         };
     };
 };
 
 export type GetApiSystemRemoteStreamToolsResponse = GetApiSystemRemoteStreamToolsResponses[keyof GetApiSystemRemoteStreamToolsResponses];
+
+export type PutApiSystemRemoteStreamToolsData = {
+    body?: {
+        streamlinkExecutablePath?: string | null;
+        ytDlpExecutablePath?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/system/remote-stream-tools';
+};
+
+export type PutApiSystemRemoteStreamToolsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+};
+
+export type PutApiSystemRemoteStreamToolsError = PutApiSystemRemoteStreamToolsErrors[keyof PutApiSystemRemoteStreamToolsErrors];
+
+export type PutApiSystemRemoteStreamToolsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        streamlink: {
+            available: boolean;
+            version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
+        };
+        ytDlp: {
+            available: boolean;
+            version?: string;
+            executablePath?: string;
+            configuredPath?: string;
+            envOverride?: boolean;
+        };
+    };
+};
+
+export type PutApiSystemRemoteStreamToolsResponse = PutApiSystemRemoteStreamToolsResponses[keyof PutApiSystemRemoteStreamToolsResponses];
 
 export type GetApiSystemSettingsData = {
     body?: never;
@@ -10735,6 +11233,10 @@ export type GetApiSystemSettingsResponses = {
                 maxIndexingMemory?: number;
                 snapshotIntervalHours: number;
             };
+        };
+        remoteStreamTools?: {
+            streamlinkExecutablePath?: string;
+            ytDlpExecutablePath?: string;
         };
         dataDirectory: string;
         searchServerAddress: string;
@@ -10857,6 +11359,10 @@ export type PutApiSystemSettingsResponses = {
                 maxIndexingMemory?: number;
                 snapshotIntervalHours: number;
             };
+        };
+        remoteStreamTools?: {
+            streamlinkExecutablePath?: string;
+            ytDlpExecutablePath?: string;
         };
         dataDirectory: string;
         searchServerAddress: string;
@@ -13802,6 +14308,25 @@ export type PostApiTroubleshootResponses = {
                  */
                 offsetGain?: number;
             } | null;
+            fillerAudioVolumePercent: number | null;
+            fillerAudioLoudnormConfig: {
+                /**
+                 * integrated loudness target
+                 */
+                i: number;
+                /**
+                 * loudness range target
+                 */
+                lra: number;
+                /**
+                 * maximum true peak
+                 */
+                tp: number;
+                /**
+                 * offset gain to add before peak limiter
+                 */
+                offsetGain?: number;
+            } | null;
             normalizeFrameRate: boolean;
             deinterlaceVideo: boolean;
             disableChannelOverlay: boolean;
@@ -14132,6 +14657,7 @@ export type GetApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     }>;
 };
 
@@ -14143,6 +14669,7 @@ export type PostApiSmartCollectionsData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path?: never;
     query?: never;
@@ -14168,6 +14695,7 @@ export type PostApiSmartCollectionsResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -14222,6 +14750,7 @@ export type GetApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 
@@ -14233,6 +14762,7 @@ export type PutApiSmartCollectionsByIdData = {
         filter?: SearchFilterInput;
         filterString?: string;
         keywords?: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
     path: {
         id: string;
@@ -14258,6 +14788,7 @@ export type PutApiSmartCollectionsByIdResponses = {
         filter?: SearchFilter;
         filterString?: string;
         keywords: string;
+        searchFields?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'> | null;
     };
 };
 

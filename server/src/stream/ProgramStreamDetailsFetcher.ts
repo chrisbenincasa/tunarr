@@ -25,6 +25,7 @@ import { fileExists } from '../util/fsUtil.ts';
 import { isNonEmptyArray, isNonEmptyString } from '../util/index.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
+import { outboundRequestGuard } from '../util/outboundRequests.ts';
 import { makeLocalUrl } from '../util/serverUtil.ts';
 import type { StreamFetchRequest } from './ExternalStreamDetailsFetcher.ts';
 import { PathCalculator } from './PathCalculator.ts';
@@ -337,7 +338,11 @@ export class ProgramStreamDetailsFetcher {
     headers?: Record<string, string>,
   ): Promise<boolean> {
     try {
-      await axios.head(url, { headers, timeout: 2_000 });
+      await axios.head(url, {
+        headers,
+        timeout: 2_000,
+        ...outboundRequestGuard,
+      });
       return true;
     } catch (e) {
       this.logger.debug(e, 'Artwork at %s is not reachable', url);

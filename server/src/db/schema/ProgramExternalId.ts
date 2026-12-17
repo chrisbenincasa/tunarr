@@ -40,6 +40,11 @@ export const ProgramExternalId = sqliteTable(
   },
   (table) => [
     index('program_external_id_program_uuid_index').on(table.programUuid),
+    index('program_external_id_lookup_index').on(
+      table.externalKey,
+      table.sourceType,
+      table.mediaSourceId,
+    ),
     uniqueIndex('unique_program_multiple_external_id')
       .on(table.programUuid, table.sourceType, table.externalSourceId)
       .where(sql`\`external_source_id\` is not null`),

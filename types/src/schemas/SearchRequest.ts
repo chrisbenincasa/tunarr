@@ -167,9 +167,25 @@ export const SearchSortSchema = z.object({
 
 export type SearchSort = z.infer<typeof SearchSortSchema>;
 
+export const KeywordSearchFields = [
+  'title',
+  'show_title',
+  'season_title',
+  'actor',
+  'director',
+  'writer',
+  'tagline',
+  'summary',
+  'plot',
+] as const;
+
+export type KeywordSearchField = TupleToUnion<typeof KeywordSearchFields>;
+
+export const KeywordSearchFieldSchema = z.enum(KeywordSearchFields);
+
 export const SearchRequestSchema = z.object({
   query: z.string().nullish(),
-  restrictSearchTo: z.string().array().optional(),
+  restrictSearchTo: KeywordSearchFieldSchema.array().min(1).optional(),
   filter: SearchFilterQuerySchema.nullish(),
   sort: SearchSortSchema.array().nullish(),
 });

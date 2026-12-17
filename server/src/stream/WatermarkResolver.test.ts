@@ -90,6 +90,18 @@ describe('WatermarkResolver', () => {
     expect(cacheImageService.getOrDownloadImageUrl).not.toHaveBeenCalled();
   });
 
+  test('caches a host that only contains "localhost"', async () => {
+    const { resolver, cacheImageService } = makeResolver();
+    const url = 'http://localhost.169.254.169.254.nip.io/latest/meta-data/';
+
+    const result = await resolve(resolver, {
+      channel: { watermark: { ...watermark, url } },
+    });
+
+    expect(cacheImageService.getOrDownloadImageUrl).toHaveBeenCalledWith(url);
+    expect(result?.url).toBe('/cache/a');
+  });
+
   test('uses the channel icon when the watermark has no URL', async () => {
     const { resolver } = makeResolver();
 
@@ -98,6 +110,39 @@ describe('WatermarkResolver', () => {
     });
 
     expect(result?.url).toBe('/icons/channel.png');
+  });
+
+  test('serves a remote channel icon from the image cache', async () => {
+    const { resolver, cacheImageService } = makeResolver();
+    const path = 'http://169.254.169.254/latest/meta-data/';
+
+    const result = await resolve(resolver, {
+      channel: {
+        watermark: { ...watermark, url: undefined },
+        icon: { path, width: 0, duration: 0, position: 'top-left' },
+      },
+    });
+
+    expect(cacheImageService.getOrDownloadImageUrl).toHaveBeenCalledWith(path);
+    expect(result?.url).toBe('/cache/a');
+  });
+
+  test('falls back to the Tunarr logo when the cache refuses the channel icon', async () => {
+    const { resolver } = makeResolver(new Error('blocked'));
+
+    const result = await resolve(resolver, {
+      channel: {
+        watermark: { ...watermark, url: undefined },
+        icon: {
+          path: 'http://169.254.169.254/latest/meta-data/',
+          width: 0,
+          duration: 0,
+          position: 'top-left',
+        },
+      },
+    });
+
+    expect(result?.url).toBe(tunarrLogo);
   });
 
   test('falls back to the Tunarr logo when the channel has no icon either', async () => {

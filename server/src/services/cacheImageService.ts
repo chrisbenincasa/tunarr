@@ -1,7 +1,11 @@
 import type { CachedImage } from '@/db/schema/CachedImage.js';
 import { InjectLogger } from '@/util/inject.js';
 import type { Logger } from '@/util/logging/LoggerFactory.js';
-import { outboundRequestGuard } from '@/util/outboundRequests.js';
+import {
+  BlockedOutboundUrlError,
+  checkOutboundUrl,
+  outboundRequestGuard,
+} from '@/util/outboundRequests.js';
 import type { AxiosHeaders } from 'axios';
 import axios from 'axios';
 import type { FastifyReply } from 'fastify';
@@ -22,16 +26,23 @@ const ImageRequestTimeoutMs = 30_000;
 /**
  * Downloads an image to a file and returns its content type.
  *
- * API callers supply these URLs without authentication, so the request goes
- * through outboundRequestGuard and the body is capped at maxBytes. axios does
- * not enforce maxContentLength on stream responses, so the cap is counted here.
- * A failed download removes the partial file so the cache never serves it.
+ * API callers supply these URLs without authentication, so the URL goes
+ * through checkOutboundUrl, the request through outboundRequestGuard, and the
+ * body is capped at maxBytes. checkOutboundUrl also refuses the metadata
+ * hostnames before DNS. axios does not enforce maxContentLength on stream
+ * responses, so the cap is counted here. A failed download removes the partial
+ * file so the cache never serves it.
  */
 export async function downloadImageToFile(
   url: string,
   path: string,
   maxBytes: number = MaxImageBytes,
 ): Promise<string | undefined> {
+  const rejection = await checkOutboundUrl(url);
+  if (rejection) {
+    throw new BlockedOutboundUrlError(rejection);
+  }
+
   const response = await axios.request<Readable>({
     method: 'get',
     url,

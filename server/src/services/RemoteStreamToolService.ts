@@ -1,9 +1,12 @@
+import type { ISettingsDB } from '@/db/interfaces/ISettingsDB.js';
+import { KEYS } from '@/types/inject.js';
 import { ChildProcessHelper } from '@/util/ChildProcessHelper.js';
+import { getEnvVar, TUNARR_ENV_VARS } from '@/util/env.js';
 import { isNonEmptyString } from '@/util/index.js';
 import { InjectLogger } from '@/util/inject.js';
 import type { Logger } from '@/util/logging/LoggerFactory.js';
 import type { RemoteStreamToolsStatusResponse } from '@tunarr/types/api';
-import { inject, injectable } from 'inversify';
+import { inject, injectable, optional } from 'inversify';
 import { Result } from '../types/result.ts';
 
 export type RemoteStreamToolName = 'yt-dlp' | 'streamlink';
@@ -18,6 +21,8 @@ type DetectedToolInfo = {
   available: boolean;
   path?: string;
   version?: string;
+  configuredPath?: string;
+  envOverride: boolean;
 };
 
 export function firstNonEmptyLine(output: string): string | undefined {
@@ -54,14 +59,42 @@ export class RemoteStreamToolService {
   @InjectLogger() declare private logger: Logger;
 
   private tools: Record<RemoteStreamToolName, DetectedToolInfo> = {
-    'yt-dlp': { available: false },
-    streamlink: { available: false },
+    'yt-dlp': { available: false, envOverride: false },
+    streamlink: { available: false, envOverride: false },
   };
 
   constructor(
     @inject(ChildProcessHelper)
     private childProcessHelper: ChildProcessHelper,
+    @inject(KEYS.SettingsDB)
+    @optional()
+    private settingsDB?: ISettingsDB,
   ) {}
+
+  private getConfiguredPath(tool: RemoteStreamToolName): {
+    path?: string;
+    envOverride: boolean;
+  } {
+    const envVar =
+      tool === 'streamlink'
+        ? TUNARR_ENV_VARS.STREAMLINK_PATH
+        : TUNARR_ENV_VARS.YT_DLP_PATH;
+    const envPath = getEnvVar(envVar);
+    if (isNonEmptyString(envPath)) {
+      return { path: envPath.trim(), envOverride: true };
+    }
+
+    const toolSettings = this.settingsDB?.systemSettings().remoteStreamTools;
+    const settingPath =
+      tool === 'streamlink'
+        ? toolSettings?.streamlinkExecutablePath
+        : toolSettings?.ytDlpExecutablePath;
+    if (isNonEmptyString(settingPath)) {
+      return { path: settingPath.trim(), envOverride: false };
+    }
+
+    return { envOverride: false };
+  }
 
   async detectTools(): Promise<void> {
     await Promise.all([
@@ -71,27 +104,48 @@ export class RemoteStreamToolService {
   }
 
   private async detectTool(tool: RemoteStreamToolName): Promise<void> {
-    const lookupCommand = process.platform === 'win32' ? 'where' : 'which';
+    const configured = this.getConfiguredPath(tool);
 
     let resolvedPath: string | undefined;
-    try {
-      const output = await this.childProcessHelper.getStdout(
-        lookupCommand,
-        [tool],
-        {
-          isPath: false,
-          timeout: DETECT_TIMEOUT_MS,
-        },
-      );
-      resolvedPath = firstNonEmptyLine(output);
-    } catch {
-      this.tools[tool] = { available: false };
-      this.logger?.info('Remote stream tool %s not found on PATH', tool);
-      return;
+    if (isNonEmptyString(configured.path)) {
+      if (tool === 'streamlink' && configured.path.includes('{{')) {
+        this.logger?.warn(
+          'Ignoring streamlink executable path containing "{{" template sequence: %s',
+          configured.path,
+        );
+        this.tools[tool] = {
+          available: false,
+          configuredPath: configured.path,
+          envOverride: configured.envOverride,
+        };
+        return;
+      }
+      resolvedPath = configured.path;
+    } else {
+      const lookupCommand = process.platform === 'win32' ? 'where' : 'which';
+      try {
+        const output = await this.childProcessHelper.getStdout(
+          lookupCommand,
+          [tool],
+          {
+            isPath: false,
+            timeout: DETECT_TIMEOUT_MS,
+          },
+        );
+        resolvedPath = firstNonEmptyLine(output);
+      } catch {
+        this.tools[tool] = { available: false, envOverride: false };
+        this.logger?.info('Remote stream tool %s not found on PATH', tool);
+        return;
+      }
     }
 
     if (!isNonEmptyString(resolvedPath)) {
-      this.tools[tool] = { available: false };
+      this.tools[tool] = {
+        available: false,
+        configuredPath: configured.path,
+        envOverride: configured.envOverride,
+      };
       return;
     }
 
@@ -113,7 +167,11 @@ export class RemoteStreamToolService {
         tool,
         resolvedPath,
       );
-      this.tools[tool] = { available: false };
+      this.tools[tool] = {
+        available: false,
+        configuredPath: configured.path,
+        envOverride: configured.envOverride,
+      };
       return;
     }
 
@@ -121,6 +179,8 @@ export class RemoteStreamToolService {
       available: true,
       path: resolvedPath,
       version,
+      configuredPath: configured.path,
+      envOverride: configured.envOverride,
     };
     this.logger?.info(
       'Detected remote stream tool %s (%s) at %s',
@@ -143,10 +203,16 @@ export class RemoteStreamToolService {
       streamlink: {
         available: this.tools.streamlink.available,
         version: this.tools.streamlink.version,
+        executablePath: this.tools.streamlink.path,
+        configuredPath: this.tools.streamlink.configuredPath,
+        envOverride: this.tools.streamlink.envOverride,
       },
       ytDlp: {
         available: this.tools['yt-dlp'].available,
         version: this.tools['yt-dlp'].version,
+        executablePath: this.tools['yt-dlp'].path,
+        configuredPath: this.tools['yt-dlp'].configuredPath,
+        envOverride: this.tools['yt-dlp'].envOverride,
       },
     };
   }

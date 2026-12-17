@@ -69,9 +69,9 @@ services:
 !!! tip
     To find the UID and GID of the user that owns your data directory, run `ls -nd /path/to/tunarr/data` and use the third and fourth columns.
 
-#### Hardware acceleration (`/dev/dri`)
+#### Hardware acceleration (`/dev/dri` and other GPU devices)
 
-When you mount `/dev/dri` for VA-API or QSV hardware transcoding, the entrypoint script automatically detects the device group ownership and adds the Tunarr user to the appropriate groups. No extra configuration is needed — just mount the device as usual:
+When you mount `/dev/dri` (or AMD `/dev/kfd` and Rockchip `/dev/mpp_service`, `/dev/rga`, `/dev/dma_heap` devices) for hardware transcoding, the entrypoint script automatically detects the device group ownership and adds the Tunarr user to the appropriate groups. No extra configuration is needed — just mount the device as usual:
 
 ```
 docker run \
@@ -84,7 +84,7 @@ docker run \
 
 #### Upgrading from older versions
 
-Previous versions of Tunarr ran as `root` inside the container, so your data directory may be owned by `root` (UID `0`). The entrypoint script handles this automatically. At startup it changes the owner of any file under `/config` that isn't owned by `PUID:PGID`. No manual `chown` is required.
+Previous versions of Tunarr ran as `root` inside the container, so your data directory may be owned by `root` (UID `0`). The entrypoint script handles this automatically. At startup it changes the owner of any file under `/config/tunarr` (or `TUNARR_DATABASE_PATH`, if set) that isn't owned by `PUID:PGID`. No manual `chown` is required.
 
 If you prefer to fix ownership yourself ahead of time:
 
@@ -92,14 +92,15 @@ If you prefer to fix ownership yourself ahead of time:
 sudo chown -R 1000:1000 /path/to/tunarr/data
 ```
 
-!!! warning
-    The ownership fix applies to everything under `/config`. If another service shares a directory mounted there, its files become owned by the Tunarr user. Mount only Tunarr's own data under `/config`, or set `TUNARR_SKIP_CHOWN=true` to turn the fix off.
+A few setups need extra attention when upgrading:
 
-Some mounts refuse `chown`, such as NFS with root squashing. Tunarr logs a warning and starts anyway, but it can only write there if `PUID`/`PGID` already have write access.
+- **Writable mounts outside `/config/tunarr`**: The automatic `chown` only touches Tunarr's data directory. If you mount separate directories for transcoding, backups, logs (`LOG_DIRECTORY`), or XMLTV output, make sure they are writable by `PUID:PGID` (default `1000:1000`).
+- **Local media mounts**: Previously, running as `root` could read any host directory regardless of permissions. If your mounted media directories have restrictive permissions (such as `750` or `700` on Unraid `99:100` or TrueNAS `568:568`), set `PUID` and `PGID` to match the owner or group of those files.
+- **Network mounts (NFS/SMB)**: Some mounts refuse `chown`, such as NFS with root squashing or SMB/CIFS shares with fixed mount ownership. Tunarr logs a warning and starts anyway, or you can set `TUNARR_SKIP_CHOWN=true`, but it can only write there if `PUID`/`PGID` already have write access.
 
 #### Keeping Tunarr running as `root`
 
-Set `PUID=0` and `PGID=0` to keep the old behavior.
+Set `PUID=0` and `PGID=0` to keep the old behavior (skips user remapping, `chown`, and `gosu`).
 
 #### Running with `docker run --user`
 
@@ -130,7 +131,7 @@ Tunarr has various command line / environment variables for configuration. These
 | `TUNARR_DATABASE_PATH` | `--database` | `''` | Sets the path where Tunarr will write its data to. **NOTE** Do not set this if using Docker; use a bind mount pointed to `/config/tunarr` instead. |
 | `TUNARR_SERVER_PORT` | `--port`/`-p` | `8000` | Sets the port that the Tunarr server will listen on. **NOTE** When using Docker, prefer using a port mapping instead of setting this. |
 | `TUNARR_BIND_ADDR` | N/A | `0.0.0.0` | Sets the interface that Tunarr will bind to. By default, Tunarr listens on all network interfaces. **NOTE** This generally does not have to be changed. |
-| `TUNARR_SERVER_TRUST_PROXY` | `--trust_proxy` | `false` | Enables [trust proxy](/configure/system/security/#trust-proxy) for using Tunarr behind a reverse proxy. |
+| `TUNARR_SERVER_TRUST_PROXY` | `--trust_proxy` | `false` | Trusts `X-Forwarded-*` headers from a reverse proxy. Set it to the proxy's IP or CIDR (comma-separated for several), or `true` to trust any proxy. Hop counts such as `1` are not supported and trust no proxy. |
 | `TUNARR_CORS_ORIGINS` | N/A | (same-origin) | Comma-separated list of browser origins allowed to call the Tunarr API cross-origin, e.g. `https://tunarr.example.com`. By default Tunarr sends no CORS headers, so browsers permit same-origin requests only. Set this only if you serve the web UI from a different origin than the API. |
 
 ### Logging
@@ -147,6 +148,8 @@ Tunarr has various command line / environment variables for configuration. These
 | -------------------- | ----------------- | ------- | ----------- |
 | `TUNARR_SESSION_CLEANUP_DELAY_SECONDS` | N/A | `15` | How long to wait before cleaning up a transcode session after the last disconnect |
 | `TUNARR_SESSION_STALENESS_MS` | N/A | `60000` | How long, in milliseconds, an HLS viewer can go without requesting a playlist or segment before Tunarr treats it as disconnected. Raise this if a client drops out during long pauses in the stream. Does not apply to the ErsatzTV next pipeline. |
+| `TUNARR_STREAMLINK_PATH` | N/A | (auto-detected on `PATH`) | Path to the `streamlink` executable used for Streamlink [Remote Streams](../configure/library/remote-streams.md). Overrides the path set in **Settings → FFmpeg → Remote Stream Tools**. |
+| `TUNARR_YT_DLP_PATH` | N/A | (auto-detected on `PATH`) | Path to the `yt-dlp` executable used for `yt-dlp` [Remote Streams](../configure/library/remote-streams.md). Overrides the path set in **Settings → FFmpeg → Remote Stream Tools**. |
 
 ### Search (Meilisearch)
 

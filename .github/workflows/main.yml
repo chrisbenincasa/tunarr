@@ -65,8 +65,23 @@ jobs:
         run: pnpm turbo build --filter=@tunarr/web
 
       # The web storybook test project runs stories in headless Chromium.
+      # Drop the preinstalled Microsoft apt source first: Ubuntu 26.04 runners
+      # hit 403 Forbidden on packages.microsoft.com/ubuntu/26.04/prod, which
+      # aborts `apt-get update` inside `playwright install --with-deps`.
       - name: Install Playwright Chromium
-        run: pnpm --filter @tunarr/web exec playwright install --with-deps chromium
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+          pnpm --filter @tunarr/web exec playwright install --with-deps chromium
 
       - name: Run tests
         run: pnpm turbo test -- run
+
+  docker-entrypoint-test:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[nobuild]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run Docker entrypoint tests
+        run: ./scripts/test-docker-entrypoint.sh

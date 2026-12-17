@@ -6,7 +6,7 @@ Tunarr 提供两种形式：Docker 镜像和独立二进制文件。
 
 <a href="https://hub.docker.com/r/chrisbenincasa/tunarr"><img alt="Docker Pull Count" src="https://img.shields.io/docker/pulls/chrisbenincasa/tunarr" /></a>
 
-Tunarr 可在 [Docker Hub](https://hub.docker.com/r/chrisbenincasa/tunarr) 和 [GHCR](https://github.com/chrisbenincasa/tunarr/pkgs/container/tunarr) 上获取。Docker 镜像已预装 `ffmpeg` 8.1.2（感谢 ErsatzTV 的 [@jasongdove](https://github.com/jasongdove)！）。
+Tunarr 可在 [Docker Hub](https://hub.docker.com/r/chrisbenincasa/tunarr) 和 [GHCR](https://github.com/chrisbenincasa/tunarr/pkgs/container/tunarr) 上获取。Docker 镜像已预装 `ffmpeg` 9.1（感谢 ErsatzTV 的 [@jasongdove](https://github.com/jasongdove)！）。
 
 Tunarr 目前仍处于预发布阶段。可以选择以下几种发布节奏不同的标签：
 
@@ -39,7 +39,7 @@ Tunarr 已上架 Unraid 的 [Community Apps](https://unraid.net/community/apps) 
 
 ## 二进制文件
 
-Tunarr 为 Linux（x64/ARM）、Windows（x64）和 macOS（x64/ARM）提供预编译二进制文件。这些二进制文件目前不附带 FFmpeg，因此你需要自备可用的构建。我们推荐使用 [ErsatzTV](https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/tag/8.1.2-9) 提供的预编译 FFmpeg 8.1.2 二进制文件。如果这些不可用，来自 [BtbN/FFmpegBuilds](https://github.com/BtbN/FFmpeg-Builds) 或 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) 的构建通常也可以使用。如果你打算使用硬件加速，请确保所用 FFmpeg 构建已内置相应的库。
+Tunarr 为 Linux（x64/ARM）、Windows（x64）和 macOS（x64/ARM）提供预编译二进制文件。这些二进制文件目前不附带 FFmpeg，因此你需要自备可用的构建。我们推荐使用 [ErsatzTV](https://github.com/ErsatzTV/ErsatzTV-ffmpeg/releases/tag/9.1-2) 提供的预编译 FFmpeg 9.1 二进制文件。如果这些不可用，来自 [BtbN/FFmpegBuilds](https://github.com/BtbN/FFmpeg-Builds) 或 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) 的构建通常也可以使用。如果你打算使用硬件加速，请确保所用 FFmpeg 构建已内置相应的库。
 
 - [最新版本](http://github.com/chrisbenincasa/tunarr/releases/latest)
 - [预发布版本](https://github.com/chrisbenincasa/tunarr/releases?q=-dev&expanded=true)

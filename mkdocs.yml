@@ -87,6 +87,7 @@ nav:
           - How Filler Is Chosen: configure/library/filler-selection.md
           - Playlists: configure/library/playlists.md
           - Smart Collections: configure/library/smart-collections.md
+          - Remote Streams: configure/library/remote-streams.md
           - Trash: configure/library/trash.md
       - Scheduling:
           - configure/scheduling/index.md

@@ -5,7 +5,7 @@ import { injectable } from 'inversify';
 import { isEmpty } from 'lodash-es';
 import type {
   ChildProcessByStdio,
-  ExecOptions,
+  ExecFileOptionsWithStringEncoding,
   SpawnOptions,
 } from 'node:child_process';
 import { execFile, spawn } from 'node:child_process';
@@ -147,7 +147,8 @@ export class ChildProcessHelper {
           throw new Error(`Path at ${sanitizedPath} does not exist`);
         }
 
-        const opts: ExecOptions = {
+        const opts: ExecFileOptionsWithStringEncoding = {
+          encoding: 'utf8',
           windowsHide: true,
           timeout,
         };

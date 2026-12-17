@@ -4,7 +4,7 @@ Tunarr can hand a channel to `ersatztv-channel`, a standalone worker from the [E
 
 !!! warning "Experimental"
 
-    Tunarr pins ErsatzTV next release `v0.2.7` and refuses a bundled worker from any other release. A worker you point at with `TUNARR_ERSATZTV_NEXT_PATH` still runs from another release, with a warning in the log, unless its `describe` output shows it cannot read the schema versions Tunarr writes. Streams may still fail in ways the schema checks cannot catch.
+    Tunarr pins ErsatzTV next release `v0.2.11` and refuses a bundled worker from any other release. A worker you point at with `TUNARR_ERSATZTV_NEXT_PATH` still runs from another release, with a warning in the log, unless its `describe` output shows it cannot read the schema versions Tunarr writes. Streams may still fail in ways the schema checks cannot catch.
 
 !!! note "Windows"
 
@@ -48,6 +48,7 @@ These translate to nothing on the worker. The channel streams; it streams withou
 | Thread count | The worker chooses its own. |
 | Video preset and profile | The worker exposes neither yet. |
 | Audio volume | The worker has no volume filter. |
+| Filler audio levels | The worker sets audio per channel, not per item. |
 | Normalize frame rate | The worker does not normalize frame rate. |
 | VAAPI driver `nouveau` | It has no counterpart. `i965`, `ihd` and `radeonsi` translate. |
 
@@ -87,6 +88,10 @@ Two timing settings behave a little differently:
 
 - **Fade cycles follow the clock**, not the start of each program. Every viewer sees the watermark fade in and out at the same moment, and the cycle does not restart when a new program begins. **Leading edge** decides whether the visible half of each cycle comes first.
 - **Duration** still shows the watermark for that many seconds from the start of each program. With a fade cycle also set, a fade already in progress when the duration runs out finishes before the watermark hides.
+
+## Remote streams
+
+Channels using the ErsatzTV next backend can play [Remote Streams](../library/remote-streams.md) (raw HTTP/HLS/DASH/RTSP URLs, `yt-dlp` VODs, and `Streamlink` live streams).
 
 ## Known gaps
 

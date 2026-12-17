@@ -285,6 +285,15 @@ export function findIgnoredSettings(
   if (transcodeConfig.audioVolumePercent !== 100) {
     note('audioVolumePercent', 'the backend has no volume filter');
   }
+  if (transcodeConfig.fillerAudioVolumePercent !== null) {
+    note('fillerAudioVolumePercent', 'the backend has no per-item volume');
+  }
+  if (transcodeConfig.fillerAudioLoudnormConfig) {
+    note(
+      'fillerAudioLoudnormConfig',
+      'the backend normalizes loudness per channel, not per item',
+    );
+  }
   if (transcodeConfig.normalizeFrameRate === true) {
     note('normalizeFrameRate', 'the backend does not normalize frame rate');
   }
@@ -327,7 +336,7 @@ export function findIgnoredSettings(
  * a config without it.
  */
 export const ChannelConfigVersion =
-  'https://ersatztv.org/channel/version/0.1.5';
+  'https://ersatztv.org/channel/version/0.1.8';
 
 /** How long the worker's fallback item plays after a failed callback. */
 export const FallbackDurationSeconds =

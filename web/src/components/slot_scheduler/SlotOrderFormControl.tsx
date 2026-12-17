@@ -118,11 +118,11 @@ export const SlotOrderFormControl = () => {
               <Select label={t`Order`} disabled={false} {...field}>
                 {map(opts, ({ description, value }) => (
                   <MenuItem key={value} value={value}>
-                    {description}
+                    {t(description)}
                   </MenuItem>
                 ))}
               </Select>
-              {helperText && <FormHelperText>{helperText}</FormHelperText>}
+              {helperText && <FormHelperText>{t(helperText)}</FormHelperText>}
             </FormControl>
           );
         }}
