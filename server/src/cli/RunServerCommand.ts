@@ -45,7 +45,7 @@ export const RunServerCommand: CommandModule<GlobalArgsType, ServerArgsType> = {
     trustProxy: {
       type: 'string',
       description:
-        'Trust proxy passed directly to Fastify. See valid options here: https://fastify.dev/docs/latest/Reference/Server/#trustproxy',
+        'Trust X-Forwarded-* headers from a reverse proxy. Accepts true, false, or comma-separated proxy IPs or CIDRs. Hop counts are not supported and trust no proxy.',
       default: () => getEnvVar(TUNARR_ENV_VARS.TRUST_PROXY_ENV_VAR),
       coerce: parseTrustProxyArg,
     },

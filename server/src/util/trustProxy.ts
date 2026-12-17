@@ -5,7 +5,7 @@ export type TrustProxySetting = string | string[] | number | boolean;
 const trustProxySchema = z.stringbool().or(z.coerce.number()).or(z.string());
 
 /**
- * Parses the --trust_proxy argument or TUNARR_SERVER_TRUST_PROXY.
+ * Parses the --trustProxy argument or TUNARR_SERVER_TRUST_PROXY.
  *
  * An unset value arrives as null. Return it as unset, because
  * z.coerce.number() would turn null or '' into 0, which reads as a hop count.
