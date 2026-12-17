@@ -2,7 +2,8 @@ import { renderWithProviders, screen } from '@/test/utils';
 import type { MediaSourceContentType } from '@tunarr/types';
 import type { KeywordSearchField } from '@tunarr/types/schemas';
 import { useState } from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { loadCatalog } from '@/i18n.ts';
 import { SearchFieldRestrictMenu } from './SearchFieldRestrictMenu';
 import {
   AllSearchRestrictKeys,
@@ -173,5 +174,31 @@ describe('SearchFieldRestrictMenu', () => {
     expect(
       toRestrictSearchRequestParam(new Set<KeywordSearchField>(), 'movies'),
     ).toEqual(['title', 'actor', 'director', 'writer', 'tagline']);
+  });
+});
+
+describe('SearchFieldRestrictMenu in Italian', () => {
+  beforeEach(async () => {
+    await loadCatalog('it');
+  });
+
+  afterEach(async () => {
+    await loadCatalog('en');
+  });
+
+  test('shows the field names in the UI language', async () => {
+    const { user } = renderWithProviders(<MenuHarness />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+
+    for (const name of [
+      'Titolo',
+      'Serie / Artista',
+      'Stagione / Album',
+      'Cast e troupe',
+      'Tagline',
+      'Trama',
+    ]) {
+      expect(screen.getByRole('checkbox', { name })).toBeInTheDocument();
+    }
   });
 });

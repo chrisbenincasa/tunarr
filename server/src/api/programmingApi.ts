@@ -643,7 +643,7 @@ export const programmingApi: RouterPluginAsyncCallback = async (fastify) => {
       );
 
       if (isNil(server)) {
-        return res.status(404).send();
+        return res.status(404).send(`Could not find media source for program`);
       }
 
       switch (externalId.sourceType) {

@@ -1,5 +1,5 @@
 import { useThemeTokens } from '@/hooks/useTunarrTheme.ts';
-import { plural } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { Box, Button, Typography, useMediaQuery } from '@mui/material';
 import { type ReactNode, useEffect, useRef } from 'react';
@@ -115,7 +115,7 @@ export const SaveBar = ({
       >
         <Box
           role="region"
-          aria-label="Unsaved changes"
+          aria-label={t`Unsaved changes`}
           sx={{
             pointerEvents: 'auto',
             width: '100%',

@@ -41,25 +41,44 @@ export type FieldRowProps = {
 };
 
 export type FieldTagProps = {
-  tone?: 'accent' | 'warning';
+  tone?: 'accent' | 'warning' | 'neutral';
+  mono?: boolean;
   children: ReactNode;
 };
 
-export const FieldTag = ({ tone = 'accent', children }: FieldTagProps) => {
-  const { tokens } = useThemeTokens();
+export const FieldTag = ({
+  tone = 'accent',
+  mono = false,
+  children,
+}: FieldTagProps) => {
+  const { theme, tokens } = useThemeTokens();
+  const color =
+    tone === 'accent'
+      ? tokens.accent
+      : tone === 'warning'
+        ? tokens.warning
+        : tokens.textMuted;
+  const backgroundColor =
+    tone === 'accent'
+      ? tokens.accentSoft
+      : tone === 'warning'
+        ? alpha(tokens.warning, 0.14)
+        : tokens.surfaceRaised;
+
   return (
     <Box
       component="span"
       sx={{
         px: '7px',
         borderRadius: `${radiusPill}px`,
+        border: tone === 'neutral' ? `1px solid ${theme.palette.divider}` : 0,
         fontSize: 11,
-        fontWeight: 600,
+        fontWeight: mono ? 500 : 600,
+        fontFamily: mono ? theme.typography.mono.fontFamily : undefined,
         lineHeight: 1.6,
         whiteSpace: 'nowrap',
-        color: tone === 'accent' ? tokens.accent : tokens.warning,
-        backgroundColor:
-          tone === 'accent' ? tokens.accentSoft : alpha(tokens.warning, 0.14),
+        color,
+        backgroundColor,
       }}
     >
       {children}
