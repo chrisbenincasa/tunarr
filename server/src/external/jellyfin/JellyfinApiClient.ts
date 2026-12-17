@@ -820,30 +820,42 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
     collectionId: string,
     pageSize: number = 50,
   ): AsyncIterable<ProgramOrFolder> {
-    const childCountResult = await this.getChildItemCount(collectionId, null);
-    if (childCountResult.isFailure()) {
-      throw childCountResult.error;
+    // A BoxSet's members are its direct children. A recursive query would also
+    // return every season and episode of each member series, which the
+    // collection scanner already reaches through the series. The Emby client
+    // lists collection items the same way.
+    let page = 0;
+    let totalCount = Number.MAX_SAFE_INTEGER;
+
+    while (page * pageSize < totalCount) {
+      const result = await this.getRawItems(
+        collectionId,
+        null,
+        [],
+        { offset: page * pageSize, limit: pageSize },
+        { recursive: false },
+      );
+
+      if (result.isFailure()) {
+        throw result.error;
+      }
+
+      const data = result.get();
+      totalCount = data.TotalRecordCount;
+      const items = data.Items ?? [];
+      if (items.length === 0) {
+        return;
+      }
+
+      for (const item of items) {
+        const converted = this.jelllyfinApiItemInjection(item);
+        if (converted) {
+          yield converted;
+        }
+      }
+
+      page++;
     }
-
-    const onItem = (item: ApiJellyfinItem) => {
-      return this.jelllyfinApiItemInjection(item);
-    };
-
-    yield* this.iterateChildren(
-      (page) =>
-        this.getRawItems(
-          collectionId,
-          null,
-          [],
-          {
-            offset: page * pageSize,
-            limit: pageSize,
-          },
-          {},
-        ),
-      childCountResult.get(),
-      onItem,
-    );
   }
 
   private async *getChildContents<ItemTypeT extends JellyfinItemKind, OutType>(
