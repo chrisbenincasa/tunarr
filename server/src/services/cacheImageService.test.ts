@@ -78,11 +78,14 @@ describe('downloadImageToFile', () => {
     expect(await fs.readFile(target)).toEqual(png);
   });
 
-  test('refuses a cloud metadata address', async () => {
-    const error = await downloadImageToFile(
-      'http://169.254.169.254/latest/meta-data/',
-      target,
-    ).catch((e: unknown) => e);
+  test.each([
+    'http://169.254.169.254/latest/meta-data/',
+    'http://metadata.google.internal/computeMetadata/v1/',
+    'http://[::ffff:169.254.169.254]/latest/meta-data/',
+  ])('refuses the cloud metadata address %s', async (url) => {
+    const error = await downloadImageToFile(url, target).catch(
+      (e: unknown) => e,
+    );
 
     expect(isBlockedOutboundUrlError(error)).toBe(true);
     expect(await fileExists(target)).toBe(false);

@@ -5,7 +5,7 @@ import { CacheImageService } from '@/services/cacheImageService.js';
 import type { Maybe } from '@/types/util.js';
 import { resolveIconUrl } from '@/util/iconUtil.js';
 import { attempt, isNonEmptyString, isSuccess } from '@/util/index.js';
-import { makeLocalUrl } from '@/util/serverUtil.js';
+import { isLocalServerUrl, makeLocalUrl } from '@/util/serverUtil.js';
 import type { Watermark } from '@tunarr/types';
 import { inject, injectable } from 'inversify';
 
@@ -53,28 +53,17 @@ export class WatermarkResolver {
     let icon: string;
 
     if (isNonEmptyString(watermarkUrl) && URL.canParse(watermarkUrl)) {
-      const parsed = new URL(watermarkUrl);
-      if (parsed.host.includes('localhost')) {
-        icon = watermarkUrl;
-      } else {
-        const cached = await attempt(() =>
-          this.cacheImageService.getOrDownloadImageUrl(watermarkUrl),
-        );
-
-        icon =
-          isSuccess(cached) && isNonEmptyString(cached?.path)
-            ? cached.path
-            : makeLocalUrl('/images/tunarr.png');
-      }
+      icon = await this.guardedImageUrl(watermarkUrl);
     } else {
-      const resolvedIcon = resolveIconUrl(
-        channel.icon,
-        makeLocalUrl('/images/tunarr.png'),
-      );
+      const defaultIcon = makeLocalUrl('/images/tunarr.png');
+      const resolvedIcon = resolveIconUrl(channel.icon, defaultIcon);
       if (!resolvedIcon) {
         return;
       }
-      icon = resolvedIcon;
+      icon =
+        resolvedIcon === defaultIcon
+          ? defaultIcon
+          : await this.guardedImageUrl(resolvedIcon);
     }
 
     return {
@@ -82,5 +71,24 @@ export class WatermarkResolver {
       enabled: true,
       url: icon,
     };
+  }
+
+  /**
+   * ffmpeg fetches the returned URL with no outbound guard. Any URL other than
+   * this server's own `localhost` address goes through the image cache, which
+   * has one. Strings that are not URLs are local paths and pass through.
+   */
+  private async guardedImageUrl(url: string): Promise<string> {
+    if (!URL.canParse(url) || isLocalServerUrl(new URL(url))) {
+      return url;
+    }
+
+    const cached = await attempt(() =>
+      this.cacheImageService.getOrDownloadImageUrl(url),
+    );
+
+    return isSuccess(cached) && isNonEmptyString(cached?.path)
+      ? cached.path
+      : makeLocalUrl('/images/tunarr.png');
   }
 }

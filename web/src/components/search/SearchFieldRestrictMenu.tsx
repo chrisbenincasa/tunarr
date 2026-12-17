@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   Checkbox,
   FormControlLabel,
@@ -33,6 +33,7 @@ export const SearchFieldRestrictMenu = ({
   onSearchFieldsChanged,
   mediaType,
 }: Props) => {
+  const { t } = useLingui();
   const visibleGroups = useMemo(
     () => getVisibleSearchRestrictGroups(mediaType),
     [mediaType],
@@ -109,7 +110,7 @@ export const SearchFieldRestrictMenu = ({
         return (
           <MenuItem dense disableRipple disableTouchRipple key={group.id}>
             <FormControlLabel
-              label={<ListItemText>{group.label}</ListItemText>}
+              label={<ListItemText>{t(group.label)}</ListItemText>}
               checked={checked}
               disabled={isLastSelected}
               onChange={(_, nextChecked) =>
