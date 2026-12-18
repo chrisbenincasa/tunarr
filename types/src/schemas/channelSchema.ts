@@ -73,8 +73,12 @@ export const StrictWatermarkSchema = WatermarkSchema.extend({
     .optional(),
 });
 
+export const FillerSourceTypeSchema = z.enum(['collection', 'custom-show']);
+export type FillerSourceType = z.infer<typeof FillerSourceTypeSchema>;
+
 export const FillerCollectionSchema = z.object({
   id: z.string(),
+  sourceType: FillerSourceTypeSchema.optional(),
   weight: z.number(),
   cooldownSeconds: z.number(),
 });

@@ -31,6 +31,7 @@ import {
 } from '../services/M3UService.js';
 import { AutoChannelApiController } from './autoChannelApi.ts';
 import { channelsApi } from './channelsApi.js';
+import { CollectionsApiController } from './collectionsApi.ts';
 import { CreditsApiController } from './creditsApi.ts';
 import { customShowsApiV2 } from './customShowsApi.js';
 import { debugApi } from './debugApi.js';
@@ -97,6 +98,7 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
     .register(troubleshootApiRouter)
     .register(trashApi)
     .register(container.get(SmartCollectionsApiController).mount)
+    .register(container.get(CollectionsApiController).mount)
     .register(container.get(EtvNextApiController).mount)
     .register(container.get(CreditsApiController).mount)
     .register(container.get(ProgramGroupingApiController).mount)

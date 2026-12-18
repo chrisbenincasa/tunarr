@@ -4,7 +4,6 @@ import { KEYS } from '@/types/inject.js';
 import { Result } from '@/types/result.js';
 import type { Maybe } from '@/types/util.js';
 import dayjs from '@/util/dayjs.js';
-import { isLocalServerUrl } from '@/util/serverUtil.js';
 import type {
   SaveableChannel,
   UpdateChannelRequest,
@@ -21,7 +20,8 @@ import { isDefined, isNonEmptyString } from '../../util/index.ts';
 import type { ChannelAndLineup } from '../interfaces/IChannelDB.ts';
 import type { NewChannelOrm } from '../schema/Channel.ts';
 import { Channel } from '../schema/Channel.ts';
-import { ChannelFillerShow } from '../schema/ChannelFillerShow.ts';
+import { ChannelFiller } from '../schema/ChannelFiller.ts';
+import type { ChannelFillerShowCompat } from '../schema/derivedTypes.ts';
 import { ChannelPrograms } from '../schema/ChannelPrograms.ts';
 import type { DB } from '../schema/db.ts';
 import type { ChannelOrmWithRelations } from '../schema/derivedTypes.ts';
@@ -148,20 +148,50 @@ export class BasicChannelRepository {
         throw new Error('Error while saving new channel.');
       }
 
-      let filler: ChannelFillerShow[] = [];
+      let filler: ChannelFillerShowCompat[] = [];
       if (!isEmpty(createReq.fillerCollections)) {
         filler = tx
-          .insert(ChannelFillerShow)
+          .insert(ChannelFiller)
           .values(
-            map(createReq.fillerCollections, (fc) => ({
-              channelUuid: channel.uuid,
-              cooldown: fc.cooldownSeconds,
-              fillerShowUuid: fc.id,
-              weight: fc.weight,
-            })),
+            map(createReq.fillerCollections, (fc) => {
+              const sourceType = fc.sourceType ?? 'collection';
+              return {
+                uuid: v4(),
+                channelUuid: channel.uuid,
+                cooldown: fc.cooldownSeconds,
+                collectionUuid: sourceType === 'collection' ? fc.id : null,
+                customShowUuid: sourceType === 'custom-show' ? fc.id : null,
+                weight: fc.weight,
+              };
+            }),
           )
           .returning()
-          .all();
+          .all()
+          .flatMap((row): ChannelFillerShowCompat[] => {
+            if (row.collectionUuid) {
+              return [
+                {
+                  channelUuid: row.channelUuid,
+                  cooldown: row.cooldown,
+                  fillerShowUuid: row.collectionUuid,
+                  sourceType: 'collection',
+                  weight: row.weight,
+                },
+              ];
+            }
+            if (row.customShowUuid) {
+              return [
+                {
+                  channelUuid: row.channelUuid,
+                  cooldown: row.cooldown,
+                  fillerShowUuid: row.customShowUuid,
+                  sourceType: 'custom-show',
+                  weight: row.weight,
+                },
+              ];
+            }
+            return [];
+          });
       }
 
       const subtitlePreferences = createReq.subtitlePreferences?.map(
@@ -246,8 +276,9 @@ export class BasicChannelRepository {
       isNonEmptyString(updateReq.watermark?.url) &&
       URL.canParse(updateReq.watermark.url)
     ) {
-      const url = updateReq.watermark.url;
-      if (!isLocalServerUrl(new URL(url))) {
+      const url = updateReq.watermark?.url;
+      const parsed = new URL(url);
+      if (!parsed.hostname.includes('localhost')) {
         await Result.attemptAsync(() =>
           this.cacheImageService.getOrDownloadImageUrl(url),
         );
@@ -257,22 +288,24 @@ export class BasicChannelRepository {
     this.drizzleDB.transaction((tx) => {
       tx.update(Channel).set(update).where(eq(Channel.uuid, id)).run();
 
-      tx.delete(ChannelFillerShow)
-        .where(eq(ChannelFillerShow.channelUuid, channel.uuid))
+      tx.delete(ChannelFiller)
+        .where(eq(ChannelFiller.channelUuid, channel.uuid))
         .run();
 
       if (!isEmpty(updateReq.fillerCollections)) {
-        const channelFillerShows = map(
-          updateReq.fillerCollections,
-          (filler) => ({
+        const channelFillers = map(updateReq.fillerCollections, (filler) => {
+          const sourceType = filler.sourceType ?? 'collection';
+          return {
+            uuid: v4(),
             cooldown: filler.cooldownSeconds,
             channelUuid: channel.uuid,
-            fillerShowUuid: filler.id,
+            collectionUuid: sourceType === 'collection' ? filler.id : null,
+            customShowUuid: sourceType === 'custom-show' ? filler.id : null,
             weight: filler.weight,
-          }),
-        );
+          };
+        });
 
-        tx.insert(ChannelFillerShow).values(channelFillerShows).run();
+        tx.insert(ChannelFiller).values(channelFillers).run();
       }
       const subtitlePreferences = updateReq.subtitlePreferences?.map(
         (pref) =>
@@ -390,21 +423,54 @@ export class BasicChannelRepository {
         .returning()
         .get();
 
-      const fillerShows = tx
-        .insert(ChannelFillerShow)
-        .select(
-          tx
-            .select({
-              channelUuid: sql<string>`${newChannelId}`.as('channelUuid'),
-              fillerShowUuid: ChannelFillerShow.fillerShowUuid,
-              cooldown: ChannelFillerShow.cooldown,
-              weight: ChannelFillerShow.weight,
-            })
-            .from(ChannelFillerShow)
-            .where(eq(ChannelFillerShow.channelUuid, channel.uuid)),
-        )
-        .returning()
+      const existingChannelFillers = tx
+        .select()
+        .from(ChannelFiller)
+        .where(eq(ChannelFiller.channelUuid, channel.uuid))
         .all();
+
+      const fillerShows: ChannelFillerShowCompat[] =
+        existingChannelFillers.length > 0
+          ? tx
+              .insert(ChannelFiller)
+              .values(
+                existingChannelFillers.map((cf) => ({
+                  uuid: v4(),
+                  channelUuid: newChannelId,
+                  collectionUuid: cf.collectionUuid,
+                  customShowUuid: cf.customShowUuid,
+                  cooldown: cf.cooldown,
+                  weight: cf.weight,
+                })),
+              )
+              .returning()
+              .all()
+              .flatMap((row): ChannelFillerShowCompat[] => {
+                if (row.collectionUuid) {
+                  return [
+                    {
+                      channelUuid: row.channelUuid,
+                      fillerShowUuid: row.collectionUuid,
+                      sourceType: 'collection',
+                      cooldown: row.cooldown,
+                      weight: row.weight,
+                    },
+                  ];
+                }
+                if (row.customShowUuid) {
+                  return [
+                    {
+                      channelUuid: row.channelUuid,
+                      fillerShowUuid: row.customShowUuid,
+                      sourceType: 'custom-show',
+                      cooldown: row.cooldown,
+                      weight: row.weight,
+                    },
+                  ];
+                }
+                return [];
+              })
+          : [];
 
       tx.insert(ChannelPrograms)
         .select(

@@ -194,6 +194,7 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           ...apiChannel,
           fillerCollections: channelFillers.map((cf) => ({
             id: cf.fillerShow.uuid,
+            sourceType: cf.sourceType,
             cooldownSeconds: cf.cooldown,
             weight: cf.weight,
           })),

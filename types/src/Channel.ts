@@ -7,6 +7,7 @@ import type {
   CopyChannelSaveRequestSchema,
   CreateChannelRequestSchema,
   FillerCollectionSchema,
+  FillerSourceType,
   NewChannelSaveRequestSchema,
   SaveableChannelSchema,
   UpdateChannelRequestSchema,
@@ -21,6 +22,7 @@ import type { ChannelIconSchema } from './schemas/index.js';
 export type Watermark = z.infer<typeof WatermarkSchema>;
 
 export type FillerCollection = z.infer<typeof FillerCollectionSchema>;
+export type { FillerSourceType };
 
 export type ChannelOffline = z.infer<typeof ChannelOfflineSchema>;
 

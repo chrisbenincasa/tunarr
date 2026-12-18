@@ -39,6 +39,7 @@ export const dbChannelToApiChannel = ({
     watermark: nilToUndefined(channel.watermark),
     fillerCollections: channel.fillerShows.map((filler) => ({
       id: filler.fillerShowUuid,
+      sourceType: filler.sourceType,
       cooldownSeconds: filler.cooldown,
       weight: filler.weight,
     })),
@@ -94,6 +95,7 @@ export const ormChannelToApiChannel = ({
     watermark: nilToUndefined(channel.watermark),
     fillerCollections: channel.fillerShows?.map((filler) => ({
       id: filler.fillerShowUuid,
+      sourceType: filler.sourceType,
       cooldownSeconds: filler.cooldown,
       weight: filler.weight,
     })),

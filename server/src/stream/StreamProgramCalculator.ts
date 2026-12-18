@@ -7,6 +7,7 @@ import type { Maybe, Nullable } from '@/types/util.js';
 import { binarySearchRange } from '@/util/binarySearch.js';
 import { InjectLogger } from '@/util/inject.js';
 import { type Logger } from '@/util/logging/LoggerFactory.js';
+import type { FillerSourceType } from '@tunarr/types';
 import dayjs from 'dayjs';
 import { inject, injectable } from 'inversify';
 import { inRange, isNil, isNull, sumBy } from 'lodash-es';
@@ -256,7 +257,15 @@ export class StreamProgramCalculator {
     ) {
       const programUuid = lineupItem.program.uuid;
       const fillerListId =
-        lineupItem.type === 'commercial' ? lineupItem.fillerListId : undefined;
+        lineupItem.type === 'commercial' &&
+        lineupItem.fillerSourceType !== 'custom-show'
+          ? lineupItem.fillerListId
+          : undefined;
+      const fillerCustomShowId =
+        lineupItem.type === 'commercial' &&
+        lineupItem.fillerSourceType === 'custom-show'
+          ? lineupItem.fillerListId
+          : undefined;
       const streamDuration = lineupItem.streamDuration;
       const channelUuid = channel.uuid;
       const playedAt = new Date(req.startTime);
@@ -275,15 +284,17 @@ export class StreamProgramCalculator {
             playedAt,
             playedDuration: streamDuration,
             fillerListId,
+            fillerCustomShowId,
           });
         }
       } catch (err) {
         this.logger.error(
           err,
-          'Failed to record play history for program %s on channel %s (filler list id = %s)',
+          'Failed to record play history for program %s on channel %s (filler list id = %s, filler custom show id = %s)',
           programUuid,
           channelUuid,
           fillerListId ?? 'null',
+          fillerCustomShowId ?? 'null',
         );
       }
     }
@@ -481,6 +492,7 @@ export class StreamProgramCalculator {
 
       let filler: Nullable<ProgramOrmWithExternalIds> = null;
       let fillerListId: Nullable<string> = null;
+      let fillerSourceType: FillerSourceType | undefined;
       let fallbackProgram: Nullable<ProgramOrmWithExternalIds> = null;
 
       // See if we have any fallback programs set
@@ -509,6 +521,7 @@ export class StreamProgramCalculator {
       this.logger.trace('Got filler picker result: %O', randomResult);
       filler = randomResult.filler;
       fillerListId = randomResult.fillerListId;
+      fillerSourceType = randomResult.fillerSourceType;
 
       // Cap the filler at remaining time
       if (isNil(filler) && streamDuration > randomResult.minimumWait) {
@@ -521,6 +534,7 @@ export class StreamProgramCalculator {
       if (isNil(filler)) {
         filler = fallbackProgram;
         fillerListId = null;
+        fillerSourceType = undefined;
         isSpecial = true;
       }
 
@@ -583,6 +597,7 @@ export class StreamProgramCalculator {
           // just add the video, starting at 0, playing the entire duration
           type: 'commercial',
           fillerListId,
+          fillerSourceType,
           infiniteLoop: filler.duration < streamDuration,
         } satisfies CommercialStreamLineupItem;
       }

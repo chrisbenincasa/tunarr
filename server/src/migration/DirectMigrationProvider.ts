@@ -283,6 +283,10 @@ export class DirectMigrationProvider implements MigrationProvider {
         migration1797524579: makeMigrationFromSqlFile(
           './sql/0062_abnormal_tomas.sql',
         ),
+        migration1797607491: makeMigrationFromSqlFile(
+          './sql/0063_unified_collections.sql',
+          true,
+        ),
       } satisfies Record<string, TunarrDatabaseMigration>,
       wrapWithTransaction,
     );
