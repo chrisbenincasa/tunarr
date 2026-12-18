@@ -1,3 +1,4 @@
+import { seq } from '@tunarr/shared/util';
 import { inject, injectable } from 'inversify';
 import { isNil, isString } from 'lodash-es';
 import type { MarkRequired } from 'ts-essentials';
@@ -35,9 +36,9 @@ export class ChannelReadOpsRepository {
         },
         with: {
           transcodeConfig: true,
-          channelFillerShow: {
+          channelFiller: {
             with: {
-              filler: true,
+              collection: true,
             },
           },
         },
@@ -49,12 +50,17 @@ export class ChannelReadOpsRepository {
 
         return {
           ...maybeChannel,
-          fillerShows: maybeChannel.channelFillerShow.map((show) => ({
-            channelUuid: maybeChannel.uuid,
-            cooldown: show.cooldown,
-            fillerShowUuid: show.fillerShowUuid,
-            weight: show.weight,
-          })),
+          fillerShows: seq.collect(maybeChannel.channelFiller, (show) => {
+            if (!show.collectionUuid) {
+              return;
+            }
+            return {
+              channelUuid: maybeChannel.uuid,
+              cooldown: show.cooldown,
+              fillerShowUuid: show.collectionUuid,
+              weight: show.weight,
+            };
+          }),
         } satisfies MarkRequired<
           ChannelOrmWithRelations,
           'transcodeConfig' | 'fillerShows'
@@ -71,14 +77,33 @@ export class ChannelReadOpsRepository {
     id: string | number,
     includeFiller: boolean = false,
   ): Promise<Maybe<ChannelOrmWithRelations>> {
-    return await this.db.query.channels.findFirst({
+    const result = await this.db.query.channels.findFirst({
       where: (fields, { eq }) =>
         isString(id) ? eq(fields.uuid, id) : eq(fields.number, id),
       with: {
-        channelFillerShow: includeFiller ? true : undefined,
+        channelFiller: includeFiller ? true : undefined,
         transcodeConfig: true,
       },
     });
+    if (!result) {
+      return;
+    }
+    return {
+      ...result,
+      fillerShows: includeFiller
+        ? seq.collect(result.channelFiller ?? [], (show) => {
+            if (!show.collectionUuid) {
+              return;
+            }
+            return {
+              channelUuid: result.uuid,
+              cooldown: show.cooldown,
+              fillerShowUuid: show.collectionUuid,
+              weight: show.weight,
+            };
+          })
+        : undefined,
+    };
   }
 
   getAllChannels(): Promise<ChannelOrm[]> {
