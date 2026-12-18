@@ -18,7 +18,6 @@ const channel: SaveableChannel = {
   stealth: false,
   streamMode: 'hls',
   transcodeConfigId: '00000000-0000-0000-0000-000000000000',
-  subtitlesEnabled: false,
   useEtvNext: false,
 };
 

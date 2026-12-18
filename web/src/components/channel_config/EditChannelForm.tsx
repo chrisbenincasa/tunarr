@@ -9,12 +9,8 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import type {
-  Channel,
-  SaveableChannel,
-  SubtitlePreference,
-} from '@tunarr/types';
-import { isEmpty, isNil, keys, map, reject, some } from 'lodash-es';
+import type { Channel, SaveableChannel } from '@tunarr/types';
+import { isEmpty, isNil, keys, reject, some } from 'lodash-es';
 import { useCallback, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -23,7 +19,7 @@ import {
   type SubmitErrorHandler,
   type SubmitHandler,
 } from 'react-hook-form';
-import type { DeepRequired, NonEmptyArray } from 'ts-essentials';
+import type { DeepRequired } from 'ts-essentials';
 import { invalidateTaggedQueries } from '../../helpers/queryUtil.ts';
 import { isNonEmptyString } from '../../helpers/util.ts';
 import { useCreateChannel } from '../../hooks/useCreateChannel.ts';
@@ -94,9 +90,7 @@ function getDefaultFormValues(channel: Channel): DeepRequired<SaveableChannel> {
     onDemand: {
       enabled: channel.onDemand.enabled,
     },
-    subtitlesEnabled: channel.subtitlesEnabled,
     useEtvNext: channel.useEtvNext,
-    subtitlePreferences: channel.subtitlePreferences ?? [],
     streamSelectionProfileId: channel.streamSelectionProfileId ?? null,
   };
 }
@@ -191,14 +185,6 @@ export function EditChannelForm({
       (conf) => conf.periodMins <= 0,
     );
 
-    const preferences =
-      !data.subtitlePreferences || data.subtitlePreferences.length === 0
-        ? undefined
-        : map(data.subtitlePreferences, (pref, idx) => ({
-            ...pref,
-            priority: idx,
-          }));
-
     const dataTransform = {
       ...data,
       // Transform this to milliseconds before we send it over
@@ -217,7 +203,6 @@ export function EditChannelForm({
             fadeConfig: isEmpty(fadeConfigs) ? undefined : fadeConfigs,
           }
         : undefined,
-      subtitlePreferences: preferences as NonEmptyArray<SubtitlePreference>,
     } satisfies SaveableChannel;
 
     if (isNew) {

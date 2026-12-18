@@ -39,7 +39,6 @@ function makeChannelPayload(
     streamMode: 'hls',
     transcodeConfigId,
     disableFillerOverlay: false,
-    subtitlesEnabled: false,
   };
 }
 

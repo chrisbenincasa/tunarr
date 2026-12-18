@@ -3293,15 +3293,7 @@ export type GetChannelsResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
     }>;
 };
@@ -3362,15 +3354,7 @@ export type CreateChannelV2Data = {
             };
             streamMode: 'hls' | 'hls_slower' | 'mpegts' | 'hls_direct' | 'hls_direct_v2';
             transcodeConfigId: string;
-            subtitlesEnabled: boolean;
             useEtvNext?: boolean;
-            subtitlePreferences?: Array<{
-                langugeCode: string;
-                priority: number;
-                allowImageBased: boolean;
-                allowExternal: boolean;
-                filter?: 'none' | 'forced' | 'default' | 'any';
-            }>;
             streamSelectionProfileId?: string | null;
         };
     } | {
@@ -3503,15 +3487,7 @@ export type CreateChannelV2Responses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
     };
 };
@@ -3665,15 +3641,7 @@ export type GetChannelsByNumberV2Responses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
     };
 };
@@ -3732,15 +3700,7 @@ export type PutApiChannelsByIdData = {
         };
         streamMode: 'hls' | 'hls_slower' | 'mpegts' | 'hls_direct' | 'hls_direct_v2';
         transcodeConfigId: string;
-        subtitlesEnabled: boolean;
         useEtvNext?: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter?: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId?: string | null;
     };
     path: {
@@ -3875,15 +3835,7 @@ export type PutApiChannelsByIdResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
     };
 };
@@ -5914,15 +5866,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                             lastHeartbeatStr?: string;
                         }>;
                     }>;
-                    subtitlesEnabled: boolean;
                     useEtvNext: boolean;
-                    subtitlePreferences?: Array<{
-                        langugeCode: string;
-                        priority: number;
-                        allowImageBased: boolean;
-                        allowExternal: boolean;
-                        filter: 'none' | 'forced' | 'default' | 'any';
-                    }>;
                     streamSelectionProfileId: string | null;
                 } | null;
                 isMissing: boolean;
@@ -6284,15 +6228,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                             lastHeartbeatStr?: string;
                         }>;
                     }>;
-                    subtitlesEnabled: boolean;
                     useEtvNext: boolean;
-                    subtitlePreferences?: Array<{
-                        langugeCode: string;
-                        priority: number;
-                        allowImageBased: boolean;
-                        allowExternal: boolean;
-                        filter: 'none' | 'forced' | 'default' | 'any';
-                    }>;
                     streamSelectionProfileId: string | null;
                 } | null;
                 isMissing: boolean;
@@ -10128,13 +10064,6 @@ export type GetApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10175,13 +10104,6 @@ export type PostApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10201,13 +10123,6 @@ export type PutApiFfmpegSettingsData = {
         enableFileLogging?: boolean;
         fileLogRetentionCount?: number;
         logLevel?: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences?: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm?: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter?: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10244,13 +10159,6 @@ export type PutApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -11414,7 +11322,6 @@ export type GetApiSystemMigrationStateResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
-        hasMigratedLegacyStreamSelection: boolean;
     };
 };
 
@@ -11445,7 +11352,6 @@ export type PutApiSystemOnboardingResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
-        hasMigratedLegacyStreamSelection: boolean;
     };
 };
 
@@ -14437,15 +14343,7 @@ export type PostApiTroubleshootResponses = {
                     lastHeartbeatStr?: string;
                 }>;
             }>;
-            subtitlesEnabled: boolean;
             useEtvNext: boolean;
-            subtitlePreferences?: Array<{
-                langugeCode: string;
-                priority: number;
-                allowImageBased: boolean;
-                allowExternal: boolean;
-                filter: 'none' | 'forced' | 'default' | 'any';
-            }>;
             streamSelectionProfileId: string | null;
         };
         streamSelection?: {
@@ -16746,15 +16644,7 @@ export type PostApiAutoChannelsCreateResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
     };
 };

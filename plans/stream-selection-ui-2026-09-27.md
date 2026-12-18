@@ -1,6 +1,6 @@
 # Plan: Stream Selection UI — Remaining Work
 
-> **Status (11/22/2026):** Mostly done. PR 1 (#1876) and PR 2 (#2181) merged 11/07/2026, with fix #2360 and docs in `docs/configure/stream-selection.md`. The release N+1 chore is left. It drops `subtitles_enabled` and `languagePreferences`, rebuilds the FKs, and deletes the legacy synthesis. The two QA items and the Deferred list are also open.
+> **Status (12/18/2026):** Done (except the two open QA items and the Deferred list). PR 1 (#1876) and PR 2 (#2181) merged 11/07/2026, with fix #2360 and docs in `docs/configure/stream-selection.md`. The release N+1 chore dropped `channel.subtitles_enabled`, `channel_subtitle_preferences`, `custom_show_subtitle_preferences`, `ffmpeg.languagePreferences`, and the legacy migration fixer, and rebuilt the `channel`, `custom_show`, and `filler_show` FKs with `ON DELETE SET NULL`.
 
 ## Context
 
@@ -79,9 +79,9 @@ This plan replaces the legacy path entirely: every stream resolves through profi
 
 ### Release N+1 — chore PR
 
-- [ ] Drizzle migration: drop `channel.subtitles_enabled` and the channel subtitle-preferences table; rebuild `channel`, `filler_show`, `program`, `custom_show` FKs with `ON DELETE SET NULL` (migration `0044_useful_groot.sql` shipped in v1.3.0 without it)
-- [ ] Settings migration: drop ffmpeg `languagePreferences`
-- [ ] Delete legacy profile synthesis code; optionally keep the app-code null-out as a safety net
+- [x] Drizzle migration: drop `channel.subtitles_enabled` and the channel subtitle-preferences table; rebuild `channel`, `filler_show`, `program`, `custom_show` FKs with `ON DELETE SET NULL` (migration `0044_useful_groot.sql` shipped in v1.3.0 without it)
+- [x] Settings migration: drop ffmpeg `languagePreferences`
+- [x] Delete legacy profile synthesis code; optionally keep the app-code null-out as a safety net
 
 ### Deferred
 

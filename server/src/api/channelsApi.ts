@@ -173,22 +173,14 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           return res.status(404).send();
         }
 
-        const [channelFillers, channelSubtitles] = await Promise.all([
-          req.serverCtx.fillerDB.getFillersFromChannel(req.params.id),
-          req.serverCtx.channelDB.getChannelSubtitlePreferences(req.params.id),
-        ]);
+        const channelFillers =
+          await req.serverCtx.fillerDB.getFillersFromChannel(req.params.id);
 
         const sessions = req.serverCtx.sessionManager.getAllSessionsForChannel(
           channelAndLineup.channel.uuid,
         );
 
-        const apiChannel = dbChannelToApiChannel({
-          ...channelAndLineup,
-          channel: {
-            ...channelAndLineup.channel,
-            subtitlePreferences: channelSubtitles,
-          },
-        });
+        const apiChannel = dbChannelToApiChannel(channelAndLineup);
 
         const channelWithFillers = {
           ...apiChannel,
@@ -385,21 +377,10 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
             return saved;
           });
 
-        const subtitlePreferences =
-          await req.serverCtx.channelDB.getChannelSubtitlePreferences(
-            channel.uuid,
-          );
-
         await req.serverCtx.m3uService.regenerateCache();
 
         const apiChannel = omit(
-          dbChannelToApiChannel({
-            ...updatedChannel,
-            channel: {
-              ...updatedChannel.channel,
-              subtitlePreferences,
-            },
-          }),
+          dbChannelToApiChannel(updatedChannel),
           'programs',
         );
 
