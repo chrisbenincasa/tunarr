@@ -283,6 +283,9 @@ export class DirectMigrationProvider implements MigrationProvider {
         migration1797524579: makeMigrationFromSqlFile(
           './sql/0062_abnormal_tomas.sql',
         ),
+        migration1797537407: makeMigrationFromSqlFile(
+          './sql/0063_offline_clip_without_fallback_to_pic.sql',
+        ),
       } satisfies Record<string, TunarrDatabaseMigration>,
       wrapWithTransaction,
     );
