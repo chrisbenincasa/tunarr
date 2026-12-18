@@ -283,23 +283,29 @@ export function JellyfinServerEditDialog({ open, onClose, server }: Props) {
         isNonEmptyString(value.accessToken) ||
         (isNonEmptyString(value.username) && isNonEmptyString(value.password));
 
+      // Set and clear are separate debounces, so each cancels the other's
+      // pending call. Otherwise a stale set can land after a newer clear.
       if (server) {
         if (
           !hasCredentials &&
           !isSameMediaSourceUri(server.uri, value.uri ?? '')
         ) {
+          debounceClearError.cancel();
           debounceSetError('root.uriChange', {
             message: uriChangeNeedsCredentialsMessage,
           });
         } else {
+          debounceSetError.cancel();
           debounceClearError('root.uriChange');
         }
       }
 
       if (isEmpty(server?.id)) {
         if (hasCredentials) {
+          debounceSetError.cancel();
           debounceClearError('root.auth');
         } else {
+          debounceClearError.cancel();
           debounceSetError('root.auth', {
             message: 'Must provide either access token or username/password',
           });
