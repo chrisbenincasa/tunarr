@@ -184,7 +184,7 @@ export default function FfmpegSettingsPage() {
                     <TextField
                       id="ffmpeg-executable-path"
                       label={t`FFmpeg Executable Path`}
-                      helperText={t`FFmpeg version 7.1+ recommended. Check your current version in the sidebar`}
+                      helperText={t`FFmpeg 9.1+ recommended (such as the ErsatzTV-ffmpeg build). Check your current version in the sidebar`}
                       {...field}
                     />
                   )}
@@ -198,7 +198,7 @@ export default function FfmpegSettingsPage() {
                     <TextField
                       id="ffprobe-executable-path"
                       label={t`FFprobe Executable Path`}
-                      helperText={t`FFprobe version 6.0+ recommended. Check your current version in the sidebar`}
+                      helperText={t`FFprobe 9.1+ recommended (such as the ErsatzTV-ffmpeg build). Check your current version in the sidebar`}
                       {...field}
                     />
                   )}

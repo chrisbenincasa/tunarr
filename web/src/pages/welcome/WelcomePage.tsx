@@ -176,7 +176,8 @@ export default function WelcomePage() {
                   </Trans>
                 ) : (
                   <Trans>
-                    Tunarr uses FFmpeg 6.1 or newer to transcode streams.
+                    Tunarr recommends FFmpeg 9.1 (such as the ErsatzTV-ffmpeg
+                    build) to transcode streams.
                   </Trans>
                 )}
               </Typography>
