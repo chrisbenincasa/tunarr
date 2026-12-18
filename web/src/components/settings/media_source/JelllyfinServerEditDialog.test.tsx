@@ -1,6 +1,7 @@
 import { renderWithProviders, screen, waitFor } from '@/test/utils';
+import { act, fireEvent } from '@testing-library/react';
 import type { JellyfinServerSettings } from '@tunarr/types';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { JellyfinServerEditDialog } from './JelllyfinServerEditDialog.tsx';
 
 const mutate = vi.fn();
@@ -50,6 +51,10 @@ describe('JellyfinServerEditDialog editing an existing server', () => {
     mutate.mockReset();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test('asks for a credential when only the URL changes', async () => {
     const { user } = renderDialog();
 
@@ -85,6 +90,26 @@ describe('JellyfinServerEditDialog editing an existing server', () => {
         accessToken: 'new-token',
       },
     });
+  });
+
+  test('a token entered soon after a URL change keeps the URL error away', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    renderDialog();
+
+    fireEvent.change(screen.getByLabelText('URL'), {
+      target: { value: 'http://new-jellyfin.local:8096' },
+    });
+    act(() => vi.advanceTimersByTime(300));
+    fireEvent.change(screen.getByLabelText('Access Token'), {
+      target: { value: 'new-token' },
+    });
+
+    // Past the debounce scheduled by the URL edit, but not the one
+    // scheduled by the token edit.
+    await act(() => vi.advanceTimersByTimeAsync(300));
+
+    expect(screen.queryByText(UriChangeMessage)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Update' })).toBeEnabled();
   });
 
   test('saves other edits without a credential', async () => {
