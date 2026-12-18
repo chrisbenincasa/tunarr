@@ -45,7 +45,10 @@ import { RouterLink } from '../base/RouterLink.tsx';
 import { FileUploadInput } from '../settings/FileUploadInput.tsx';
 import { ImageUploadInput } from '../settings/ImageUploadInput.tsx';
 import { NumericFormController } from '../util/TypedController.tsx';
-import { ChannelFallbackClipInput } from './ChannelFallbackClipInput.tsx';
+import {
+  ChannelFallbackClipInput,
+  KeptFallbackClip,
+} from './ChannelFallbackClipInput.tsx';
 
 export function ChannelFlexConfig() {
   const { t } = useLingui();
@@ -442,6 +445,7 @@ export function ChannelFlexConfig() {
                 <ChannelFallbackClipInput />
               ) : (
                 <>
+                  <KeptFallbackClip />
                   <Controller
                     name="offline.picture"
                     control={control}

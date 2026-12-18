@@ -16,6 +16,7 @@ type Props<ProgramT extends ProgramOrFolder> = {
   onClear?: () => void;
   onQueryChange: (value: string) => void;
   label?: string;
+  name?: string;
   disabled?: boolean;
   error?: boolean;
   helperText?: string;
@@ -35,6 +36,7 @@ export const ProgramSearchAutocomplete = <ProgramT extends ProgramOrFolder>({
   onClear,
   onQueryChange,
   label,
+  name,
   disabled,
   error,
   helperText,
@@ -121,6 +123,7 @@ export const ProgramSearchAutocomplete = <ProgramT extends ProgramOrFolder>({
         <TextField
           {...params}
           label={label ?? defaultLabel}
+          name={name}
           error={error}
           helperText={helperText}
         />

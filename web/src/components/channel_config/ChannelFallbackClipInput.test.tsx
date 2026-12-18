@@ -17,13 +17,16 @@ vi.mock('../ProgramSearchAutocomplete.tsx', () => ({
     onChange,
     onClear,
     helperText,
+    name,
   }: {
     value: TerminalProgram | null;
     onChange: (program: TerminalProgram) => void;
     onClear?: () => void;
     helperText?: string;
+    name?: string;
   }) => (
     <div>
+      <input aria-label="Clip search" name={name} />
       <output aria-label="Selected clip">{value?.title ?? ''}</output>
       {helperText && <p>{helperText}</p>}
       {onClear && (
@@ -50,9 +53,10 @@ vi.mock('../../generated/sdk.gen.ts', async (importOriginal) => ({
 }));
 
 const { renderWithProviders, screen } = await import('../../test/utils.tsx');
-const { ChannelFallbackClipInput } = await import(
+const { ChannelFallbackClipInput, KeptFallbackClip } = await import(
   './ChannelFallbackClipInput.tsx'
 );
+const { focusField } = await import('./editChannelTabs.ts');
 
 const savedClip = makeMovie({ uuid: 'saved-clip', title: 'Test Pattern' });
 const otherClip = makeMovie({ uuid: 'other-clip', title: 'Station ID' });
@@ -61,18 +65,21 @@ function Harness({
   fallbackProgramId,
   mode = 'clip',
   onSubmit,
+  onDirtyChange = () => {},
 }: {
   fallbackProgramId: string | null;
   mode?: 'clip' | 'pic';
   onSubmit: (values: SaveableChannel) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const methods = useForm<SaveableChannel>({
     defaultValues: { offline: { mode }, fallbackProgramId },
   });
+  onDirtyChange(Boolean(methods.formState.dirtyFields.fallbackProgramId));
   return (
     <FormProvider {...methods}>
       <form onSubmit={methods.handleSubmit(onSubmit)}>
-        <ChannelFallbackClipInput />
+        {mode === 'clip' ? <ChannelFallbackClipInput /> : <KeptFallbackClip />}
         <button type="submit">Save</button>
       </form>
     </FormProvider>
@@ -126,10 +133,20 @@ describe('ChannelFallbackClipInput', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  test('clears a saved clip', async () => {
+  test('names the search input so a failed save can focus it', () => {
+    renderWithProviders(
+      <Harness fallbackProgramId={null} onSubmit={vi.fn()} />,
+    );
+
+    focusField(document.body, 'fallbackProgramId');
+
+    expect(screen.getByLabelText('Clip search')).toHaveFocus();
+  });
+
+  test('clearing the clip in Library Clip mode blocks the save', async () => {
     const onSubmit = vi.fn();
     const { user } = renderWithProviders(
-      <Harness fallbackProgramId="saved-clip" mode="pic" onSubmit={onSubmit} />,
+      <Harness fallbackProgramId="saved-clip" onSubmit={onSubmit} />,
     );
 
     expect(await screen.findByText('Test Pattern')).toBeInTheDocument();
@@ -138,6 +155,50 @@ describe('ChannelFallbackClipInput', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(screen.getByLabelText('Selected clip')).toHaveTextContent('');
+    expect(
+      await screen.findByText('Choose a clip to play during flex time.'),
+    ).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('KeptFallbackClip', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getProgram.mockResolvedValue({ data: savedClip });
+  });
+
+  test('shows nothing when no clip is saved', () => {
+    renderWithProviders(
+      <Harness fallbackProgramId={null} mode="pic" onSubmit={vi.fn()} />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Remove' }),
+    ).not.toBeInTheDocument();
+  });
+
+  test('removes a clip kept in Image mode', async () => {
+    const onSubmit = vi.fn();
+    const onDirtyChange = vi.fn();
+    const { user } = renderWithProviders(
+      <Harness
+        fallbackProgramId="saved-clip"
+        mode="pic"
+        onSubmit={onSubmit}
+        onDirtyChange={onDirtyChange}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Library Clip kept: Test Pattern'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(screen.queryByText(/Library Clip kept/)).not.toBeInTheDocument();
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ fallbackProgramId: null }),
       expect.anything(),

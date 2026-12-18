@@ -46,4 +46,23 @@ describe('ProgramSearchAutocomplete', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  test('puts the name on the search input', () => {
+    renderWithProviders(
+      <ProgramSearchAutocomplete<TerminalProgram>
+        searchQuery={{ query: '' }}
+        enabled={false}
+        value={null}
+        includeItem={isVideo}
+        onChange={vi.fn()}
+        onQueryChange={vi.fn()}
+        label="Fallback Clip"
+        name="fallbackProgramId"
+      />,
+    );
+
+    expect(
+      screen.getByRole('combobox', { name: 'Fallback Clip' }),
+    ).toHaveAttribute('name', 'fallbackProgramId');
+  });
 });

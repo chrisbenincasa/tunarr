@@ -1,4 +1,5 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ProgramOrFolder, TerminalProgram } from '@tunarr/types';
 import { isTerminalItemType } from '@tunarr/types';
@@ -71,11 +72,47 @@ export function ChannelFallbackClipInput() {
           }}
           onQueryChange={(query) => setSearchQuery({ ...searchQuery, query })}
           label={t`Fallback Clip`}
+          name={field.name}
           renderOptionTitle={formatTerminalProgramTitle}
           error={!!fieldState.error}
           helperText={fieldState.error?.message}
         />
       )}
     />
+  );
+}
+
+/**
+ * Image mode ignores a saved clip but keeps it for a switch back to Library
+ * Clip. This line names the kept clip and lets the user remove it.
+ */
+export function KeptFallbackClip() {
+  const { control, setValue } = useChannelFormContext();
+  const fallbackProgramId = useWatch({ control, name: 'fallbackProgramId' });
+  const { data: program } = useQuery({
+    ...getApiProgramsByIdOptions({ path: { id: fallbackProgramId ?? '' } }),
+    enabled: isNonEmptyString(fallbackProgramId),
+  });
+
+  if (!isNonEmptyString(fallbackProgramId)) {
+    return null;
+  }
+
+  const title = program ? formatTerminalProgramTitle(program) : '…';
+
+  return (
+    <Stack direction="row" alignItems="center" gap={1}>
+      <Typography variant="body2" color="text.secondary">
+        <Trans>Library Clip kept: {title}</Trans>
+      </Typography>
+      <Button
+        size="small"
+        onClick={() =>
+          setValue('fallbackProgramId', null, { shouldDirty: true })
+        }
+      >
+        <Trans>Remove</Trans>
+      </Button>
+    </Stack>
   );
 }
