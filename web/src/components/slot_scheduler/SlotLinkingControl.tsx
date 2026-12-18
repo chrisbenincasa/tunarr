@@ -173,6 +173,12 @@ export function SlotLinkingControl({
     reset({
       ...currentSlot,
       ...copySlotForLinking(sourceSlot),
+      // Flex and redirect slots have no id. Linking turns them into content
+      // slots, which the server rejects without one.
+      id:
+        slotIsLinkable(currentSlot) && isNonEmptyString(currentSlot.id)
+          ? currentSlot.id
+          : v4(),
       iterationGroup: groupId,
       linkMode,
     });
