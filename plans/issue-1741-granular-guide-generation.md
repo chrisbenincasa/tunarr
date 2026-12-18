@@ -25,19 +25,19 @@ As a result:
 
 ### Inventory of existing guide/XMLTV knobs
 
-| Setting / Constant | Where it lives | Current scope | Used by |
-| --- | --- | --- | --- |
-| `programmingHours` (default `12`) | `types/src/schemas/settingsSchemas.ts` | Global | `UpdateXmlTvTask.ts`, `TvGuideService.ts`, `SlotCycleBoundaryService.ts` |
-| `useShowPoster` (default `false`) | `types/src/schemas/settingsSchemas.ts` | Global | `XmlTvWriter.ts` |
-| `refreshHours` (default `4`) | `types/src/schemas/settingsSchemas.ts` | Global (cron) | `ScheduleJobsStartupTask.ts` |
-| `outputPath` | `types/src/schemas/settingsSchemas.ts` | Global (server-owned) | `XmlTvWriter.ts` |
-| `enableImageCache` (default `false`) | `types/src/schemas/settingsSchemas.ts` | Global (unused in server) | Only persisted in `xmltvSettingsApi.ts` |
-| `xmltvCreditImagesEnabled` | `types/src/FeatureFlags.ts` | Global feature flag | `TvGuideService.ts`, `XmlTvWriter.ts` |
-| `TVGUIDE_MAXIMUM_PADDING_LENGTH_MS` (`30m`) | `shared/src/util/constants.ts` | Hardcoded | `TvGuideService.ts` |
-| `TVGUIDE_MAXIMUM_FLEX_DURATION` (`6h`) | `shared/src/util/constants.ts` | Hardcoded | `TvGuideService.ts` |
-| `stealth` | `server/src/db/schema/Channel.ts` | Per-channel | `TvGuideService`, `M3UService`, HDHR |
-| `guideFlexTitle` | `server/src/db/schema/Channel.ts` | Per-channel | `TvGuideService.ts` |
-| `guideMinimumDuration` (ms, default `30s`) | `server/src/db/schema/Channel.ts` | Per-channel | `TvGuideService.ts` |
+| Setting / Constant                          | Where it lives                         | Current scope             | Used by                                                                  |
+| ------------------------------------------- | -------------------------------------- | ------------------------- | ------------------------------------------------------------------------ |
+| `programmingHours` (default `12`)           | `types/src/schemas/settingsSchemas.ts` | Global                    | `UpdateXmlTvTask.ts`, `TvGuideService.ts`, `SlotCycleBoundaryService.ts` |
+| `useShowPoster` (default `false`)           | `types/src/schemas/settingsSchemas.ts` | Global                    | `XmlTvWriter.ts`                                                         |
+| `refreshHours` (default `4`)                | `types/src/schemas/settingsSchemas.ts` | Global (cron)             | `ScheduleJobsStartupTask.ts`                                             |
+| `outputPath`                                | `types/src/schemas/settingsSchemas.ts` | Global (server-owned)     | `XmlTvWriter.ts`                                                         |
+| `enableImageCache` (default `false`)        | `types/src/schemas/settingsSchemas.ts` | Global (unused in server) | Only persisted in `xmltvSettingsApi.ts`                                  |
+| `xmltvCreditImagesEnabled`                  | `types/src/FeatureFlags.ts`            | Global feature flag       | `TvGuideService.ts`, `XmlTvWriter.ts`                                    |
+| `TVGUIDE_MAXIMUM_PADDING_LENGTH_MS` (`30m`) | `shared/src/util/constants.ts`         | Hardcoded                 | `TvGuideService.ts`                                                      |
+| `TVGUIDE_MAXIMUM_FLEX_DURATION` (`6h`)      | `shared/src/util/constants.ts`         | Hardcoded                 | `TvGuideService.ts`                                                      |
+| `stealth`                                   | `server/src/db/schema/Channel.ts`      | Per-channel               | `TvGuideService`, `M3UService`, HDHR                                     |
+| `guideFlexTitle`                            | `server/src/db/schema/Channel.ts`      | Per-channel               | `TvGuideService.ts`                                                      |
+| `guideMinimumDuration` (ms, default `30s`)  | `server/src/db/schema/Channel.ts`      | Per-channel               | `TvGuideService.ts`                                                      |
 
 ---
 
@@ -102,14 +102,12 @@ export const XmlTvSettingsSchema = z.object({
     .catch(6 * 60 * 60 * 1000),
   // How slot-attached filler (pre/post/head/tail/fallback — fillerListId set & fillerType defined)
   // is represented in the guide.
-  slotFillerGuideMode: ScheduledFillerGuideModeSchema.default('meld').catch(
-    'meld',
-  ),
+  slotFillerGuideMode:
+    ScheduledFillerGuideModeSchema.default('meld').catch('meld'),
   // How standalone filler slots (type: 'filler' — fillerListId set & fillerType undefined)
   // are represented in the guide.
-  fillerSlotGuideMode: ScheduledFillerGuideModeSchema.default('meld').catch(
-    'meld',
-  ),
+  fillerSlotGuideMode:
+    ScheduledFillerGuideModeSchema.default('meld').catch('meld'),
 });
 ```
 
@@ -119,7 +117,7 @@ export const XmlTvSettingsSchema = z.object({
     - `isDefined(fillerType)` (`'pre' | 'post' | 'head' | 'tail' | 'fallback'`): controlled by `slotFillerGuideMode`.
     - `isUndefined(fillerType)` (standalone `type: 'filler'` slot): controlled by `fillerSlotGuideMode`.
   - Mode semantics:
-    - `'meld'` *(default — matches current post-#1965 behavior)*: normalize to `offline` and meld into the preceding program up to `maxPaddingLengthMs`; overflow becomes a placeholder flex block.
+    - `'meld'` _(default — matches current post-#1965 behavior)_: normalize to `offline` and meld into the preceding program up to `maxPaddingLengthMs`; overflow becomes a placeholder flex block.
     - `'flex'`: normalize to `offline` (placeholder flex), **without** melding into a preceding non-offline program (adjacent offline/filler items still coalesce up to `maxFlexDurationMs`).
     - `'show'`: keep as its real `content` program in the guide. Still subject to the effective `guideMinimumDuration` (so short bumpers/commercials under the threshold still meld as before, while longer scheduled filler items appear with their own metadata).
 
@@ -157,12 +155,10 @@ export const ChannelGuideSettingsSchema = z.object({
   useShowPoster: z.boolean().optional().catch(undefined),
   maxPaddingLengthMs: z.number().int().min(0).optional().catch(undefined),
   maxFlexDurationMs: z.number().int().min(60_000).optional().catch(undefined),
-  slotFillerGuideMode: ScheduledFillerGuideModeSchema.optional().catch(
-    undefined,
-  ),
-  fillerSlotGuideMode: ScheduledFillerGuideModeSchema.optional().catch(
-    undefined,
-  ),
+  slotFillerGuideMode:
+    ScheduledFillerGuideModeSchema.optional().catch(undefined),
+  fillerSlotGuideMode:
+    ScheduledFillerGuideModeSchema.optional().catch(undefined),
 });
 
 export const StrictChannelGuideSettingsSchema = z.object({
