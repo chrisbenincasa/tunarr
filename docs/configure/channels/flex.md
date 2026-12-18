@@ -15,6 +15,8 @@ The Channel Fallback plays whenever no filler is eligible. Choose its **Fallback
 
 An Image fallback plays silence unless you set a **Soundtrack**. Select the upload button to store an audio file on the Tunarr server, or enter an `http(s)` URL to an audio file. The soundtrack loops for as long as the fallback plays.
 
+Switching to Image keeps the chosen clip, so switching back restores it. Image mode names the kept clip, and its **Remove** button clears it.
+
 A Library Clip plays from the start when it fits in the gap. When the gap is shorter than the clip, Tunarr plays the end of the clip so it finishes when the gap does. When the gap is longer, the clip plays again until the gap ends.
 
 ## Filler
