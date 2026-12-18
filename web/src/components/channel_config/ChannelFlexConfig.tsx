@@ -478,8 +478,8 @@ export function ChannelFlexConfig() {
                       >
                         <FormHelperText>
                           <Trans>
-                            Audio file path or URL. It loops for as long as the
-                            fallback plays.
+                            Upload an audio file or enter an http(s) URL. It
+                            loops for as long as the fallback plays.
                           </Trans>
                         </FormHelperText>
                       </FileUploadInput>
