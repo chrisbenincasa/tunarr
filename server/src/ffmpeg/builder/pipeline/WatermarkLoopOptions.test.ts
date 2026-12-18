@@ -11,6 +11,7 @@ import {
   VaapiProfiles,
 } from '../capabilities/VaapiHardwareCapabilities.ts';
 import { PixelFormatYuv420P } from '../format/PixelFormat.ts';
+import { DefaultProtocolWhitelist } from '../options/GlobalOption.ts';
 import { VideoInputSource } from '../input/VideoInputSource.ts';
 import { WatermarkInputSource } from '../input/WatermarkInputSource.ts';
 import { StillImageStream, VideoStream } from '../MediaStream.ts';
@@ -132,14 +133,20 @@ function buildSoftware(watermark: Watermark) {
 }
 
 // The options placed on the watermark input, i.e. everything between the
-// previous input and the `-i` that opens the watermark.
+// previous input and the `-i` that opens the watermark. Every input leads with
+// the protocol whitelist, so it is checked and stripped here.
 function watermarkInputOptions(args: string[]) {
   const watermarkIndex = args.indexOf(WatermarkPath);
   expect(watermarkIndex).toBeGreaterThan(1);
   expect(args[watermarkIndex - 1]).toBe('-i');
 
   const previousInput = args.lastIndexOf('-i', watermarkIndex - 2);
-  return args.slice(previousInput + 2, watermarkIndex - 1);
+  const options = args.slice(previousInput + 2, watermarkIndex - 1);
+  expect(options.slice(0, 2)).toEqual([
+    '-protocol_whitelist',
+    DefaultProtocolWhitelist,
+  ]);
+  return options.slice(2);
 }
 
 const fade = { periodMins: 5, leadingEdge: true };
