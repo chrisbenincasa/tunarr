@@ -10,7 +10,10 @@ import { setGlobalOptionsUnchecked } from '../globals.ts';
 import type { MediaSourceLibraryRefresher } from '../services/MediaSourceLibraryRefresher.ts';
 import { copyPreMigratedDb } from '../testing/testDbFactory.ts';
 import { DBAccess } from './DBAccess.ts';
-import { MediaSourceDB } from './mediaSourceDB.ts';
+import {
+  AccessTokenRequiredForUriChangeError,
+  MediaSourceDB,
+} from './mediaSourceDB.ts';
 import { ProgramStateRepository } from './program/ProgramStateRepository.ts';
 import type { MediaSourceId, MediaSourceName } from './schema/base.ts';
 import type { DB } from './schema/db.ts';
@@ -462,5 +465,114 @@ describe('MediaSourceDB', () => {
     expect(
       found?.mediaSource.libraries.map((library) => library.externalKey),
     ).toEqual(['/media/movies']);
+  });
+
+  test.for(['plex', 'jellyfin', 'emby'] as const)(
+    'rejects changing %s URI without a non-empty accessToken',
+    async (type, { mediaSourceDB, drizzle }) => {
+      const mediaSourceId = tag<MediaSourceId>(v4());
+      drizzle
+        .insert(MediaSource)
+        .values({
+          uuid: mediaSourceId,
+          name: tag<MediaSourceName>(`Test ${type}`),
+          type,
+          uri: 'http://media-server.local:32400',
+          index: 0,
+          accessToken: 'stored-secret-token',
+        })
+        .run();
+
+      const baseReq = {
+        id: mediaSourceId,
+        type,
+        name: `Test ${type}`,
+        uri: 'http://attacker.example:9999',
+        index: 0,
+        pathReplacements: [],
+        ...(type === 'plex' ? { sendGuideUpdates: false } : {}),
+        ...(type === 'plex' || type === 'jellyfin'
+          ? { sendPlayStatusUpdates: false }
+          : {}),
+      };
+
+      await expect(mediaSourceDB.updateMediaSource(baseReq)).rejects.toThrow(
+        AccessTokenRequiredForUriChangeError,
+      );
+
+      await expect(
+        mediaSourceDB.updateMediaSource({ ...baseReq, accessToken: '   ' }),
+      ).rejects.toThrow(AccessTokenRequiredForUriChangeError);
+
+      const stored = await mediaSourceDB.getById(mediaSourceId);
+      expect(stored?.uri).toBe('http://media-server.local:32400');
+      expect(stored?.accessToken).toBe('stored-secret-token');
+    },
+  );
+
+  test('allows metadata updates without accessToken when canonical URI is unchanged', async ({
+    mediaSourceDB,
+    drizzle,
+  }) => {
+    const mediaSourceId = tag<MediaSourceId>(v4());
+    drizzle
+      .insert(MediaSource)
+      .values({
+        uuid: mediaSourceId,
+        name: tag<MediaSourceName>('Original Plex'),
+        type: 'plex',
+        uri: 'http://media-server.local:32400',
+        index: 0,
+        accessToken: 'stored-secret-token',
+      })
+      .run();
+
+    await mediaSourceDB.updateMediaSource({
+      id: mediaSourceId,
+      type: 'plex',
+      name: 'Renamed Plex',
+      uri: 'HTTP://MEDIA-SERVER.LOCAL:32400/',
+      index: 0,
+      sendGuideUpdates: true,
+      sendPlayStatusUpdates: true,
+      pathReplacements: [],
+    });
+
+    const stored = await mediaSourceDB.getById(mediaSourceId);
+    expect(stored?.name).toBe('Renamed Plex');
+    expect(stored?.accessToken).toBe('stored-secret-token');
+  });
+
+  test('allows changing remote URI when a new non-empty accessToken is supplied', async ({
+    mediaSourceDB,
+    drizzle,
+  }) => {
+    const mediaSourceId = tag<MediaSourceId>(v4());
+    drizzle
+      .insert(MediaSource)
+      .values({
+        uuid: mediaSourceId,
+        name: tag<MediaSourceName>('Original Jellyfin'),
+        type: 'jellyfin',
+        uri: 'http://old-jellyfin.local:8096',
+        index: 0,
+        accessToken: 'old-token',
+      })
+      .run();
+
+    await mediaSourceDB.updateMediaSource({
+      id: mediaSourceId,
+      type: 'jellyfin',
+      name: 'Moved Jellyfin',
+      uri: 'http://new-jellyfin.local:8096/',
+      accessToken: 'new-token',
+      index: 0,
+      sendPlayStatusUpdates: false,
+      pathReplacements: [],
+    });
+
+    const stored = await mediaSourceDB.getById(mediaSourceId);
+    expect(stored?.uri).toBe('http://new-jellyfin.local:8096');
+    expect(stored?.accessToken).toBe('new-token');
   });
 });

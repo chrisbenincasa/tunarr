@@ -9,7 +9,8 @@
     "e2e:report": "playwright show-report",
     "e2e:install-browsers": "playwright install chromium",
     "e2e:serve": "tsx fixture/startServer.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "docs:screenshots": "TZ=America/New_York E2E_DATA_DIR=.data-docs playwright test -c playwright.docs.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

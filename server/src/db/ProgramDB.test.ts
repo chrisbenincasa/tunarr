@@ -61,7 +61,7 @@ import {
   NewProgramSubtitles,
   ProgramSubtitles,
 } from './schema/ProgramSubtitles.ts';
-import { NewStudio } from './schema/Studio.ts';
+import { NewStudio, Studio, StudioEntity } from './schema/Studio.ts';
 import { StreamSelectionProfile } from './schema/StreamSelectionProfile.ts';
 import { NewTag } from './schema/Tag.ts';
 
@@ -1177,6 +1177,40 @@ describe('ProgramDB', () => {
           result.entity.uuid,
         );
         expect(retrievedGrouping).toBeDefined();
+      });
+
+      test('reuses one studio row for a name shared across shows', async ({
+        programDb,
+        drizzle,
+      }) => {
+        const library = await createTestMediaSourceLibrary(drizzle);
+        const groupingIds: string[] = [];
+        for (let i = 0; i < 2; i++) {
+          const show = {
+            ...createProgramGrouping('show', library.uuid, 'local', {
+              mediaSourceId: library.mediaSourceId,
+            }),
+            studios: [{ uuid: v4(), name: 'Shared Studio' }],
+          };
+          const result = await programDb.upsertProgramGrouping(show);
+          groupingIds.push(result.entity.uuid);
+        }
+
+        const studios = await drizzle
+          .select()
+          .from(Studio)
+          .where(eq(Studio.name, 'Shared Studio'));
+        expect(studios).toHaveLength(1);
+        const [studio] = studios;
+        if (studio === undefined) {
+          throw new Error('Expected one shared studio');
+        }
+
+        const links = await drizzle
+          .select()
+          .from(StudioEntity)
+          .where(eq(StudioEntity.studioId, studio.uuid));
+        expect(links.map((l) => l.groupId).sort()).toEqual(groupingIds.sort());
       });
 
       test('should upsert credits with artwork for a show', async ({
@@ -2589,6 +2623,92 @@ describe('ProgramDB', () => {
   });
 
   describe('upsertPrograms', () => {
+    test('refreshes provider IDs in place', async ({ programDb, drizzle }) => {
+      const sourceName = tag<MediaSourceOrm['name']>('Fixture Jellyfin');
+      const library = await createTestMediaSourceLibrary(drizzle, {
+        type: 'jellyfin',
+        name: sourceName,
+      });
+      const movie = createBaseProgram('movie', library.uuid, 'jellyfin', {
+        mediaSourceId: library.mediaSourceId,
+        externalSourceId: sourceName,
+        externalKey: 'jellyfin-movie-id',
+      });
+
+      function scanRequest(imdbId: string): NewProgramWithRelations {
+        const program = { ...movie, uuid: v4(), canonicalId: v4() };
+        return {
+          program,
+          externalIds: [
+            {
+              type: 'single',
+              sourceType: 'imdb',
+              externalKey: imdbId,
+              programUuid: program.uuid,
+              uuid: v4(),
+            },
+            {
+              type: 'single',
+              sourceType: 'tmdb',
+              externalKey: '123',
+              programUuid: program.uuid,
+              uuid: v4(),
+            },
+            {
+              type: 'multi',
+              sourceType: 'jellyfin',
+              externalKey: program.externalKey,
+              externalSourceId: sourceName,
+              mediaSourceId: library.mediaSourceId,
+              programUuid: program.uuid,
+              uuid: v4(),
+            },
+          ],
+          versions: [],
+          artwork: [],
+          subtitles: [],
+          credits: [],
+          genres: [],
+          studios: [],
+          tags: [],
+        };
+      }
+
+      const originalId = 'tt0000001';
+      const inserted = await programDb.upsertPrograms(scanRequest(originalId));
+      const readExternalIds = () =>
+        drizzle.query.programExternalId.findMany({
+          columns: {
+            uuid: true,
+            programUuid: true,
+            sourceType: true,
+            externalKey: true,
+            mediaSourceId: true,
+            externalSourceId: true,
+          },
+          where: (fields, { eq }) => eq(fields.programUuid, inserted.uuid),
+          orderBy: (fields, { asc }) => asc(fields.sourceType),
+        });
+      const originalIds = await readExternalIds();
+      expect(originalIds).toHaveLength(3);
+      expect(
+        originalIds.find(({ sourceType }) => sourceType === 'imdb'),
+      ).toMatchObject({ externalKey: originalId });
+
+      const correctedId = 'tt0000002';
+      const expectedIds = originalIds.map((id) =>
+        id.sourceType === 'imdb' ? { ...id, externalKey: correctedId } : id,
+      );
+      for (const request of [
+        scanRequest(correctedId),
+        scanRequest(correctedId),
+      ]) {
+        const refreshed = await programDb.upsertPrograms(request);
+        expect(refreshed.uuid).toBe(inserted.uuid);
+        expect(await readExternalIds()).toEqual(expectedIds);
+      }
+    });
+
     test('preserves the assigned stream selection profile when refreshing metadata', async ({
       programDb,
       drizzle,

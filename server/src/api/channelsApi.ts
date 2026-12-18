@@ -51,7 +51,6 @@ import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
 import {
   head,
-  isEmpty,
   isNil,
   isNull,
   isUndefined,
@@ -250,6 +249,13 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           if (profileError) {
             return res.status(400).send({ error: profileError });
           }
+          const assetError =
+            await req.serverCtx.channelAssetResolver.validateChannelAssets(
+              body.channel,
+            );
+          if (assetError) {
+            return res.status(400).send({ error: assetError });
+          }
           insertResult = await Result.attemptAsync(() =>
             req.serverCtx.channelDB.saveChannel(body.channel),
           );
@@ -318,6 +324,14 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         );
         if (profileError) {
           return res.status(400).send({ error: profileError });
+        }
+
+        const assetError =
+          await req.serverCtx.channelAssetResolver.validateChannelAssets(
+            req.body,
+          );
+        if (assetError) {
+          return res.status(400).send({ error: assetError });
         }
 
         const channelUpdate = {
@@ -838,6 +852,92 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
     },
   );
 
+  fastify.post(
+    '/channels/:id/schedule/reset',
+    {
+      schema: {
+        params: BasicIdParamSchema,
+        operationId: 'ResetChannelSchedule',
+        description:
+          'Resets a rebuilding slot schedule (or a single slot and any slots linked to it) back to the beginning, rebuilding what follows the program currently on air.',
+        tags: ['Channels'],
+        body: z
+          .object({
+            slotIndex: z.number().int().nonnegative().optional(),
+          })
+          .optional(),
+        response: {
+          200: z.object({
+            resetSlotIndexes: z.number().int().nonnegative().array().optional(),
+          }),
+          400: z.string(),
+          404: z.void(),
+        },
+      },
+    },
+    async (req, res) => {
+      const boundaryService = container.get<SlotCycleBoundaryService>(
+        SlotCycleBoundaryService,
+      );
+      const slotIndex = req.body?.slotIndex;
+
+      if (slotIndex !== undefined) {
+        const result = await boundaryService.resetSlot(
+          req.params.id,
+          slotIndex,
+        );
+        switch (result.status) {
+          case 'not_found':
+            return res.status(404).send();
+          case 'not_rebuilding':
+            return res
+              .status(400)
+              .send(
+                'Channel does not have a slot schedule with rebuild each cycle enabled.',
+              );
+          case 'invalid_slot':
+            return res.status(400).send('Invalid slot index.');
+          case 'ok':
+            try {
+              GlobalScheduler.getScheduledJob(UpdateXmlTvTask.ID)
+                .runNow(true, {
+                  channelId: req.params.id,
+                } satisfies UpdateXmlTvTaskRequest)
+                .catch((err) => logger.error(err, 'Error regenerating guide'));
+            } catch (e) {
+              logger.error(e, 'Unable to update guide after slot reset');
+            }
+            return res
+              .status(200)
+              .send({ resetSlotIndexes: result.resetSlotIndexes });
+        }
+      }
+
+      const result = await boundaryService.resetSchedule(req.params.id);
+      switch (result.status) {
+        case 'not_found':
+          return res.status(404).send();
+        case 'not_rebuilding':
+          return res
+            .status(400)
+            .send(
+              'Channel does not have a slot schedule with rebuild each cycle enabled.',
+            );
+        case 'ok':
+          try {
+            GlobalScheduler.getScheduledJob(UpdateXmlTvTask.ID)
+              .runNow(true, {
+                channelId: req.params.id,
+              } satisfies UpdateXmlTvTaskRequest)
+              .catch((err) => logger.error(err, 'Error regenerating guide'));
+          } catch (e) {
+            logger.error(e, 'Unable to update guide after schedule reset');
+          }
+          return res.status(200).send({});
+      }
+    },
+  );
+
   fastify.get(
     '/channels/:id/fallbacks',
     {
@@ -874,7 +974,7 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           return res.send(converted);
         }
       }
-      return res.send();
+      return res.send(undefined);
     },
   );
 
@@ -960,11 +1060,12 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         OpenDateTimeRange.create(now, now.add(1))!,
       );
 
-      if (isUndefined(guide) || isEmpty(guide.programs)) {
+      const current = head(guide?.programs);
+      if (!current) {
         return res.status(404).send({ error: 'Guide data not found' });
       }
 
-      return res.send(head(guide.programs));
+      return res.send(current);
     },
   );
 
@@ -1168,7 +1269,7 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         });
 
       if (!result) {
-        return res.send();
+        return res.send({});
       }
 
       return res.serializer(JSON.stringify).send(result);

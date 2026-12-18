@@ -1,14 +1,14 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Info, Refresh, Troubleshoot } from '@mui/icons-material';
 import type { PopoverProps } from '@mui/material';
 import { ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
-import { prettifySnakeCaseString } from '@tunarr/shared/util';
 import type { ProgramLike, TupleToUnion } from '@tunarr/types';
 import { isTerminalItemType } from '@tunarr/types';
 import { useToggle } from '@uidotdev/usehooks';
 import { merge } from 'lodash-es';
 import { useCallback, useMemo } from 'react';
 import type { DeepRequired } from 'ts-essentials';
+import { ProgramTypeLabels } from '../../helpers/programTypeLabels.ts';
 import { useScanNow } from '../../hooks/useScanNow.ts';
 import { MenuItemLink } from '../base/RouterButtonLink.tsx';
 import ProgramDetailsDialog from './ProgramDetailsDialog.tsx';
@@ -42,6 +42,7 @@ export const ProgramOperationsMenu = ({
   onClose,
   options = DefaultOptionVisibility,
 }: Props) => {
+  const { t } = useLingui();
   const [dialogOpen, setDialogOpen] = useToggle(false);
   const triggerScan = useScanNow();
 
@@ -92,7 +93,7 @@ export const ProgramOperationsMenu = ({
               <Refresh fontSize="small" />
             </ListItemIcon>
             <ListItemText>
-              <Trans>Scan {prettifySnakeCaseString(programType)}</Trans>
+              <Trans>Scan {t(ProgramTypeLabels[programType])}</Trans>
             </ListItemText>
           </MenuItem>
         )}

@@ -406,7 +406,10 @@ export const programmingApi: RouterPluginAsyncCallback = async (fastify) => {
 
       if (!program) {
         return res.status(404).send('Program not found');
-      } else if (!program.mediaSourceId) {
+      } else if (
+        !program.mediaSourceId ||
+        program.sourceType === 'remote_stream'
+      ) {
         return res
           .status(404)
           .send('Program has no associated media source ID');
@@ -640,7 +643,7 @@ export const programmingApi: RouterPluginAsyncCallback = async (fastify) => {
       );
 
       if (isNil(server)) {
-        return res.status(404).send();
+        return res.status(404).send(`Could not find media source for program`);
       }
 
       switch (externalId.sourceType) {

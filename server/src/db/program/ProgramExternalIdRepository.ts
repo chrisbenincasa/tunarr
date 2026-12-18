@@ -35,6 +35,7 @@ import {
   ProgramExternalId,
   toInsertableProgramExternalId,
 } from '../schema/ProgramExternalId.ts';
+import type { MinimalProgramLookup } from '../interfaces/IProgramDB.ts';
 import type { MediaSourceId, RemoteSourceType } from '../schema/base.ts';
 import type { DB } from '../schema/db.ts';
 import type { ProgramOrmWithExternalIds } from '../schema/derivedTypes.ts';
@@ -131,6 +132,68 @@ export class ProgramExternalIdRepository {
     }
 
     return programs;
+  }
+
+  async lookupProgramIdsByExternalIds(
+    ids:
+      | Set<[RemoteSourceType, MediaSourceId, string]>
+      | Set<readonly [RemoteSourceType, MediaSourceId, string]>,
+    chunkSize: number = 200,
+  ): Promise<MinimalProgramLookup[]> {
+    const allIds = [...ids];
+    if (allIds.length === 0) {
+      return [];
+    }
+
+    const byUuid = new Map<string, MinimalProgramLookup>();
+    for (const idChunk of chunk(allIds, chunkSize)) {
+      const results = await this.drizzleDB.query.programExternalId.findMany({
+        where: (fields, { or, and, eq }) => {
+          const ands = idChunk.map(([ps, es, ek]) =>
+            and(
+              eq(fields.externalKey, ek),
+              eq(fields.sourceType, ps),
+              eq(fields.mediaSourceId, es),
+            ),
+          );
+          return or(...ands);
+        },
+        columns: {
+          sourceType: true,
+          externalKey: true,
+        },
+        with: {
+          program: {
+            columns: {
+              uuid: true,
+              type: true,
+            },
+          },
+        },
+      });
+
+      for (const row of results) {
+        if (!row.program) {
+          continue;
+        }
+        const existing = byUuid.get(row.program.uuid);
+        const eid = {
+          sourceType: row.sourceType,
+          externalKey: row.externalKey,
+        };
+        if (existing) {
+          existing.externalIds.push(eid);
+        } else {
+          byUuid.set(row.program.uuid, {
+            uuid: row.program.uuid,
+            type: row.program.type,
+            externalIds: [eid],
+          });
+        }
+      }
+    }
+
+    return [...byUuid.values()];
   }
 
   async programIdsByExternalIds(
@@ -294,6 +357,7 @@ export class ProgramExternalIdRepository {
                 ],
                 targetWhere: dbIsNull(ProgramExternalId.mediaSourceId),
                 set: {
+                  externalKey: sql`excluded.external_key`,
                   updatedAt: sql`excluded.updated_at`,
                   externalFilePath: sql`excluded.external_file_path`,
                   directFilePath: sql`excluded.direct_file_path`,

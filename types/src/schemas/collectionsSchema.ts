@@ -1,6 +1,9 @@
 import z from 'zod/v4';
 import { ContentProgramSchema, CustomProgramSchema } from './lineupPrograms.js';
-import { SearchFilterQuerySchema } from './SearchRequest.js';
+import {
+  KeywordSearchFieldSchema,
+  SearchFilterQuerySchema,
+} from './SearchRequest.js';
 
 export const CollectionKindSchema = z.enum(['manual', 'smart']);
 
@@ -27,4 +30,5 @@ export const SmartCollection = z.object({
   filter: SearchFilterQuerySchema.optional(),
   filterString: z.string().optional(),
   keywords: z.string(),
+  searchFields: KeywordSearchFieldSchema.array().min(1).nullish(),
 });

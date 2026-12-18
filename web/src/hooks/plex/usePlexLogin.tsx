@@ -1,4 +1,5 @@
 import { checkNewPlexServers, plexLoginFlow } from '@/helpers/plexLogin.ts';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isNonEmptyString } from '@tunarr/shared/util';
 import { isEmpty } from 'lodash-es';
@@ -31,11 +32,11 @@ export const usePlexLogin = () => {
           snackbar.enqueueSnackbar({
             variant: 'error',
             message: (
-              <>
+              <Trans>
                 Unable to find any successful Plex connections.
                 <br />
                 Please check your browser console log for details.
-              </>
+              </Trans>
             ),
           });
         }

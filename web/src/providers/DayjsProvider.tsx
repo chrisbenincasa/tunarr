@@ -1,7 +1,9 @@
-import { getLinguiToDayjsLocale } from '@/helpers/localeLoader.ts';
+import { registerEffectiveDayjsLocale } from '@/helpers/localeLoader.ts';
 import useStore from '@/store';
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import originalDayjs from 'dayjs';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { ContextType } from './DayjsContext.tsx';
 import { DayjsContext } from './DayjsContext.tsx';
 
@@ -13,34 +15,45 @@ export const DayjsProvider = ({ children }: Props) => {
   const locale = useStore((store) => store.settings.ui.i18n.locale);
   const timeFormat = useStore((store) => store.settings.ui.i18n.timeFormat);
 
-  const effectiveDayjsLocale = useMemo(() => {
-    if (timeFormat === '12h') return 'en';
-    if (timeFormat === '24h') return 'en-gb';
-    return getLinguiToDayjsLocale(locale);
-  }, [locale, timeFormat]);
+  // The date pickers and the context consumers both read the locale, so only
+  // hand it over once its module has loaded. A new context value then
+  // re-renders the consumers that rendered before the load.
+  const [loadedDayjsLocale, setLoadedDayjsLocale] = useState('en');
 
-  // Async-load the dayjs locale module if needed (handles stored locale on startup
-  // and the 'en-gb' module for 24h format)
+  // Load the language's locale module and register the time format variant,
+  // which also covers the stored settings on startup.
   useEffect(() => {
+    let cancelled = false;
     const load = async () => {
-      if (effectiveDayjsLocale !== 'en') {
-        await import(`dayjs/locale/${effectiveDayjsLocale}.js`);
+      const name = await registerEffectiveDayjsLocale(locale, timeFormat);
+      if (!cancelled) {
+        originalDayjs.locale(name);
+        setLoadedDayjsLocale(name);
       }
-      originalDayjs.locale(effectiveDayjsLocale);
     };
     void load();
-  }, [effectiveDayjsLocale]);
+    return () => {
+      cancelled = true;
+    };
+  }, [locale, timeFormat]);
 
   const value = useMemo(() => {
-    originalDayjs.locale(effectiveDayjsLocale);
+    originalDayjs.locale(loadedDayjsLocale);
     return {
       dayjs: (date?: originalDayjs.ConfigType) => {
         return originalDayjs(date);
       },
     } satisfies ContextType;
-  }, [effectiveDayjsLocale]);
+  }, [loadedDayjsLocale]);
 
   return (
-    <DayjsContext.Provider value={value}>{children}</DayjsContext.Provider>
+    <DayjsContext.Provider value={value}>
+      <LocalizationProvider
+        dateAdapter={AdapterDayjs}
+        adapterLocale={loadedDayjsLocale}
+      >
+        {children}
+      </LocalizationProvider>
+    </DayjsContext.Provider>
   );
 };

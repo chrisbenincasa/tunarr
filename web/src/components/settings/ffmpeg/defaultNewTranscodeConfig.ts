@@ -26,6 +26,7 @@ export const defaultNewTranscodeConfig: TranscodeConfig = {
   errorScreenAudio: 'silent',
   vaapiDevice: '',
   vaapiDriver: 'system',
+  amfDevice: null,
   videoBitDepth: 8,
   videoPreset: '',
   videoProfile: '',
@@ -33,4 +34,6 @@ export const defaultNewTranscodeConfig: TranscodeConfig = {
   disableHardwareEncoding: false,
   disableHardwareFilters: false,
   audioLoudnormConfig: null,
+  fillerAudioVolumePercent: null,
+  fillerAudioLoudnormConfig: null,
 };

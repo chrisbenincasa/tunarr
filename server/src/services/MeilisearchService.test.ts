@@ -1,6 +1,12 @@
 import { SearchFilter } from '@tunarr/types/api';
 import { describe, expect, test } from 'vitest';
-import { MeilisearchService } from './MeilisearchService.js';
+import {
+  buildMeilisearchIndexSettings,
+  extractPartialProgramSummaryAndPlot,
+  extractProgramSummaryAndPlot,
+  MeilisearchService,
+  ProgramsIndex,
+} from './MeilisearchService.js';
 
 // Mock index configuration for testing
 const mockIndex = {
@@ -1050,6 +1056,86 @@ describe('MeilisearchService.buildFilterExpression', () => {
       expect(result).toBe(
         "type = 'movie' AND genres.name NOT IN ['horror', 'thriller']",
       );
+    });
+  });
+});
+
+describe('ProgramsIndex settings and movie plot indexing', () => {
+  test('buildMeilisearchIndexSettings includes searchableAttributes in priority order', () => {
+    const settings = buildMeilisearchIndexSettings(ProgramsIndex);
+
+    expect(settings.searchableAttributes).toEqual([
+      'title',
+      'grandparent.title',
+      'parent.title',
+      'actors.name',
+      'director.name',
+      'writer.name',
+      'tagline',
+      'summary',
+      'plot',
+      'genres.name',
+      'studio.name',
+      'tags',
+    ]);
+    expect(settings.searchableAttributes).not.toContain('id');
+    expect(settings.searchableAttributes).not.toContain('titleReverse');
+    expect(settings.searchableAttributes).not.toContain('mediaSourceId');
+    expect(settings.searchableAttributes).not.toContain('libraryId');
+    expect(settings.searchableAttributes).not.toContain('videoCodec');
+  });
+
+  test('extractProgramSummaryAndPlot preserves movie plot for Jellyfin/Emby/local movies', () => {
+    expect(
+      extractProgramSummaryAndPlot({
+        type: 'movie',
+        summary: null,
+        plot: 'A hacker discovers reality is a simulation.',
+      }),
+    ).toEqual({
+      summary: null,
+      plot: 'A hacker discovers reality is a simulation.',
+    });
+
+    expect(
+      extractProgramSummaryAndPlot({
+        type: 'episode',
+        summary: 'Episode summary',
+        plot: null,
+      }),
+    ).toEqual({
+      summary: 'Episode summary',
+      plot: null,
+    });
+
+    expect(
+      extractProgramSummaryAndPlot({
+        type: 'track',
+      }),
+    ).toEqual({
+      summary: null,
+      plot: null,
+    });
+  });
+
+  test('extractPartialProgramSummaryAndPlot leaves undefined movie plot untouched', () => {
+    expect(
+      extractPartialProgramSummaryAndPlot({
+        type: 'movie',
+      }),
+    ).toEqual({
+      summary: undefined,
+      plot: undefined,
+    });
+
+    expect(
+      extractPartialProgramSummaryAndPlot({
+        type: 'movie',
+        plot: 'Updated plot',
+      }),
+    ).toEqual({
+      summary: undefined,
+      plot: 'Updated plot',
     });
   });
 });

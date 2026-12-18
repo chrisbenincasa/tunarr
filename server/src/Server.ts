@@ -59,6 +59,7 @@ import {
 import { filename, isDev, run, timeoutPromise } from './util/index.js';
 import { InjectLogger } from './util/inject.js';
 import { type Logger } from './util/logging/LoggerFactory.js';
+import { toFastifyTrustProxy } from './util/trustProxy.ts';
 
 const currentDirectory = dirname(filename(import.meta.url));
 
@@ -100,10 +101,17 @@ export class Server {
   ) {}
 
   async configureServer() {
-    if (this.serverOptions.trustProxy) {
-      const trustProxyString = match(this.serverOptions.trustProxy)
+    if (typeof this.serverOptions.trustProxy === 'number') {
+      this.logger.warn(
+        'Trust proxy is set to a hop count (%d), which is no longer supported. No proxy will be trusted. Set it to the IP or CIDR of your reverse proxy instead.',
+        this.serverOptions.trustProxy,
+      );
+    }
+
+    const trustProxy = toFastifyTrustProxy(this.serverOptions.trustProxy);
+    if (trustProxy) {
+      const trustProxyString = match(trustProxy)
         .with(P.string, (str) => str.replaceAll(',', ', '))
-        .with(P.number, (n) => `${n}th hop`)
         .with(P.array(P.string), (arr) => arr.join(', '))
         .with(true, () => `all proxies`)
         .exhaustive();
@@ -116,7 +124,7 @@ export class Server {
     this.app = fastify({
       logger: false,
       bodyLimit: 50 * 1024 * 1024,
-      trustProxy: this.serverOptions.trustProxy,
+      trustProxy,
     })
       .setValidatorCompiler(validatorCompiler)
       .setSerializerCompiler(serializerCompiler)
@@ -525,7 +533,15 @@ export class Server {
 
     const hdhrSettings = this.serverContext.settings.hdhrSettings();
     if (hdhrSettings.autoDiscoveryEnabled) {
-      await this.serverContext.hdhrService.ssdp.start();
+      try {
+        await this.serverContext.hdhrService.ssdp.start();
+      } catch (e) {
+        this.logger.warn(
+          e,
+          'Failed to start the SSDP server on UDP port 1900. ' +
+            'HDHR auto-discovery is unavailable; everything else still works.',
+        );
+      }
     }
 
     this.serverContext.eventService.push({

@@ -10,6 +10,7 @@ import { ScaleFilter } from '@/ffmpeg/builder/filter/ScaleFilter.js';
 import { isHdrContent } from '@/ffmpeg/builder/filter/HdrDetection.js';
 import { TonemapFilter } from '@/ffmpeg/builder/filter/TonemapFilter.js';
 import { OverlayWatermarkFilter } from '@/ffmpeg/builder/filter/watermark/OverlayWatermarkFilter.js';
+import { DoNotIgnoreLoopInputOption } from '@/ffmpeg/builder/options/input/DoNotIgnoreLoopInputOption.js';
 import { ColorFormat } from '@/ffmpeg/builder/format/ColorFormat.js';
 import { PixelFormatOutputOption } from '@/ffmpeg/builder/options/OutputOption.js';
 import type { FrameState } from '@/ffmpeg/builder/state/FrameState.js';
@@ -44,6 +45,7 @@ export class SoftwarePipelineBuilder extends BasePipelineBuilder {
       isAnamorphic: videoStream.isAnamorphic,
       scaledSize: videoStream.frameSize,
       paddedSize: videoStream.frameSize,
+      pixelFormat: videoStream.pixelFormat,
       colorFormat: videoStream.colorFormat,
     });
 
@@ -133,6 +135,10 @@ export class SoftwarePipelineBuilder extends BasePipelineBuilder {
 
     const watermarkInputSource = this.watermarkInputSource!;
     const watermark = watermarkInputSource.watermark;
+
+    if (watermark.animated) {
+      watermarkInputSource.addOption(new DoNotIgnoreLoopInputOption());
+    }
 
     if (!watermarkInputSource.watermark.fixedSize) {
       watermarkInputSource.filterSteps.push(

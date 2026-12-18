@@ -341,6 +341,7 @@ function terminalTypeToLibraryType(
     case 'track':
       return 'tracks';
     case 'other_video':
+    case 'remote_stream':
       return 'other_videos';
     case 'music_video':
       return 'music_videos';

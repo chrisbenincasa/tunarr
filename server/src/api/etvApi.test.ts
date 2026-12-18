@@ -63,6 +63,8 @@ const supportedTranscodeConfig = {
   videoPreset: null,
   videoProfile: null,
   audioVolumePercent: 100,
+  fillerAudioVolumePercent: null,
+  fillerAudioLoudnormConfig: null,
   normalizeFrameRate: false,
 } as unknown as TranscodeConfigOrm;
 
@@ -166,6 +168,14 @@ async function makeApp({
       ),
     } as never,
     { resolve: vi.fn(() => Promise.resolve(undefined)) } as never,
+    {
+      resolveImageAsset: vi.fn((raw: string | undefined) =>
+        Promise.resolve(raw),
+      ),
+      resolveSoundtrackAsset: vi.fn((raw: string | undefined) =>
+        Promise.resolve(raw),
+      ),
+    } as never,
   );
 
   const channel = makeChannel(errorScreen);

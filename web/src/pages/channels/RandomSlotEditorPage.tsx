@@ -1,12 +1,13 @@
 import { RandomSlotFormProvider } from '@/components/slot_scheduler/RandomSlotFormProvider.tsx';
 import { RandomSlotSettingsForm } from '@/components/slot_scheduler/RandomSlotSettingsForm';
 import { RandomSlotTable } from '@/components/slot_scheduler/RandomSlotTable.tsx';
+import { ResetScheduleDialog } from '@/components/slot_scheduler/ResetScheduleDialog.tsx';
 import { useSlotProgramOptions } from '@/hooks/programming_controls/useSlotProgramOptions';
 import { defaultRandomSlotSchedule } from '@/model/SlotModels.ts';
 import { useChannelEditor } from '@/store/selectors';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { ArrowBack, HelpOutline } from '@mui/icons-material';
+import { ArrowBack, HelpOutline, RestartAlt } from '@mui/icons-material';
 import {
   Alert,
   Box,
@@ -57,6 +58,7 @@ import {
 } from '../../helpers/slotSchedulerUtil';
 import { useScheduleEditNotice } from '../../hooks/slot_scheduler/useScheduleEditNotice.ts';
 import { useChannelSchedule } from '../../hooks/useChannelSchedule.ts';
+import { useResetChannelSchedule } from '../../hooks/useResetChannelSchedule.ts';
 import { useUpdateLineup } from '../../hooks/useUpdateLineup';
 import type { RandomSlotForm } from '../../model/SlotModels.ts';
 import { resetLineup } from '../../store/channelEditor/actions';
@@ -93,10 +95,56 @@ export default function RandomSlotEditorPage() {
   const { nameById: programOptionNameById, dropdownOpts: programOptions } =
     useSlotProgramOptions();
   const [isCalculatingSlots, toggleIsCalculatingSlots] = useToggle(false);
+  const [confirmResetSchedule, setConfirmResetSchedule] = useState(false);
   const [randomState, setRandomState] =
     useState<Maybe<{ seed?: number[]; discardCount?: number }>>();
 
   const hasExistingTimeSlotSchedule = channelSchedule.schedule?.type === 'time';
+  const canResetRebuildingSchedule =
+    Boolean(channelSchedule.rebuildEachCycle) &&
+    channelSchedule.schedule?.type === 'random' &&
+    !(channel?.onDemand.enabled ?? false);
+
+  const savedSlotIndexes = useMemo(() => {
+    if (channelSchedule.schedule?.type !== 'random') {
+      return [];
+    }
+    return orderBy(
+      channelSchedule.schedule.slots.map((slot, originalIndex) => ({
+        slot,
+        originalIndex,
+      })),
+      ({ slot, originalIndex }) => slot.index ?? originalIndex,
+      'asc',
+    ).map(({ originalIndex }) => originalIndex);
+  }, [channelSchedule.schedule]);
+
+  const resetScheduleMutation = useResetChannelSchedule({
+    onSuccess(data, variables) {
+      if (variables.body?.slotIndex !== undefined) {
+        const count = data.resetSlotIndexes?.length ?? 1;
+        snackbar.enqueueSnackbar(
+          plural(count, {
+            one: 'Slot reset. Rebuilding after the program currently on air.',
+            other:
+              '# linked slots reset. Rebuilding after the program currently on air.',
+          }),
+          { variant: 'success' },
+        );
+      } else {
+        snackbar.enqueueSnackbar(
+          t`Schedule reset. Rebuilding after the program currently on air.`,
+          { variant: 'success' },
+        );
+      }
+    },
+    onError(error) {
+      const message = getApiErrorMessage(error) ?? error.message;
+      snackbar.enqueueSnackbar(t`Error resetting schedule. ${message}`, {
+        variant: 'error',
+      });
+    },
+  });
 
   const randomSlotForm = useForm<RandomSlotForm>({
     defaultValues: {
@@ -240,13 +288,44 @@ export default function RandomSlotEditorPage() {
           </Alert>
         )}
         <PaddedPaper>
-          <Typography sx={{ flexGrow: 1, fontWeight: 600 }}>
-            <Trans>Slots</Trans>
-          </Typography>
+          <Stack direction="row" alignItems="center">
+            <Typography sx={{ flexGrow: 1, fontWeight: 600 }}>
+              <Trans>Slots</Trans>
+            </Typography>
+            {canResetRebuildingSchedule && (
+              <Button
+                variant="outlined"
+                color="warning"
+                size="small"
+                startIcon={<RestartAlt />}
+                disabled={resetScheduleMutation.isPending}
+                onClick={() => setConfirmResetSchedule(true)}
+              >
+                <Trans>Reset schedule</Trans>
+              </Button>
+            )}
+          </Stack>
           <Divider sx={{ my: 2 }} />
           <SlotProgrammingOptionsProvider>
             <RandomSlotFormProvider {...randomSlotForm} slotArray={slotArray}>
-              <RandomSlotTable />
+              <RandomSlotTable
+                canResetSlots={canResetRebuildingSchedule}
+                resetDisabledReason={
+                  isDirty
+                    ? t`Save or discard changes before starting a slot over`
+                    : undefined
+                }
+                isResettingSlot={resetScheduleMutation.isPending}
+                onResetSlot={(rowIndex) => {
+                  const slotIndex = savedSlotIndexes[rowIndex];
+                  if (slotIndex !== undefined) {
+                    resetScheduleMutation.mutate({
+                      path: { id: channel.id },
+                      body: { slotIndex },
+                    });
+                  }
+                }}
+              />
             </RandomSlotFormProvider>
             <Divider sx={{ my: 2 }} />
             <FormProvider {...randomSlotForm}>
@@ -256,6 +335,18 @@ export default function RandomSlotEditorPage() {
               />
             </FormProvider>
           </SlotProgrammingOptionsProvider>
+          <ResetScheduleDialog
+            open={confirmResetSchedule}
+            mode="channel"
+            isPending={resetScheduleMutation.isPending}
+            onConfirm={() =>
+              resetScheduleMutation.mutate({
+                path: { id: channel.id },
+                body: {},
+              })
+            }
+            onClose={() => setConfirmResetSchedule(false)}
+          />
         </PaddedPaper>
         <PaddedPaper>
           <Stack direction="row" sx={{ width: '100%' }}>

@@ -74,6 +74,15 @@ describe('probeOverlay', () => {
       vaapi_driver: 'ihd',
     });
   });
+
+  test('adds amf_device when set, including adapter 0', () => {
+    const overlay = probeOverlay(selection({ accel: 'amf', amfDevice: 0 }));
+
+    expect(overlay.normalization.video).toMatchObject({
+      accel: 'amf',
+      amf_device: 0,
+    });
+  });
 });
 
 describe('findHardwareWarnings', () => {

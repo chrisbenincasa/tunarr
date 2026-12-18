@@ -3,6 +3,7 @@ import duration from 'dayjs/plugin/duration.js';
 import type { Watermark } from '@tunarr/types';
 import type { NonEmptyArray } from 'ts-essentials';
 import { describe, expect, test, vi } from 'vitest';
+import { REMOTE_MEDIA_SOURCE_ID } from '../../db/derived_types/StreamLineup.ts';
 import type { StreamLineupItem } from '../../db/derived_types/StreamLineup.ts';
 import type { GetCurrentLineupItemRequest } from '../StreamProgramCalculator.ts';
 import type { ChannelOrm } from '../../db/schema/Channel.ts';
@@ -14,7 +15,12 @@ import type {
   StreamDetails,
   SubtitleStreamDetails,
 } from '../types.ts';
-import { FileStreamSource } from '../types.ts';
+import {
+  FileStreamSource,
+  HttpStreamSource,
+  ScriptStreamSource,
+} from '../types.ts';
+import type { ResolvedRemoteStream } from '../remote/RemoteStreamResolver.ts';
 import { StreamTerminationRequestedError } from './EtvNextPlayoutItemMapper.ts';
 import {
   EtvNextPlayoutWriter,
@@ -68,6 +74,7 @@ function makeWriter({
   watermark,
   watermarkFails = false,
   channelContext = channel,
+  remoteStreamResolver,
 }: {
   items: StreamLineupItem[];
   streamFails?: boolean;
@@ -78,6 +85,11 @@ function makeWriter({
   watermark?: Watermark;
   watermarkFails?: boolean;
   channelContext?: ChannelOrm;
+  remoteStreamResolver?: {
+    resolve: ReturnType<
+      typeof vi.fn<() => Promise<ResolvedRemoteStream | undefined>>
+    >;
+  };
 }) {
   let call = 0;
   const programCalculator = {
@@ -137,6 +149,13 @@ function makeWriter({
     ),
   };
 
+  const channelAssetResolver = {
+    resolveImageAsset: vi.fn((raw: string | undefined) => Promise.resolve(raw)),
+    resolveSoundtrackAsset: vi.fn((raw: string | undefined) =>
+      Promise.resolve(raw),
+    ),
+  };
+
   const writer = new EtvNextPlayoutWriter(
     programCalculator as never,
     streamDetailsFetcher as never,
@@ -144,6 +163,8 @@ function makeWriter({
     onDemandService as never,
     streamSelector as never,
     watermarkResolver as never,
+    channelAssetResolver as never,
+    remoteStreamResolver as never,
   );
 
   // The logger is normally supplied by the DI decorator.
@@ -159,9 +180,11 @@ function makeWriter({
     writer,
     programCalculator,
     streamDetailsFetcher,
+    mediaSourceDB,
     onDemandService,
     streamSelector,
     watermarkResolver,
+    channelAssetResolver,
     logger,
   };
 }
@@ -921,5 +944,207 @@ describe('callback rate', () => {
     expect(programCalculator.getCurrentLineupItem.mock.calls.length).toBe(
       MaxCallbacksPerWindow + 1,
     );
+  });
+});
+
+const remoteProgramItem = (streamDuration: number): StreamLineupItem =>
+  ({
+    type: 'program',
+    program: {
+      uuid: 'remote-prog-1',
+      sourceType: 'remote_stream',
+      mediaSourceId: REMOTE_MEDIA_SOURCE_ID,
+    },
+    infiniteLoop: false,
+    programBeginMs: startMs,
+    duration: streamDuration,
+    streamDuration,
+    startOffset: 15_000,
+  }) as unknown as StreamLineupItem;
+
+describe('remote stream items', () => {
+  test('maps a live script item with is_live and skips mediaSourceDB and details fetcher', async () => {
+    const remoteStreamResolver = {
+      resolve: vi.fn(() =>
+        Promise.resolve<ResolvedRemoteStream>({
+          source: new ScriptStreamSource('/usr/bin/streamlink', [
+            '--stdout',
+            'https://twitch.tv/test',
+            'best',
+          ]),
+          isLive: true,
+          probeHint: {
+            video: [
+              {
+                stream_index: 0,
+                codec: 'h264',
+                width: 1920,
+                height: 1080,
+                pix_fmt: 'yuv420p',
+              },
+            ],
+            audio: [{ stream_index: 1, codec: 'aac', channels: 2 }],
+          },
+        }),
+      ),
+    };
+
+    const { writer, mediaSourceDB, streamDetailsFetcher, watermarkResolver } =
+      makeWriter({
+        items: [remoteProgramItem(600_000)],
+        remoteStreamResolver,
+      });
+
+    const { item } = await writer.resolveDynamicItem({ channel, startMs });
+
+    expect(PlayoutItemSchema.safeParse(item).error?.issues).toBeUndefined();
+    expect(item.source).toMatchObject({
+      source_type: 'script',
+      command: '/usr/bin/streamlink',
+      args: ['--stdout', 'https://twitch.tv/test', 'best'],
+      is_live: true,
+    });
+    expect(item.source?.in_point_ms).toBeUndefined();
+    expect(item.source?.out_point_ms).toBeUndefined();
+    expect(item.source?.probe_hint?.video?.[0]?.codec).toBe('h264');
+    expect(mediaSourceDB.getById).not.toHaveBeenCalled();
+    expect(streamDetailsFetcher.getStream).not.toHaveBeenCalled();
+    expect(watermarkResolver.resolve).toHaveBeenCalledOnce();
+  });
+
+  test('maps a split-track finite HTTP item with audioSource and probeHint', async () => {
+    const remoteStreamResolver = {
+      resolve: vi.fn(() =>
+        Promise.resolve<ResolvedRemoteStream>({
+          source: new HttpStreamSource('https://cdn.example/video.mp4'),
+          audioSource: new HttpStreamSource('https://cdn.example/audio.m4a'),
+          isLive: false,
+          probeHint: {
+            video: [
+              {
+                stream_index: 0,
+                codec: 'h264',
+                width: 1280,
+                height: 720,
+                pix_fmt: 'yuv420p',
+              },
+            ],
+          },
+        }),
+      ),
+    };
+
+    const { writer, mediaSourceDB, streamDetailsFetcher } = makeWriter({
+      items: [remoteProgramItem(600_000)],
+      remoteStreamResolver,
+    });
+
+    const { item } = await writer.resolveDynamicItem({ channel, startMs });
+
+    expect(PlayoutItemSchema.safeParse(item).error?.issues).toBeUndefined();
+    expect(item.tracks?.video?.source).toMatchObject({
+      source_type: 'http',
+      uri: 'https://cdn.example/video.mp4',
+      in_point_ms: 15_000,
+    });
+    expect(item.tracks?.audio?.source).toMatchObject({
+      source_type: 'http',
+      uri: 'https://cdn.example/audio.m4a',
+      in_point_ms: 15_000,
+    });
+    expect(item.tracks?.video?.source?.is_live).toBeUndefined();
+    expect(item.tracks?.video?.source?.probe_hint?.video?.[0]?.width).toBe(
+      1280,
+    );
+    expect(mediaSourceDB.getById).not.toHaveBeenCalled();
+    expect(streamDetailsFetcher.getStream).not.toHaveBeenCalled();
+  });
+
+  test('falls back to an error screen when remoteStreamResolver is not configured', async () => {
+    const { writer, mediaSourceDB, streamDetailsFetcher, logger } = makeWriter({
+      items: [remoteProgramItem(600_000)],
+    });
+
+    const { item } = await writer.resolveDynamicItem({ channel, startMs });
+
+    expect(PlayoutItemSchema.safeParse(item).error?.issues).toBeUndefined();
+    expect(item.tracks?.video?.source).toMatchObject({ source_type: 'lavfi' });
+    expect(logger.warn).toHaveBeenCalled();
+    expect(mediaSourceDB.getById).not.toHaveBeenCalled();
+    expect(streamDetailsFetcher.getStream).not.toHaveBeenCalled();
+  });
+
+  test('falls back to an error screen when remoteStreamResolver returns undefined', async () => {
+    const remoteStreamResolver = {
+      resolve: vi.fn(() => Promise.resolve(undefined)),
+    };
+
+    const { writer, mediaSourceDB, streamDetailsFetcher } = makeWriter({
+      items: [remoteProgramItem(600_000)],
+      remoteStreamResolver,
+    });
+
+    const { item } = await writer.resolveDynamicItem({ channel, startMs });
+
+    expect(PlayoutItemSchema.safeParse(item).error?.issues).toBeUndefined();
+    expect(item.tracks?.video?.source).toMatchObject({ source_type: 'lavfi' });
+    expect(remoteStreamResolver.resolve).toHaveBeenCalledOnce();
+    expect(mediaSourceDB.getById).not.toHaveBeenCalled();
+    expect(streamDetailsFetcher.getStream).not.toHaveBeenCalled();
+  });
+
+  test('resolves offline.picture and offline.soundtrack through ChannelAssetResolver and falls back when rejected', async () => {
+    const { writer, channelAssetResolver } = makeWriter({
+      items: [offlineItem(600_000)],
+    });
+    channelAssetResolver.resolveImageAsset.mockResolvedValue(undefined);
+    channelAssetResolver.resolveSoundtrackAsset.mockResolvedValue(undefined);
+
+    const offlineChannel = {
+      ...channel,
+      offline: {
+        mode: 'pic',
+        picture: 'file:///etc/passwd',
+        soundtrack: 'file:///etc/shadow',
+      },
+    } as unknown as ChannelOrmWithTranscodeConfig;
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: offlineChannel,
+      startMs,
+    });
+
+    expect(channelAssetResolver.resolveImageAsset).toHaveBeenCalledWith(
+      'file:///etc/passwd',
+    );
+    expect(channelAssetResolver.resolveSoundtrackAsset).toHaveBeenCalledWith(
+      'file:///etc/shadow',
+    );
+    expect(item.tracks?.video?.source).toMatchObject({ source_type: 'lavfi' });
+    expect(item.tracks?.audio?.source).toEqual({
+      source_type: 'lavfi',
+      params: 'anullsrc',
+    });
+  });
+
+  test('does not resolve offline assets when mapping a normal program item', async () => {
+    const { writer, channelAssetResolver } = makeWriter({
+      items: [programItem(600_000)],
+    });
+
+    await writer.resolveDynamicItem({
+      channel: {
+        ...channel,
+        offline: {
+          mode: 'pic',
+          picture: 'https://slow.example/offline.png',
+          soundtrack: 'https://slow.example/loop.mp3',
+        },
+      } as unknown as ChannelOrmWithTranscodeConfig,
+      startMs,
+    });
+
+    expect(channelAssetResolver.resolveImageAsset).not.toHaveBeenCalled();
+    expect(channelAssetResolver.resolveSoundtrackAsset).not.toHaveBeenCalled();
   });
 });

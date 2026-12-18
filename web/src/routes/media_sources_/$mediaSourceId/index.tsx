@@ -42,7 +42,11 @@ function MediaSourceBrowserPage() {
         </Typography>
       </Box>
       <Stack gap={2}>
-        <SearchInput />
+        <SearchInput
+          mediaType={
+            mediaSource.type === 'local' ? mediaSource.mediaType : undefined
+          }
+        />
         <LibraryProgramGrid mediaSource={mediaSource} disableProgramSelection />
       </Stack>
     </Box>

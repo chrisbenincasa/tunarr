@@ -14,6 +14,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import { describe, expect, test, vi } from 'vitest';
+import { AccessTokenRequiredForUriChangeError } from '../db/mediaSourceDB.ts';
 import { mediaSourceRouter } from './mediaSourceApi.js';
 
 const loggerError = vi.hoisted(() => vi.fn());
@@ -167,6 +168,47 @@ describe('PUT /media-sources/:id removing a local path', () => {
 
     expect(response.statusCode).toBe(200);
     expect(ctx.searchService.updatePrograms).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  test('returns 400 when a remote URI change omits accessToken', async () => {
+    loggerError.mockClear();
+    const ctx = {
+      mediaSourceDB: {
+        updateMediaSource: vi.fn(async () => {
+          throw new AccessTokenRequiredForUriChangeError();
+        }),
+      },
+      searchService: { updatePrograms: vi.fn(async () => {}) },
+      mediaSourceScanCoordinator: { addLocal: vi.fn(async () => {}) },
+      eventService: { push: vi.fn() },
+    };
+    const app = await buildApp(ctx);
+
+    const response = await app.inject({
+      method: 'PUT',
+      url: `/media-sources/${mediaSourceId}`,
+      payload: {
+        id: mediaSourceId,
+        name: 'Remote Plex',
+        type: 'plex',
+        uri: 'http://attacker.example:9999',
+        index: 0,
+        sendGuideUpdates: false,
+        sendPlayStatusUpdates: false,
+        userId: null,
+        username: null,
+        pathReplacements: [],
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({
+      message:
+        'Updating a remote media source URI requires providing a new accessToken.',
+    });
+    expect(loggerError).not.toHaveBeenCalled();
+    expect(ctx.eventService.push).not.toHaveBeenCalled();
     await app.close();
   });
 });

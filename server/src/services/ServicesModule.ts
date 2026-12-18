@@ -63,6 +63,8 @@ import { PlexMediaSourceTvShowScanner } from './scanner/PlexMediaSourceTvShowSca
 import { ArtworkService } from './ArtworkService.ts';
 import { CollectionSnapshotSyncService } from './CollectionSnapshotSyncService.ts';
 import { SmartCollectionMaterializer } from './SmartCollectionMaterializer.ts';
+import { RemoteStreamProbeService } from './RemoteStreamProbeService.ts';
+import { RemoteStreamToolService } from './RemoteStreamToolService.ts';
 import { StreamSelectionProfileResolver } from './StreamSelectionProfileResolver.ts';
 
 export const ServicesModule = new ContainerModule(({ bind }) => {
@@ -239,4 +241,6 @@ export const ServicesModule = new ContainerModule(({ bind }) => {
   bind(ArtworkService).toSelf().inSingletonScope();
   bind(SmartCollectionMaterializer).toSelf().inSingletonScope();
   bind(CollectionSnapshotSyncService).toSelf().inSingletonScope();
+  bind(RemoteStreamToolService).toSelf().inSingletonScope();
+  bind(RemoteStreamProbeService).toSelf().inSingletonScope();
 });

@@ -5,7 +5,7 @@ import { isNonEmptyString, parseIntOrNull } from './index.ts';
 
 // Internal
 const BUILD_ENV_VAR = 'TUNARR_VERSION';
-const COMMIT_SHA_ENV_VAR = 'TUNARR_BUILA_SHA';
+const COMMIT_SHA_ENV_VAR = 'TUNARR_BUILD';
 export const BASE_IMAGE_TAG_ENV_VAR = 'TUNARR_BUILD_BASE_TAG';
 const IS_EDGE_BUILD_ENV_VAR = 'TUNARR_EDGE_BUILD';
 
@@ -19,6 +19,8 @@ const BASIC_AUTH_PASSWORD_ENV_VAR = 'TUNARR_BASIC_AUTH_PASSWORD';
 // Advanced overrides
 const MEILISEARCH_PATH = 'TUNARR_MEILISEARCH_PATH';
 const ERSATZTV_NEXT_PATH = 'TUNARR_ERSATZTV_NEXT_PATH';
+const STREAMLINK_PATH = 'TUNARR_STREAMLINK_PATH';
+const YT_DLP_PATH = 'TUNARR_YT_DLP_PATH';
 const SEARCH_PORT = 'TUNARR_SEARCH_PORT';
 const TRUST_PROXY_ENV_VAR = 'TUNARR_SERVER_TRUST_PROXY';
 const SESSION_CLEANUP_DELAY_SECONDS = 'TUNARR_SESSION_CLEANUP_DELAY_SECONDS';
@@ -75,6 +77,8 @@ export const TUNARR_ENV_VARS = {
   BASIC_AUTH_PASSWORD_ENV_VAR,
   MEILISEARCH_PATH,
   ERSATZTV_NEXT_PATH,
+  STREAMLINK_PATH,
+  YT_DLP_PATH,
   DISABLE_SEARCH_SNAPSHOT_IN_BACKUP,
   SESSION_CLEANUP_DELAY_SECONDS,
   TONEMAP_ENABLED,
@@ -110,7 +114,7 @@ export const getBooleanEnvVar = (
 ) => {
   const strValue = getEnvVar(name);
   if (strValue) {
-    return TruthyQueryParam.catch(defaultValue).parse(process.env[name]);
+    return TruthyQueryParam.catch(defaultValue).parse(strValue);
   }
   return defaultValue;
 };

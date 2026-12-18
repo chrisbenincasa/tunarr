@@ -1,14 +1,18 @@
 import dayjs from 'dayjs';
-import { inject, injectable } from 'inversify';
+import { inject, injectable, optional } from 'inversify';
 import type {
   ContentBackedStreamLineupItem,
   StreamLineupItem,
 } from '../../db/derived_types/StreamLineup.ts';
-import { isContentBackedLineupItem } from '../../db/derived_types/StreamLineup.ts';
+import {
+  isContentBackedLineupItem,
+  isRemoteBackedLineupItem,
+} from '../../db/derived_types/StreamLineup.ts';
 import { MediaSourceDB } from '../../db/mediaSourceDB.ts';
 import type { ChannelOrm } from '../../db/schema/Channel.ts';
 import type { ChannelOrmWithTranscodeConfig } from '../../db/schema/derivedTypes.ts';
 import { StreamSelector } from '../../ffmpeg/StreamSelector.ts';
+import { ChannelAssetResolver } from '../../services/ChannelAssetResolver.ts';
 import { OnDemandChannelService } from '../../services/OnDemandChannelService.ts';
 import { isNonEmptyString } from '../../util/index.ts';
 import { InjectLogger } from '../../util/inject.ts';
@@ -17,6 +21,7 @@ import { makeLocalUrl } from '../../util/serverUtil.ts';
 import { ProgramStreamDetailsFetcher } from '../ProgramStreamDetailsFetcher.ts';
 import { StreamProgramCalculator } from '../StreamProgramCalculator.ts';
 import type { StreamDetails, StreamSource } from '../types.ts';
+import { RemoteStreamResolver } from '../remote/RemoteStreamResolver.ts';
 import { WatermarkResolver } from '../WatermarkResolver.ts';
 import type {
   PlayoutItemMapping,
@@ -28,7 +33,7 @@ import {
   StreamTerminationRequestedError,
   toPlayoutItem,
 } from './EtvNextPlayoutItemMapper.ts';
-import type { PlayoutItem } from './generated/playout.ts';
+import type { PlayoutItem, ProbeHint } from './generated/playout.ts';
 
 /**
  * How far ahead a window is materialized.
@@ -187,6 +192,11 @@ export class EtvNextPlayoutWriter {
     private onDemandService: OnDemandChannelService,
     @inject(StreamSelector) private streamSelector: StreamSelector,
     @inject(WatermarkResolver) private watermarkResolver: WatermarkResolver,
+    @inject(ChannelAssetResolver)
+    private channelAssetResolver: ChannelAssetResolver,
+    @inject(RemoteStreamResolver)
+    @optional()
+    private remoteStreamResolver?: RemoteStreamResolver,
   ) {}
 
   /**
@@ -220,8 +230,12 @@ export class EtvNextPlayoutWriter {
     startMs: number;
   }): Promise<MaterializedWindow> {
     const stream = await this.resolveStream(channel, lineupItem);
+    const screens =
+      lineupItem.type === 'offline'
+        ? await this.screenOptionsWithOfflineAssets(channel)
+        : this.screenOptions(channel);
     const { item, ignored } = this.mapOrDegrade({
-      ...this.screenOptions(channel),
+      ...screens,
       id: `${channel.uuid}-troubleshoot`,
       startMs,
       lineupItem,
@@ -248,7 +262,15 @@ export class EtvNextPlayoutWriter {
     idSeed?: number;
   }): Promise<MaterializedWindow> {
     const endMs = startMs + windowMs;
-    const screens = this.screenOptions(channel);
+    const baseScreens = this.screenOptions(channel);
+    let offlineScreensPromise: Promise<ScreenOptions> | undefined;
+    const screensForItem = (itemType: StreamLineupItem['type']) => {
+      if (itemType !== 'offline') {
+        return Promise.resolve(baseScreens);
+      }
+      offlineScreensPromise ??= this.screenOptionsWithOfflineAssets(channel);
+      return offlineScreensPromise;
+    };
 
     const items: PlayoutItem[] = [];
     const ignored = new Set<string>();
@@ -307,6 +329,7 @@ export class EtvNextPlayoutWriter {
         channelContext,
       );
       const id = `${channel.uuid}-${idSeed + items.length}`;
+      const screens = await screensForItem(lineupItem.type);
       const mapping = this.mapOrDegrade({
         ...screens,
         id,
@@ -346,9 +369,30 @@ export class EtvNextPlayoutWriter {
         errorScreen === 'pic'
           ? makeLocalUrl('/images/generic-error-screen.png')
           : undefined,
-      offlinePicture: channel.offline?.picture,
-      offlineSoundtrack: channel.offline?.soundtrack,
       offlineMode: channel.offline?.mode,
+    };
+  }
+
+  /**
+   * Resolves `offline.picture` and `offline.soundtrack` only when an offline
+   * slot is actually being mapped, so normal program callbacks never wait on
+   * remote offline asset fetches.
+   */
+  private async screenOptionsWithOfflineAssets(
+    channel: ChannelOrmWithTranscodeConfig,
+  ): Promise<ScreenOptions> {
+    const base = this.screenOptions(channel);
+    const [offlinePicture, offlineSoundtrack] = await Promise.all([
+      this.channelAssetResolver.resolveImageAsset(channel.offline?.picture),
+      this.channelAssetResolver.resolveSoundtrackAsset(
+        channel.offline?.soundtrack,
+      ),
+    ]);
+
+    return {
+      ...base,
+      offlinePicture,
+      offlineSoundtrack,
     };
   }
 
@@ -436,8 +480,13 @@ export class EtvNextPlayoutWriter {
         channelContext,
       );
 
+      const itemScreens =
+        lineupItem.type === 'offline'
+          ? await this.screenOptionsWithOfflineAssets(channel)
+          : screens;
+
       return this.mapOrDegrade({
-        ...screens,
+        ...itemScreens,
         id,
         startMs,
         lineupItem,
@@ -715,6 +764,9 @@ export class EtvNextPlayoutWriter {
   ): Promise<
     | {
         source: StreamSource;
+        audioSource?: StreamSource;
+        isLive?: boolean;
+        probeHint?: ProbeHint;
         details?: StreamDetails;
         selection?: PlayoutTrackSelection;
         watermark?: ResolvedWatermark;
@@ -726,6 +778,36 @@ export class EtvNextPlayoutWriter {
     }
 
     const contentItem: ContentBackedStreamLineupItem = lineupItem;
+
+    if (isRemoteBackedLineupItem(contentItem)) {
+      if (!this.remoteStreamResolver) {
+        this.logger.warn(
+          'RemoteStreamResolver is not configured for remote program %s',
+          contentItem.program.uuid,
+        );
+        return;
+      }
+
+      const resolved = await this.remoteStreamResolver.resolve(contentItem);
+      if (!resolved) {
+        return;
+      }
+
+      const watermark = await this.resolveWatermark(
+        channel,
+        scheduleChannel,
+        contentItem,
+      );
+
+      return {
+        source: resolved.source,
+        audioSource: resolved.audioSource,
+        isLive: resolved.isLive,
+        probeHint: resolved.probeHint,
+        watermark,
+      };
+    }
+
     const server = await this.mediaSourceDB.getById(
       contentItem.program.mediaSourceId,
     );

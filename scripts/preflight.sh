@@ -6,7 +6,8 @@
 # it is easy to run `turbo build`, see green, and still fail the PR. The gates
 # and where they live:
 #
-#   main.yml        turbo typecheck --filter=@tunarr/server
+#   main.yml        pnpm exec prettier --check .
+#                   turbo typecheck --filter=@tunarr/server
 #                   turbo build --filter=@tunarr/web
 #                   turbo test -- run
 #   commitlint.yml  conventional-commit check on every commit in the PR
@@ -15,12 +16,17 @@
 # merge, and `turbo bundle` extracts before building.
 #
 # oxlint is deliberately included even though CI never runs it: it is enforced
-# only by the pre-commit hook, so a commit made with the hook bypassed reaches
-# the PR unlinted.
+# only by the pre-commit hook, so a commit made with `--no-verify` reaches the
+# PR unlinted.
 #
-# The pre-commit hook runs `prettier --write` and `oxlint --fix` on staged files
-# at commit time. The format gate below applies the same prettier pass up front,
-# so the tree the gates check is the tree the hook will commit.
+# Both oxlint (`--branch`) and Prettier (`--check .`) check already-committed
+# branch changes as well as working-tree edits, so running `pnpm preflight`
+# right before `git push` catches everything CI will check.
+#
+# The test gate runs one package at a time with at most PREFLIGHT_MAX_WORKERS
+# (default 4) Vitest workers. Several agent sessions often run preflight at
+# once, and Vitest's default of one worker per core lets two or three runs
+# starve each other into timeouts.
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -32,6 +38,8 @@ Usage: preflight [--quick]
   (default)  run every gate CI runs, plus oxlint
   --quick    skip the web bundle and the test suite (the two slow gates);
              typecheck and lint still run
+
+  PREFLIGHT_MAX_WORKERS  Vitest workers for the test gate (default 4)
 USAGE
 }
 
@@ -91,31 +99,11 @@ gate_commitlint() {
   pnpm exec commitlint --from "$merge_base" --to HEAD
 }
 
-# Mirrors what the pre-commit hook's lint-staged config does to staged files:
-# `prettier --write` then `oxlint --fix`. Applying prettier here keeps the hook
-# from reformatting at commit time, after the gates have already run.
-gate_format() {
-  local files
-  files="$(collect_changed_source)"
-  if [ -z "$files" ]; then
-    echo "preflight: no changed TypeScript files to format"
-    return 0
-  fi
-  # shellcheck disable=SC2086
-  printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 --no-run-if-empty pnpm exec prettier --write --log-level warn
-}
-
-collect_changed_source() {
-  {
-    git diff --name-only --diff-filter=ACMR HEAD -- '*.ts' '*.tsx' '*.mts' '*.cts'
-    git ls-files --others --exclude-standard -- '*.ts' '*.tsx' '*.mts' '*.cts'
-  } | grep -v '^$' | sort -u
-}
-
-# First: everything that rewrites source, in the same order the pre-commit hook
-# applies it, so the tree ends up where the hook would leave it.
-run_gate "format (changed)"    gate_format
-run_gate "oxlint (changed)"    pnpm lint-changed
+# Run oxlint across uncommitted + committed branch files first, then verify
+# Prettier formatting across the repo (matching CI's `prettier --check .`, which
+# also covers non-TypeScript files and catches any edits made by `oxlint --fix`).
+run_gate "oxlint (branch)"     pnpm lint-changed --branch
+run_gate "prettier (check)"    pnpm exec prettier --check .
 
 run_gate "commitlint"          gate_commitlint
 run_gate "typecheck (server)"  pnpm turbo typecheck --filter=@tunarr/server
@@ -125,7 +113,8 @@ if [ "$quick" -eq 1 ]; then
   skip_gate "test"
 else
   run_gate "build (web)" pnpm turbo build --filter=@tunarr/web
-  run_gate "test"        pnpm turbo test -- run
+  run_gate "test"        pnpm turbo test --concurrency=1 -- run \
+    --maxWorkers="${PREFLIGHT_MAX_WORKERS:-4}"
 fi
 
 printf '\n\033[1m==> preflight summary\033[0m\n'

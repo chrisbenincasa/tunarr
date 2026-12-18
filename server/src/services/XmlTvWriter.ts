@@ -5,7 +5,12 @@ import type { ChannelOrm } from '@/db/schema/Channel.js';
 import { KEYS } from '@/types/inject.js';
 import { getChannelId } from '@/util/channels.js';
 import { resolveIconUrl } from '@/util/iconUtil.js';
-import { firstDefined, groupByFunc, isNonEmptyString } from '@/util/index.js';
+import {
+  firstDefined,
+  groupByFunc,
+  isNodeError,
+  isNonEmptyString,
+} from '@/util/index.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import type { Xmltv } from '@iptv/xmltv';
 import {
@@ -19,7 +24,24 @@ import { Mutex } from 'async-mutex';
 import { inject, injectable } from 'inversify';
 import throttle from '@/util/throttle.js';
 import { chunk, compact, escape, flatMap, isNil, map, round } from 'lodash-es';
-import { copyFile, open, rm } from 'node:fs/promises';
+import {
+  constants as fsConstants,
+  createReadStream,
+  createWriteStream,
+} from 'node:fs';
+import {
+  access,
+  chmod,
+  lstat,
+  readlink,
+  realpath,
+  rename,
+  rm,
+  stat,
+} from 'node:fs/promises';
+import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { type ArtworkType } from '../db/schema/Artwork.ts';
 import type { ProgramWithRelationsOrm } from '../db/schema/derivedTypes.ts';
 import type { MaterializedGuideItem } from '../types/guide.ts';
@@ -67,35 +89,109 @@ function isDerivableArtworkSource(
   );
 }
 
+const RENAME_FALLBACK_CODES = new Set(['EBUSY', 'EXDEV', 'EPERM', 'EACCES']);
+
 /**
- * Writes each chunk to disk as it arrives, so the whole document is never
- * held in memory at once.
- *
- * The chunks go to a scratch file first, so a slow or failed serialize never
- * leaves a partial guide at `outputPath`. The scratch file is then copied,
- * not renamed, over the destination. A copy writes into the existing file,
- * which keeps working when the configured path is a symlink or a
- * bind-mounted file, and keeps the file's permissions.
+ * Resolves `outputPath` to the concrete file path to replace. When `outputPath`
+ * is a symlink, returns its resolved target so atomic `rename` replaces the
+ * target's inode without overwriting the symlink itself.
  */
-async function writeChunksInPlace(
+async function resolveAtomicTargetPath(outputPath: string): Promise<string> {
+  const linkStat = await lstat(outputPath).catch((err: unknown) => {
+    if (isNodeError(err) && err.code === 'ENOENT') {
+      return undefined;
+    }
+    throw err;
+  });
+
+  if (!linkStat?.isSymbolicLink()) {
+    return outputPath;
+  }
+
+  try {
+    return await realpath(outputPath);
+  } catch (err) {
+    if (isNodeError(err) && err.code === 'ENOENT') {
+      // Dangling symlink: resolve relative to the symlink's directory so the
+      // target is created in place and the symlink stays intact.
+      const linkTarget = await readlink(outputPath);
+      return path.resolve(path.dirname(outputPath), linkTarget);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Streams each chunk to a scratch file beside the resolved target, then
+ * atomically renames it over the target so concurrent readers (such as
+ * `GET /api/xmltv.xml`) never see a truncated or spliced file on the same
+ * inode — including when `outputPath` is a symlink.
+ *
+ * When `outputPath` is a symlink whose target lives in a non-writable
+ * directory, stages the scratch file beside `outputPath` and copies into the
+ * target instead. Similarly, when `rename` cannot replace the file in place
+ * (for example, a Docker single-file bind mount returning `EBUSY` or a
+ * cross-device `EXDEV`), falls back to a userspace stream copy without
+ * `copy_file_range(2)`. Note that these in-place fallback paths truncate the
+ * destination inode while copying, because the OS cannot atomically swap the
+ * directory entry in those configurations.
+ */
+export async function writeChunksAtomically(
   outputPath: string,
   chunks: AsyncIterable<string>,
+  renameFile: (oldPath: string, newPath: string) => Promise<void> = rename,
 ) {
+  const targetPath = await resolveAtomicTargetPath(outputPath);
+  const canStageBesideTarget =
+    targetPath === outputPath ||
+    (await access(path.dirname(targetPath), fsConstants.W_OK).then(
+      () => true,
+      () => false,
+    ));
+
   // A fixed name, so a write after a crash overwrites the leftover file. The
   // module lock keeps writes from overlapping.
-  const tempPath = `${outputPath}.tmp`;
+  const tempPath = canStageBesideTarget
+    ? `${targetPath}.tmp`
+    : `${outputPath}.tmp`;
   try {
-    const file = await open(tempPath, 'w');
-    try {
-      // writeFile on an open handle writes from the current position, so
-      // each chunk appends.
-      for await (const chunk of chunks) {
-        await file.writeFile(chunk);
-      }
-    } finally {
-      await file.close();
+    await pipeline(
+      Readable.from(chunks),
+      createWriteStream(tempPath, { encoding: 'utf8' }),
+    );
+
+    if (!canStageBesideTarget) {
+      await pipeline(createReadStream(tempPath), createWriteStream(targetPath));
+      return;
     }
-    await copyFile(tempPath, outputPath);
+
+    const existingStat = await stat(targetPath).catch((err: unknown) => {
+      if (isNodeError(err) && err.code === 'ENOENT') {
+        return undefined;
+      }
+      throw err;
+    });
+
+    if (existingStat) {
+      await chmod(tempPath, existingStat.mode & 0o777).catch(() => {});
+    }
+
+    try {
+      await renameFile(tempPath, targetPath);
+    } catch (err) {
+      if (
+        isNodeError(err) &&
+        isNonEmptyString(err.code) &&
+        RENAME_FALLBACK_CODES.has(err.code)
+      ) {
+        await pipeline(
+          createReadStream(tempPath),
+          createWriteStream(targetPath),
+        );
+        return;
+      }
+      throw err;
+    }
   } finally {
     await rm(tempPath, { force: true });
   }
@@ -153,7 +249,10 @@ export class XmlTvWriter {
       );
     }
 
-    return await writeChunksInPlace(outputPath, this.serializeChunks(channels));
+    return await writeChunksAtomically(
+      outputPath,
+      this.serializeChunks(channels),
+    );
   }
 
   async serialize(channels: MaterializedChannelPrograms[]): Promise<string> {
@@ -275,6 +374,7 @@ export class XmlTvWriter {
           case 'movie':
           case 'music_video':
           case 'other_video':
+          case 'remote_stream':
             title = guideItem.title ?? program.title;
             break;
           case 'episode':
@@ -307,6 +407,7 @@ export class XmlTvWriter {
         case 'movie':
         case 'music_video':
         case 'other_video':
+        case 'remote_stream':
           break;
       }
     }
@@ -443,6 +544,7 @@ export class XmlTvWriter {
         case 'movie':
         case 'music_video':
         case 'other_video':
+        case 'remote_stream':
           break;
       }
 

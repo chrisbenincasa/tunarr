@@ -4,9 +4,9 @@ Tunarr can source content from Plex servers. All metadata is provided from the P
 
 ## Connect
 
-Connect Tunarr to Plex servers by navigating to Settings > Sources.
+Connect Tunarr to Plex servers from **Settings > Sources**. Open Settings with the gear icon in the top bar. Click **Add**, then choose **Plex (Auto)** or **Plex (Manual)**.
 
-![add_plex_media_source](../../assets/media_sources_plex_add.png)
+![The Add menu on the Sources settings page](../../assets/media_sources_add_dropdown.png)
 
 ### Auto
 
@@ -18,21 +18,18 @@ If you do not want to, or can't, use automatic server discovery, Plex server det
 
 ## Synchronization
 
-!!! info
-    This is an alpha-only feature that will be available in v1.0
-
 Tunarr will periodically synchronize chosen Plex libraries. Synchronizing is a one-way import of Plex metadata into Tunarr. Tunarr **never** mutates Plex data. Importing metadata from Plex allows for a richer search and scheduling experience.
 
-Tunarr only syncs libraries you enable, and a new Plex server starts with none enabled. After you connect the server, Tunarr opens the library list so you can choose. To change your choice later, click the server's **Libraries** badge in the Media Sources table, or click the "Edit Libraries" button:
+Tunarr only syncs libraries you enable, and a new Plex server starts with none enabled. After you connect the server, Tunarr opens the library list so you can choose. To change your choice later, click the **enabled** badge on the server's card, such as **2 of 5 enabled**, or click the **Edit Libraries** button:
 
 <figure markdown="span">
-    ![](../../assets/media_sources_edit_libraries.png)
+    ![A media source card with the Edit Libraries button](../../assets/media_sources_edit_libraries.png)
 </figure>
 
 You will be presented with the Plex libraries that Tunarr is able to sync:
 
 <figure markdown="span">
-    ![](../../assets/media_sources_enable_libraries.png)
+    ![The Manage Libraries dialog](../../assets/media_sources_enable_libraries.png)
 </figure>
 
 Upon selecting libraries, they will be queued for synchronization. You can also turn libraries on and off from the Libraries page, which lists disabled libraries grayed out with a **Sync** switch. Tunarr will only sync one library per-source at a time. By default, Media Source libraries are all synchronized once every 6 hours. This period can be configured on the Media Source settings page.
@@ -50,11 +47,8 @@ Option 1 is simpler and requires no additional configuration within Tunarr.
 
 ### Configuring Path Replacements
 
-!!! info
-    Alpha versions allow configuring path replacements per-media-source.
-
-To configure path replacements (Option 2), click on the "Edit" button on the Media Source row. From here, you can add one or more path replace patterns to potentially apply to incoming media.
+To configure path replacements (Option 2), click **Edit** on the server's card. From here, you can add one or more path replace patterns to potentially apply to incoming media.
 
 <figure markdown="span">
-    ![](../../assets/media_source_path_replace.png)
+    ![A path replacement mapping /data/media to /media](../../assets/media_source_path_replace.png)
 </figure>

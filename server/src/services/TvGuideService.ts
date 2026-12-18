@@ -348,20 +348,19 @@ export class TVGuideService {
     // Some setting changed that means we should recalculate the guide
     // i.e. a channel setting and not the lineup or associated programming
     if (recalculateGuide) {
-      const now = dayjs();
+      const now = +dayjs();
+      const channelStart = dayjs(channel.startTime).valueOf();
+      const baseStart = this.lastUpdateTime[channel.uuid] ?? now;
+      const start =
+        channelStart <= now ? Math.max(baseStart, channelStart) : baseStart;
       const end = this.lastEndTime[channel.uuid];
-      const duration = end
-        ? dayjs.duration(dayjs(end).diff(now))
-        : dayjs.duration({
-            hours: this.settingsDB.xmlTvSettings().programmingHours,
-          });
-      await this.refreshGuide(
-        duration,
-        channel.uuid,
-        false,
-        true,
-        this.lastUpdateTime[channel.uuid] ?? +now,
-      );
+      const duration =
+        end && end > start
+          ? dayjs.duration(end - start)
+          : dayjs.duration({
+              hours: this.settingsDB.xmlTvSettings().programmingHours,
+            });
+      await this.refreshGuide(duration, channel.uuid, false, true, start);
     }
 
     return await this.writeXmlTv();

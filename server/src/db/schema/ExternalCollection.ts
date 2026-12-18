@@ -1,12 +1,6 @@
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm';
 import { relations } from 'drizzle-orm';
-import {
-  index,
-  primaryKey,
-  sqliteTable,
-  text,
-  unique,
-} from 'drizzle-orm/sqlite-core';
+import { index, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 import type { MediaSourceId } from './base.ts';
 import { MediaSourceTypes } from './base.ts';
 import { MediaSource } from './MediaSource.ts';
@@ -57,8 +51,16 @@ export const ExternalCollectionPrograms = sqliteTable(
     }),
   },
   (table) => [
-    primaryKey({ columns: [table.collectionId, table.programId] }),
+    unique('external_collection_program_unique_idx').on(
+      table.collectionId,
+      table.programId,
+    ),
+    unique('external_collection_grouping_unique_idx').on(
+      table.collectionId,
+      table.groupingId,
+    ),
     index('external_collection_program_idx').on(table.programId),
+    index('external_collection_grouping_idx').on(table.groupingId),
   ],
 );
 
