@@ -1085,8 +1085,8 @@ msgid "Audio Channels"
 msgstr "音频声道"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
-msgid "Audio file path or URL. It loops for as long as the fallback plays."
-msgstr ""
+#~ msgid "Audio file path or URL. It loops for as long as the fallback plays."
+#~ msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
@@ -1548,6 +1548,10 @@ msgstr ""
 
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "Choose a channel style"
+msgstr ""
+
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
+msgid "Choose a clip to play during flex time."
 msgstr ""
 
 #: src/pages/channels/AutoCreateWizard.tsx
@@ -3044,6 +3048,10 @@ msgstr ""
 msgid "Fallback"
 msgstr "兜底"
 
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
+msgid "Fallback Clip"
+msgstr ""
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Fallback Mode"
@@ -3914,8 +3922,16 @@ msgid "Library"
 msgstr "媒体库"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
-msgid "Library Clip (not yet implemented)"
-msgstr "媒体库片段（尚未实现）"
+msgid "Library Clip"
+msgstr ""
+
+#: src/components/channel_config/ChannelFlexConfig.tsx
+#~ msgid "Library Clip (not yet implemented)"
+#~ msgstr "媒体库片段（尚未实现）"
+
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
+msgid "Library Clip kept: {title}"
+msgstr ""
 
 #. placeholder {0}: library.name
 #: src/routes/media_sources_/$mediaSourceId/libraries_.$libraryId.tsx
@@ -5491,6 +5507,7 @@ msgstr ""
 msgid "Remote streams require the ErsatzTV next streaming backend. Enable <0>ersatzTvNextEnabled</0> in <1>Feature Flags</1> or remote stream items will play an error screen."
 msgstr ""
 
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
 msgid "Remove"
@@ -7513,6 +7530,10 @@ msgstr "更新"
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Update Play Status"
+msgstr ""
+
+#: src/components/channel_config/ChannelFlexConfig.tsx
+msgid "Upload an audio file or enter an http(s) URL. It loops for as long as the fallback plays."
 msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx

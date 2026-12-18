@@ -968,8 +968,8 @@ msgid "Audio Channels"
 msgstr "Canali audio"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
-msgid "Audio file path or URL. It loops for as long as the fallback plays."
-msgstr "Percorso o URL del file audio. Viene ripetuto per tutto il tempo in cui va in onda il contenuto di riserva."
+#~ msgid "Audio file path or URL. It loops for as long as the fallback plays."
+#~ msgstr "Percorso o URL del file audio. Viene ripetuto per tutto il tempo in cui va in onda il contenuto di riserva."
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
@@ -1424,6 +1424,10 @@ msgstr "Verifica in corso"
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "Choose a channel style"
 msgstr "Scegli uno stile di canale"
+
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
+msgid "Choose a clip to play during flex time."
+msgstr ""
 
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "Choose Style"
@@ -2776,6 +2780,10 @@ msgstr "Impossibile verificare l'espressione"
 msgid "Fallback"
 msgstr "Riserva"
 
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
+msgid "Fallback Clip"
+msgstr ""
+
 #: src/components/channel_config/ChannelFlexConfig.tsx
 #: src/components/channel_config/ChannelFlexConfig.tsx
 msgid "Fallback Mode"
@@ -3577,8 +3585,16 @@ msgid "Library"
 msgstr "Libreria"
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
-msgid "Library Clip (not yet implemented)"
-msgstr "Clip dalla libreria (non ancora disponibile)"
+msgid "Library Clip"
+msgstr ""
+
+#: src/components/channel_config/ChannelFlexConfig.tsx
+#~ msgid "Library Clip (not yet implemented)"
+#~ msgstr "Clip dalla libreria (non ancora disponibile)"
+
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
+msgid "Library Clip kept: {title}"
+msgstr ""
 
 #. placeholder {0}: library.name
 #: src/routes/media_sources_/$mediaSourceId/libraries_.$libraryId.tsx
@@ -5071,6 +5087,7 @@ msgstr "I flussi remoti richiedono il backend di streaming ErsatzTV next."
 msgid "Remote streams require the ErsatzTV next streaming backend. Enable <0>ersatzTvNextEnabled</0> in <1>Feature Flags</1> or remote stream items will play an error screen."
 msgstr "I flussi remoti richiedono il backend di streaming ErsatzTV next. Attiva <0>ersatzTvNextEnabled</0> in <1>Funzionalità</1>, altrimenti i flussi remoti mostreranno una schermata di errore."
 
+#: src/components/channel_config/ChannelFallbackClipInput.tsx
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
 msgid "Remove"
@@ -6957,6 +6974,10 @@ msgstr "Aggiorna"
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Update Play Status"
 msgstr "Aggiorna lo stato di riproduzione"
+
+#: src/components/channel_config/ChannelFlexConfig.tsx
+msgid "Upload an audio file or enter an http(s) URL. It loops for as long as the fallback plays."
+msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
