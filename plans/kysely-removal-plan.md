@@ -2,8 +2,7 @@
 
 Goal: remove `kysely`, `kysely-ctl`, `patches/kysely.patch`, `KyselifyBetter`, and the dual DI/type layer so Tunarr runs solely on **Drizzle ORM + `better-sqlite3`**.
 
-> [!IMPORTANT]
-> **Key cross-cutting gotcha:** Kysely returns SQLite booleans as `0 | 1` and timestamps as raw `number` (via `KyselifyBetter`), whereas Drizzle returns `boolean` (`integer({ mode: 'boolean' })`) and `Date` / custom-mapped types. Because of this, Tunarr currently maintains parallel row types (`Channel` vs `ChannelOrm`, `ProgramDao` vs `ProgramOrm`, `TranscodeConfig` vs `TranscodeConfigOrm`, etc. in `server/src/db/schema/derivedTypes.ts`). Porting each slice means converging callers onto the `*Orm` types (or `InferSelectModel` / `InferInsertModel`) and removing `booleanToNumber` / `numberToBoolean` shims at those boundaries.
+> [!IMPORTANT] > **Key cross-cutting gotcha:** Kysely returns SQLite booleans as `0 | 1` and timestamps as raw `number` (via `KyselifyBetter`), whereas Drizzle returns `boolean` (`integer({ mode: 'boolean' })`) and `Date` / custom-mapped types. Because of this, Tunarr currently maintains parallel row types (`Channel` vs `ChannelOrm`, `ProgramDao` vs `ProgramOrm`, `TranscodeConfig` vs `TranscodeConfigOrm`, etc. in `server/src/db/schema/derivedTypes.ts`). Porting each slice means converging callers onto the `*Orm` types (or `InferSelectModel` / `InferInsertModel`) and removing `booleanToNumber` / `numberToBoolean` shims at those boundaries.
 
 ## Overview of Phases
 
@@ -32,15 +31,15 @@ Phases 1–3 and Phases 4–5 are largely independent and can be interleaved, as
 
 These are leaf classes with no downstream consumers of Kysely row types, making them the lowest-risk starting point.
 
-| File | Kysely calls | Notes |
-| --- | ---: | --- |
-| `server/src/tasks/fixers/BackfillMediaSourceIdFixer.ts` | 10 | Straightforward `select` / `update` / `delete` |
-| `server/src/tasks/fixers/FixMislabeledGroupingExternalIdSourceType.ts` | 10 | Has unit test `FixMislabeledGroupingExternalIdSourceType.test.ts` — port test setup to Drizzle |
-| `server/src/tasks/fixers/EnsureTranscodeConfigIds.ts` | 5 | Straightforward `select` / `update` |
-| `server/src/tasks/fixers/BackfillProgramExternalIds.ts` | 2 | Uses `withProgramExternalIds` — replace with Drizzle `db.query.program.findMany({ with: { externalIds: true } })` |
-| `server/src/tasks/ReconcileProgramDurationsTask.ts` | 1 | Has unit test `ReconcileProgramDurationsTask.test.ts` |
-| `server/src/services/health_checks/MissingProgramAssociationsHealthCheck.ts` | 1 | Single `select` |
-| `server/src/services/health_checks/MissingSeasonNumbersHealthCheck.ts` | 2 | Two `select`s |
+| File                                                                         | Kysely calls | Notes                                                                                                             |
+| ---------------------------------------------------------------------------- | -----------: | ----------------------------------------------------------------------------------------------------------------- |
+| `server/src/tasks/fixers/BackfillMediaSourceIdFixer.ts`                      |           10 | Straightforward `select` / `update` / `delete`                                                                    |
+| `server/src/tasks/fixers/FixMislabeledGroupingExternalIdSourceType.ts`       |           10 | Has unit test `FixMislabeledGroupingExternalIdSourceType.test.ts` — port test setup to Drizzle                    |
+| `server/src/tasks/fixers/EnsureTranscodeConfigIds.ts`                        |            5 | Straightforward `select` / `update`                                                                               |
+| `server/src/tasks/fixers/BackfillProgramExternalIds.ts`                      |            2 | Uses `withProgramExternalIds` — replace with Drizzle `db.query.program.findMany({ with: { externalIds: true } })` |
+| `server/src/tasks/ReconcileProgramDurationsTask.ts`                          |            1 | Has unit test `ReconcileProgramDurationsTask.test.ts`                                                             |
+| `server/src/services/health_checks/MissingProgramAssociationsHealthCheck.ts` |            1 | Single `select`                                                                                                   |
+| `server/src/services/health_checks/MissingSeasonNumbersHealthCheck.ts`       |            2 | Two `select`s                                                                                                     |
 
 **Verification:** Unit tests for each fixer/task + `pnpm typecheck`.
 
@@ -48,12 +47,12 @@ These are leaf classes with no downstream consumers of Kysely row types, making 
 
 ## Phase 2: API Routes, Services & Converters (1–2 PRs)
 
-| File | Kysely calls | Notes |
-| --- | ---: | --- |
-| `server/src/api/programmingApi.ts` | 7 | Already injects `KEYS.DrizzleDB`; swap remaining `this.db` calls |
-| `server/src/services/cacheImageService.ts` | 4 | `CachedImage` CRUD (`select`, `insert ... onConflictDoUpdate`, `delete`) |
-| `server/src/services/TvGuideService.ts` | 1 | Single query; swap `KEYS.Database` -> `KEYS.DrizzleDB` |
-| `server/src/db/converters/ProgramConverter.ts` | 1 | Single query; verify boolean/timestamp field conversions |
+| File                                           | Kysely calls | Notes                                                                    |
+| ---------------------------------------------- | -----------: | ------------------------------------------------------------------------ |
+| `server/src/api/programmingApi.ts`             |            7 | Already injects `KEYS.DrizzleDB`; swap remaining `this.db` calls         |
+| `server/src/services/cacheImageService.ts`     |            4 | `CachedImage` CRUD (`select`, `insert ... onConflictDoUpdate`, `delete`) |
+| `server/src/services/TvGuideService.ts`        |            1 | Single query; swap `KEYS.Database` -> `KEYS.DrizzleDB`                   |
+| `server/src/db/converters/ProgramConverter.ts` |            1 | Single query; verify boolean/timestamp field conversions                 |
 
 **Verification:** Existing API/service tests + `pnpm typecheck`.
 
@@ -119,10 +118,10 @@ There are **25** `kyselyOnly: true` migrations in `server/src/migration/DirectMi
 
 ### Two options for Phase 5
 
-| Option | Approach | Pros | Cons |
-| --- | --- | --- | --- |
-| **A. Convert all 25 to SQL / `better-sqlite3`** (Recommended) | Compile each of the 16 pure-DDL migrations once using Kysely's SQLite query compiler (or capture the exact SQL they emit on a fresh DB) and store them via `makeMigrationFromSqlString`. Rewrite the 9 data-backfill migrations using `BaseDrizzleDBAccess` / `sqlite` statements. | Preserves 100% upgrade compatibility from every historical Tunarr version; deterministic & easy to test by diffing `sqlite_master` schema before/after on a fresh DB. | Mechanical work for the 9 data-backfill files (~1,500 LOC total). |
-| **B. Fresh-install baseline + drop pre-v0.9 upgrades** | Dump the schema right after `Migration1741658292` as a single baseline SQL for fresh installs, and require ancient pre-March-2025 DBs to pass through an older Tunarr release first. | Much less code to maintain; fresh installs and tests boot faster. | Breaking change for users upgrading directly from very old versions; needs a clear error message if an unmigrated legacy DB is detected. |
+| Option                                                        | Approach                                                                                                                                                                                                                                                                           | Pros                                                                                                                                                                  | Cons                                                                                                                                     |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Convert all 25 to SQL / `better-sqlite3`** (Recommended) | Compile each of the 16 pure-DDL migrations once using Kysely's SQLite query compiler (or capture the exact SQL they emit on a fresh DB) and store them via `makeMigrationFromSqlString`. Rewrite the 9 data-backfill migrations using `BaseDrizzleDBAccess` / `sqlite` statements. | Preserves 100% upgrade compatibility from every historical Tunarr version; deterministic & easy to test by diffing `sqlite_master` schema before/after on a fresh DB. | Mechanical work for the 9 data-backfill files (~1,500 LOC total).                                                                        |
+| **B. Fresh-install baseline + drop pre-v0.9 upgrades**        | Dump the schema right after `Migration1741658292` as a single baseline SQL for fresh installs, and require ancient pre-March-2025 DBs to pass through an older Tunarr release first.                                                                                               | Much less code to maintain; fresh installs and tests boot faster.                                                                                                     | Breaking change for users upgrading directly from very old versions; needs a clear error message if an unmigrated legacy DB is detected. |
 
 **Verification for Option A (or B):**
 
