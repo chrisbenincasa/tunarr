@@ -4,6 +4,7 @@ import { KEYS } from '@/types/inject.js';
 import { Result } from '@/types/result.js';
 import type { Maybe } from '@/types/util.js';
 import dayjs from '@/util/dayjs.js';
+import { isLocalServerUrl } from '@/util/serverUtil.js';
 import type {
   SaveableChannel,
   UpdateChannelRequest,
@@ -276,9 +277,8 @@ export class BasicChannelRepository {
       isNonEmptyString(updateReq.watermark?.url) &&
       URL.canParse(updateReq.watermark.url)
     ) {
-      const url = updateReq.watermark?.url;
-      const parsed = new URL(url);
-      if (!parsed.hostname.includes('localhost')) {
+      const url = updateReq.watermark.url;
+      if (!isLocalServerUrl(new URL(url))) {
         await Result.attemptAsync(() =>
           this.cacheImageService.getOrDownloadImageUrl(url),
         );

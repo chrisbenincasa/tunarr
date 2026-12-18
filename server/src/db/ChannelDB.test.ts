@@ -3,7 +3,7 @@ import { SaveableChannel } from '@tunarr/types';
 import { eq } from 'drizzle-orm';
 import tmp from 'tmp-promise';
 import { copyPreMigratedDb } from '../testing/testDbFactory.ts';
-import { mock } from 'ts-mockito';
+import { instance, mock, verify } from 'ts-mockito';
 import { v4 } from 'uuid';
 import { test as baseTest, describe, expect } from 'vitest';
 import { bootstrapTunarr } from '../bootstrap.ts';
@@ -31,6 +31,7 @@ import { MaterializeLineupCommand } from '../commands/MaterializeLineupCommand.t
 
 type Fixture = {
   db: string;
+  cacheImageService: CacheImageService;
   channelDb: IChannelDB;
   drizzle: any;
   defaultTranscodeConfigId: string;
@@ -52,7 +53,10 @@ const test = baseTest.extend<Fixture>({
     await DBAccess.instance.closeConnection(dbPath);
     await dbResult.cleanup();
   },
-  channelDb: async ({ db: _ }, use) => {
+  cacheImageService: async ({}, use) => {
+    await use(mock(CacheImageService));
+  },
+  channelDb: async ({ db: _, cacheImageService }, use) => {
     const dbAccess = DBAccess.instance;
 
     const mockWorkerPoolFactory = () =>
@@ -103,7 +107,7 @@ const test = baseTest.extend<Fixture>({
     const basicChannelRepo = new BasicChannelRepository(
       dbAccess.db!,
       dbAccess.drizzle!,
-      mock(CacheImageService),
+      instance(cacheImageService),
       channelReadOpsRepo,
       lineupRepo,
       lineupLock,
@@ -250,6 +254,39 @@ describe('ChannelDB', () => {
       expect(updated.channel.uuid).toBe(created.channel.uuid);
       expect(updated.channel.name).toBe('Updated Name');
       expect(updated.channel.number).toBe(201);
+    });
+
+    test('caches a watermark whose host only looks like localhost', async ({
+      channelDb,
+      cacheImageService,
+      defaultTranscodeConfigId,
+    }) => {
+      const created = await channelDb.saveChannel(
+        createSaveableChannel(defaultTranscodeConfigId),
+      );
+      const remoteUrl = 'http://localhost.169.254.169.254.nip.io/logo.png';
+      const localUrl = 'http://localhost:8000/logo.png';
+
+      for (const url of [remoteUrl, localUrl]) {
+        await channelDb.updateChannel(created.channel.uuid, {
+          ...createSaveableChannel(defaultTranscodeConfigId),
+          id: created.channel.uuid,
+          number: created.channel.number,
+          watermark: {
+            url,
+            enabled: true,
+            position: 'bottom-right',
+            width: 10,
+            verticalMargin: 0,
+            horizontalMargin: 0,
+            duration: 0,
+            opacity: 100,
+          },
+        });
+      }
+
+      verify(cacheImageService.getOrDownloadImageUrl(remoteUrl)).once();
+      verify(cacheImageService.getOrDownloadImageUrl(localUrl)).never();
     });
 
     test('rounds an updated start time to the minute', async ({
