@@ -245,7 +245,9 @@ function makeMocks() {
 
   const programDB: IProgramDB = {
     lookupByExternalIds: vi.fn().mockResolvedValue([]),
+    lookupProgramIdsByExternalIds: vi.fn().mockResolvedValue([]),
     getProgramGroupingsByExternalIds: vi.fn().mockResolvedValue([]),
+    lookupProgramGroupingIdsByExternalIds: vi.fn().mockResolvedValue([]),
     getChildren: vi.fn().mockResolvedValue({ results: [], total: 0 }),
     getProgramGroupingDescendants: vi.fn().mockResolvedValue([]),
   } as unknown as IProgramDB;
@@ -419,7 +421,9 @@ describe('ExternalCollectionScanner', () => {
       scanner.getAllLibraryCollections.mockReturnValue(asyncOf(collection));
       scanner.getCollectionItems.mockReturnValue(asyncOf(movieItem));
       vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
-      vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+      vi.mocked(
+        mocks.programDB.lookupProgramIdsByExternalIds,
+      ).mockResolvedValue([
         {
           uuid: programUuid,
           type: 'movie',
@@ -438,6 +442,7 @@ describe('ExternalCollectionScanner', () => {
       expect(mocks.tagRepo.tagPrograms).toHaveBeenCalledWith(tag.uuid, [
         programUuid,
       ]);
+      expect(mocks.programDB.lookupByExternalIds).not.toHaveBeenCalled();
       expect(mocks.externalCollectionsRepo.addPrograms).toHaveBeenCalledWith(
         expect.any(String),
         [programUuid],
@@ -463,7 +468,7 @@ describe('ExternalCollectionScanner', () => {
       scanner.getCollectionItems.mockReturnValue(asyncOf(showItem));
       vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
       vi.mocked(
-        mocks.programDB.getProgramGroupingsByExternalIds,
+        mocks.programDB.lookupProgramGroupingIdsByExternalIds,
       ).mockResolvedValue([
         {
           uuid: groupingUuid,
@@ -483,6 +488,9 @@ describe('ExternalCollectionScanner', () => {
       expect(mocks.tagRepo.tagProgramGroupings).toHaveBeenCalledWith(tag.uuid, [
         groupingUuid,
       ]);
+      expect(
+        mocks.programDB.getProgramGroupingsByExternalIds,
+      ).not.toHaveBeenCalled();
       expect(
         mocks.externalCollectionsRepo.addProgramGroupings,
       ).toHaveBeenCalledWith(expect.any(String), [groupingUuid]);
@@ -510,7 +518,9 @@ describe('ExternalCollectionScanner', () => {
         asyncOf(makeMovieItem(movieExtId), makeShowItem(showExtId)),
       );
       vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
-      vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+      vi.mocked(
+        mocks.programDB.lookupProgramIdsByExternalIds,
+      ).mockResolvedValue([
         {
           uuid: programUuid,
           type: 'movie',
@@ -524,7 +534,7 @@ describe('ExternalCollectionScanner', () => {
         } as never,
       ]);
       vi.mocked(
-        mocks.programDB.getProgramGroupingsByExternalIds,
+        mocks.programDB.lookupProgramGroupingIdsByExternalIds,
       ).mockResolvedValue([
         {
           uuid: groupingUuid,
@@ -551,6 +561,9 @@ describe('ExternalCollectionScanner', () => {
       expect(mocks.tagRepo.tagProgramGroupings).toHaveBeenCalledWith(tag.uuid, [
         groupingUuid,
       ]);
+      expect(
+        mocks.programDB.getProgramGroupingsByExternalIds,
+      ).not.toHaveBeenCalled();
       expect(
         mocks.externalCollectionsRepo.addProgramGroupings,
       ).toHaveBeenCalledWith(expect.any(String), [groupingUuid]);
@@ -811,7 +824,9 @@ describe('ExternalCollectionScanner', () => {
         asyncOf(makeMovieItem(movieExtId)),
       );
       vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
-      vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+      vi.mocked(
+        mocks.programDB.lookupProgramIdsByExternalIds,
+      ).mockResolvedValue([
         {
           uuid: programUuid,
           type: 'movie',
@@ -1229,7 +1244,9 @@ describe('ExternalCollectionScanner', () => {
         scanner.getCollectionItems.mockImplementation(() =>
           asyncOf(makeMovieItem(movieExtId), makeShowItem(showExtId)),
         );
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
           {
             uuid: movieUuid,
             type: 'movie',
@@ -1237,7 +1254,7 @@ describe('ExternalCollectionScanner', () => {
           } as never,
         ]);
         vi.mocked(
-          mocks.programDB.getProgramGroupingsByExternalIds,
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
         ).mockResolvedValue([
           {
             uuid: showUuid,
@@ -1261,15 +1278,19 @@ describe('ExternalCollectionScanner', () => {
         // First sync: resolves members, tags them, records membership, updates search
         await scanner.scan({ mediaSourceId: msId });
 
-        expect(mocks.programDB.lookupByExternalIds).toHaveBeenCalledOnce();
         expect(
-          mocks.programDB.getProgramGroupingsByExternalIds,
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).toHaveBeenCalledOnce();
+        expect(
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
         ).toHaveBeenCalledOnce();
         expect(mocks.searchService.updatePrograms).toHaveBeenCalledOnce();
 
         // Reset call history before second sync
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockClear();
-        vi.mocked(mocks.programDB.getProgramGroupingsByExternalIds).mockClear();
+        vi.mocked(mocks.programDB.lookupProgramIdsByExternalIds).mockClear();
+        vi.mocked(
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
+        ).mockClear();
         vi.mocked(mocks.tagRepo.tagPrograms).mockClear();
         vi.mocked(mocks.tagRepo.tagProgramGroupings).mockClear();
         vi.mocked(mocks.searchService.updatePrograms).mockClear();
@@ -1277,9 +1298,11 @@ describe('ExternalCollectionScanner', () => {
         // Second sync over the exact same collection
         await scanner.scan({ mediaSourceId: msId });
 
-        expect(mocks.programDB.lookupByExternalIds).not.toHaveBeenCalled();
         expect(
-          mocks.programDB.getProgramGroupingsByExternalIds,
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).not.toHaveBeenCalled();
+        expect(
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
         ).not.toHaveBeenCalled();
         expect(mocks.tagRepo.tagPrograms).not.toHaveBeenCalled();
         expect(mocks.tagRepo.tagProgramGroupings).not.toHaveBeenCalled();
@@ -1324,7 +1347,9 @@ describe('ExternalCollectionScanner', () => {
         scanner.getAllLibraryCollections.mockImplementation(() =>
           asyncOf(collection),
         );
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
           {
             uuid: movieUuid,
             type: 'movie',
@@ -1332,7 +1357,7 @@ describe('ExternalCollectionScanner', () => {
           } as never,
         ]);
         vi.mocked(
-          mocks.programDB.getProgramGroupingsByExternalIds,
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
         ).mockResolvedValue([
           {
             uuid: showUuid,
@@ -1435,27 +1460,27 @@ describe('ExternalCollectionScanner', () => {
           Promise.resolve(id === ms1Id ? ms1 : ms2),
         );
         vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockImplementation(
-          (ids) => {
-            const entries = [...ids];
-            if (entries.some(([, msId]) => msId === ms1Id)) {
-              return Promise.resolve([
-                {
-                  uuid: movie1Uuid,
-                  type: 'movie',
-                  externalIds: [{ sourceType: 'jellyfin', externalKey: 'm1' }],
-                } as never,
-              ]);
-            }
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockImplementation((ids) => {
+          const entries = [...ids];
+          if (entries.some(([, msId]) => msId === ms1Id)) {
             return Promise.resolve([
               {
-                uuid: movie2Uuid,
+                uuid: movie1Uuid,
                 type: 'movie',
-                externalIds: [{ sourceType: 'jellyfin', externalKey: 'm2' }],
+                externalIds: [{ sourceType: 'jellyfin', externalKey: 'm1' }],
               } as never,
             ]);
-          },
-        );
+          }
+          return Promise.resolve([
+            {
+              uuid: movie2Uuid,
+              type: 'movie',
+              externalIds: [{ sourceType: 'jellyfin', externalKey: 'm2' }],
+            } as never,
+          ]);
+        });
 
         // Sync both sources
         scanner.getAllLibraryCollections.mockImplementation((_, libKey) =>
@@ -1527,7 +1552,9 @@ describe('ExternalCollectionScanner', () => {
         vi.mocked(mocks.tagRepo.upsertTag).mockImplementation((name) =>
           Promise.resolve(makeTag(name)),
         );
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
           {
             uuid: movieUuid,
             type: 'movie',
@@ -1613,7 +1640,9 @@ describe('ExternalCollectionScanner', () => {
         vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
         vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
         vi.mocked(mocks.tagRepo.getTagByName).mockResolvedValue(tag);
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
           {
             uuid: movieUuid,
             type: 'movie',
@@ -1728,7 +1757,9 @@ describe('ExternalCollectionScanner', () => {
 
         vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
         vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
           {
             uuid: movieUuid,
             type: 'movie',
@@ -1736,7 +1767,7 @@ describe('ExternalCollectionScanner', () => {
           } as never,
         ]);
         vi.mocked(
-          mocks.programDB.getProgramGroupingsByExternalIds,
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
         ).mockResolvedValue([
           {
             uuid: showUuid,
@@ -1835,7 +1866,9 @@ describe('ExternalCollectionScanner', () => {
 
         vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
         vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockResolvedValue([
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
           {
             uuid: movieUuid,
             type: 'movie',
@@ -1917,31 +1950,29 @@ describe('ExternalCollectionScanner', () => {
         vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
         vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(sharedTag);
         vi.mocked(mocks.tagRepo.getTagByName).mockResolvedValue(sharedTag);
-        vi.mocked(mocks.programDB.lookupByExternalIds).mockImplementation(
-          (ids) => {
-            const keys = new Set([...ids].map(([, , key]) => key));
-            const out: unknown[] = [];
-            if (keys.has('m-shared')) {
-              out.push({
-                uuid: sharedMovieUuid,
-                type: 'movie',
-                externalIds: [
-                  { sourceType: 'jellyfin', externalKey: 'm-shared' },
-                ],
-              });
-            }
-            if (keys.has('m-only1')) {
-              out.push({
-                uuid: onlyFav1MovieUuid,
-                type: 'movie',
-                externalIds: [
-                  { sourceType: 'jellyfin', externalKey: 'm-only1' },
-                ],
-              });
-            }
-            return Promise.resolve(out as never);
-          },
-        );
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockImplementation((ids) => {
+          const keys = new Set([...ids].map(([, , key]) => key));
+          const out: unknown[] = [];
+          if (keys.has('m-shared')) {
+            out.push({
+              uuid: sharedMovieUuid,
+              type: 'movie',
+              externalIds: [
+                { sourceType: 'jellyfin', externalKey: 'm-shared' },
+              ],
+            });
+          }
+          if (keys.has('m-only1')) {
+            out.push({
+              uuid: onlyFav1MovieUuid,
+              type: 'movie',
+              externalIds: [{ sourceType: 'jellyfin', externalKey: 'm-only1' }],
+            });
+          }
+          return Promise.resolve(out as never);
+        });
 
         // First sync: fav1 has both movies; fav2 has m-shared
         scanner.getAllLibraryCollections.mockImplementation(() =>

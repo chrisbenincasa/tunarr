@@ -1,3 +1,8 @@
+import dayjs from 'dayjs';
+import localizedFormat from 'dayjs/plugin/localizedFormat';
+
+dayjs.extend(localizedFormat);
+
 export type TimeBlock = {
   role: string;
   label: string;
@@ -41,4 +46,21 @@ export function duplicateStartTimeRoles(blocks: TimeBlock[]): Set<string> {
   return new Set(
     blocks.filter((b) => (counts.get(b.startTime) ?? 0) > 1).map((b) => b.role),
   );
+}
+
+/**
+ * A block's start time as a clock time in the given dayjs locale. The app's
+ * locale also carries the user's 12- or 24-hour setting.
+ */
+export function formatBlockStartTime(
+  startTime: number,
+  locale: string,
+): string {
+  const totalMinutes = Math.floor(startTime / MS_PER_MINUTE);
+  // Any fixed day works, since the block only stores a time of day.
+  return dayjs(
+    new Date(2024, 0, 1, Math.floor(totalMinutes / 60), totalMinutes % 60),
+  )
+    .locale(locale)
+    .format('LT');
 }

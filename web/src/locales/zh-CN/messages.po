@@ -311,6 +311,10 @@ msgstr ""
 msgid "{from}–{to} of {count}"
 msgstr ""
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "{hintLabel} to preview matching programs."
+msgstr ""
+
 #: src/components/channels/ChannelSummaryQuickStats.tsx
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, other {# 小时}}"
@@ -346,6 +350,14 @@ msgstr ""
 
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
 msgid "{otherLinkedCount, plural, one {This slot shares its place with # other linked slot. All linked slots will start over together after the program currently on air. Other slots keep their places.} other {This slot shares its place with # other linked slots. All linked slots will start over together after the program currently on air. Other slots keep their places.}}"
+msgstr ""
+
+#: src/components/auto-channel/channelTemplate.ts
+msgid "{presetName} needs between {min} and {max} blocks, but this template has {count}."
+msgstr ""
+
+#: src/components/auto-channel/channelTemplate.ts
+msgid "{presetName} templates aren't supported yet."
 msgstr ""
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
@@ -427,6 +439,10 @@ msgstr ""
 
 #: src/components/fillers/FillerListsView.tsx
 msgid "<0>{fillerCount}</0> {fillerCount, plural, one {filler list} other {filler lists}}"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "<0>{programCount}</0> {totalPrograms, plural, one {program} other {programs}} across <1>{roleCount}</1> {roleCount, plural, one {group} other {groups}}"
 msgstr ""
 
 #: src/components/custom-shows/CustomShowsView.tsx
@@ -628,6 +644,10 @@ msgstr "添加垫片列表"
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Add a filter expression to fine-tune results of the search"
 msgstr "添加筛选表达式以微调搜索结果"
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Add a media source first"
+msgstr ""
 
 #: src/components/channel_config/AddSelectedMediaButton.tsx
 #~ msgid "Add All"
@@ -1135,6 +1155,14 @@ msgstr ""
 #~ msgid "Auto uses the time convention for the selected language."
 #~ msgstr "自动模式将采用所选语言的时间习惯。"
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Auto-create builds channels from your libraries. Add a Plex, Jellyfin, Emby, or local source, then come back."
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Auto-Create Channel"
+msgstr ""
+
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Auto-detect from PATH"
@@ -1153,9 +1181,9 @@ msgstr "自动"
 msgid "Average program length: {0}"
 msgstr "平均节目时长：{0}"
 
-#: src/pages/welcome/WelcomePage.tsx
-#~ msgid "Back"
-#~ msgstr "返回"
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Back"
+msgstr "返回"
 
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
@@ -1201,6 +1229,10 @@ msgstr ""
 
 #: src/helpers/slotSchedulerUtil.ts
 msgid "Between videos"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Binge channels can't be exported yet, because the show is specific to this server."
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
@@ -1440,6 +1472,7 @@ msgid "Channel group is required"
 msgstr "必须填写频道分组"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/pages/channels/AutoCreateWizard.tsx
 msgid "Channel Name"
 msgstr "频道名称"
 
@@ -1449,6 +1482,7 @@ msgid "Channel name is required"
 msgstr "必须填写频道名称"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/pages/channels/AutoCreateWizard.tsx
 msgid "Channel Number"
 msgstr "频道号"
 
@@ -1510,6 +1544,14 @@ msgstr ""
 
 #: src/components/settings/media_source/MediaSourceHealthPill.tsx
 msgid "Checking"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Choose a channel style"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Choose Style"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
@@ -1702,6 +1744,14 @@ msgstr "将相邻的弹性填充块与跳转块合并为单一区间"
 msgid "contains"
 msgstr ""
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Content"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Content for {presetName}"
+msgstr ""
+
 #: src/components/system/system-logs/LogDetail.tsx
 msgid "Context"
 msgstr ""
@@ -1867,6 +1917,10 @@ msgstr ""
 msgid "Create a Playlist"
 msgstr ""
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Create Channel"
+msgstr ""
+
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "Create Profile"
 msgstr ""
@@ -1878,6 +1932,10 @@ msgstr "创建重播块"
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 msgid "Creates a new collection"
 msgstr "创建新合集"
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Creating..."
+msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Cron expression"
@@ -2896,6 +2954,10 @@ msgstr "实验性：生成完美循环排期"
 msgid "Export M3U"
 msgstr ""
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Export template"
+msgstr ""
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "external"
 msgstr ""
@@ -2915,6 +2977,10 @@ msgstr ""
 #. placeholder {0}: result.testTranscode.exitCode
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Failed ({0})"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Failed to create channel: {createError}"
 msgstr ""
 
 #: src/pages/library/RemoteSourcesPage.tsx
@@ -3389,6 +3455,10 @@ msgstr ""
 msgid "Go to previous page"
 msgstr ""
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Go to Sources"
+msgstr ""
+
 #: src/components/base/ProgramViewToggleButton.tsx
 msgid "Grid"
 msgstr "网格"
@@ -3631,6 +3701,10 @@ msgstr "图片"
 msgid "Image URL"
 msgstr "图片链接"
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Import template"
+msgstr ""
+
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "In Order"
 msgstr ""
@@ -3791,6 +3865,14 @@ msgstr "延迟"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Least channels (e.g. stereo)"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Leave blank to auto-assign"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Leave blank to auto-generate"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
@@ -3994,6 +4076,10 @@ msgstr ""
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx
 msgid "Main"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Make a selection"
 msgstr ""
 
 #: src/components/programming_controls/AddReplicateModal.tsx
@@ -4403,9 +4489,9 @@ msgstr ""
 msgid "New Transcode Config"
 msgstr ""
 
-#: src/pages/welcome/WelcomePage.tsx
-#~ msgid "Next"
-#~ msgstr "下一步"
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Next"
+msgstr "下一步"
 
 #: src/helpers/slotSchedulerUtil.ts
 msgid "Next Episode"
@@ -4671,6 +4757,10 @@ msgstr "点播频道会从你上次观看的位置继续播放。频道停止播
 msgid "One extra item"
 msgstr ""
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Only {matchCount, plural, one {# program matches} other {# programs match}}. This role works best with at least {minPrograms}."
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "哎呀！"
@@ -4786,6 +4876,10 @@ msgstr ""
 msgid "Overridden by TUNARR_YT_DLP_PATH environment variable."
 msgstr ""
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Override"
+msgstr ""
+
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 #~ msgid "Override global audio and subtitle settings for this channel."
 #~ msgstr "为此频道覆盖全局音频与字幕设置。"
@@ -4891,6 +4985,10 @@ msgstr "按百分比"
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Period"
 msgstr "周期"
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Pick a channel style, choose content from your libraries, and Tunarr builds the schedule."
+msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Pick at least one day."
@@ -5031,6 +5129,7 @@ msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
+#: src/pages/channels/AutoCreateWizard.tsx
 msgid "Preset"
 msgstr ""
 
@@ -5224,6 +5323,10 @@ msgstr "随机（按剧集）"
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Random Episode"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Random Slots"
 msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
@@ -5634,6 +5737,12 @@ msgstr ""
 msgid "Review"
 msgstr "复查"
 
+#: src/pages/channels/AutoCreateWizard.tsx
+#: src/pages/channels/AutoCreateWizard.tsx
+msgctxt "auto-create step"
+msgid "Review & Create"
+msgstr ""
+
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 msgid "Review Selections"
 msgstr "复查所选内容"
@@ -5767,6 +5876,10 @@ msgstr ""
 msgid "Save Smart Collection"
 msgstr "保存智能合集"
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Saves the style and your picks without your libraries, so others can build this channel from their own media."
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 msgid "Saving..."
 msgstr ""
@@ -5830,6 +5943,10 @@ msgstr ""
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Schedule reset. Rebuilding after the program currently on air."
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Schedule Type"
 msgstr ""
 
 #: src/components/system/tasks/TaskStatusPill.tsx
@@ -5950,6 +6067,10 @@ msgstr ""
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "Select Artists to Remove"
 msgstr "选择要移除的艺术家"
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Select Content"
+msgstr ""
 
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
 msgid "Select rows to act on several at once."
@@ -6876,6 +6997,14 @@ msgstr ""
 #~ msgid "This feature is currently experimental. Proceed with caution and if you experience an issue, try disabling caching."
 #~ msgstr "此功能目前为实验性，请谨慎使用。如遇到问题，可尝试关闭缓存。"
 
+#: src/components/auto-channel/channelTemplate.ts
+msgid "This file isn't a Tunarr channel template."
+msgstr ""
+
+#: src/components/auto-channel/channelTemplate.ts
+msgid "This file isn't valid JSON."
+msgstr ""
+
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "This filler list has no programs and will be ignored."
 msgstr ""
@@ -6995,6 +7124,26 @@ msgstr ""
 msgid "This smart collection is marked as missing in the database."
 msgstr "此智能合集在数据库中被标记为缺失。"
 
+#: src/components/auto-channel/channelTemplate.ts
+msgid "This template is malformed. {details}"
+msgstr ""
+
+#: src/components/auto-channel/channelTemplate.ts
+msgid "This template repeats a block name."
+msgstr ""
+
+#: src/components/auto-channel/channelTemplate.ts
+msgid "This template sets content for \"{unknownRole}\", which {presetName} doesn't have."
+msgstr ""
+
+#: src/components/auto-channel/channelTemplate.ts
+msgid "This template uses the \"{presetId}\" style, which this version of Tunarr doesn't have."
+msgstr ""
+
+#: src/components/auto-channel/channelTemplate.ts
+msgid "This template was made by a newer version of Tunarr. Update Tunarr to import it."
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 msgid "Threads"
 msgstr "线程数"
@@ -7018,6 +7167,10 @@ msgstr "第一段广告前的时间"
 msgid "Time between subsequent breaks"
 msgstr "后续广告之间的间隔"
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Time Blocks"
+msgstr ""
+
 #: src/components/settings/general/WebSettings.tsx
 #~ msgid "Time format"
 #~ msgstr "时间格式"
@@ -7039,6 +7192,7 @@ msgstr ""
 msgid "Time Slot Editor"
 msgstr "时段编辑器"
 
+#: src/pages/channels/AutoCreateWizard.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Time Slots"
 msgstr "时段"
@@ -7601,6 +7755,10 @@ msgstr "权重"
 msgid "Weight %"
 msgstr "权重 %"
 
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "weight <0>{weight}</0>"
+msgstr ""
+
 #: src/components/channels/BulkAssignFillersDialog.tsx
 msgid "Weight is relative to the channel's other filler lists. Channels that already have a selected list get the new weight and cooldown."
 msgstr ""
@@ -7611,6 +7769,10 @@ msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 msgid "Weighted"
+msgstr ""
+
+#: src/pages/channels/AutoCreateWizard.tsx
+msgid "Weighted Groups"
 msgstr ""
 
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx

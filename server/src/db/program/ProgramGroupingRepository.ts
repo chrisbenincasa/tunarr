@@ -22,7 +22,10 @@ import {
   mapRawJsonRelationResult,
 } from '../../util/drizzleUtil.ts';
 import type { PageParams } from '../interfaces/IChannelDB.ts';
-import type { ProgramGroupingChildCounts } from '../interfaces/IProgramDB.ts';
+import type {
+  MinimalProgramGroupingLookup,
+  ProgramGroupingChildCounts,
+} from '../interfaces/IProgramDB.ts';
 import { Artwork } from '../schema/Artwork.ts';
 import { ChannelPrograms } from '../schema/ChannelPrograms.ts';
 import { Program, ProgramType } from '../schema/Program.ts';
@@ -173,6 +176,69 @@ export class ProgramGroupingRepository {
     }
 
     return programs;
+  }
+
+  async lookupProgramGroupingIdsByExternalIds(
+    eids:
+      | Set<[RemoteSourceType, MediaSourceId, string]>
+      | Set<readonly [RemoteSourceType, MediaSourceId, string]>,
+    chunkSize: number = 100,
+  ): Promise<MinimalProgramGroupingLookup[]> {
+    const allIds = [...eids];
+    if (allIds.length === 0) {
+      return [];
+    }
+
+    const byUuid = new Map<string, MinimalProgramGroupingLookup>();
+    for (const idChunk of chunk(allIds, chunkSize)) {
+      const results =
+        await this.drizzleDB.query.programGroupingExternalId.findMany({
+          where: (fields, { or, and, eq }) => {
+            const ands = idChunk.map(([ps, es, ek]) =>
+              and(
+                eq(fields.externalKey, ek),
+                eq(fields.sourceType, ps),
+                eq(fields.mediaSourceId, es),
+              ),
+            );
+            return or(...ands);
+          },
+          columns: {
+            sourceType: true,
+            externalKey: true,
+          },
+          with: {
+            grouping: {
+              columns: {
+                uuid: true,
+                type: true,
+              },
+            },
+          },
+        });
+
+      for (const row of results) {
+        if (!row.grouping) {
+          continue;
+        }
+        const existing = byUuid.get(row.grouping.uuid);
+        const eid = {
+          sourceType: row.sourceType,
+          externalKey: row.externalKey,
+        };
+        if (existing) {
+          existing.externalIds.push(eid);
+        } else {
+          byUuid.set(row.grouping.uuid, {
+            uuid: row.grouping.uuid,
+            type: row.grouping.type,
+            externalIds: [eid],
+          });
+        }
+      }
+    }
+
+    return [...byUuid.values()];
   }
 
   getChildren(

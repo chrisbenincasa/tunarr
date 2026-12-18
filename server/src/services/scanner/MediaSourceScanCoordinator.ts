@@ -184,10 +184,18 @@ export class MediaSourceScanCoordinator {
               });
               await scanner.scan({ library, force: forceScan, pathFilter });
               if (collectionScanner) {
-                await collectionScanner.scanLibrary({
-                  libraryId: library.uuid,
-                  force: forceScan,
-                });
+                try {
+                  await collectionScanner.scanLibrary({
+                    libraryId: library.uuid,
+                    force: forceScan,
+                  });
+                } catch (e) {
+                  this.logger.error(
+                    e,
+                    'Error syncing collections for library %s',
+                    library.uuid,
+                  );
+                }
               }
             } finally {
               releaser();

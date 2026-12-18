@@ -298,6 +298,13 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           if (fallbackError) {
             return res.status(400).send({ error: fallbackError });
           }
+          const assetError =
+            await req.serverCtx.channelAssetResolver.validateChannelAssets(
+              body.channel,
+            );
+          if (assetError) {
+            return res.status(400).send({ error: assetError });
+          }
           insertResult = await Result.attemptAsync(() =>
             req.serverCtx.channelDB.saveChannel(body.channel),
           );
@@ -382,6 +389,14 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         );
         if (fallbackError) {
           return res.status(400).send({ error: fallbackError });
+        }
+
+        const assetError =
+          await req.serverCtx.channelAssetResolver.validateChannelAssets(
+            req.body,
+          );
+        if (assetError) {
+          return res.status(400).send({ error: assetError });
         }
 
         const channelUpdate = {

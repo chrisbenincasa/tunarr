@@ -168,6 +168,14 @@ async function makeApp({
       ),
     } as never,
     { resolve: vi.fn(() => Promise.resolve(undefined)) } as never,
+    {
+      resolveImageAsset: vi.fn((raw: string | undefined) =>
+        Promise.resolve(raw),
+      ),
+      resolveSoundtrackAsset: vi.fn((raw: string | undefined) =>
+        Promise.resolve(raw),
+      ),
+    } as never,
   );
 
   const channel = makeChannel(errorScreen);

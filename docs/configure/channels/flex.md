@@ -13,7 +13,7 @@ The Channel Fallback plays whenever no filler is eligible. Choose its **Fallback
 | **Image** | A still image, with an optional soundtrack. Select the upload button to use your own image. |
 | **Library Clip** | A video from your libraries. Search for a movie, episode, music video, or other video by title. |
 
-An Image fallback plays silence unless you set a **Soundtrack**. Enter a path or URL to an audio file, or select the upload button to store one on the Tunarr server. The soundtrack loops for as long as the fallback plays.
+An Image fallback plays silence unless you set a **Soundtrack**. Select the upload button to store an audio file on the Tunarr server, or enter an `http(s)` URL to an audio file. The soundtrack loops for as long as the fallback plays.
 
 A Library Clip plays from the start when it fits in the gap. When the gap is shorter than the clip, Tunarr plays the end of the clip so it finishes when the gap does. When the gap is longer, the clip plays again until the gap ends.
 

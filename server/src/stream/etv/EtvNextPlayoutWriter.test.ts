@@ -149,6 +149,13 @@ function makeWriter({
     ),
   };
 
+  const channelAssetResolver = {
+    resolveImageAsset: vi.fn((raw: string | undefined) => Promise.resolve(raw)),
+    resolveSoundtrackAsset: vi.fn((raw: string | undefined) =>
+      Promise.resolve(raw),
+    ),
+  };
+
   const writer = new EtvNextPlayoutWriter(
     programCalculator as never,
     streamDetailsFetcher as never,
@@ -156,6 +163,7 @@ function makeWriter({
     onDemandService as never,
     streamSelector as never,
     watermarkResolver as never,
+    channelAssetResolver as never,
     remoteStreamResolver as never,
   );
 
@@ -176,6 +184,7 @@ function makeWriter({
     onDemandService,
     streamSelector,
     watermarkResolver,
+    channelAssetResolver,
     logger,
   };
 }
@@ -1082,5 +1091,60 @@ describe('remote stream items', () => {
     expect(remoteStreamResolver.resolve).toHaveBeenCalledOnce();
     expect(mediaSourceDB.getById).not.toHaveBeenCalled();
     expect(streamDetailsFetcher.getStream).not.toHaveBeenCalled();
+  });
+
+  test('resolves offline.picture and offline.soundtrack through ChannelAssetResolver and falls back when rejected', async () => {
+    const { writer, channelAssetResolver } = makeWriter({
+      items: [offlineItem(600_000)],
+    });
+    channelAssetResolver.resolveImageAsset.mockResolvedValue(undefined);
+    channelAssetResolver.resolveSoundtrackAsset.mockResolvedValue(undefined);
+
+    const offlineChannel = {
+      ...channel,
+      offline: {
+        mode: 'pic',
+        picture: 'file:///etc/passwd',
+        soundtrack: 'file:///etc/shadow',
+      },
+    } as unknown as ChannelOrmWithTranscodeConfig;
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: offlineChannel,
+      startMs,
+    });
+
+    expect(channelAssetResolver.resolveImageAsset).toHaveBeenCalledWith(
+      'file:///etc/passwd',
+    );
+    expect(channelAssetResolver.resolveSoundtrackAsset).toHaveBeenCalledWith(
+      'file:///etc/shadow',
+    );
+    expect(item.tracks?.video?.source).toMatchObject({ source_type: 'lavfi' });
+    expect(item.tracks?.audio?.source).toEqual({
+      source_type: 'lavfi',
+      params: 'anullsrc',
+    });
+  });
+
+  test('does not resolve offline assets when mapping a normal program item', async () => {
+    const { writer, channelAssetResolver } = makeWriter({
+      items: [programItem(600_000)],
+    });
+
+    await writer.resolveDynamicItem({
+      channel: {
+        ...channel,
+        offline: {
+          mode: 'pic',
+          picture: 'https://slow.example/offline.png',
+          soundtrack: 'https://slow.example/loop.mp3',
+        },
+      } as unknown as ChannelOrmWithTranscodeConfig,
+      startMs,
+    });
+
+    expect(channelAssetResolver.resolveImageAsset).not.toHaveBeenCalled();
+    expect(channelAssetResolver.resolveSoundtrackAsset).not.toHaveBeenCalled();
   });
 });

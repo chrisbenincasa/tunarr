@@ -106,6 +106,13 @@ export interface IProgramDB {
     chunkSize?: number,
   ): Promise<ProgramGroupingOrmWithRelations[]>;
 
+  lookupProgramGroupingIdsByExternalIds(
+    eids:
+      | Set<[RemoteSourceType, MediaSourceId, string]>
+      | Set<readonly [RemoteSourceType, MediaSourceId, string]>,
+    chunkSize?: number,
+  ): Promise<MinimalProgramGroupingLookup[]>;
+
   getChildren(
     parentId: string,
     parentType: 'season' | 'album',
@@ -147,6 +154,13 @@ export interface IProgramDB {
       | Set<readonly [RemoteSourceType, MediaSourceId, string]>,
     chunkSize?: number,
   ): Promise<ProgramOrmWithExternalIds[]>;
+
+  lookupProgramIdsByExternalIds(
+    ids:
+      | Set<[RemoteSourceType, MediaSourceId, string]>
+      | Set<readonly [RemoteSourceType, MediaSourceId, string]>,
+    chunkSize?: number,
+  ): Promise<MinimalProgramLookup[]>;
 
   programIdsByExternalIds(
     ids: Set<[string, string, string]>,
@@ -316,4 +330,22 @@ export type ProgramUpsertRequest = {
   externalIds: NewSingleOrMultiExternalId[];
   versions: NewProgramVersion[];
   artwork?: NewArtwork[];
+};
+
+export type MinimalProgramLookup = {
+  uuid: string;
+  type: ProgramType;
+  externalIds: {
+    sourceType: ProgramExternalIdSourceType;
+    externalKey: string;
+  }[];
+};
+
+export type MinimalProgramGroupingLookup = {
+  uuid: string;
+  type: ProgramGroupingType;
+  externalIds: {
+    sourceType: ProgramExternalIdSourceType;
+    externalKey: string;
+  }[];
 };
