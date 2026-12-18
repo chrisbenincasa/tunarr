@@ -15,6 +15,7 @@ import {
   TUNARR_ENV_VARS,
 } from '../util/env.ts';
 import { LoggerFactory } from '../util/logging/LoggerFactory.ts';
+import type { TrustProxySetting } from '../util/trustProxy.ts';
 import type { GlobalArgsType } from './types.ts';
 
 const trustProxySchema = z.stringbool().or(z.coerce.number()).or(z.string());
@@ -22,7 +23,7 @@ const trustProxySchema = z.stringbool().or(z.coerce.number()).or(z.string());
 export type ServerArgsType = GlobalArgsType & {
   port: number;
   printRoutes: boolean;
-  trustProxy?: string | string[] | number | boolean;
+  trustProxy?: TrustProxySetting;
   searchPort?: number;
 };
 

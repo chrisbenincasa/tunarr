@@ -56,6 +56,8 @@ export class StandardFormatFlags extends ConstantGlobalOption {
   }
 }
 
+export const DefaultProtocolWhitelist = 'file,http,https,tcp,tls,crypto,pipe';
+
 /**
  * Sets how large a timestamp jump ffmpeg tolerates before treating it as a
  * discontinuity and shifting all later timestamps of that stream to close it.

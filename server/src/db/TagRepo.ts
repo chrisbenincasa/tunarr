@@ -10,6 +10,12 @@ import { Tag, TagRelations } from './schema/Tag.ts';
 export class TagRepo {
   constructor(@inject(KEYS.DrizzleDB) private db: DrizzleDBAccess) {}
 
+  async getTagByName(tag: string) {
+    return await this.db.query.tags.findFirst({
+      where: (fields, { eq }) => eq(fields.tag, tag),
+    });
+  }
+
   async upsertTag(tag: string) {
     return head(
       await this.db

@@ -51,7 +51,6 @@ import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
 import {
   head,
-  isEmpty,
   isNil,
   isNull,
   isUndefined,
@@ -249,6 +248,13 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           if (profileError) {
             return res.status(400).send({ error: profileError });
           }
+          const assetError =
+            await req.serverCtx.channelAssetResolver.validateChannelAssets(
+              body.channel,
+            );
+          if (assetError) {
+            return res.status(400).send({ error: assetError });
+          }
           insertResult = await Result.attemptAsync(() =>
             req.serverCtx.channelDB.saveChannel(body.channel),
           );
@@ -317,6 +323,14 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         );
         if (profileError) {
           return res.status(400).send({ error: profileError });
+        }
+
+        const assetError =
+          await req.serverCtx.channelAssetResolver.validateChannelAssets(
+            req.body,
+          );
+        if (assetError) {
+          return res.status(400).send({ error: assetError });
         }
 
         const channelUpdate = {
@@ -959,7 +973,7 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           return res.send(converted);
         }
       }
-      return res.send();
+      return res.send(undefined);
     },
   );
 
@@ -1045,11 +1059,12 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         OpenDateTimeRange.create(now, now.add(1))!,
       );
 
-      if (isUndefined(guide) || isEmpty(guide.programs)) {
+      const current = head(guide?.programs);
+      if (!current) {
         return res.status(404).send({ error: 'Guide data not found' });
       }
 
-      return res.send(head(guide.programs));
+      return res.send(current);
     },
   );
 
@@ -1253,7 +1268,7 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         });
 
       if (!result) {
-        return res.send();
+        return res.send({});
       }
 
       return res.serializer(JSON.stringify).send(result);

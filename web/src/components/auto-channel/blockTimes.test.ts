@@ -1,6 +1,9 @@
+import { registerEffectiveDayjsLocale } from '@/helpers/localeLoader.ts';
+import 'dayjs/locale/it';
 import { describe, expect, test } from 'vitest';
 import {
   duplicateStartTimeRoles,
+  formatBlockStartTime,
   nextFreeStartTime,
   type TimeBlock,
 } from './blockTimes.ts';
@@ -48,5 +51,23 @@ describe('duplicateStartTimeRoles', () => {
     expect(
       duplicateStartTimeRoles([block('a', 0), block('b', HOUR)]).size,
     ).toBe(0);
+  });
+});
+
+describe('formatBlockStartTime', () => {
+  test('uses the language clock', () => {
+    expect(formatBlockStartTime(20 * HOUR + 30 * MINUTE, 'it')).toBe('20:30');
+    expect(formatBlockStartTime(20 * HOUR + 30 * MINUTE, 'en')).toBe('8:30 PM');
+  });
+
+  test('shows midnight and noon correctly', () => {
+    expect(formatBlockStartTime(0, 'en')).toBe('12:00 AM');
+    expect(formatBlockStartTime(12 * HOUR, 'en')).toBe('12:00 PM');
+    expect(formatBlockStartTime(0, 'it')).toBe('00:00');
+  });
+
+  test("follows the user's 24-hour setting in English", async () => {
+    const locale = await registerEffectiveDayjsLocale('en', '24h');
+    expect(formatBlockStartTime(LAST_MINUTE, locale)).toBe('23:59');
   });
 });

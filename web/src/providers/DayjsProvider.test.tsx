@@ -1,6 +1,6 @@
-import { registerEffectiveDayjsLocale } from '@/helpers/localeLoader.ts';
 import { useDayjs } from '@/hooks/useDayjs.ts';
 import useStore from '@/store/index.ts';
+import type { SupportedLocales } from '@/store/settings/store.ts';
 import { DateField, TimeField } from '@mui/x-date-pickers';
 import { render, screen, waitFor } from '@testing-library/react';
 import dayjs from 'dayjs';
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { DayjsProvider } from './DayjsProvider.tsx';
 
 const setLocale = (
-  locale: 'en' | 'it' | 'es',
+  locale: SupportedLocales,
   timeFormat: '12h' | '24h' | 'auto' = 'auto',
 ) =>
   useStore.setState(({ settings }) => {
@@ -38,6 +38,13 @@ const HourLabel = () => {
   const fmt = Intl.DateTimeFormat(djs().locale(), { hour: 'numeric' });
   return (
     <span data-testid="hour">{fmt.format(new Date(2026, 10, 26, 13))}</span>
+  );
+};
+
+const DateLabel = () => {
+  const djs = useDayjs();
+  return (
+    <span data-testid="date">{djs('2026-11-26T13:30:00').format('L LT')}</span>
   );
 };
 
@@ -94,8 +101,6 @@ describe('DayjsProvider', () => {
   ] as const)(
     '%s with %s gives Intl a locale it accepts, with that hour cycle',
     async (locale, timeFormat, hour) => {
-      // The settings actions register the locale before they store it.
-      await registerEffectiveDayjsLocale(locale, timeFormat);
       setLocale(locale, timeFormat);
       render(
         <DayjsProvider>
@@ -108,4 +113,21 @@ describe('DayjsProvider', () => {
       });
     },
   );
+
+  // No other test in this file loads zh-cn, so its module loads only after
+  // the first render, as it does on startup with stored settings.
+  test('consumers pick up stored settings once the locale module loads', async () => {
+    setLocale('zh-CN', '24h');
+    render(
+      <DayjsProvider>
+        <HourLabel />
+        <DateLabel />
+      </DayjsProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('date')).toHaveTextContent('2026/11/26 13:30');
+    });
+    expect(screen.getByTestId('hour')).toHaveTextContent('13时');
+  });
 });

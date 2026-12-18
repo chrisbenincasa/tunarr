@@ -1,6 +1,6 @@
 import { tag } from '@tunarr/types';
 import type { TimeSlotSchedule } from '@tunarr/types/api';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { chunk, range } from 'lodash-es';
 import { randomUUID } from 'node:crypto';
 import { container } from '../../src/container.ts';
@@ -505,7 +505,7 @@ export function saveTimeSlotSchedule(
   programIds: string[],
   schedule: TimeSlotSchedule,
   extra: { rebuildEachCycle?: boolean } = {},
-) {
+): Promise<LightMyRequestResponse> {
   return app.inject({
     method: 'POST',
     url: `/api/channels/${channelId}/programming`,

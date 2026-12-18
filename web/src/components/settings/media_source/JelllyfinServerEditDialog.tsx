@@ -31,6 +31,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { isSameMediaSourceUri } from '@tunarr/shared/util';
 import { type JellyfinServerSettings } from '@tunarr/types';
 import { every, isEmpty, isUndefined } from 'lodash-es';
 import { useSnackbar } from 'notistack';
@@ -115,6 +116,8 @@ export function JellyfinServerEditDialog({ open, onClose, server }: Props) {
   const debounceClearError = useDebounceCallback(clearErrors);
   const createMediaSourceMut = useCreateMediaSource();
   const updateMediaSourceMut = useUpdateMediaSource();
+
+  const uriChangeNeedsCredentialsMessage = t`A new URL needs a new access token, or your Jellyfin username and password.`;
 
   const showErrorSnack = (e: unknown) => {
     snackbar.enqueueSnackbar({
@@ -209,6 +212,15 @@ export function JellyfinServerEditDialog({ open, onClose, server }: Props) {
         showErrorSnack(e);
       }
     } else if (isNonEmptyString(server?.id)) {
+      // The server refuses a new URL without a new credential. Stop here so
+      // the dialog stays open with the user's edits.
+      if (!isSameMediaSourceUri(server.uri, uri)) {
+        setError('root.uriChange', {
+          message: uriChangeNeedsCredentialsMessage,
+        });
+        return;
+      }
+
       await handleSubmit((data) => {
         console.log(data);
         updateMediaSourceMut.mutate({
@@ -267,13 +279,33 @@ export function JellyfinServerEditDialog({ open, onClose, server }: Props) {
   // or URI changes, but the status query will only fire every 500ms
   useEffect(() => {
     const sub = watch((value, { name }) => {
-      if (isEmpty(server?.id)) {
+      const hasCredentials =
+        isNonEmptyString(value.accessToken) ||
+        (isNonEmptyString(value.username) && isNonEmptyString(value.password));
+
+      // Set and clear are separate debounces, so each cancels the other's
+      // pending call. Otherwise a stale set can land after a newer clear.
+      if (server) {
         if (
-          isNonEmptyString(value.accessToken) ||
-          (isNonEmptyString(value.username) && isNonEmptyString(value.password))
+          !hasCredentials &&
+          !isSameMediaSourceUri(server.uri, value.uri ?? '')
         ) {
+          debounceClearError.cancel();
+          debounceSetError('root.uriChange', {
+            message: uriChangeNeedsCredentialsMessage,
+          });
+        } else {
+          debounceSetError.cancel();
+          debounceClearError('root.uriChange');
+        }
+      }
+
+      if (isEmpty(server?.id)) {
+        if (hasCredentials) {
+          debounceSetError.cancel();
           debounceClearError('root.auth');
         } else {
+          debounceClearError.cancel();
           debounceSetError('root.auth', {
             message: 'Must provide either access token or username/password',
           });
@@ -301,7 +333,9 @@ export function JellyfinServerEditDialog({ open, onClose, server }: Props) {
   }, [
     watch,
     updateServerStatusDetails,
+    server,
     server?.id,
+    uriChangeNeedsCredentialsMessage,
     isDirty,
     debounceClearError,
     debounceSetError,
@@ -548,6 +582,11 @@ export function JellyfinServerEditDialog({ open, onClose, server }: Props) {
                 </FormControl>
               )}
             />
+            {isNonEmptyString(errors.root?.uriChange?.message) && (
+              <FormHelperText error sx={{ ml: '14px' }}>
+                {errors.root.uriChange.message}
+              </FormHelperText>
+            )}
             <Divider />
             <Box>
               <FormProvider {...form}>

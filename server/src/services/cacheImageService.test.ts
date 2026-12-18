@@ -11,8 +11,15 @@ import {
   describe,
   expect,
   test,
+  vi,
 } from 'vitest';
-import { downloadImageToFile } from './cacheImageService.ts';
+
+let mockDbDir = os.tmpdir();
+vi.mock('@/globals.js', () => ({
+  globalOptions: () => ({ databaseDirectory: mockDbDir }),
+}));
+import { CacheImageService, downloadImageToFile } from './cacheImageService.ts';
+import { FileCacheService } from './FileCacheService.ts';
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -78,11 +85,14 @@ describe('downloadImageToFile', () => {
     expect(await fs.readFile(target)).toEqual(png);
   });
 
-  test('refuses a cloud metadata address', async () => {
-    const error = await downloadImageToFile(
-      'http://169.254.169.254/latest/meta-data/',
-      target,
-    ).catch((e: unknown) => e);
+  test.each([
+    'http://169.254.169.254/latest/meta-data/',
+    'http://metadata.google.internal/computeMetadata/v1/',
+    'http://[::ffff:169.254.169.254]/latest/meta-data/',
+  ])('refuses the cloud metadata address %s', async (url) => {
+    const error = await downloadImageToFile(url, target).catch(
+      (e: unknown) => e,
+    );
 
     expect(isBlockedOutboundUrlError(error)).toBe(true);
     expect(await fileExists(target)).toBe(false);
@@ -105,5 +115,31 @@ describe('downloadImageToFile', () => {
     ).rejects.toThrow('byte limit');
 
     expect(await fileExists(target)).toBe(false);
+  });
+
+  describe('CacheImageService.getOrDownloadMediaUrl', () => {
+    test('downloads media into cache/media, reuses cached copy, and enforces byte limit', async () => {
+      const cacheRoot = path.join(dir, `media-cache-${crypto.randomUUID()}`);
+      mockDbDir = cacheRoot;
+      const service = new CacheImageService({} as never);
+      Object.defineProperty(service, 'cacheService', {
+        value: new FileCacheService(cacheRoot, false),
+      });
+
+      const first = await service.getOrDownloadMediaUrl(`${baseUrl}/logo.png`);
+      expect(first.path.startsWith(path.join(cacheRoot, 'media'))).toBe(true);
+      expect(await fs.readFile(first.path)).toEqual(png);
+      expect(requests).toEqual(['/logo.png']);
+
+      // Second call reuses the cached file without re-fetching.
+      const second = await service.getOrDownloadMediaUrl(`${baseUrl}/logo.png`);
+      expect(second.path).toBe(first.path);
+      expect(requests).toEqual(['/logo.png']);
+
+      // Enforces the byte cap on oversized media files.
+      await expect(
+        service.getOrDownloadMediaUrl(`${baseUrl}/large.png`, 1024),
+      ).rejects.toThrow('byte limit');
+    });
   });
 });

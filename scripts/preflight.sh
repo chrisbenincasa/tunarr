@@ -22,6 +22,11 @@
 # Both oxlint (`--branch`) and Prettier (`--check .`) check already-committed
 # branch changes as well as working-tree edits, so running `pnpm preflight`
 # right before `git push` catches everything CI will check.
+#
+# The test gate runs one package at a time with at most PREFLIGHT_MAX_WORKERS
+# (default 4) Vitest workers. Several agent sessions often run preflight at
+# once, and Vitest's default of one worker per core lets two or three runs
+# starve each other into timeouts.
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -33,6 +38,8 @@ Usage: preflight [--quick]
   (default)  run every gate CI runs, plus oxlint
   --quick    skip the web bundle and the test suite (the two slow gates);
              typecheck and lint still run
+
+  PREFLIGHT_MAX_WORKERS  Vitest workers for the test gate (default 4)
 USAGE
 }
 
@@ -106,7 +113,8 @@ if [ "$quick" -eq 1 ]; then
   skip_gate "test"
 else
   run_gate "build (web)" pnpm turbo build --filter=@tunarr/web
-  run_gate "test"        pnpm turbo test -- run
+  run_gate "test"        pnpm turbo test --concurrency=1 -- run \
+    --maxWorkers="${PREFLIGHT_MAX_WORKERS:-4}"
 fi
 
 printf '\n\033[1m==> preflight summary\033[0m\n'

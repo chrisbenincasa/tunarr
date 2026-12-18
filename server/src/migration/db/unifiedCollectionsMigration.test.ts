@@ -4,13 +4,13 @@ import { test as baseTest, describe, expect } from 'vitest';
 import { DBAccess } from '../../db/DBAccess.ts';
 import { setGlobalOptionsUnchecked } from '../../globals.ts';
 
-const BeforeUnifiedCollections = 'migration1797172446';
-const UnifiedCollections = 'migration1797457637';
+const BeforeUnifiedCollections = 'migration1797524579';
+const UnifiedCollections = 'migration1797607491';
 
 type Fixture = { dbPath: string };
 
-// Migrates a fresh database to just before 0061, so the test can seed the old
-// filler and smart collection tables and then run 0061 for real.
+// Migrates a fresh database to just before 0063, so the test can seed the old
+// filler and smart collection tables and then run 0063 for real.
 
 const test = baseTest.extend<Fixture>({
   dbPath: async ({}, use) => {
@@ -42,7 +42,7 @@ function tableExists(dbPath: string, name: string) {
   );
 }
 
-describe('0061 unified collections migration', () => {
+describe('0063 unified collections migration', () => {
   test('copies filler lists, smart collections, assignments, and history', async ({
     dbPath,
   }) => {
