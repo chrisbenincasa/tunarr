@@ -454,8 +454,8 @@ msgid "<0>{sourceCount}</0> {sourceCount, plural, one {media source} other {medi
 msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "<0>Configure the directory where Tunarr writes HLS segment files when transcoding. Tunarr will create the target directory (but not intermediate directories) if it doesn't exist.<1/>Changing this field will only affect new sessions. Existing sessions will continue writing to the previous setting, but will clean out segments when the segment ends.<2/>When unset, Tunarr will write segments to its current working directory.</0>"
-msgstr "<0>配置 Tunarr 转码时写入 HLS 分片文件的目录。若目标目录不存在，Tunarr 会自动创建（但不创建中间层级目录）。<1/>修改此字段仅影响新会话，已有会话仍会写入原目录，但会在分片结束时清理分片。<2/>若留空，Tunarr 会将分片写入当前工作目录。</0>"
+#~ msgid "<0>Configure the directory where Tunarr writes HLS segment files when transcoding. Tunarr will create the target directory (but not intermediate directories) if it doesn't exist.<1/>Changing this field will only affect new sessions. Existing sessions will continue writing to the previous setting, but will clean out segments when the segment ends.<2/>When unset, Tunarr will write segments to its current working directory.</0>"
+#~ msgstr "<0>配置 Tunarr 转码时写入 HLS 分片文件的目录。若目标目录不存在，Tunarr 会自动创建（但不创建中间层级目录）。<1/>修改此字段仅影响新会话，已有会话仍会写入原目录，但会在分片结束时清理分片。<2/>若留空，Tunarr 会将分片写入当前工作目录。</0>"
 
 #: src/pages/library/CustomShowsPage.tsx
 #~ msgid "<0>Error deleting custom show: {0}<1/>Please consider opening a bug with details!</0>"
@@ -851,7 +851,6 @@ msgid "ALL"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "All channels assigned to this config will be set to use the default configuration. If this is the last configuration, a new default configuration will be created."
 msgstr "所有使用此配置的频道都将恢复为默认配置。如果这是最后一个配置，系统会自动创建一个新的默认配置。"
 
@@ -1057,8 +1056,8 @@ msgid "Audio"
 msgstr "音频"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Audio & Subtitle Options"
-msgstr "音频与字幕选项"
+#~ msgid "Audio & Subtitle Options"
+#~ msgstr "音频与字幕选项"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Audio & Subtitles"
@@ -1518,8 +1517,8 @@ msgid "Channels"
 msgstr "频道"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Channels configured to use the HLS Direct stream mode will output in the selected container format."
-msgstr "配置为 HLS 直连流模式的频道将按所选容器格式输出。"
+#~ msgid "Channels configured to use the HLS Direct stream mode will output in the selected container format."
+#~ msgstr "配置为 HLS 直连流模式的频道将按所选容器格式输出。"
 
 #: src/pages/system/StatusPage.tsx
 msgid "Channels M3U Link:"
@@ -1542,6 +1541,11 @@ msgstr "检查"
 msgid "Check FFmpeg"
 msgstr ""
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Checked when you save"
+msgstr ""
+
 #: src/components/settings/media_source/MediaSourceHealthPill.tsx
 msgid "Checking"
 msgstr ""
@@ -1559,8 +1563,12 @@ msgid "Choose Style"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>FFmpeg settings page</0>."
-msgstr "选择此频道使用的转码配置。转码配置可在<0>FFmpeg 设置页</0>中配置。"
+#~ msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>FFmpeg settings page</0>."
+#~ msgstr "选择此频道使用的转码配置。转码配置可在<0>FFmpeg 设置页</0>中配置。"
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>Transcode Configs page</0>."
+msgstr ""
 
 #: src/components/custom-shows/EditCustomShowForm.tsx
 #~ msgid "Chooses audio and subtitle streams for programs scheduled from this custom show."
@@ -1699,7 +1707,6 @@ msgstr "配置循环随机"
 #~ msgstr "配置字幕偏好。偏好按优先级顺序评估，将使用节目中第一条匹配的字幕流。"
 
 #: src/pages/profiles/TranscodeConfigsPage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Configure transcoding settings for Tunarr's streams. Each channel is assigned one transcode configuration."
 msgstr "配置 Tunarr 流的转码设置。每个频道可指定一个转码配置。"
 
@@ -1732,7 +1739,7 @@ msgstr "连接媒体源"
 msgid "Connected"
 msgstr ""
 
-#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Console"
 msgstr "控制台"
 
@@ -2198,10 +2205,8 @@ msgstr ""
 msgid "Delete Slot"
 msgstr "删除时段"
 
-#. placeholder {0}: confirmDeleteTranscodeConfig?.name
 #. placeholder {0}: confirmDeleteTranscodeConfig?.name ?? ''
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Delete Transcoding Config \"{0}\"?"
 msgstr "删除转码配置「{0}」？"
 
@@ -2306,7 +2311,6 @@ msgstr "禁用水印"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/system/StatusPage.tsx
 msgid "Disabled"
 msgstr "已禁用"
@@ -2434,6 +2438,10 @@ msgstr ""
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 msgid "Dynamic"
 msgstr "动态"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Each channel uses one. They live under Profiles."
+msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Each next block comes from a random show. Shows with more episodes come up more often unless Loop Short Programs is on."
@@ -2613,12 +2621,12 @@ msgstr "启用备份"
 #~ msgstr "启用深色模式"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enable embedded subtitle extraction"
-msgstr "启用内嵌字幕提取"
+#~ msgid "Enable embedded subtitle extraction"
+#~ msgstr "启用内嵌字幕提取"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. Old files are deleted automatically."
-msgstr ""
+#~ msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. Old files are deleted automatically."
+#~ msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #~ msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. These files are automatically cleaned up by a background process."
@@ -2662,8 +2670,8 @@ msgid "Enabled (loudnorm)"
 msgstr "已启用（loudnorm）"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enabling embedded subtitle extaction will periodically scan your upcoming programming for embedded text-based subtitle streams and extract them to a local cache. This is necessary in order to enable subtitle burning for text-based subtitles which are not external streams."
-msgstr "启用内嵌字幕提取后，系统会定期扫描即将播出的节目，查找内嵌的文本字幕流并提取到本地缓存。这是对非外挂的文本字幕启用字幕烧录（硬字幕）的必要步骤。"
+#~ msgid "Enabling embedded subtitle extaction will periodically scan your upcoming programming for embedded text-based subtitle streams and extract them to a local cache. This is necessary in order to enable subtitle burning for text-based subtitles which are not external streams."
+#~ msgstr "启用内嵌字幕提取后，系统会定期扫描即将播出的节目，查找内嵌的文本字幕流并提取到本地缓存。这是对非外挂的文本字幕启用字幕烧录（硬字幕）的必要步骤。"
 
 #: src/hooks/useEmptyTrash.ts
 msgid "Encountered an error when emptying trash. Check console logs for details."
@@ -2725,6 +2733,7 @@ msgstr ""
 msgid "Enter a size of at least 1 byte."
 msgstr ""
 
+#: src/components/settings/ffmpeg/ffmpegSettingsForm.ts
 #: src/components/settings/general/generalSettingsForm.ts
 #: src/components/settings/general/generalSettingsForm.ts
 msgid "Enter a whole number of at least 1."
@@ -2876,6 +2885,7 @@ msgstr ""
 msgid "Error while running system fixer {fixerId}. Check server logs for details."
 msgstr "运行系统修复项 {fixerId} 时出错，详情请查看服务器日志。"
 
+#: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/GeneralSettingsPage.tsx
 #: src/pages/settings/HdhrSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
@@ -2968,6 +2978,10 @@ msgstr ""
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "External tools used for Streamlink and yt-dlp remote stream sources. Raw HTTP/HLS/DASH streams work without either tool. Leave paths empty to auto-detect from the server PATH."
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Extract Embedded Subtitles"
 msgstr ""
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
@@ -3066,6 +3080,7 @@ msgstr "功能开关已保存！"
 msgid "Features"
 msgstr "功能"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "FFmpeg"
 msgstr ""
@@ -3083,9 +3098,13 @@ msgstr ""
 msgid "FFmpeg Command"
 msgstr "FFmpeg 命令"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFmpeg Executable"
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFmpeg Executable Path"
-msgstr "FFmpeg 可执行文件路径"
+#~ msgid "FFmpeg Executable Path"
+#~ msgstr "FFmpeg 可执行文件路径"
 
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "FFMPEG is installed. Detected version {0}"
@@ -3100,18 +3119,22 @@ msgid "FFmpeg Log"
 msgstr "FFmpeg 日志"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFMPEG Log Files to Keep"
+#~ msgid "FFMPEG Log Files to Keep"
+#~ msgstr ""
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/pages/settings/FfmpegSettingsPage.tsx
+#~ msgid "FFMPEG Log Level"
+#~ msgstr "FFmpeg 日志级别"
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/pages/settings/FfmpegSettingsPage.tsx
+#~ msgid "FFMPEG Log Method"
+#~ msgstr "FFmpeg 日志输出方式"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFmpeg not found at this path"
 msgstr ""
-
-#: src/pages/settings/FfmpegSettingsPage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFMPEG Log Level"
-msgstr "FFmpeg 日志级别"
-
-#: src/pages/settings/FfmpegSettingsPage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFMPEG Log Method"
-msgstr "FFmpeg 日志输出方式"
 
 #: src/App.tsx
 msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
@@ -3121,33 +3144,41 @@ msgstr "未找到 FFmpeg。为使所有功能正常使用，建议安装 FFmpeg 
 msgid "FFmpeg Settings"
 msgstr "FFmpeg 设置"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFmpeg settings sections"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "FFmpeg stderr"
 msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFmpeg Transcode Path"
-msgstr "FFmpeg 转码路径"
+#~ msgid "FFmpeg Transcode Path"
+#~ msgstr "FFmpeg 转码路径"
 
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "FFMPEG transcoding is required for some features like channel overlay, subtitles, and measures to prevent issues when switching episodes."
 #~ msgstr "部分功能需要 FFmpeg 转码支持，例如频道水印、字幕，以及避免切换剧集时出现问题。"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFmpeg version 7.1+ recommended. Check your current version in the sidebar"
-msgstr "建议使用 FFmpeg 7.1 及以上版本，可在侧边栏查看当前版本"
+#~ msgid "FFmpeg version 7.1+ recommended. Check your current version in the sidebar"
+#~ msgstr "建议使用 FFmpeg 7.1 及以上版本，可在侧边栏查看当前版本"
 
 #: src/components/VersionFooter.tsx
 #~ msgid "FFMPEG: {0}"
 #~ msgstr "FFmpeg：{0}"
 
-#: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFprobe Executable Path"
-msgstr "FFprobe 可执行文件路径"
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFprobe Executable"
+msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFprobe version 6.0+ recommended. Check your current version in the sidebar"
-msgstr "建议使用 FFprobe 6.0 及以上版本，可在侧边栏查看当前版本"
+#~ msgid "FFprobe Executable Path"
+#~ msgstr "FFprobe 可执行文件路径"
+
+#: src/pages/settings/FfmpegSettingsPage.tsx
+#~ msgid "FFprobe version 6.0+ recommended. Check your current version in the sidebar"
+#~ msgstr "建议使用 FFprobe 6.0 及以上版本，可在侧边栏查看当前版本"
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
@@ -3158,13 +3189,17 @@ msgstr "建议使用 FFprobe 6.0 及以上版本，可在侧边栏查看当前�
 msgid "Field"
 msgstr "字段"
 
-#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "File"
 msgstr "文件"
 
 #: src/pages/ErrorPage.tsx
 msgid "File a Bug Report"
 msgstr "提交 Bug 报告"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "File writes one log per ffmpeg run to Tunarr's log folder. A background task deletes old ones."
+msgstr ""
 
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "Fill with Flex"
@@ -3405,6 +3440,10 @@ msgstr ""
 msgid "Format filter"
 msgstr ""
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg {ffmpegVersion}"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
 msgstr "帧率"
@@ -3416,6 +3455,8 @@ msgid "Frequency"
 msgstr "频率"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #: src/components/settings/general/GeneralSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
@@ -3440,8 +3481,8 @@ msgid "Give this address to Plex, Jellyfin or Emby. Don't point them at the file
 msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Global Options"
-msgstr "全局选项"
+#~ msgid "Global Options"
+#~ msgstr "全局选项"
 
 #: src/routes/__root.tsx
 msgid "Go Home"
@@ -3595,10 +3636,14 @@ msgstr ""
 msgid "HLS Direct"
 msgstr ""
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "HLS Direct Format"
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "HLS Direct Output Format"
-msgstr "HLS 直连输出格式"
+#~ msgid "HLS Direct Output Format"
+#~ msgstr "HLS 直连输出格式"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "HLS Direct v2"
@@ -4033,13 +4078,23 @@ msgstr ""
 msgid "Lock Weights"
 msgstr "锁定权重"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Log Files to Keep"
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Log Level"
 msgstr "日志级别"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Log level to pass to ffmpeg. Read more about ffmpeg's log levels <0>here</0>"
-msgstr "传递给 ffmpeg 的日志级别。点击<0>此处</0>了解 ffmpeg 日志级别的更多信息"
+#~ msgid "Log level to pass to ffmpeg. Read more about ffmpeg's log levels <0>here</0>"
+#~ msgstr "传递给 ffmpeg 的日志级别。点击<0>此处</0>了解 ffmpeg 日志级别的更多信息"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Log Method"
+msgstr ""
 
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 msgid "Logarithmic"
@@ -4049,6 +4104,8 @@ msgstr "对数"
 msgid "Logarithmic decay, lighter weighting."
 msgstr "对数衰减，权重更小。"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/general/GeneralSettingsView.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Logging"
@@ -4743,6 +4800,7 @@ msgstr "Nvidia 支持能力"
 msgid "of the following"
 msgstr ""
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Off"
 msgstr ""
@@ -4797,6 +4855,10 @@ msgstr "在 {0} 中打开"
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Open in Troubleshoot"
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Open Profiles → Transcode configs"
 msgstr ""
 
 #: src/components/ui/patterns/AppShell/CommandPalette.tsx
@@ -4959,6 +5021,10 @@ msgstr ""
 
 #: src/components/shell/CommandPaletteContainer.tsx
 msgid "Pages"
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Passed to ffmpeg as <0>-loglevel</0>. <1>FFmpeg docs</1>"
 msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
@@ -5507,6 +5573,10 @@ msgstr ""
 msgid "Remote streams require the ErsatzTV next streaming backend. Enable <0>ersatzTvNextEnabled</0> in <1>Feature Flags</1> or remote stream items will play an error screen."
 msgstr ""
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Remote tools"
+msgstr ""
+
 #: src/components/channel_config/ChannelFallbackClipInput.tsx
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
@@ -5655,7 +5725,6 @@ msgstr "重置"
 #: src/components/channel_config/ChannelEditActions.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Reset Changes"
 msgstr "重置更改"
 
@@ -5720,6 +5789,7 @@ msgstr "恢复默认台标"
 #~ msgid "Restore Default Settings"
 #~ msgstr "恢复默认设置"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/hdhr/HdhrSettingsView.tsx
 #: src/components/settings/xmltv/XmlTvSettingsView.tsx
 msgid "Restore defaults"
@@ -5863,7 +5933,6 @@ msgstr "复制输入音频时无法修改采样率"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Save"
 msgstr "保存"
@@ -5937,6 +6006,10 @@ msgstr "扫描中"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Scans upcoming programs for text subtitles inside the video file and saves them to a local cache. Burning in text subtitles needs this."
 msgstr ""
 
 #: src/components/settings/general/BackupSettingsTab.tsx
@@ -6672,7 +6745,8 @@ msgstr ""
 msgid "Subtitle Streams"
 msgstr "字幕流"
 
-#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Subtitles"
 msgstr "字幕"
 
@@ -6845,6 +6919,10 @@ msgstr "频道在指定时段内的常规节目安排，其余时间由弹性时
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 msgid "The channel's schedule didn't load, so the start time can't be changed. Reload the page to try again."
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "The container for channels that use HLS Direct."
 msgstr ""
 
 #: src/components/channel_config/MediaItemGrid.tsx
@@ -7332,14 +7410,18 @@ msgstr "转码配置（可选覆盖）"
 msgid "Transcode Config <0> <1/></0>"
 msgstr "转码配置 <0> <1/></0>"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/hooks/useRouteName.ts
 msgid "Transcode Configs"
 msgstr ""
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Transcode Folder"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 #: src/pages/profiles/TranscodeConfigsPage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Transcoding Configs"
 msgstr "转码配置"
 
@@ -7390,13 +7472,17 @@ msgstr "Tunarr 后端地址："
 msgid "Tunarr Default"
 msgstr ""
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method."
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #~ msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files still being written are never deleted."
 #~ msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
-msgstr ""
+#~ msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
+#~ msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #~ msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour. Files written in the last 10 minutes are never deleted."
@@ -7458,6 +7544,10 @@ msgstr ""
 
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Tunarr will update Plex's \"now playing\" state while channels are active."
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Tunarr's working folder"
 msgstr ""
 
 #: src/components/settings/hdhr/HdhrSettingsView.tsx
@@ -7618,6 +7708,14 @@ msgstr ""
 #: src/components/search/StringValueSearchNode.tsx
 msgid "Value"
 msgstr "值"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Version 6.0 or newer works best."
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Version 7.1 or newer works best."
+msgstr ""
 
 #: src/hooks/useVersion.tsx
 msgid "Version Mismatch!"
@@ -7824,6 +7922,10 @@ msgstr "启用后，间歇性水印会在流初始化时立即淡入；禁用时
 #: src/components/settings/media_source/EditPathReplacementsForm.tsx
 msgid "When file paths on the remote server differ from the paths Tunarr can see, use Path Replacements to instruct Tunarr how to stream media from disk."
 msgstr "当远程服务器上的文件路径与 Tunarr 可见的路径不一致时，可使用路径替换来告诉 Tunarr 如何从磁盘读取媒体。"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Where HLS segments go while transcoding. Tunarr creates the folder but not its parents. Running streams keep the old folder until they end."
+msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Which audio track(s) to select when the condition holds"

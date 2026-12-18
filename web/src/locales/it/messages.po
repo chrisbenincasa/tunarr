@@ -418,8 +418,8 @@ msgid "<0>{sourceCount}</0> {sourceCount, plural, one {media source} other {medi
 msgstr "<0>{sourceCount}</0> {sourceCount, plural, one {sorgente multimediale} other {sorgenti multimediali}}"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "<0>Configure the directory where Tunarr writes HLS segment files when transcoding. Tunarr will create the target directory (but not intermediate directories) if it doesn't exist.<1/>Changing this field will only affect new sessions. Existing sessions will continue writing to the previous setting, but will clean out segments when the segment ends.<2/>When unset, Tunarr will write segments to its current working directory.</0>"
-msgstr "<0>Imposta la cartella in cui Tunarr scrive i segmenti HLS durante la transcodifica. Se non esiste, Tunarr crea la cartella finale (ma non quelle intermedie).<1/>La modifica vale solo per le nuove sessioni. Quelle già attive continuano a scrivere nella cartella precedente, ma eliminano i segmenti quando finiscono.<2/>Se il campo è vuoto, Tunarr scrive i segmenti nella sua cartella di lavoro.</0>"
+#~ msgid "<0>Configure the directory where Tunarr writes HLS segment files when transcoding. Tunarr will create the target directory (but not intermediate directories) if it doesn't exist.<1/>Changing this field will only affect new sessions. Existing sessions will continue writing to the previous setting, but will clean out segments when the segment ends.<2/>When unset, Tunarr will write segments to its current working directory.</0>"
+#~ msgstr "<0>Imposta la cartella in cui Tunarr scrive i segmenti HLS durante la transcodifica. Se non esiste, Tunarr crea la cartella finale (ma non quelle intermedie).<1/>La modifica vale solo per le nuove sessioni. Quelle già attive continuano a scrivere nella cartella precedente, ma eliminano i segmenti quando finiscono.<2/>Se il campo è vuoto, Tunarr scrive i segmenti nella sua cartella di lavoro.</0>"
 
 #. placeholder {0}: e.message
 #: src/pages/library/FillerListsPage.tsx
@@ -770,7 +770,6 @@ msgid "ALL"
 msgstr "TUTTE"
 
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "All channels assigned to this config will be set to use the default configuration. If this is the last configuration, a new default configuration will be created."
 msgstr "Tutti i canali che usano questa configurazione passeranno a quella predefinita. Se è l'ultima configurazione, ne verrà creata una nuova predefinita."
 
@@ -940,8 +939,8 @@ msgid "Audio"
 msgstr "Audio"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Audio & Subtitle Options"
-msgstr "Opzioni audio e sottotitoli"
+#~ msgid "Audio & Subtitle Options"
+#~ msgstr "Opzioni audio e sottotitoli"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Audio & Subtitles"
@@ -1393,8 +1392,8 @@ msgid "Channels"
 msgstr "Canali"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Channels configured to use the HLS Direct stream mode will output in the selected container format."
-msgstr "I canali in modalità HLS Direct useranno il formato contenitore selezionato."
+#~ msgid "Channels configured to use the HLS Direct stream mode will output in the selected container format."
+#~ msgstr "I canali in modalità HLS Direct useranno il formato contenitore selezionato."
 
 #: src/pages/system/StatusPage.tsx
 msgid "Channels M3U Link:"
@@ -1417,6 +1416,11 @@ msgstr "Controlla"
 msgid "Check FFmpeg"
 msgstr "Controlla FFmpeg"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Checked when you save"
+msgstr ""
+
 #: src/components/settings/media_source/MediaSourceHealthPill.tsx
 msgid "Checking"
 msgstr "Verifica in corso"
@@ -1434,8 +1438,12 @@ msgid "Choose Style"
 msgstr "Scegli lo stile"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>FFmpeg settings page</0>."
-msgstr "Scegli la configurazione di transcodifica da usare per questo canale. Le configurazioni si gestiscono nella <0>pagina delle impostazioni FFmpeg</0>."
+#~ msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>FFmpeg settings page</0>."
+#~ msgstr "Scegli la configurazione di transcodifica da usare per questo canale. Le configurazioni si gestiscono nella <0>pagina delle impostazioni FFmpeg</0>."
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>Transcode Configs page</0>."
+msgstr ""
 
 #: src/components/custom-shows/EditCustomShowForm.tsx
 msgid "Chooses audio and subtitle streams for programs scheduled from this playlist."
@@ -1554,7 +1562,6 @@ msgid "Configure Cyclic Shuffle"
 msgstr "Configura rotazione ciclica"
 
 #: src/pages/profiles/TranscodeConfigsPage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Configure transcoding settings for Tunarr's streams. Each channel is assigned one transcode configuration."
 msgstr "Imposta la transcodifica dei flussi di Tunarr. A ogni canale è assegnata una configurazione di transcodifica."
 
@@ -1575,7 +1582,7 @@ msgstr "Collega una sorgente multimediale"
 msgid "Connected"
 msgstr "Connesso"
 
-#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Console"
 msgstr "Console"
 
@@ -1978,10 +1985,8 @@ msgstr "Eliminare il flusso remoto?"
 msgid "Delete Slot"
 msgstr "Elimina slot"
 
-#. placeholder {0}: confirmDeleteTranscodeConfig?.name
 #. placeholder {0}: confirmDeleteTranscodeConfig?.name ?? ''
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Delete Transcoding Config \"{0}\"?"
 msgstr "Eliminare la configurazione di transcodifica “{0}”?"
 
@@ -2074,7 +2079,6 @@ msgstr "Disattiva il logo a schermo"
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/system/StatusPage.tsx
 msgid "Disabled"
 msgstr "Disattivato"
@@ -2190,6 +2194,10 @@ msgstr "Tipo di durata"
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 msgid "Dynamic"
 msgstr "Dinamico"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Each channel uses one. They live under Profiles."
+msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Each next block comes from a random show. Shows with more episodes come up more often unless Loop Short Programs is on."
@@ -2361,12 +2369,12 @@ msgstr "Attiva i backup"
 #~ msgstr "Attiva il tema scuro"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enable embedded subtitle extraction"
-msgstr "Attiva l'estrazione dei sottotitoli incorporati"
+#~ msgid "Enable embedded subtitle extraction"
+#~ msgstr "Attiva l'estrazione dei sottotitoli incorporati"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. Old files are deleted automatically."
-msgstr "Attiva i log di FFmpeg verso diverse destinazioni. Se scegli il file, ogni processo FFmpeg avviato crea un nuovo file di log nella cartella dei log di Tunarr. I file vecchi vengono eliminati automaticamente."
+#~ msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. Old files are deleted automatically."
+#~ msgstr "Attiva i log di FFmpeg verso diverse destinazioni. Se scegli il file, ogni processo FFmpeg avviato crea un nuovo file di log nella cartella dei log di Tunarr. I file vecchi vengono eliminati automaticamente."
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #~ msgid "Enable ffmpeg logging to different sinks. Outputting to a file will create a new log file for every spawned ffmpeg process in the Tunarr log directory. These files are automatically cleaned up by a background process."
@@ -2406,8 +2414,8 @@ msgid "Enabled (loudnorm)"
 msgstr "Attiva (loudnorm)"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Enabling embedded subtitle extaction will periodically scan your upcoming programming for embedded text-based subtitle streams and extract them to a local cache. This is necessary in order to enable subtitle burning for text-based subtitles which are not external streams."
-msgstr "Con l'estrazione attiva, Tunarr controlla periodicamente i prossimi programmi in cerca di sottotitoli testuali incorporati e li salva in una cache locale. Serve per poter imprimere nel video i sottotitoli testuali che non sono file esterni."
+#~ msgid "Enabling embedded subtitle extaction will periodically scan your upcoming programming for embedded text-based subtitle streams and extract them to a local cache. This is necessary in order to enable subtitle burning for text-based subtitles which are not external streams."
+#~ msgstr "Con l'estrazione attiva, Tunarr controlla periodicamente i prossimi programmi in cerca di sottotitoli testuali incorporati e li salva in una cache locale. Serve per poter imprimere nel video i sottotitoli testuali che non sono file esterni."
 
 #: src/hooks/useEmptyTrash.ts
 msgid "Encountered an error when emptying trash. Check console logs for details."
@@ -2469,6 +2477,7 @@ msgstr "Inserisci una porta da 1 a 65535."
 msgid "Enter a size of at least 1 byte."
 msgstr "Inserisci una dimensione di almeno 1 byte."
 
+#: src/components/settings/ffmpeg/ffmpegSettingsForm.ts
 #: src/components/settings/general/generalSettingsForm.ts
 #: src/components/settings/general/generalSettingsForm.ts
 msgid "Enter a whole number of at least 1."
@@ -2616,6 +2625,7 @@ msgstr "Errore durante la creazione della sorgente multimediale. Controlla i log
 msgid "Error while running system fixer {fixerId}. Check server logs for details."
 msgstr "Errore durante la correzione automatica {fixerId}. Controlla i log del server."
 
+#: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/GeneralSettingsPage.tsx
 #: src/pages/settings/HdhrSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
@@ -2705,6 +2715,10 @@ msgstr "esterno"
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "External tools used for Streamlink and yt-dlp remote stream sources. Raw HTTP/HLS/DASH streams work without either tool. Leave paths empty to auto-detect from the server PATH."
 msgstr "Strumenti esterni usati dalle sorgenti di flussi remoti Streamlink e yt-dlp. I flussi HTTP/HLS/DASH diretti funzionano senza nessuno dei due. Lascia vuoti i percorsi per rilevarli automaticamente dal PATH del server."
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Extract Embedded Subtitles"
+msgstr ""
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade In and Out"
@@ -2798,6 +2812,7 @@ msgstr "Funzionalità salvate!"
 msgid "Features"
 msgstr "Funzionalità"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "FFmpeg"
 msgstr "FFmpeg"
@@ -2811,27 +2826,35 @@ msgstr "FFmpeg {0}"
 msgid "FFmpeg Command"
 msgstr "Comando FFmpeg"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFmpeg Executable"
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFmpeg Executable Path"
-msgstr "Percorso dell'eseguibile di FFmpeg"
+#~ msgid "FFmpeg Executable Path"
+#~ msgstr "Percorso dell'eseguibile di FFmpeg"
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "FFmpeg Log"
 msgstr "Log di FFmpeg"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFMPEG Log Files to Keep"
-msgstr "File di log di FFmpeg da conservare"
+#~ msgid "FFMPEG Log Files to Keep"
+#~ msgstr "File di log di FFmpeg da conservare"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFMPEG Log Level"
-msgstr "Livello di log di FFmpeg"
+#~ msgid "FFMPEG Log Level"
+#~ msgstr "Livello di log di FFmpeg"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFMPEG Log Method"
-msgstr "Destinazione dei log di FFmpeg"
+#~ msgid "FFMPEG Log Method"
+#~ msgstr "Destinazione dei log di FFmpeg"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFmpeg not found at this path"
+msgstr ""
 
 #: src/App.tsx
 msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
@@ -2841,25 +2864,33 @@ msgstr "FFmpeg non trovato. Perché tutte le funzioni siano disponibili, install
 msgid "FFmpeg Settings"
 msgstr "Impostazioni FFmpeg"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFmpeg settings sections"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "FFmpeg stderr"
 msgstr "Output di errore di FFmpeg (stderr)"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFmpeg Transcode Path"
-msgstr "Cartella di transcodifica di FFmpeg"
+#~ msgid "FFmpeg Transcode Path"
+#~ msgstr "Cartella di transcodifica di FFmpeg"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFmpeg version 7.1+ recommended. Check your current version in the sidebar"
-msgstr "Si consiglia FFmpeg 7.1 o successivo. Puoi vedere la tua versione nella barra laterale"
+#~ msgid "FFmpeg version 7.1+ recommended. Check your current version in the sidebar"
+#~ msgstr "Si consiglia FFmpeg 7.1 o successivo. Puoi vedere la tua versione nella barra laterale"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "FFprobe Executable"
+msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFprobe Executable Path"
-msgstr "Percorso dell'eseguibile di FFprobe"
+#~ msgid "FFprobe Executable Path"
+#~ msgstr "Percorso dell'eseguibile di FFprobe"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "FFprobe version 6.0+ recommended. Check your current version in the sidebar"
-msgstr "Si consiglia FFprobe 6.0 o successivo. Puoi vedere la tua versione nella barra laterale"
+#~ msgid "FFprobe version 6.0+ recommended. Check your current version in the sidebar"
+#~ msgstr "Si consiglia FFprobe 6.0 o successivo. Puoi vedere la tua versione nella barra laterale"
 
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
 #: src/components/profiles/condition/ConditionClauseEditor.tsx
@@ -2870,13 +2901,17 @@ msgstr "Si consiglia FFprobe 6.0 o successivo. Puoi vedere la tua versione nella
 msgid "Field"
 msgstr "Campo"
 
-#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "File"
 msgstr "File"
 
 #: src/pages/ErrorPage.tsx
 msgid "File a Bug Report"
 msgstr "Segnala un bug"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "File writes one log per ffmpeg run to Tunarr's log folder. A background task deletes old ones."
+msgstr ""
 
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "Fill with Flex"
@@ -3101,6 +3136,10 @@ msgstr "Formatta su più righe"
 msgid "Format filter"
 msgstr "Formatta il filtro"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg {ffmpegVersion}"
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
 msgstr "Frame rate"
@@ -3112,6 +3151,8 @@ msgid "Frequency"
 msgstr "Frequenza"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #: src/components/settings/general/GeneralSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
@@ -3136,8 +3177,8 @@ msgid "Give this address to Plex, Jellyfin or Emby. Don't point them at the file
 msgstr ""
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Global Options"
-msgstr "Opzioni globali"
+#~ msgid "Global Options"
+#~ msgstr "Opzioni globali"
 
 #: src/routes/__root.tsx
 msgid "Go Home"
@@ -3283,10 +3324,14 @@ msgstr "HLS Alt"
 msgid "HLS Direct"
 msgstr "HLS Direct"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "HLS Direct Format"
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "HLS Direct Output Format"
-msgstr "Formato di uscita HLS Direct"
+#~ msgid "HLS Direct Output Format"
+#~ msgstr "Formato di uscita HLS Direct"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "HLS Direct v2"
@@ -3684,13 +3729,23 @@ msgstr "Posizione"
 msgid "Lock Weights"
 msgstr "Blocca i pesi"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Log Files to Keep"
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Log Level"
 msgstr "Livello di log"
 
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Log level to pass to ffmpeg. Read more about ffmpeg's log levels <0>here</0>"
-msgstr "Livello di log da passare a FFmpeg. Maggiori informazioni sui livelli di log di FFmpeg <0>qui</0>"
+#~ msgid "Log level to pass to ffmpeg. Read more about ffmpeg's log levels <0>here</0>"
+#~ msgstr "Livello di log da passare a FFmpeg. Maggiori informazioni sui livelli di log di FFmpeg <0>qui</0>"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Log Method"
+msgstr ""
 
 #: src/components/slot_scheduler/SlotOrderFormControl.tsx
 msgid "Logarithmic"
@@ -3700,6 +3755,8 @@ msgstr "Logaritmica"
 msgid "Logarithmic decay, lighter weighting."
 msgstr "Decadimento logaritmico, ponderazione più leggera."
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/general/GeneralSettingsView.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Logging"
@@ -4364,6 +4421,7 @@ msgstr "Funzionalità Nvidia"
 msgid "of the following"
 msgstr "delle seguenti"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Off"
 msgstr "Disattivato"
@@ -4415,6 +4473,10 @@ msgstr "Apri in {0}"
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Open in Troubleshoot"
 msgstr "Apri in Risoluzione problemi"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Open Profiles → Transcode configs"
+msgstr ""
 
 #: src/components/ui/patterns/AppShell/CommandPalette.tsx
 msgid "Opens Search"
@@ -4568,6 +4630,10 @@ msgstr "Pagina"
 #: src/components/shell/CommandPaletteContainer.tsx
 msgid "Pages"
 msgstr "Pagine"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Passed to ffmpeg as <0>-loglevel</0>. <1>FFmpeg docs</1>"
+msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Passed to yt-dlp -f. Defaults to bv*[height<=1080]+ba/b."
@@ -5087,6 +5153,10 @@ msgstr "I flussi remoti richiedono il backend di streaming ErsatzTV next."
 msgid "Remote streams require the ErsatzTV next streaming backend. Enable <0>ersatzTvNextEnabled</0> in <1>Feature Flags</1> or remote stream items will play an error screen."
 msgstr "I flussi remoti richiedono il backend di streaming ErsatzTV next. Attiva <0>ersatzTvNextEnabled</0> in <1>Funzionalità</1>, altrimenti i flussi remoti mostreranno una schermata di errore."
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Remote tools"
+msgstr ""
+
 #: src/components/channel_config/ChannelFallbackClipInput.tsx
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
@@ -5222,7 +5292,6 @@ msgstr "Ripristina"
 #: src/components/channel_config/ChannelEditActions.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Reset Changes"
 msgstr "Annulla modifiche"
 
@@ -5287,6 +5356,7 @@ msgstr "Ripristina il logo predefinito"
 #~ msgid "Restore Default Settings"
 #~ msgstr "Ripristina impostazioni predefinite"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/hdhr/HdhrSettingsView.tsx
 #: src/components/settings/xmltv/XmlTvSettingsView.tsx
 msgid "Restore defaults"
@@ -5430,7 +5500,6 @@ msgstr "La frequenza di campionamento non si può cambiare se l'audio viene copi
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Save"
 msgstr "Salva"
@@ -5501,6 +5570,10 @@ msgstr "Scansione in corso"
 #: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
 msgstr "Scansiona tutte le librerie attive secondo questa pianificazione. Anche la sincronizzazione di raccolte e playlist dai server multimediali segue la stessa pianificazione."
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Scans upcoming programs for text subtitles inside the video file and saves them to a local cache. Burning in text subtitles needs this."
+msgstr ""
 
 #: src/components/settings/general/BackupSettingsTab.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
@@ -6203,7 +6276,8 @@ msgstr "Strategia sottotitoli"
 msgid "Subtitle Streams"
 msgstr "Tracce dei sottotitoli"
 
-#: src/pages/settings/FfmpegSettingsPage.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Subtitles"
 msgstr "Sottotitoli"
 
@@ -6361,6 +6435,10 @@ msgstr "I programmi normali del canale negli orari indicati. Il resto delle ore 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 msgid "The channel's schedule didn't load, so the start time can't be changed. Reload the page to try again."
 msgstr "Il palinsesto del canale non è stato caricato, quindi non puoi cambiare l'orario di inizio. Ricarica la pagina per riprovare."
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "The container for channels that use HLS Direct."
+msgstr ""
 
 #: src/components/channel_config/MediaItemGrid.tsx
 msgid "The End."
@@ -6791,14 +6869,18 @@ msgstr "Configurazione di transcodifica (facoltativa, sostituisce quella del can
 msgid "Transcode Config <0> <1/></0>"
 msgstr "Configurazione di transcodifica <0> <1/></0>"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/hooks/useRouteName.ts
 msgid "Transcode Configs"
 msgstr "Configurazioni di transcodifica"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Transcode Folder"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 #: src/pages/profiles/TranscodeConfigsPage.tsx
-#: src/pages/settings/FfmpegSettingsPage.tsx
 msgid "Transcoding Configs"
 msgstr "Configurazioni di transcodifica"
 
@@ -6845,9 +6927,13 @@ msgstr "URL del server di Tunarr:"
 msgid "Tunarr Default"
 msgstr "Predefinito di Tunarr"
 
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method."
+msgstr ""
+
 #: src/pages/settings/FfmpegSettingsPage.tsx
-msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
-msgstr "Ogni ora Tunarr elimina i rapporti e i log di errore di FFmpeg più vecchi oltre questo numero, qualunque sia la destinazione dei log. I log di errore vengono scritti in ogni modalità. Non vengono mai eliminati i file scritti negli ultimi 10 minuti, né i rapporti dei processi FFmpeg avviati da questo processo di Tunarr."
+#~ msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
+#~ msgstr "Ogni ora Tunarr elimina i rapporti e i log di errore di FFmpeg più vecchi oltre questo numero, qualunque sia la destinazione dei log. I log di errore vengono scritti in ogni modalità. Non vengono mai eliminati i file scritti negli ultimi 10 minuti, né i rapporti dei processi FFmpeg avviati da questo processo di Tunarr."
 
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx
@@ -6906,6 +6992,10 @@ msgstr "Tunarr aggiornerà lo stato “in riproduzione” di Jellyfin mentre i c
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Tunarr will update Plex's \"now playing\" state while channels are active."
 msgstr "Tunarr aggiornerà lo stato “in riproduzione” di Plex mentre i canali sono attivi."
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Tunarr's working folder"
+msgstr ""
 
 #: src/components/settings/hdhr/HdhrSettingsView.tsx
 msgid "Tuner Count"
@@ -7061,6 +7151,14 @@ msgstr "Verifica non riuscita"
 #: src/components/search/StringValueSearchNode.tsx
 msgid "Value"
 msgstr "Valore"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Version 6.0 or newer works best."
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Version 7.1 or newer works best."
+msgstr ""
 
 #: src/hooks/useVersion.tsx
 msgid "Version Mismatch!"
@@ -7255,6 +7353,10 @@ msgstr "Se attiva, il logo intermittente appare subito all'avvio della trasmissi
 #: src/components/settings/media_source/EditPathReplacementsForm.tsx
 msgid "When file paths on the remote server differ from the paths Tunarr can see, use Path Replacements to instruct Tunarr how to stream media from disk."
 msgstr "Se i percorsi dei file sul server remoto sono diversi da quelli che vede Tunarr, usa le sostituzioni di percorso per indicare a Tunarr dove trovare i file sul disco."
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Where HLS segments go while transcoding. Tunarr creates the folder but not its parents. Running streams keep the old folder until they end."
+msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Which audio track(s) to select when the condition holds"
