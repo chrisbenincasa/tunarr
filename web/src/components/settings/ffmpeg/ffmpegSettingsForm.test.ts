@@ -16,9 +16,6 @@ const customized: FfmpegSettings = {
   ffmpegExecutablePath: '/opt/ffmpeg',
   scalingAlgorithm: 'lanczos',
   deinterlaceFilter: 'yadif=1',
-  languagePreferences: {
-    preferences: [{ iso6391: 'fr', iso6392: 'fre', displayName: 'French' }],
-  },
 };
 
 const withValues = (
@@ -54,7 +51,6 @@ describe('toFfmpegSettings', () => {
 
     expect(saved.scalingAlgorithm).toBe('lanczos');
     expect(saved.deinterlaceFilter).toBe('yadif=1');
-    expect(saved.languagePreferences).toEqual(customized.languagePreferences);
   });
 
   test('round-trips the form fields and bumps the config version', () => {

@@ -159,9 +159,6 @@ describe('FfmpegSettingsPage', () => {
       ...baseSettings,
       scalingAlgorithm: 'lanczos',
       deinterlaceFilter: 'yadif=1',
-      languagePreferences: {
-        preferences: [{ iso6391: 'fr', iso6392: 'fre', displayName: 'French' }],
-      },
     });
 
     await user.type(
@@ -177,9 +174,6 @@ describe('FfmpegSettingsPage', () => {
       transcodeDirectory: '/tmp/tunarr',
       scalingAlgorithm: 'lanczos',
       deinterlaceFilter: 'yadif=1',
-      languagePreferences: {
-        preferences: [{ iso6391: 'fr', iso6392: 'fre', displayName: 'French' }],
-      },
     });
   });
 
