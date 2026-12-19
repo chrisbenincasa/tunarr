@@ -4,6 +4,7 @@ import { MersenneTwister19937, Random } from 'random-js';
 import { describe, expect, test } from 'vitest';
 import { createFakeProgramOrm } from '../../testing/fakes/entityCreators.ts';
 import type { WeightedProgram } from './ProgramIterator.ts';
+import { WeightedFillerSnapshotSchema } from './slotIteratorState.ts';
 import type { SlotSchedulerProgram } from './slotSchedulerUtil.ts';
 import { WeightedFillerProgramIterator } from './WeightedFillerProgramIterator.ts';
 
@@ -394,6 +395,150 @@ describe('WeightedFillerProgramIterator', () => {
       expect(weights.get('p30')).toBeCloseTo(0.2419, 4);
       expect(weights.get('p60')).toBeCloseTo(0.2581, 4);
       expect(weights.get('p120')).toBeCloseTo(0.2744, 4);
+    });
+  });
+
+  describe('fallback pick tracking', () => {
+    test('last(programsToConsider) fallback updates lastSeenTimestampById and decays weight', () => {
+      // With decayFactor: 0, after each program is picked once its weight
+      // becomes 0. Once all remaining eligible programs have weight 0,
+      // sumWeight === 0 so current() takes the last(programsToConsider) path.
+      const programs = makeFillerPrograms(2, 15_000);
+      const iterator = new WeightedFillerProgramIterator(
+        programs as never,
+        makeSlotDef({ decayFactor: 0 }),
+        makeRandom(11),
+        'pre',
+      );
+
+      const state = { timeCursor: 1_000_000, slotDuration: 60_000 };
+      const p1 = iterator.current(state);
+      const p2 = iterator.current(state);
+      expect(p1).not.toBeNull();
+      expect(p2).not.toBeNull();
+
+      // Both programs are now on cooldown at timeCursor 1_000_000, so a 3rd
+      // pick at the same timestamp must return null — even though the 2nd
+      // pick hit the sumWeight === 0 fallback path.
+      expect(iterator.current(state)).toBeNull();
+
+      // Verify serialized state reflects both cooldowns and zero decay ratio.
+      const snap = iterator.serializeState();
+      expect(Object.keys(snap.lastSeenAtById)).toHaveLength(2);
+      for (const ratio of Object.values(snap.decayRatiosById)) {
+        expect(ratio).toBe(0);
+      }
+    });
+  });
+
+  describe('serializeState / restoreState', () => {
+    test('stores decay ratios so list membership changes do not skew normalized weights', () => {
+      const p1: SlotSchedulerProgram = {
+        ...createFakeProgramOrm({
+          uuid: 'p1',
+          title: 'p1',
+          type: 'movie',
+          duration: 10_000,
+        }),
+        parentFillerLists: [],
+        parentCustomShows: [],
+        parentSmartCollections: [],
+      };
+      const p2: SlotSchedulerProgram = {
+        ...createFakeProgramOrm({
+          uuid: 'p2',
+          title: 'p2',
+          type: 'movie',
+          duration: 20_000,
+        }),
+        parentFillerLists: [],
+        parentCustomShows: [],
+        parentSmartCollections: [],
+      };
+      const p3: SlotSchedulerProgram = {
+        ...createFakeProgramOrm({
+          uuid: 'p3',
+          title: 'p3',
+          type: 'movie',
+          duration: 30_000,
+        }),
+        parentFillerLists: [],
+        parentCustomShows: [],
+        parentSmartCollections: [],
+      };
+
+      const slotDef = makeSlotDef({ decayFactor: 0.5, recoveryFactor: 0 });
+      const initial = new WeightedFillerProgramIterator(
+        [p1, p2],
+        slotDef,
+        makeRandom(1),
+      );
+      const picked = initial.current({
+        timeCursor: 1000,
+        slotDuration: 60_000,
+      });
+      expect(picked).not.toBeNull();
+      const snapshot = WeightedFillerSnapshotSchema.parse(
+        initial.serializeState(),
+      );
+      expect(snapshot.decayRatiosById[picked!.id]).toBeCloseTo(0.5, 6);
+
+      // Restore onto an expanded list [p1, p2, p3]: the picked item's weight
+      // must be 0.5 * its NEW originalWeight, while the newly added item p3
+      // starts at 1.0 * its originalWeight.
+      const expanded = new WeightedFillerProgramIterator(
+        [p1, p2, p3],
+        slotDef,
+        makeRandom(1),
+        undefined,
+        undefined,
+        undefined,
+        snapshot,
+      );
+      const weighted = (
+        expanded as unknown as { weightedPrograms: WeightedProgram[] }
+      ).weightedPrograms;
+      const byId = new Map(weighted.map((wp) => [wp.program.uuid, wp]));
+      expect(byId.get(picked!.id)?.currentWeight).toBeCloseTo(
+        (byId.get(picked!.id)?.originalWeight ?? 0) * 0.5,
+        8,
+      );
+      expect(byId.get('p3')?.currentWeight).toBeCloseTo(
+        byId.get('p3')?.originalWeight ?? 0,
+        8,
+      );
+    });
+
+    test('clears previous lastSeenTimestampById and prunes deleted UUIDs on restore', () => {
+      const programs = makeFillerPrograms(2, 15_000);
+      const slotDef = makeSlotDef();
+      const iterator = new WeightedFillerProgramIterator(
+        programs as never,
+        slotDef,
+        makeRandom(5),
+      );
+
+      // Dirty the iterator first so we verify restoreState clears prior state.
+      iterator.current({ timeCursor: 500_000, slotDuration: 60_000 });
+
+      iterator.restoreState({
+        type: 'weighted',
+        decayRatiosById: {
+          'filler-0': 0.25,
+          'deleted-uuid': 0.1,
+        },
+        lastSeenAtById: {
+          'filler-0': 900_000,
+          'deleted-uuid': 900_000,
+        },
+      });
+
+      const after = iterator.serializeState();
+      expect(after.lastSeenAtById).toEqual({ 'filler-0': 900_000 });
+      expect(after.decayRatiosById).toEqual({
+        'filler-0': 0.25,
+        'filler-1': 1,
+      });
     });
   });
 });

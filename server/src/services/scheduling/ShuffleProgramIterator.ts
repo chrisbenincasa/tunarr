@@ -116,9 +116,15 @@ abstract class ShuffleProgramIterator<
     const partialPass =
       unplayed.length > 0 && unplayed.length < programs.length;
 
+    const nextOrder = partialPass ? unplayed : programs;
     // A full pass shuffles `programs` in place. Callers share these arrays
     // between iterators, so changing that would change existing schedules.
-    super(random.shuffle(partialPass ? unplayed : programs), getProgramKey);
+    // Skip invoking `random` when there are no programs so internal forks can
+    // construct an empty instance without advancing RNG state.
+    super(
+      nextOrder.length === 0 ? [] : random.shuffle(nextOrder),
+      getProgramKey,
+    );
     this.#allPrograms = programs;
     this.#partialPass = partialPass;
     if (partialPass) {
@@ -129,6 +135,16 @@ abstract class ShuffleProgramIterator<
         }
       }
     }
+  }
+
+  protected copyStateFrom(source: ShuffleProgramIterator<ProgramT, EntryT>) {
+    this.programs = [...source.programs];
+    this.position = source.position;
+    this.lastPlayedId = source.lastPlayedId;
+    this.#allPrograms = [...source.#allPrograms];
+    this.#played = new Set(source.#played);
+    this.#partialPass = source.#partialPass;
+    this.#stable = source.#stable ? { ...source.#stable } : undefined;
   }
 
   protected allPrograms(): EntryT[] {
@@ -215,8 +231,10 @@ export class ProgramShuffleIteratorImpl<
     programs: SlotSchedulerProgram[],
     random: Random,
     private minterFunc: (program: SlotSchedulerProgram) => ProgramT,
+    resume?: ProgramIteratorSnapshot,
+    options?: ShuffleOptions,
   ) {
-    super(programs, random);
+    super(programs, random, resume, options);
   }
 
   protected mint(program: SlotSchedulerProgram): ProgramT {
@@ -225,10 +243,11 @@ export class ProgramShuffleIteratorImpl<
 
   fork(): ProgramIterator<ProgramT> {
     const forked = new ProgramShuffleIteratorImpl(
-      [...this.programs],
+      [],
       this.random,
       this.minterFunc,
     );
+    forked.copyStateFrom(this);
     return forked;
   }
 }
