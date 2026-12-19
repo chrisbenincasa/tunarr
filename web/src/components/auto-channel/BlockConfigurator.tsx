@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import Add from '@mui/icons-material/Add';
 import Close from '@mui/icons-material/Close';
 import {
@@ -32,6 +35,11 @@ type Props = {
 const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 
+/** The display name of a new time block, in the current language. */
+function blockLabel(num: number): string {
+  return i18n._(msg`Block ${num}`);
+}
+
 function nextBlockId(blocks: TimeBlock[]): string {
   let maxNum = 0;
   for (const block of blocks) {
@@ -53,6 +61,8 @@ export function BlockConfigurator({
   max,
   renderRoleContent,
 }: Props) {
+  const { t } = useLingui();
+  const removeLabel = (label: string) => t`Remove ${label}`;
   const locale = useDayjs()().locale();
   const canRemove = blocks.length > min;
   const canAdd = blocks.length < max;
@@ -97,7 +107,7 @@ export function BlockConfigurator({
     const num = role.replace('block_', '');
     const newBlock: TimeBlock = {
       role,
-      label: `Block ${num}`,
+      label: blockLabel(Number(num)),
       startTime: nextFreeStartTime(blocks),
     };
     onBlocksChange([...blocks, newBlock]);
@@ -130,12 +140,12 @@ export function BlockConfigurator({
                   color="text.secondary"
                   sx={{ flexShrink: 0 }}
                 >
-                  Time:
+                  <Trans>Time:</Trans>
                 </Typography>
                 <TextField
                   type="number"
                   size="small"
-                  label="Hour"
+                  label={t({ message: 'Hour', context: 'block start time' })}
                   value={hours}
                   error={isDuplicate}
                   onChange={(e) =>
@@ -153,7 +163,7 @@ export function BlockConfigurator({
                 <TextField
                   type="number"
                   size="small"
-                  label="Min"
+                  label={t({ message: 'Min', context: 'block start time' })}
                   value={minutes}
                   error={isDuplicate}
                   onChange={(e) =>
@@ -180,7 +190,7 @@ export function BlockConfigurator({
                   size="small"
                   onClick={() => handleRemove(originalIndex)}
                   disabled={!canRemove}
-                  aria-label={`Remove ${block.label}`}
+                  aria-label={removeLabel(block.label)}
                 >
                   <Close fontSize="small" />
                 </IconButton>
@@ -189,7 +199,9 @@ export function BlockConfigurator({
 
             {isDuplicate && (
               <Typography variant="body2" color="error" sx={{ mb: 1.5 }}>
-                Another block starts at this time. Pick a different time.
+                <Trans>
+                  Another block starts at this time. Pick a different time.
+                </Trans>
               </Typography>
             )}
 
@@ -206,7 +218,7 @@ export function BlockConfigurator({
         size="small"
         sx={{ alignSelf: 'flex-start' }}
       >
-        Add Block
+        <Trans>Add Block</Trans>
       </Button>
     </Stack>
   );

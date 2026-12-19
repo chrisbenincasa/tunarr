@@ -10,6 +10,8 @@ import {
   ClassicTvDayPreset,
   WeightedMixPreset,
 } from '@tunarr/shared/channel-templates';
+import type { ChannelPreset } from '@tunarr/types/api';
+import type { MediaSourceSettings } from '@tunarr/types';
 import dayjs from 'dayjs';
 import 'dayjs/locale/it';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -19,10 +21,11 @@ vi.mock('@tanstack/react-router', () => import('@/test/routerMock.tsx'));
 
 const mocks = vi.hoisted(() => ({
   createError: null as Error | null,
+  presets: [] as ChannelPreset[],
 }));
 
 vi.mock('@/hooks/useAutoChannel', () => ({
-  useAutoChannelPresets: () => ({ data: [], isLoading: false }),
+  useAutoChannelPresets: () => ({ data: mocks.presets, isLoading: false }),
   useRolePreviews: () => ({}),
   useAutoCreateChannel: () => ({
     mutate: vi.fn(),
@@ -32,6 +35,16 @@ vi.mock('@/hooks/useAutoChannel', () => ({
 }));
 
 const HOUR = 60 * 60 * 1000;
+
+const localSource: MediaSourceSettings = {
+  id: 'local-1',
+  name: 'My Local',
+  type: 'local',
+  mediaType: 'movies',
+  paths: [],
+  pathReplacements: [],
+  libraries: [],
+};
 
 // Finds the paragraph whose whole text, numbers included, is `text`.
 function paragraph(text: string) {
@@ -51,6 +64,7 @@ describe('AutoCreateWizard in Italian', () => {
 
   afterEach(async () => {
     mocks.createError = null;
+    mocks.presets = [];
     await loadCatalog('en');
   });
 
@@ -79,6 +93,20 @@ describe('AutoCreateWizard in Italian', () => {
     expect(
       screen.getByText('Impossibile creare il canale: boom'),
     ).toBeInTheDocument();
+  });
+
+  test('names the starting weighted groups in Italian', async () => {
+    mocks.presets = [WeightedMixPreset];
+    const { user } = renderWithProviders(<AutoCreateWizard />, {
+      queryClient: seededQueryClient([
+        [getApiMediaSourcesQueryKey(), [localSource]],
+      ]),
+    });
+
+    await user.click(screen.getByText(WeightedMixPreset.name));
+
+    expect((await screen.findAllByText('Gruppo 1')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Group 1')).not.toBeInTheDocument();
   });
 
   test('translates the review step and pluralizes its counts', () => {

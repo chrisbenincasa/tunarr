@@ -1,6 +1,7 @@
 import { OneDayMillis } from '@/helpers/constants.ts';
 import {
   customShowAvailability,
+  formatTimeSlotStart,
   getTimeSlotId,
   linkedSlotCountFor,
   OneWeekMillis,
@@ -35,7 +36,6 @@ import {
   isNil,
   map,
   nth,
-  range,
   sortBy,
   uniq,
 } from 'lodash-es';
@@ -51,6 +51,7 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { match, P } from 'ts-pattern';
 import { formatSlotOrder } from '../../helpers/slots.ts';
+import { localeWeekdays } from '../../helpers/dayjs.ts';
 import { useTimeSlotFormContext } from '../../hooks/slot_scheduler/useTimeSlotFormContext.ts';
 import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useStoreBackedTableSettings } from '../../hooks/useTableSettings.ts';
@@ -118,16 +119,19 @@ export const TimeSlotTable = ({
 }: Props) => {
   const { t } = useLingui();
   const providedDjs = useDayjs();
-  const localeData = useMemo(() => providedDjs().localeData(), [providedDjs]);
+  const weekdays = useMemo(() => localeWeekdays(providedDjs()), [providedDjs]);
   const { watch, slotArray, setValue, getValues } = useTimeSlotFormContext();
   const [currentPeriod, overflow] = watch(['period', 'overflow']);
   const programOptions = useSlotProgramOptionsContext();
-  const startOfPeriod = dayjs().startOf(currentPeriod);
   const slotIds = useMemo(
     () => uniq(map(slotArray.fields, (slot) => getTimeSlotId(slot))),
     [slotArray.fields],
   );
-  const [selectedDay, setSelectedDay] = useState(0);
+  // Until a tab is picked, the language's first day is selected (Sunday or
+  // Monday). The dayjs locale can load after the first render, so this is
+  // derived on every render instead of fixed in the initial state.
+  const [pickedDay, setSelectedDay] = useState<number | null>(null);
+  const selectedDay = pickedDay ?? weekdays[0]?.day ?? 0;
 
   const tableState = useStoreBackedTableSettings(
     'TimeSlots',
@@ -319,11 +323,11 @@ export const TimeSlotTable = ({
         header: t`Start Time`,
         accessorKey: 'startTime',
         Cell: ({ cell }) => {
-          const value = cell.getValue<number>();
-          const dateTime = startOfPeriod.add(value);
-          return currentPeriod === 'day'
-            ? dateTime.format('LT')
-            : dateTime.format('dddd LT');
+          return formatTimeSlotStart(
+            providedDjs().locale(),
+            currentPeriod,
+            cell.getValue<number>(),
+          );
         },
         size: 100,
         grow: false,
@@ -400,7 +404,7 @@ export const TimeSlotTable = ({
         },
       },
     ];
-  }, [currentPeriod, startOfPeriod, t]);
+  }, [currentPeriod, providedDjs, t]);
 
   const handleDeleteSlot = (row: MRT_Row<TimeSlotTableRowType>) => {
     const index = row.original.originalIndex;
@@ -575,12 +579,8 @@ export const TimeSlotTable = ({
             value={selectedDay}
             onChange={(_, v) => setSelectedDay(v as number)}
           >
-            {range(0, 7).map((idx) => (
-              <Tab
-                key={idx}
-                value={idx}
-                label={<span>{localeData.weekdaysShort()[idx]}</span>}
-              />
+            {weekdays.map(({ day, name }) => (
+              <Tab key={day} value={day} label={<span>{name}</span>} />
             ))}
           </Tabs>
         </Box>

@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   Accordion,
@@ -63,12 +64,16 @@ export function AdvancedFilterSection({
   return (
     <Accordion disableGutters sx={{ mt: 2, '&::before': { display: 'none' } }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography variant="body2">Advanced Filter</Typography>
+        <Typography variant="body2">
+          <Trans>Advanced Filter</Trans>
+        </Typography>
       </AccordionSummary>
       <AccordionDetails>
         <Alert severity="info" sx={{ mb: 2 }}>
-          Advanced filters combine with the selections above using AND logic.
-          Content must match both your picker selections and this filter.
+          <Trans>
+            Advanced filters combine with the selections above using AND logic.
+            Content must match both your picker selections and this filter.
+          </Trans>
         </Alert>
         <FormProvider {...formMethods}>
           <SearchFilterBuilder

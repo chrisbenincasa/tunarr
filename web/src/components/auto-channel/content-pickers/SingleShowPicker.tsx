@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Autocomplete, TextField, Typography } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import type { HTMLAttributes } from 'react';
@@ -23,6 +24,7 @@ export function SingleShowPicker({
   mediaSourceId,
   libraryId,
 }: Props) {
+  const { t } = useLingui();
   const [inputValue, setInputValue] = useState('');
   const [options, setOptions] = useState<ShowOption[]>([]);
 
@@ -107,14 +109,14 @@ export function SingleShowPicker({
       renderInput={(params) => (
         <TextField
           {...params}
-          label="Search for a show"
-          placeholder="Type at least 2 characters..."
+          label={t`Search for a show`}
+          placeholder={t`Type at least 2 characters...`}
           size="small"
         />
       )}
       loading={searchShows.isPending}
       noOptionsText={
-        inputValue.length < 2 ? 'Type to search...' : 'No shows found'
+        inputValue.length < 2 ? t`Type to search...` : t`No shows found`
       }
       sx={{ mt: 1 }}
     />

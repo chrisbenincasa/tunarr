@@ -1,9 +1,16 @@
 import type { ChannelProgram } from '@tunarr/types';
 import type { RandomSlotSchedule, TimeSlotSchedule } from '@tunarr/types/api';
-import { describe, expect, test } from 'vitest';
+import 'dayjs/locale/ar';
+import 'dayjs/locale/de';
+import 'dayjs/locale/en-gb';
+import 'dayjs/locale/es';
+import 'dayjs/locale/it';
+import 'dayjs/locale/zh-cn';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import type { ProgramOption } from './slotSchedulerUtil.ts';
 import {
   customShowAvailability,
+  formatTimeSlotStart,
   initialRebuildEachCycle,
   isSelectableForNewSlot,
   isStartTimeLocked,
@@ -14,6 +21,7 @@ import {
   slotPeriodMillis,
   slotScheduleSaveRequest,
   slotsForDayColumn,
+  timeSlotStartDate,
   unavailableCustomShowSlotIndexes,
   withSlotDayOfWeek,
   withSlotTimeOfDay,
@@ -342,5 +350,138 @@ describe('linkedSlotCountFor', () => {
     expect(linkedSlotCountFor(slots, showA)).toBe(2);
     expect(linkedSlotCountFor(slots, unlinked)).toBe(1);
     expect(linkedSlotCountFor(slots, flex)).toBe(1);
+  });
+});
+
+describe('formatTimeSlotStart', () => {
+  const hour = 60 * 60 * 1000;
+  // Offsets count from Sunday 00:00, like stored weekly slots.
+  const sundayAtEight = 8 * hour;
+  const tuesdayAtEight = 2 * OneDayMillis + 8 * hour;
+
+  test('labels a weekly slot with its own day in Italian', () => {
+    expect(formatTimeSlotStart('it', 'week', tuesdayAtEight)).toBe(
+      'Martedì 08:00',
+    );
+    // The slot linking menu uses the short name.
+    expect(formatTimeSlotStart('it', 'week', tuesdayAtEight, 'short')).toBe(
+      'Mar 08:00',
+    );
+  });
+
+  // Languages whose week doesn't start on Sunday must still read offset 0
+  // as Sunday.
+  test.each([
+    ['it', 'Domenica 08:00'],
+    ['zh-cn', '星期日 08:00'],
+    ['es', 'Domingo 8:00'],
+    ['en-gb', 'Sunday 08:00'],
+    ['de', 'Sonntag 08:00'],
+    ['ar', 'الأحد 08:00'],
+  ])('labels a Sunday slot as Sunday in %s', (locale, label) => {
+    expect(formatTimeSlotStart(locale, 'week', sundayAtEight)).toBe(label);
+  });
+
+  test('labels a weekly slot in US English', () => {
+    expect(formatTimeSlotStart('en', 'week', tuesdayAtEight, 'short')).toBe(
+      'Tue 8:00 AM',
+    );
+  });
+
+  test('shows only the time for a daily slot', () => {
+    expect(formatTimeSlotStart('it', 'day', 20 * hour + 30 * 60 * 1000)).toBe(
+      '20:30',
+    );
+  });
+
+  describe('in a week with a DST change', () => {
+    beforeAll(() => {
+      vi.stubEnv('TZ', 'America/New_York');
+      vi.useFakeTimers({ toFake: ['Date'] });
+    });
+
+    afterAll(() => {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    });
+
+    test('runs in a time zone with DST', () => {
+      // Guards the tests below: they only prove something if TZ applied.
+      expect(new Date(2026, 0, 15).getTimezoneOffset()).toBe(300);
+      expect(new Date(2026, 6, 15).getTimezoneOffset()).toBe(240);
+    });
+
+    test('keeps the time in the spring-forward week', () => {
+      // Clocks went forward on Sunday, March 8 2026.
+      vi.setSystemTime(new Date(2026, 2, 10, 12));
+      expect(formatTimeSlotStart('en', 'week', OneDayMillis + 8 * hour)).toBe(
+        'Monday 8:00 AM',
+      );
+    });
+
+    test('keeps the day and time in the fall-back week', () => {
+      // Clocks went back on Sunday, November 1 2026.
+      vi.setSystemTime(new Date(2026, 10, 3, 12));
+      expect(formatTimeSlotStart('en', 'week', OneDayMillis)).toBe(
+        'Monday 12:00 AM',
+      );
+      expect(formatTimeSlotStart('en', 'week', OneDayMillis + 8 * hour)).toBe(
+        'Monday 8:00 AM',
+      );
+    });
+
+    test('keeps the time of a daily slot on the DST change day', () => {
+      vi.setSystemTime(new Date(2026, 2, 8, 12));
+      expect(formatTimeSlotStart('en', 'day', 20 * hour)).toBe('8:00 PM');
+    });
+  });
+});
+
+describe('timeSlotStartDate', () => {
+  test('puts a weekly slot on its own weekday', () => {
+    const start = timeSlotStartDate('week', 2 * OneDayMillis + 8 * HOUR);
+    expect(start.day()).toBe(2);
+    expect(start.hour()).toBe(8);
+  });
+
+  // The slot editor's time picker shows this date and saves its hour and
+  // minute back with `withSlotTimeOfDay`, so the round trip must not move.
+  describe('in a week with a DST change', () => {
+    const roundTrip = (period: 'day' | 'week', startTime: number) => {
+      const start = timeSlotStartDate(period, startTime);
+      return withSlotTimeOfDay(startTime, start.hour(), start.minute(), period);
+    };
+
+    beforeAll(() => {
+      vi.stubEnv('TZ', 'America/New_York');
+      vi.useFakeTimers({ toFake: ['Date'] });
+    });
+
+    afterAll(() => {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    });
+
+    test('runs in a time zone with DST', () => {
+      expect(new Date(2026, 0, 15).getTimezoneOffset()).toBe(300);
+      expect(new Date(2026, 6, 15).getTimezoneOffset()).toBe(240);
+    });
+
+    test('keeps a weekly slot in the spring-forward week', () => {
+      vi.setSystemTime(new Date(2026, 2, 10, 12));
+      const monday8am = OneDayMillis + 8 * HOUR;
+      expect(timeSlotStartDate('week', monday8am).hour()).toBe(8);
+      expect(roundTrip('week', monday8am)).toBe(monday8am);
+    });
+
+    test('keeps a weekly slot in the fall-back week', () => {
+      vi.setSystemTime(new Date(2026, 10, 3, 12));
+      expect(roundTrip('week', OneDayMillis)).toBe(OneDayMillis);
+    });
+
+    test('keeps a daily slot on the DST change day', () => {
+      vi.setSystemTime(new Date(2026, 2, 8, 12));
+      expect(roundTrip('day', 20 * HOUR)).toBe(20 * HOUR);
+    });
   });
 });

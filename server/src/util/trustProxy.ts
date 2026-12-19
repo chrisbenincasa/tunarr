@@ -1,4 +1,23 @@
+import z from 'zod';
+
 export type TrustProxySetting = string | string[] | number | boolean;
+
+const trustProxySchema = z.stringbool().or(z.coerce.number()).or(z.string());
+
+/**
+ * Parses the --trustProxy argument or TUNARR_SERVER_TRUST_PROXY.
+ *
+ * An unset value arrives as null. Return it as unset, because
+ * z.coerce.number() would turn null or '' into 0, which reads as a hop count.
+ */
+export function parseTrustProxyArg(
+  arg: unknown,
+): TrustProxySetting | undefined {
+  if (arg === null || arg === undefined || arg === '') {
+    return;
+  }
+  return trustProxySchema.parse(arg);
+}
 
 /**
  * Converts the user's trust proxy setting into a value Fastify accepts.
