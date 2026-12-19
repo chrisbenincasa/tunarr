@@ -242,7 +242,7 @@ describe('QsvPipelineBuilder', () => {
     },
   );
 
-  test('burns PGS subtitles before applying the watermark', () => {
+  test.each([false, true])('PGS before watermark (cache: %s)', (cached) => {
     const capabilities = new VaapiHardwareCapabilities([]);
     const video = VideoInputSource.withStream(
       new FileStreamSource('/path/to/video.mkv'),
@@ -282,9 +282,19 @@ describe('QsvPipelineBuilder', () => {
       null,
       watermark,
       new SubtitlesInputSource(
-        new FileStreamSource('/path/to/video.mkv'),
-        [new EmbeddedSubtitleStream('pgs', 5, SubtitleMethods.Burn)],
+        new FileStreamSource(
+          cached ? '/cache/track.sup' : '/path/to/video.mkv',
+        ),
+        cached
+          ? [
+              new ExternalSubtitleStream(
+                'hdmv_pgs_subtitle',
+                SubtitleMethods.Burn,
+              ),
+            ]
+          : [new EmbeddedSubtitleStream('pgs', 5, SubtitleMethods.Burn)],
         SubtitleMethods.Burn,
+        cached,
       ),
     );
 
@@ -313,6 +323,10 @@ describe('QsvPipelineBuilder', () => {
 
     const args = out.getCommandArgs().join(' ');
     expect(args).toContain('[v][sub]overlay=');
+    if (cached) {
+      expect(args).toContain('-isync 0 -i /cache/track.sup');
+      expect(args).toContain('[2:0]format=yuva420p');
+    }
     expect(args).toContain('[vsub][wm]overlay=');
     expect(args).toContain('setpts=PTS-STARTPTS');
   });

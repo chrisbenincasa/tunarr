@@ -80,10 +80,14 @@ export class FfmpegCommandGenerator {
 
     if (
       subtitleInputSource &&
-      subtitleInputSource.method === 'convert' &&
+      (subtitleInputSource.method === 'convert' ||
+        subtitleInputSource.syncToVideo) &&
       !includedPaths.has(subtitleInputSource.path)
     ) {
       includedPaths.add(subtitleInputSource.path);
+      // A copied bitmap track has the video source's original timestamps.
+      // FFmpeg aligns it to input 0 without seeking past the active cue.
+      if (subtitleInputSource.syncToVideo) args.push('-isync', '0');
       args.push(
         ...withProtocolWhitelist(subtitleInputSource.getInputOptions()),
         '-i',
