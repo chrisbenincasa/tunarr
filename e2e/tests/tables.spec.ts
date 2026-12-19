@@ -527,7 +527,7 @@ test('table settings saved by the MRT build still load', async ({ page }) => {
 
 test('a column MRT keyed by its header stays hidden', async ({ page }) => {
   await loadSavedByMrt(page);
-  await page.goto('/web/settings/ffmpeg');
+  await page.goto('/web/profiles/transcode');
   await expect(
     table(page).getByRole('cell', { name: 'Default', exact: true }),
   ).toBeVisible();

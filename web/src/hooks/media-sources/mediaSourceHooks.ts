@@ -3,6 +3,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query';
+import { useLingui } from '@lingui/react/macro';
 import type { AxiosError } from 'axios';
 import { useSnackbar } from 'notistack';
 import {
@@ -14,7 +15,7 @@ import { invalidateTaggedQueries } from '../../helpers/queryUtil.ts';
 
 type Callbacks = {
   onSuccess?: () => void;
-  onError?: (err: AxiosError<string | Error, unknown>) => void;
+  onError?: (err: AxiosError<unknown, unknown>) => void;
 };
 
 export const useMediaSource = (mediaSourceId: string) => {
@@ -28,6 +29,7 @@ export const useMediaSource = (mediaSourceId: string) => {
 };
 
 export const useUpdateMediaSource = (callbacks?: Callbacks) => {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const snackbar = useSnackbar();
   return useMutation({
@@ -40,8 +42,7 @@ export const useUpdateMediaSource = (callbacks?: Callbacks) => {
     },
     onError: (err) => {
       snackbar.enqueueSnackbar({
-        message:
-          'Error while updating media source. Please check browser and server logs for details.',
+        message: t`Error while updating media source. Please check browser and server logs for details.`,
         variant: 'error',
       });
       console.error(err);
@@ -51,6 +52,7 @@ export const useUpdateMediaSource = (callbacks?: Callbacks) => {
 };
 
 export const useCreateMediaSource = (callbacks?: Callbacks) => {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const snackbar = useSnackbar();
   return useMutation({
@@ -63,8 +65,7 @@ export const useCreateMediaSource = (callbacks?: Callbacks) => {
     },
     onError(error) {
       snackbar.enqueueSnackbar({
-        message:
-          'Error while creating media source. Please check browser and server logs for details.',
+        message: t`Error while creating media source. Please check browser and server logs for details.`,
         variant: 'error',
       });
       console.error(error);

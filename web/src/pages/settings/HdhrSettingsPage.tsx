@@ -1,167 +1,77 @@
-import { Trans, useLingui } from '@lingui/react/macro';
 import {
-  Box,
-  Button,
-  FormControl,
-  FormControlLabel,
-  FormHelperText,
-  Grid,
-  Stack,
-} from '@mui/material';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { HdhrSettings } from '@tunarr/types';
-import { defaultHdhrSettings } from '@tunarr/types';
-import { isEqual } from 'lodash-es';
-import { useSnackbar } from 'notistack';
-import React, { useEffect } from 'react';
-import type { SubmitHandler } from 'react-hook-form';
-import { useForm } from 'react-hook-form';
-import UnsavedNavigationAlert from '../../components/settings/UnsavedNavigationAlert.tsx';
-import {
-  CheckboxFormController,
-  NumericFormControllerText,
-} from '../../components/util/TypedController.tsx';
+  type HdhrSettingsFormValues,
+  hdhrSettingsSections,
+  toHdhrFormValues,
+  useHdhrSettingsForm,
+} from '@/components/settings/hdhr/hdhrSettingsForm.ts';
+import { HdhrSettingsView } from '@/components/settings/hdhr/HdhrSettingsView.tsx';
+import UnsavedNavigationAlert from '@/components/settings/UnsavedNavigationAlert.tsx';
+import { useFormStatus } from '@/components/ui/patterns/Form';
 import {
   getApiHdhrSettingsQueryKey,
   putApiHdhrSettingsMutation,
-} from '../../generated/@tanstack/react-query.gen.ts';
-import { useHdhrSettings } from '../../hooks/settingsHooks.ts';
+} from '@/generated/@tanstack/react-query.gen.ts';
+import { useHdhrSettings } from '@/hooks/settingsHooks.ts';
+import { useLingui } from '@lingui/react/macro';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { HdhrSettings } from '@tunarr/types';
+import { useSnackbar } from 'notistack';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export default function HdhrSettingsPage() {
+  const { data } = useHdhrSettings();
+  return <HdhrSettingsContent settings={data} />;
+}
+
+const HdhrSettingsContent = ({ settings }: { settings: HdhrSettings }) => {
   const { t } = useLingui();
-  const [restoreTunarrDefaults, setRestoreTunarrDefaults] =
-    React.useState<boolean>(false);
-
-  const { data, isPending, error } = useHdhrSettings();
-
-  const {
-    reset,
-    control,
-    formState: { isDirty, isValid, isSubmitting, defaultValues },
-    handleSubmit,
-  } = useForm<HdhrSettings>({
-    defaultValues: defaultHdhrSettings,
-    mode: 'onBlur',
-  });
-
-  useEffect(() => {
-    if (data) {
-      reset(data);
-    }
-  }, [data, reset]);
-
   const snackbar = useSnackbar();
   const queryClient = useQueryClient();
 
-  const updateHdhrSettingsMutation = useMutation({
+  const [defaultValues, setDefaultValues] = useState(() =>
+    toHdhrFormValues(settings),
+  );
+
+  const updateHdhrSettings = useMutation({
     ...putApiHdhrSettingsMutation(),
-    onSuccess: (data) => {
-      snackbar.enqueueSnackbar(t`Settings Saved!`, {
-        variant: 'success',
-      });
-      setRestoreTunarrDefaults(false);
-      reset(data, { keepValues: true });
-      return queryClient.invalidateQueries({
-        queryKey: getApiHdhrSettingsQueryKey(),
-      });
-    },
   });
 
-  const updateHdhrSettings: SubmitHandler<HdhrSettings> = (
-    data: HdhrSettings,
-  ) => {
-    updateHdhrSettingsMutation.mutate({
-      body: {
-        ...data,
-      },
-    });
+  const save = async (values: HdhrSettingsFormValues) => {
+    const discoveryChanged =
+      values.autoDiscoveryEnabled !== defaultValues.autoDiscoveryEnabled;
+    try {
+      const saved = await updateHdhrSettings.mutateAsync({
+        body: { ...values },
+      });
+      const next = toHdhrFormValues(saved);
+      flushSync(() => setDefaultValues(next));
+      form.reset(next);
+      snackbar.enqueueSnackbar(
+        discoveryChanged
+          ? t`Settings saved. Restart Tunarr to apply the discovery change.`
+          : t`Settings Saved!`,
+        { variant: 'success' },
+      );
+      await queryClient.invalidateQueries({
+        queryKey: getApiHdhrSettingsQueryKey(),
+      });
+    } catch (err) {
+      console.error(err);
+      snackbar.enqueueSnackbar(
+        t`Error while saving settings. Please check console for details.`,
+        { variant: 'error' },
+      );
+    }
   };
 
-  if (isPending) {
-    return (
-      <h1>
-        <Trans>HDHR: Loading...</Trans>
-      </h1>
-    );
-  } else if (error) {
-    return <h1>HDHR: {error.message}</h1>;
-    {
-      /* Error messages are technical */
-    }
-  }
+  const form = useHdhrSettingsForm(defaultValues, save);
+  const status = useFormStatus(form, defaultValues, hdhrSettingsSections);
 
   return (
-    <Box component="form" onSubmit={handleSubmit(updateHdhrSettings)}>
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <FormControl fullWidth>
-          <FormControlLabel
-            control={
-              <CheckboxFormController
-                control={control}
-                name="autoDiscoveryEnabled"
-              />
-            }
-            label={t`Enable SSDP server`}
-          />
-          <FormHelperText>
-            <Trans>* Restart required</Trans>
-          </FormHelperText>
-        </FormControl>
-      </Grid>
-      <NumericFormControllerText
-        control={control}
-        name="tunerCount"
-        prettyFieldName={t`Tuner Count`}
-        TextFieldProps={{
-          id: 'tuner-count',
-          label: t`Tuner Count`,
-          fullWidth: true,
-          variant: 'filled',
-        }}
-      />
-      <UnsavedNavigationAlert isDirty={isDirty} />
-      <Stack spacing={2} direction="row" sx={{ mt: 2 }}>
-        <Stack
-          spacing={2}
-          direction="row"
-          justifyContent="left"
-          sx={{ mt: 2, flexGrow: 1 }}
-        >
-          {!isEqual(defaultValues, defaultHdhrSettings) && (
-            <Button
-              variant="outlined"
-              onClick={() => {
-                reset(defaultHdhrSettings);
-                setRestoreTunarrDefaults(true);
-              }}
-            >
-              <Trans>Restore Default Settings</Trans>
-            </Button>
-          )}
-        </Stack>
-        <Stack spacing={2} direction="row" justifyContent="right">
-          {isDirty && (
-            <Button
-              variant="outlined"
-              onClick={() => {
-                reset(data);
-                setRestoreTunarrDefaults(false);
-              }}
-            >
-              <Trans>Reset Changes</Trans>
-            </Button>
-          )}
-          <Button
-            variant="contained"
-            disabled={
-              !isValid || isSubmitting || (!isDirty && !restoreTunarrDefaults)
-            }
-            type="submit"
-          >
-            <Trans>Save</Trans>
-          </Button>
-        </Stack>
-      </Stack>
-    </Box>
+    <>
+      <HdhrSettingsView form={form} defaultValues={defaultValues} />
+      <UnsavedNavigationAlert isDirty={status.changes > 0} />
+    </>
   );
-}
+};

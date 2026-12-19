@@ -86,3 +86,9 @@ export const sectionTabStatus = (
   section: SectionStatus,
 ): SectionTabStatus | undefined =>
   section.errors > 0 ? 'error' : section.changes > 0 ? 'changed' : undefined;
+
+// Form-level validation stores each field's error as a string.
+export const firstError = (errors: readonly unknown[]) => {
+  const [error] = errors;
+  return typeof error === 'string' ? error : undefined;
+};

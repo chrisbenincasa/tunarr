@@ -4,6 +4,7 @@ import type { MediaSourceId } from '@/db/schema/base.js';
 import type { DrizzleDBAccess } from '@/db/schema/index.js';
 import type { Maybe } from '@/types/util.js';
 import { isHttpUrl } from '@/util/index.js';
+import { outboundRequestGuard } from '@/util/outboundRequests.js';
 import axios, { isAxiosError } from 'axios';
 import { eq } from 'drizzle-orm';
 import type { FastifyReply } from 'fastify';
@@ -90,6 +91,7 @@ export class ArtworkService {
               url: result.url,
               headers: result.headers,
               responseType: 'stream',
+              ...outboundRequestGuard,
             });
 
             await reply
@@ -351,6 +353,17 @@ export class ArtworkService {
           art.sourcePath,
         );
         return { kind: 'not-found' };
+      }
+
+      // A scan can store an absolute artwork URL on another host. Only the media
+      // source's own host gets its credential.
+      if (URL.parse(mediaSource.uri)?.origin !== url.origin) {
+        this.logger.debug(
+          'Artwork URL %s is not on media source host %s, sending no credential',
+          url.origin,
+          mediaSource.uri,
+        );
+        return { kind: 'url', url: url.toString() };
       }
 
       // The credential travels as a request header on a server-side fetch, never

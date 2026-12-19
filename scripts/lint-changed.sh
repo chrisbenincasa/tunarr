@@ -100,4 +100,6 @@ if [ "$include_branch" -eq 1 ]; then
 fi
 echo "lint-changed: linting ${#files[@]} file(s) [${scope}]"
 
-exec oxlint --fix "${files[@]}"
+# The ignore patterns in .oxlintrc.json drop test files. Without the flag, a
+# change set of only test files leaves oxlint nothing to lint, and it exits 1.
+exec oxlint --fix --no-error-on-unmatched-pattern "${files[@]}"

@@ -1253,7 +1253,9 @@ export class LineupRepository {
         filter(
           lineup,
           (l): l is MarkRequired<ContentItem, 'customShowId'> =>
-            l.type === 'content' && isNonEmptyString(l.customShowId),
+            l.type === 'content' &&
+            isNonEmptyString(l.customShowId) &&
+            isNil(l.customShowIndex),
         ),
         (i) => i.customShowId,
       ),
@@ -1314,7 +1316,10 @@ export class LineupRepository {
           type: 'custom',
           customShowId: item.customShowId,
           duration: item.durationMs,
-          index: customShowIndexes[item.customShowId]![item.id] ?? -1,
+          index:
+            item.customShowIndex ??
+            customShowIndexes[item.customShowId]?.[item.id] ??
+            -1,
           id: item.id,
           startOffsetMs: item.startOffsetMs,
         };

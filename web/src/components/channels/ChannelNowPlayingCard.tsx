@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { ZoomIn } from '@mui/icons-material';
 import {
@@ -54,7 +55,7 @@ type ProgramDetails = {
   };
 };
 
-function programDetails(program: TvGuideProgram): ProgramDetails {
+export function programDetails(program: TvGuideProgram): ProgramDetails {
   return match(program)
     .returnType<ProgramDetails>()
     .with(
@@ -81,11 +82,12 @@ function programDetails(program: TvGuideProgram): ProgramDetails {
     )
     .with({ type: 'content' }, ({ program: c }) => ({ title: c.title }))
     .with({ type: 'custom' }, ({ program: c }) => ({
-      title: c?.program?.title ?? `Custom`,
+      title:
+        c?.program?.title ?? t({ message: 'Custom', context: 'custom show' }),
     }))
-    .with({ type: 'flex' }, () => ({ title: 'Flex' }))
+    .with({ type: 'flex' }, () => ({ title: t`Flex` }))
     .with({ type: 'redirect' }, (c) => ({
-      title: `Redirect to ${c.channelNumber}`,
+      title: t`Redirect to channel ${c.channelNumber}`,
     }))
     .exhaustive();
 }

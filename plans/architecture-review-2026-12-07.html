@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture review — tunarr</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "neutral",
+        securityLevel: "loose",
+        fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif",
+      });
+    </script>
+    <style>
+      .seam-line {
+        border-style: dashed;
+      }
+      .seam-svg {
+        stroke-dasharray: 5 4;
+      }
+      .leak {
+        stroke: #dc2626;
+      }
+      .deep-box {
+        background: linear-gradient(135deg, #0f172a, #1e293b);
+      }
+      .diagram-panel {
+        min-height: 310px;
+      }
+      .mermaid svg {
+        max-height: 290px;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body class="bg-stone-50 text-slate-900 font-sans antialiased">
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
+      <!-- Header -->
+      <header class="border-b border-stone-200 pb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-stone-500 font-mono">Architecture review</p>
+          <h1 class="text-3xl font-serif font-semibold tracking-tight text-slate-900 mt-1">tunarr</h1>
+          <p class="text-sm text-stone-500 mt-1 font-mono">2026-12-07 &middot; 7 deepening candidates</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-4 h-3 rounded-sm border border-slate-400 bg-white"></span>
+            module
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-5 border-t-2 border-dashed border-emerald-600"></span>
+            seam
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-5 border-t-2 border-red-600"></span>
+            leakage
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-4 h-3 rounded-sm deep-box border border-slate-900"></span>
+            deep module
+          </span>
+        </div>
+      </header>
+
+      <!-- Candidates -->
+      <section id="candidates" class="space-y-10">
+        <!-- Candidate 1: Scanner Matrix Collapse -->
+        <article id="candidate-1" class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-xl font-serif font-semibold text-slate-900">
+              1. Collapse the 20-module media scanner matrix
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Strong</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-stone-100 text-stone-700 border border-stone-200">ports &amp; adapters</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-slate-600 bg-stone-50 rounded-lg p-3 border border-stone-200/80 space-y-0.5">
+            <div>server/src/services/scanner/{Plex,Jellyfin,Emby}MediaSource{Movie,TvShow,Music,OtherVideo,MusicVideo}Scanner.ts (14 files)</div>
+            <div>server/src/services/scanner/{Plex,Jellyfin,Emby}CollectionScanner.ts &middot; {Plex,Jellyfin,Emby}ScanUtil.ts (6 files)</div>
+            <div>server/src/external/MediaSourceApiClient.ts &middot; MediaSourceApiFactory.ts &middot; server/src/services/ServicesModule.ts</div>
+          </div>
+
+          <!-- Before / After: Matrix Collapse -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-3">Before &mdash; 20 shallow pass-through modules</div>
+              <div class="space-y-2.5 my-auto">
+                <div class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-center text-xs uppercase tracking-wider text-slate-700">
+                  ServicesModule (115 lines of switch bindings)
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono text-center">
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">PlexMovie</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">JellyfinMovie</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">EmbyMovie</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">PlexTvShow</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">JellyfinTvShow</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">EmbyTvShow</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">PlexMusic</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">JellyfinMusic</div>
+                  <div class="rounded border border-red-400 bg-red-50 py-1 px-1 text-red-700">EmbyMusic*</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">PlexOther</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">JellyfinOther</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">EmbyOther</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">PlexCollection</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">JellyfinColl+MV</div>
+                  <div class="rounded border border-slate-300 bg-white py-1 px-1 text-slate-600">EmbyColl+MV</div>
+                  <div class="rounded border border-red-300 bg-red-50/70 py-1 px-1 text-red-700">PlexScanUtil</div>
+                  <div class="rounded border border-red-300 bg-red-50/70 py-1 px-1 text-red-700">JellyfinScanUtil</div>
+                  <div class="rounded border border-red-300 bg-red-50/70 py-1 px-1 text-red-700">EmbyScanUtil</div>
+                </div>
+                <p class="text-[11px] text-red-600 text-center">*Copy-paste drift: missing @injectable() &amp; throw vs Result</p>
+              </div>
+            </div>
+
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-700 mb-3">After &mdash; 6 deep scanners + 1 completed seam</div>
+              <div class="space-y-3 my-auto">
+                <div class="deep-box rounded-lg p-3 text-white space-y-2">
+                  <div class="text-xs uppercase tracking-wider font-semibold text-emerald-300">Concrete media scanners (6 modules)</div>
+                  <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono text-slate-200">
+                    <div class="rounded bg-slate-800/80 border border-slate-700 py-1 px-1.5 text-center">Movie</div>
+                    <div class="rounded bg-slate-800/80 border border-slate-700 py-1 px-1.5 text-center">TvShow</div>
+                    <div class="rounded bg-slate-800/80 border border-slate-700 py-1 px-1.5 text-center">Music</div>
+                    <div class="rounded bg-slate-800/80 border border-slate-700 py-1 px-1.5 text-center">OtherVideo</div>
+                    <div class="rounded bg-slate-800/80 border border-slate-700 py-1 px-1.5 text-center">MusicVideo</div>
+                    <div class="rounded bg-slate-800/80 border border-slate-700 py-1 px-1.5 text-center">Collection</div>
+                  </div>
+                </div>
+
+                <div class="border-t-2 seam-line border-emerald-600 relative my-2">
+                  <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-stone-50 px-2 text-[10px] font-mono uppercase tracking-wider text-emerald-700">
+                    MediaSourceApiClient seam (+4 ops)
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-xs uppercase tracking-wider text-center">
+                  <div class="rounded border border-slate-400 bg-white py-2 text-slate-700">Plex adapter</div>
+                  <div class="rounded border border-slate-400 bg-white py-2 text-slate-700">Jellyfin adapter</div>
+                  <div class="rounded border border-slate-400 bg-white py-2 text-slate-700">Emby adapter</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-sm">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Problem</h3>
+              <p class="text-slate-700">Twenty shallow scanner modules exist only because four small operations were left off the <code class="font-mono text-xs">MediaSourceApiClient</code> seam, producing 2,121 lines of pass-throughs and copy-paste drift.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Solution</h3>
+              <p class="text-slate-700">Lift library size, subtitles, collection/other-video queries, and polymorphic client lookup onto the seam, make the six base scanners concrete, and delete all twenty pass-through modules.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Wins</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                <li>Delete 20 shallow modules (~2,121 lines)</li>
+                <li>Real seam: three adapters, one interface</li>
+                <li>Locality: scan fixes hit one module</li>
+                <li>Tests already exercise the deep seam</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="space-y-0.5">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-800">Dedicated plan</div>
+              <div class="font-mono text-xs text-slate-700">plans/arch-01-scanner-matrix-collapse.md</div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-100 text-amber-800">Draft &mdash; grilling</span>
+          </div>
+        </article>
+
+        <!-- Candidate 2: Lineup Save & Cycle Orchestration -->
+        <article id="candidate-2" class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-xl font-serif font-semibold text-slate-900">
+              2. Consolidate Lineup save and cycle orchestration
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Strong</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-stone-100 text-stone-700 border border-stone-200">local-substitutable</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-slate-600 bg-stone-50 rounded-lg p-3 border border-stone-200/80 space-y-0.5">
+            <div>server/src/api/channelsApi.ts (POST /channels/:id/programming, DELETE /channels/:id/schedule)</div>
+            <div>server/src/db/channel/LineupRepository.ts &middot; server/src/services/AutoChannelService.ts</div>
+            <div>server/src/services/scheduling/SlotCycleBoundaryService.ts</div>
+          </div>
+
+          <!-- Before / After: Mermaid Sequence -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-white p-4">
+              <div class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-2">Before &mdash; 7 hops, double write &amp; throwaway pass</div>
+              <pre class="mermaid">
+sequenceDiagram
+  participant Caller as Route / AutoChannel
+  participant Lock as ChannelLineupLock
+  participant Repo as LineupRepository
+  participant Pool as WorkerPool
+  participant Cycle as SlotCycleBoundary
+  Caller->>Lock: acquire lock
+  Caller->>Repo: updateLineup()
+  Repo->>Pool: run throwaway classic pass
+  Repo-->>Caller: write JSON + SQLite (1st)
+  Caller->>Cycle: applyScheduleEdit()
+  Cycle-->>Caller: overwrite JSON + guide (2nd)
+  Caller->>Caller: enqueue UpdateXmlTvTask (dup)
+              </pre>
+            </div>
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-white p-4">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-700 mb-2">After &mdash; 1 deep module owns the full workflow</div>
+              <pre class="mermaid">
+sequenceDiagram
+  participant Caller as Route / AutoChannel
+  participant Prog as ChannelProgramming
+  participant Repo as LineupRepository
+  Caller->>Prog: saveProgramming(channelId, req)
+  Note over Prog: validate, lock, branch classic vs cycle
+  Prog->>Repo: persistLineup() (once)
+  Note over Prog: refresh guide once
+  Prog-->>Caller: condensed Lineup
+              </pre>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-sm">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Problem</h3>
+              <p class="text-slate-700">Saving a Lineup and LineupSchedule leaks locking, worker-pool scheduling, throwaway classic passes, and duplicate guide refreshes across routes, <code class="font-mono text-xs">AutoChannelService</code>, <code class="font-mono text-xs">LineupRepository</code>, and <code class="font-mono text-xs">SlotCycleBoundaryService</code>.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Solution</h3>
+              <p class="text-slate-700">Consolidate validation, locking, classic-vs-cycle branching, schedule deletion, and guide refresh into one deep Lineup-save module, stripping worker-pool execution out of <code class="font-mono text-xs">LineupRepository</code>.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Wins</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                <li>Locality: lock and cycle invariants unite</li>
+                <li>Drops throwaway pass and double-write</li>
+                <li>Tests hit one in-process interface</li>
+                <li>Repository drops worker-pool coupling</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Candidate 3: Streaming backend HLS serving seam -->
+        <article id="candidate-3" class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-xl font-serif font-semibold text-slate-900">
+              3. Unify HLS serving behind a Streaming backend seam
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Strong</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-stone-100 text-stone-700 border border-stone-200">ports &amp; adapters</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-slate-600 bg-stone-50 rounded-lg p-3 border border-stone-200/80 space-y-0.5">
+            <div>server/src/api/streamApi.ts &middot; server/src/stream/SessionManager.ts &middot; server/src/stream/etv/EtvNextRouting.ts</div>
+            <div>server/src/stream/hls/HlsSession.ts &middot; server/src/stream/hls/HlsSlowerSession.ts &middot; server/src/stream/etv/EtvNextSession.ts</div>
+          </div>
+
+          <!-- Before / After: Hand-built boxes + SVG leakage arrows -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col">
+              <div class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-3">Before &mdash; route reaches past every session</div>
+              <div class="relative flex-1 flex flex-col justify-between py-1">
+                <div class="rounded border-2 border-slate-700 bg-white p-2.5 text-center">
+                  <div class="text-xs uppercase tracking-wider font-semibold text-slate-800">streamApi.ts</div>
+                  <div class="text-[11px] font-mono text-red-600 mt-1">
+                    4&times; (as HlsSession) &middot; injectTimestampMap &middot; SubtitleWindowRegex &middot; fs.readFile
+                  </div>
+                </div>
+
+                <svg viewBox="0 0 360 72" class="w-full h-16 overflow-visible">
+                  <defs>
+                    <marker id="red-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+                    </marker>
+                  </defs>
+                  <line x1="90" y1="4" x2="60" y2="62" class="leak seam-svg" stroke-width="2" marker-end="url(#red-arrow)" />
+                  <line x1="180" y1="4" x2="180" y2="62" class="leak seam-svg" stroke-width="2" marker-end="url(#red-arrow)" />
+                  <line x1="270" y1="4" x2="300" y2="62" class="leak seam-svg" stroke-width="2" marker-end="url(#red-arrow)" />
+                  <text x="20" y="38" fill="#dc2626" font-size="9" font-family="monospace">subs.m3u8</text>
+                  <text x="148" y="38" fill="#dc2626" font-size="9" font-family="monospace">streamPath</text>
+                  <text x="275" y="38" fill="#dc2626" font-size="9" font-family="monospace">dup branch</text>
+                </svg>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded border border-red-300 bg-white p-2">
+                    <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-800">HlsSession</div>
+                    <div class="text-[10px] font-mono text-stone-500">Result&lt;string&gt;</div>
+                  </div>
+                  <div class="rounded border border-red-300 bg-white p-2">
+                    <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-800">HlsSlower</div>
+                    <div class="text-[10px] font-mono text-stone-500">raw disk file</div>
+                  </div>
+                  <div class="rounded border border-red-300 bg-white p-2">
+                    <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-800">EtvNext</div>
+                    <div class="text-[10px] font-mono text-stone-500">sync string</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-700 mb-3">After &mdash; one HLS-serving seam, three adapters</div>
+              <div class="flex-1 flex flex-col justify-between py-1">
+                <div class="rounded border border-slate-400 bg-white p-2.5 text-center">
+                  <div class="text-xs uppercase tracking-wider font-semibold text-slate-800">streamApi.ts</div>
+                  <div class="text-[11px] text-stone-500 mt-0.5">One ~25-line handler &middot; connection &amp; HTTP reply only</div>
+                </div>
+
+                <div class="border-t-2 seam-line border-emerald-600 relative my-4">
+                  <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-stone-50 px-2 text-[10px] font-mono uppercase tracking-wider text-emerald-700">
+                    HLS-servable session seam
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="deep-box rounded-lg p-2.5 text-white">
+                    <div class="text-[11px] uppercase tracking-wider font-semibold">HlsSession</div>
+                    <div class="text-[10px] text-slate-300 mt-1">Built-in pipeline &middot; VTT map</div>
+                  </div>
+                  <div class="deep-box rounded-lg p-2.5 text-white">
+                    <div class="text-[11px] uppercase tracking-wider font-semibold">HlsSlower</div>
+                    <div class="text-[10px] text-slate-300 mt-1">Built-in pipeline &middot; disk read</div>
+                  </div>
+                  <div class="deep-box rounded-lg p-2.5 text-white">
+                    <div class="text-[11px] uppercase tracking-wider font-semibold">EtvNext</div>
+                    <div class="text-[10px] text-slate-300 mt-1">ErsatzTV next &middot; workdir</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-sm">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Problem</h3>
+              <p class="text-slate-700"><code class="font-mono text-xs">streamApi.ts</code> leaks Built-in pipeline and ErsatzTV next internals across the seam, duplicating connection tracking, path guards, WebVTT timestamp injection, and four unsafe casts.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Solution</h3>
+              <p class="text-slate-700">Move playlist and asset resolution behind one HLS-serving interface implemented by all three session adapters, and collapse both route branches into one dispatch path.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Wins</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                <li>Three real adapters justify the seam</li>
+                <li>Zero unsafe casts in stream routes</li>
+                <li>Locality: WebVTT and path guards internalize</li>
+                <li>Tests stop faking private session methods</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Candidate 4: Program lookup & Editor Store + Shallow Hook Modules -->
+        <article id="candidate-4" class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-xl font-serif font-semibold text-slate-900">
+              4. Unify Program lookup, Editor state, and Lineup transforms
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Strong</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-stone-100 text-stone-700 border border-stone-200">in-process</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-slate-600 bg-stone-50 rounded-lg p-3 border border-stone-200/80 space-y-0.5">
+            <div>web/src/store/channelEditor/{store,actions}.ts &middot; programming/{store,action}.ts &middot; selectors.ts</div>
+            <div>web/src/store/customShowEditor/actions.ts &middot; fillerListEditor/action.ts &middot; entityEditor/util.ts</div>
+            <div>web/src/hooks/programming_controls/use*.ts (17 hook modules)</div>
+          </div>
+
+          <!-- Before / After: Split-brain state + shallow hooks -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-3">Before &mdash; dual Program lookup + 17 shallow hooks</div>
+              <div class="space-y-3 my-auto">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="rounded border border-red-400 bg-red-50/70 p-2 text-center">
+                    <div class="text-[11px] font-mono font-semibold text-red-800">state.programLookup</div>
+                    <div class="text-[10px] text-red-700 mt-0.5">Never cleared &rarr; leaks across channels</div>
+                  </div>
+                  <div class="rounded border border-slate-300 bg-white p-2 text-center">
+                    <div class="text-[11px] font-mono font-semibold text-slate-800">channelEditor.programLookup</div>
+                    <div class="text-[10px] text-stone-500 mt-0.5">Cleared on channel switch</div>
+                  </div>
+                </div>
+                <div class="rounded border border-slate-300 bg-white p-2">
+                  <div class="text-[10px] uppercase tracking-wider text-stone-500 mb-1.5">17 shallow React hook modules (subscribe on render)</div>
+                  <div class="flex flex-wrap gap-1 text-[10px] font-mono">
+                    <span class="px-1.5 py-0.5 bg-stone-100 rounded border border-stone-200">useRemoveFlex</span>
+                    <span class="px-1.5 py-0.5 bg-stone-100 rounded border border-stone-200">useAlphaSort</span>
+                    <span class="px-1.5 py-0.5 bg-stone-100 rounded border border-stone-200">useRandomSort</span>
+                    <span class="px-1.5 py-0.5 bg-red-50 text-red-700 rounded border border-red-300">useConcolidate*</span>
+                    <span class="px-1.5 py-0.5 bg-stone-100 rounded border border-stone-200">+13 more</span>
+                  </div>
+                  <p class="text-[10px] text-red-600 mt-1.5">*Pure fn tested; hook omits <code class="font-mono">dirty = true</code></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-700 mb-3">After &mdash; one deep Editor store module</div>
+              <div class="deep-box rounded-lg p-4 text-white space-y-3 my-auto">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs uppercase tracking-wider font-semibold text-emerald-300">EntityEditor module</span>
+                  <span class="text-[10px] font-mono text-slate-300">1 interface</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="rounded bg-slate-800/80 border border-slate-700 p-2">
+                    <div class="font-mono text-emerald-200">Single Program lookup</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Scoped &amp; reset with Editor</div>
+                  </div>
+                  <div class="rounded bg-slate-800/80 border border-slate-700 p-2">
+                    <div class="font-mono text-emerald-200">applyLineupTransform()</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Reads on click &middot; sets dirty</div>
+                  </div>
+                </div>
+                <div class="rounded bg-slate-900/70 border border-slate-700/80 px-2.5 py-1.5 text-[10px] font-mono text-slate-400">
+                  Internal: pure Lineup transforms &middot; Channel / Playlist / Filler dispatch
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-sm">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Problem</h3>
+              <p class="text-slate-700">Two divergent Program lookup maps leak programs across channels, while seventeen shallow hook modules subscribe on render and let <code class="font-mono text-xs">useConcolidatePrograms</code> skip the <code class="font-mono text-xs">dirty</code> flag.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Solution</h3>
+              <p class="text-slate-700">Unify Program lookup and the three Editors inside one deep store module, and route pure Lineup transforms through one store action that enforces <code class="font-mono text-xs">dirty</code> and offsets centrally.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Wins</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                <li>Locality: stops cross-channel lookup leaks</li>
+                <li>Fixes silent <code class="font-mono text-xs">dirty</code> bug centrally</li>
+                <li>Delete 15+ shallow hook modules</li>
+                <li>Stops toolbar re-renders on every edit</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Candidate 5: Unified LineupSchedule Dispatch -->
+        <article id="candidate-5" class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-xl font-serif font-semibold text-slate-900">
+              5. Unify the LineupSchedule dispatch seam
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Worth exploring</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-stone-100 text-stone-700 border border-stone-200">in-process</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-slate-600 bg-stone-50 rounded-lg p-3 border border-stone-200/80 space-y-0.5">
+            <div>server/src/services/scheduling/TimeSlotSchedulerService.ts &middot; RandomSlotSchedulerService.ts</div>
+            <div>server/src/types/worker_schemas.ts &middot; server/src/services/TunarrWorker.ts &middot; NoopWorkerPool.ts</div>
+            <div>server/src/commands/BuildSlotCycleCommand.ts &middot; RegenerateChannelLineupCommand.ts &middot; server/src/api/channelsApi.ts</div>
+          </div>
+
+          <!-- Before / After: Cross-section horizontal bands -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-3">Before &mdash; twin parallel tracks across 8 modules</div>
+              <div class="grid grid-cols-2 gap-2.5 my-auto text-xs">
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-stone-500 text-center">time-slots</div>
+                  <div class="h-10 border-l-4 border-amber-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">preview route (77L)</div>
+                  <div class="h-10 border-l-4 border-amber-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">if (type === 'time')</div>
+                  <div class="h-10 border-l-4 border-amber-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">worker 'time-slots'</div>
+                  <div class="h-10 border-l-4 border-amber-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">TimeSlotScheduler (113L)</div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-stone-500 text-center">schedule-slots</div>
+                  <div class="h-10 border-l-4 border-slate-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">preview route (77L)</div>
+                  <div class="h-10 border-l-4 border-slate-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">else random branch</div>
+                  <div class="h-10 border-l-4 border-slate-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">worker 'schedule-slots'</div>
+                  <div class="h-10 border-l-4 border-slate-500 bg-white rounded-r px-2.5 flex items-center text-[11px] font-mono text-slate-700 shadow-xs">RandomSlotScheduler (114L)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-700 mb-3">After &mdash; single unified LineupSchedule band</div>
+              <div class="space-y-2.5 my-auto">
+                <div class="h-10 border-l-4 border-emerald-600 bg-white rounded-r px-3 flex items-center justify-between text-xs font-mono text-slate-700">
+                  <span>Shared preview helper</span>
+                  <span class="text-[10px] text-stone-400">2 routes &rarr; 1 path</span>
+                </div>
+                <div class="h-10 border-l-4 border-emerald-600 bg-white rounded-r px-3 flex items-center justify-between text-xs font-mono text-slate-700">
+                  <span>1 worker task ('slot-schedule')</span>
+                  <span class="text-[10px] text-stone-400">zero caller branching</span>
+                </div>
+                <div class="deep-box border-l-4 border-emerald-400 rounded-r-lg p-3.5 text-white">
+                  <div class="text-xs uppercase tracking-wider font-semibold text-emerald-300">SlotScheduler module</div>
+                  <div class="text-[11px] text-slate-300 mt-1">
+                    One schema &middot; shared validation &middot; internal dispatch on <code class="font-mono text-emerald-200">schedule.type</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-sm">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Problem</h3>
+              <p class="text-slate-700">Time-slot and random-slot LineupSchedules duplicate identical schemas, validation, worker tasks, and 77-line preview routes across eight modules despite sharing a discriminated union.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Solution</h3>
+              <p class="text-slate-700">Merge both scheduler modules and worker tasks into one deep LineupSchedule module dispatching internally on <code class="font-mono text-xs">schedule.type</code>, and drop unused <code class="font-mono text-xs">TimeSlotSchedulerServiceFactory</code>.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Wins</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                <li>Leverage: one interface across six callers</li>
+                <li>Locality: new options change one module</li>
+                <li>Deletes duplicate preview and worker paths</li>
+                <li>Removes dead DI binding</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Candidate 6: Retire ProgramDB & ChannelDB Pass-Through Facades -->
+        <article id="candidate-6" class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-xl font-serif font-semibold text-slate-900">
+              6. Retire the pass-through ProgramDB and ChannelDB facades
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Worth exploring</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-stone-100 text-stone-700 border border-stone-200">local-substitutable</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-slate-600 bg-stone-50 rounded-lg p-3 border border-stone-200/80 space-y-0.5">
+            <div>server/src/db/ProgramDB.ts (407L) &middot; interfaces/IProgramDB.ts (319L) &middot; ProgramGroupingDB.ts (71L)</div>
+            <div>server/src/db/ChannelDB.ts (325L) &middot; interfaces/IChannelDB.ts (242L) &middot; channel/ChannelConfigRepository.ts (21L) &middot; ChannelReadOpsRepository.ts (91L)</div>
+          </div>
+
+          <!-- Before / After: Mass Diagram -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-3">Before &mdash; interface as tall as implementation (shallow)</div>
+              <div class="grid grid-cols-2 gap-4 items-end my-auto px-2">
+                <div class="space-y-1">
+                  <div class="text-[10px] font-mono text-center text-stone-500">IProgramDB / ProgramDB</div>
+                  <div class="flex gap-1.5 items-end justify-center h-44">
+                    <div class="w-14 h-40 rounded border-2 border-red-400 bg-red-50 flex flex-col items-center justify-center p-1 text-center">
+                      <span class="text-[10px] font-mono font-semibold text-red-700">Interface</span>
+                      <span class="text-[10px] text-red-600">41 methods</span>
+                    </div>
+                    <div class="w-14 h-44 rounded border border-slate-400 bg-white flex flex-col items-center justify-center p-1 text-center">
+                      <span class="text-[10px] font-mono font-semibold text-slate-700">Impl</span>
+                      <span class="text-[10px] text-stone-500">1-line fwd + casts</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="text-[10px] font-mono text-center text-stone-500">IChannelDB / ChannelDB</div>
+                  <div class="flex gap-1.5 items-end justify-center h-44">
+                    <div class="w-14 h-36 rounded border-2 border-red-400 bg-red-50 flex flex-col items-center justify-center p-1 text-center">
+                      <span class="text-[10px] font-mono font-semibold text-red-700">Interface</span>
+                      <span class="text-[10px] text-red-600">39 methods</span>
+                    </div>
+                    <div class="w-14 h-40 rounded border border-slate-400 bg-white flex flex-col items-center justify-center p-1 text-center">
+                      <span class="text-[10px] font-mono font-semibold text-slate-700">Impl</span>
+                      <span class="text-[10px] text-stone-500">1-line fwd only</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[11px] text-stone-500 text-center">1 adapter per facade &middot; tests construct 5&ndash;8 repos in order</p>
+            </div>
+
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-stone-50/60 p-4 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-700 mb-3">After &mdash; narrow interfaces over deep domain repos</div>
+              <div class="grid grid-cols-3 gap-3 items-end my-auto px-1">
+                <div class="flex flex-col items-center">
+                  <div class="w-full h-7 rounded-t border border-emerald-600 bg-emerald-50 flex items-center justify-center text-[10px] font-mono text-emerald-800">small iface</div>
+                  <div class="w-full h-36 deep-box rounded-b flex flex-col items-center justify-center p-1.5 text-center text-white">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold">ChannelRepo</span>
+                    <span class="text-[10px] text-slate-300 mt-1">+Config +ReadOps</span>
+                  </div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="w-full h-7 rounded-t border border-emerald-600 bg-emerald-50 flex items-center justify-center text-[10px] font-mono text-emerald-800">small iface</div>
+                  <div class="w-full h-36 deep-box rounded-b flex flex-col items-center justify-center p-1.5 text-center text-white">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold">LineupRepo</span>
+                    <span class="text-[10px] text-slate-300 mt-1">JSON lineup store</span>
+                  </div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="w-full h-7 rounded-t border border-emerald-600 bg-emerald-50 flex items-center justify-center text-[10px] font-mono text-emerald-800">small iface</div>
+                  <div class="w-full h-36 deep-box rounded-b flex flex-col items-center justify-center p-1.5 text-center text-white">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold">ProgramRepos</span>
+                    <span class="text-[10px] text-slate-300 mt-1">+GroupingDB &middot; direct DI</span>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[11px] text-emerald-700 text-center">Matches existing <code class="font-mono">ProgramStateRepository</code> pattern</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-sm">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Problem</h3>
+              <p class="text-slate-700"><code class="font-mono text-xs">ProgramDB</code> and <code class="font-mono text-xs">ChannelDB</code> are 1,293 lines of 1-line pass-throughs over a single adapter each, causing 3-file edits per method, unsafe casts, and 8-repository test setup.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Solution</h3>
+              <p class="text-slate-700">Fold tiny satellite modules (<code class="font-mono text-xs">ProgramGroupingDB</code>, <code class="font-mono text-xs">ChannelConfigRepository</code>, <code class="font-mono text-xs">ChannelReadOpsRepository</code>) into their domain repositories, inject those directly, and retire both facades.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Wins</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                <li>Deletion test: 1,293 pass-through lines vanish</li>
+                <li>Removes two hypothetical single-adapter seams</li>
+                <li>Tests instantiate only one focused repository</li>
+                <li>Eliminates facade drift and unsafe casts</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Candidate 7: Shared Emby/Jellyfin Item Mapper -->
+        <article id="candidate-7" class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-xl font-serif font-semibold text-slate-900">
+              7. Extract a deep Emby/Jellyfin item mapper
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Worth exploring</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-stone-100 text-stone-700 border border-stone-200">in-process</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-slate-600 bg-stone-50 rounded-lg p-3 border border-stone-200/80 space-y-0.5">
+            <div>server/src/external/emby/EmbyApiClient.ts (2,093L) &middot; EmbyRequestRedacter.ts (28L)</div>
+            <div>server/src/external/jellyfin/JellyfinApiClient.ts (2,067L) &middot; JellyfinRequestRedacter.ts (28L)</div>
+            <div>server/src/services/EmbyItemCanonicalizer.ts (13L) &middot; JellyfinItemCanonicalizer.ts (13L)</div>
+          </div>
+
+          <!-- Before / After: Mermaid Flowchart -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-white p-4">
+              <div class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-2">Before &mdash; 65% duplicated HTTP + private mapping</div>
+              <pre class="mermaid">
+flowchart TB
+  subgraph Emby["EmbyApiClient (2,093L)"]
+    E1[HTTP + Auth] --> E2[Private DTO mapping]
+  end
+  subgraph JF["JellyfinApiClient (2,067L)"]
+    J1[HTTP + Auth] --> J2[Private DTO mapping]
+  end
+  ER[EmbyRedacter] -.same params bug.-> JR[JellyfinRedacter]
+  classDef leak stroke:#dc2626,stroke-width:2px,fill:#fef2f2;
+  class ER,JR leak
+              </pre>
+            </div>
+            <div class="diagram-panel rounded-lg border border-stone-200 bg-white p-4">
+              <div class="text-xs uppercase tracking-wider font-semibold text-emerald-700 mb-2">After &mdash; pure mapper + thin HTTP adapters</div>
+              <pre class="mermaid">
+flowchart TB
+  E[Emby HTTP adapter] --> M[EmbyFamilyItemMapper]
+  J[Jellyfin HTTP adapter] --> M
+  E --> R[Shared Redacter]
+  J --> R
+  classDef deep fill:#0f172a,color:#f8fafc,stroke:#10b981,stroke-width:2px;
+  class M deep
+              </pre>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-sm">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Problem</h3>
+              <p class="text-slate-700"><code class="font-mono text-xs">EmbyApiClient</code> and <code class="font-mono text-xs">JellyfinApiClient</code> duplicate ~65% of 4,160 lines, tangling HTTP transport with private item mapping and cloning an identical token-redaction bug.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Solution</h3>
+              <p class="text-slate-700">Extract a pure item-mapper module and one shared request redacter, leaving thin HTTP adapters for genuine Jellyfin vs Emby server differences.</p>
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-stone-500 mb-1">Wins</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                <li>Locality: mapping and redaction fix once</li>
+                <li>Tests feed plain fixtures, zero mocks</li>
+                <li>Deletes duplicate redacter and canonicalizer modules</li>
+                <li>Separates pure mapping from network seam</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Top Recommendation -->
+      <section id="top-recommendation">
+        <div class="rounded-xl deep-box text-white p-7 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1.5">
+            <p class="text-xs uppercase tracking-widest text-emerald-400 font-mono">Top recommendation</p>
+            <h2 class="text-2xl font-serif font-semibold">Collapse the 20-module media scanner matrix</h2>
+            <p class="text-sm text-slate-300 max-w-2xl">
+              Highest immediate leverage at the lowest risk: completing four operations on an existing three-adapter seam deletes 2,121 lines of shallow pass-throughs whose tests already exercise the target base modules.
+            </p>
+          </div>
+          <a
+            href="#candidate-1"
+            class="shrink-0 inline-flex items-center justify-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium text-sm px-4 py-2.5 transition-colors"
+          >
+            Jump to candidate 1 &uarr;
+          </a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

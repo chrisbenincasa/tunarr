@@ -56,6 +56,7 @@ export function scheduleLibraryScanJobs(
       cron,
       () => container.get<() => SyncCollectionsTask>(SyncCollectionsTask.KEY)(),
       undefined,
+      { skipIfRunning: true },
     ),
   );
 

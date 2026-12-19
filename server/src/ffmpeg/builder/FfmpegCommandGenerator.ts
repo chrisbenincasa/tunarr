@@ -10,6 +10,7 @@ import type { ConcatInputSource } from './input/ConcatInputSource.ts';
 import type { SubtitlesInputSource } from './input/SubtitlesInputSource.ts';
 import type { VideoInputSource } from './input/VideoInputSource.ts';
 import type { WatermarkInputSource } from './input/WatermarkInputSource.ts';
+import { DefaultProtocolWhitelist } from './options/GlobalOption.ts';
 import type { PipelineStep } from './types/PipelineStep.ts';
 import {
   isFilterOption,
@@ -43,12 +44,17 @@ export class FfmpegCommandGenerator {
       ...flatMap(filter(steps, isGlobalOption), (step) => step.options()),
     ];
 
+    const withProtocolWhitelist = (inputOptions: string[]): string[] =>
+      inputOptions.includes('-protocol_whitelist')
+        ? inputOptions
+        : ['-protocol_whitelist', DefaultProtocolWhitelist, ...inputOptions];
+
     const includedPaths = new Set<string>();
 
     if (videoInputSource) {
       includedPaths.add(videoInputSource.path);
       args.push(
-        ...videoInputSource.getInputOptions(),
+        ...withProtocolWhitelist(videoInputSource.getInputOptions()),
         '-i',
         videoInputSource.path,
       );
@@ -57,7 +63,7 @@ export class FfmpegCommandGenerator {
     if (audioInputSource && !includedPaths.has(audioInputSource.path)) {
       includedPaths.add(audioInputSource.path);
       args.push(
-        ...audioInputSource.getInputOptions(),
+        ...withProtocolWhitelist(audioInputSource.getInputOptions()),
         '-i',
         audioInputSource.path,
       );
@@ -66,7 +72,7 @@ export class FfmpegCommandGenerator {
     if (watermarkInputSource && !includedPaths.has(watermarkInputSource.path)) {
       includedPaths.add(watermarkInputSource.path);
       args.push(
-        ...watermarkInputSource.getInputOptions(),
+        ...withProtocolWhitelist(watermarkInputSource.getInputOptions()),
         '-i',
         watermarkInputSource.path,
       );
@@ -79,7 +85,7 @@ export class FfmpegCommandGenerator {
     ) {
       includedPaths.add(subtitleInputSource.path);
       args.push(
-        ...subtitleInputSource.getInputOptions(),
+        ...withProtocolWhitelist(subtitleInputSource.getInputOptions()),
         '-i',
         subtitleInputSource.path,
       );
@@ -87,7 +93,7 @@ export class FfmpegCommandGenerator {
 
     if (concatInputSource) {
       args.push(
-        ...concatInputSource.getInputOptions(),
+        ...withProtocolWhitelist(concatInputSource.getInputOptions()),
         '-i',
         concatInputSource.path,
       );

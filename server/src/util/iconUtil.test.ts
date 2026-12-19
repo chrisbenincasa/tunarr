@@ -50,6 +50,40 @@ describe('iconUtil', () => {
         ),
       ).toBe('channel_icon.jpg');
     });
+
+    test('returns null for non-http(s) URL schemes', () => {
+      expect(
+        extractLocalUploadFilename('x://h/images/uploads/icon.png'),
+      ).toBeNull();
+      expect(
+        extractLocalUploadFilename('x://h/images/uploads/..\\..\\db.db'),
+      ).toBeNull();
+      expect(
+        extractLocalUploadFilename('file:///images/uploads/icon.png'),
+      ).toBeNull();
+    });
+
+    test('returns null when the filename is empty, a dot segment, or contains separators or drive colons', () => {
+      expect(
+        extractLocalUploadFilename('http://localhost:8000/images/uploads/'),
+      ).toBeNull();
+      expect(
+        extractLocalUploadFilename(
+          'http://localhost:8000/images/uploads/sub/icon.png',
+        ),
+      ).toBeNull();
+      expect(
+        extractLocalUploadFilename('http://localhost:8000/images/uploads/..'),
+      ).toBeNull();
+      expect(
+        extractLocalUploadFilename('http://localhost:8000/images/uploads/.'),
+      ).toBeNull();
+      expect(
+        extractLocalUploadFilename(
+          'http://localhost:8000/images/uploads/C:db.db',
+        ),
+      ).toBeNull();
+    });
   });
 
   describe('resolveIconUrl', () => {
@@ -133,6 +167,7 @@ describe('iconUtil', () => {
     const localIconUrl = 'http://localhost:8000/images/uploads/abc123_icon.png';
 
     beforeEach(() => {
+      vi.mocked(fsUtil.deleteUploadedFile).mockClear();
       vi.mocked(fsUtil.deleteUploadedFile).mockResolvedValue(undefined);
     });
 
@@ -156,6 +191,25 @@ describe('iconUtil', () => {
       expect(fsUtil.deleteUploadedFile).toHaveBeenCalledWith(
         '/data/tunarr/images/uploads/abc123_icon.png',
       );
+    });
+
+    test('does nothing for traversal payloads or non-http(s) schemes', async () => {
+      await deleteIfLocalAndCleared(
+        'x://h/images/uploads/..\\..\\db.db',
+        '',
+        dbDir,
+      );
+      await deleteIfLocalAndCleared(
+        'http://localhost:8000/images/uploads/sub/icon.png',
+        '',
+        dbDir,
+      );
+      await deleteIfLocalAndCleared(
+        'http://localhost:8000/images/uploads/',
+        '',
+        dbDir,
+      );
+      expect(fsUtil.deleteUploadedFile).not.toHaveBeenCalled();
     });
 
     test('propagates errors from deleteUploadedFile', async () => {

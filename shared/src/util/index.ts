@@ -1,6 +1,7 @@
 export { mod as dayjsMod } from './dayjsExtensions.js';
 export * from './plexSearchUtil.js';
 export * as search from './searchUtil.js';
+export * from './mediaSourceUri.js';
 export * as seq from './seq.js';
 import type { ChannelProgram, ProgramLike } from '@tunarr/types';
 import type { PlexMedia } from '@tunarr/types/plex';

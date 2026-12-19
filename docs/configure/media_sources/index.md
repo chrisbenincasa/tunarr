@@ -49,12 +49,12 @@ Tunarr rescans your libraries on a schedule to pick up added, changed, and remov
 | ---------------- | -------------------------------------------------------------------------------------------------- |
 | Off              | No scheduled scans. Scan a library by hand from its media source when its contents change.          |
 | Every few hours  | Scans every 1, 2, 3, 4, 6, 8, or 12 hours, starting from the first scan time you choose.           |
-| On selected days | Scans once on each day you pick, at the time you choose. Pick one day for a weekly scan.           |
-| Custom (cron)    | Scans on a cron expression, such as `0 4 * * 0` for 4:00 AM every Sunday.                         |
+| On days          | Scans once on each day you pick, at the time you choose. Pick one day for a weekly scan.           |
+| Cron             | Scans on a cron expression, such as `0 4 * * 0` for 4:00 AM every Sunday.                         |
 
 The default is every 6 hours from 12:30 AM. Pick a first scan time to shift the whole schedule. For example, every 6 hours from 3:30 AM scans at 3:30 AM, 9:30 AM, 3:30 PM, and 9:30 PM. The page shows when the next scan will run, and changes apply as soon as you save.
 
-Scan times use the server's time zone, so 3:30 AM means 3:30 AM where Tunarr runs. In Docker, that is the container's `TZ` setting, which defaults to UTC. The "Next scan" line on the page converts the next run to your browser's time zone.
+Scan times use the server's time zone, so 3:30 AM means 3:30 AM where Tunarr runs. In Docker, that is the container's `TZ` setting, which defaults to UTC. The "Next Scan" line on the page shows the next run in your browser's time zone. Before you save, it previews the next run of the schedule you are editing. A cron schedule's next run shows only after you save.
 
 [Media server collections](../library/smart-collections.md#media-server-collections) and [synced playlists](../library/playlists.md) sync on the same schedule. Turning scheduled scans off also turns off their automatic sync.
 
