@@ -397,7 +397,11 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
           .send(playlist.playlist);
       }
 
-      if (req.params.file === 'subs.m3u8' && req.params.sessionType === 'hls') {
+      if (
+        req.params.file === 'subs.m3u8' &&
+        (req.params.sessionType === 'hls' ||
+          req.params.sessionType === 'hls_direct_v2')
+      ) {
         const playlist = await (
           session as HlsSession
         ).alignedSubtitlePlaylist();
@@ -406,30 +410,14 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
           : res.type('application/vnd.apple.mpegurl').send(playlist);
       }
 
-      if (
-        req.params.file === 'subs.m3u8' &&
-        req.params.sessionType === 'hls_direct_v2'
-      ) {
-        const playlistResult = await (
-          session as HlsSession
-        ).trimSubtitlePlaylist();
-        if (playlistResult.isFailure()) {
-          logger.error(playlistResult.error);
-          return res.status(500).send('Error retrieving subtitle playlist');
-        }
-        const playlist = playlistResult.get();
-        if (!playlist) {
-          return res.status(404).send('Subtitle playlist not found');
-        }
-        return res
-          .type('application/vnd.apple.mpegurl')
-          .send(playlist.playlist);
-      }
-
-      // Subtitle windows are built from the cue files on each request, so no
-      // file with this name exists on disk.
+      // Virtual subtitle windows do not exist on disk. Resolve them before the
+      // normal static-segment existence check below.
       const windowSegment = req.params.file.match(SubtitleWindowRegex)?.[1];
-      if (windowSegment !== undefined && req.params.sessionType === 'hls') {
+      if (
+        windowSegment !== undefined &&
+        (req.params.sessionType === 'hls' ||
+          req.params.sessionType === 'hls_direct_v2')
+      ) {
         const vtt = await (session as HlsSession).subtitleWindow(
           parseInt(windowSegment),
         );
