@@ -119,10 +119,9 @@ msgstr "{0, plural, one {Percorso} other {Percorsi}}"
 msgid "{0, plural, one {program} other {programs}}"
 msgstr "{0, plural, one {programma} other {programmi}}"
 
-#. placeholder {0}: watch('intervalHours')
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "{0, plural, one {Scans run at this minute every hour.} other {Scans run at this time and every # hours after it, around the clock.}}"
-msgstr "{0, plural, one {Le scansioni partono a questo minuto di ogni ora.} other {Le scansioni partono a quest'ora e poi ogni # ore, a ciclo continuo.}}"
+#~ msgid "{0, plural, one {Scans run at this minute every hour.} other {Scans run at this time and every # hours after it, around the clock.}}"
+#~ msgstr "{0, plural, one {Le scansioni partono a questo minuto di ogni ora.} other {Le scansioni partono a quest'ora e poi ogni # ore, a ciclo continuo.}}"
 
 #. placeholder {0}: selectedMedia.length
 #: src/components/channel_config/SelectedProgrammingList.tsx
@@ -298,7 +297,7 @@ msgstr "{hintLabel} per vedere l'anteprima dei programmi corrispondenti."
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# ora} other {# ore}}"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "{hours, plural, one {Every hour} other {Every # hours}}"
 msgstr "{hours, plural, one {Ogni ora} other {Ogni # ore}}"
 
@@ -525,6 +524,10 @@ msgstr ""
 #: src/components/custom-shows/CustomShowsView.tsx
 msgid "A playlist is an ordered list of videos that channels schedule as if they were episodes of one TV show."
 msgstr "Una playlist è un elenco ordinato di video che i canali programmano come se fossero episodi di un'unica serie TV."
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "A preview of the schedule above, in your time zone. It takes effect when you save."
+msgstr ""
 
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "A root path to scan for media. Local sources can search many different paths."
@@ -1779,9 +1782,17 @@ msgstr "Crea una nuova raccolta"
 msgid "Creating..."
 msgstr "Creazione in corso..."
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Cron"
+msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Cron expression"
-msgstr "Espressione cron"
+#~ msgid "Cron expression"
+#~ msgstr "Espressione cron"
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Cron Expression"
+msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Custom"
@@ -1793,8 +1804,8 @@ msgid "Custom"
 msgstr "Personalizzato"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Custom (cron)"
-msgstr "Personalizzato (cron)"
+#~ msgid "Custom (cron)"
+#~ msgstr "Personalizzato (cron)"
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Custom (loudnorm)"
@@ -1836,8 +1847,7 @@ msgstr "Cartella dei dati:"
 msgid "Day"
 msgstr "Giorno"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Days"
 msgstr "Giorni"
 
@@ -2441,7 +2451,7 @@ msgstr "Fa iniziare i programmi solo a intervalli precisi all'interno dell'ora, 
 msgid "Enter 0 or a whole number above it."
 msgstr "Inserisci 0 o un numero intero maggiore."
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/scannerSettingsForm.ts
 msgid "Enter a cron expression."
 msgstr "Inserisci un'espressione cron."
 
@@ -2671,7 +2681,7 @@ msgstr ""
 msgid "Every"
 msgstr "Ogni"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Every few hours"
 msgstr "Ogni tot ore"
 
@@ -3044,12 +3054,20 @@ msgid "First Episode"
 msgstr "Primo episodio"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "First scan at"
-msgstr "Prima scansione alle"
+#~ msgid "First scan at"
+#~ msgstr "Prima scansione alle"
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "First Scan At"
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Five fields, or six with seconds first. <0>0 4 * * 0</0> scans at 4:00 AM every Sunday."
+msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
-msgstr "Cinque campi, o sei con i secondi per primi. Per esempio, “0 4 * * 0” esegue la scansione alle 4:00 di ogni domenica."
+#~ msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
+#~ msgstr "Cinque campi, o sei con i secondi per primi. Per esempio, “0 4 * * 0” esegue la scansione alle 4:00 di ogni domenica."
 
 #: src/App.tsx
 msgid "Fix"
@@ -3144,9 +3162,8 @@ msgstr ""
 msgid "Frame Rate"
 msgstr "Frame rate"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Frequency"
 msgstr "Frequenza"
 
@@ -4216,9 +4233,13 @@ msgstr "Episodio successivo"
 msgid "Next run"
 msgstr "Prossima esecuzione"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Next Scan"
+msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Next scan: {next} (your time zone)"
-msgstr "Prossima scansione: {next} (tuo fuso orario)"
+#~ msgid "Next scan: {next} (your time zone)"
+#~ msgstr "Prossima scansione: {next} (tuo fuso orario)"
 
 #: src/components/system/tasks/TasksView.tsx
 msgid "Next Scheduled Execution"
@@ -4422,13 +4443,21 @@ msgid "of the following"
 msgstr "delle seguenti"
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Off"
 msgstr "Disattivato"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Off. You can still scan a library by hand from its media source."
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "On days"
+msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "On selected days"
-msgstr "Nei giorni scelti"
+#~ msgid "On selected days"
+#~ msgstr "Nei giorni scelti"
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 #: src/components/channels/ChannelCard.tsx
@@ -4680,7 +4709,7 @@ msgstr "Periodo"
 msgid "Pick a channel style, choose content from your libraries, and Tunarr builds the schedule."
 msgstr "Scegli uno stile di canale e i contenuti dalle tue librerie: Tunarr costruisce il palinsesto."
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/scannerSettingsForm.ts
 msgid "Pick at least one day."
 msgstr "Scegli almeno un giorno."
 
@@ -5473,6 +5502,18 @@ msgstr "In esecuzione"
 msgid "Running..."
 msgstr "In esecuzione..."
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Runs at {list}, server time."
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Runs at minute <0>{minute}</0> of every hour."
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Runs every {step} hours from <0>{firstTime}</0>, around the clock."
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Sample rate cannot be changed when copying input audio"
 msgstr "La frequenza di campionamento non si può cambiare se l'audio viene copiato senza modifiche"
@@ -5500,7 +5541,6 @@ msgstr "La frequenza di campionamento non si può cambiare se l'audio viene copi
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Save"
 msgstr "Salva"
 
@@ -5550,7 +5590,7 @@ msgstr "Scansiona"
 msgid "Scan {0}"
 msgstr "Scansiona {0}"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Scan times use the server's time zone, which can differ from yours."
 msgstr "Gli orari di scansione usano il fuso orario del server, che può essere diverso dal tuo."
 
@@ -5558,6 +5598,8 @@ msgstr "Gli orari di scansione usano il fuso orario del server, che può essere 
 msgid "Scan your libraries"
 msgstr "Scansiona le tue librerie"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "Scanner"
 msgstr "Scansione"
@@ -5568,8 +5610,12 @@ msgid "Scanning"
 msgstr "Scansione in corso"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
-msgstr "Scansiona tutte le librerie attive secondo questa pianificazione. Anche la sincronizzazione di raccolte e playlist dai server multimediali segue la stessa pianificazione."
+#~ msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
+#~ msgstr "Scansiona tutte le librerie attive secondo questa pianificazione. Anche la sincronizzazione di raccolte e playlist dai server multimediali segue la stessa pianificazione."
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Scans every enabled library. Collection and playlist sync from media servers run on the same schedule."
+msgstr ""
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Scans upcoming programs for text subtitles inside the video file and saves them to a local cache. Burning in text subtitles needs this."
@@ -5612,12 +5658,17 @@ msgstr "Durata di messa in onda (secondi)"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Scheduled scans"
-msgstr "Scansioni pianificate"
+#~ msgid "Scheduled scans"
+#~ msgstr "Scansioni pianificate"
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Scheduled Scans"
+msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Scheduled scans are off. You can still scan a library by hand from its media source."
-msgstr "Le scansioni pianificate sono disattivate. Puoi comunque scansionare una libreria a mano dalla sua sorgente."
+#~ msgid "Scheduled scans are off. You can still scan a library by hand from its media source."
+#~ msgstr "Le scansioni pianificate sono disattivate. Puoi comunque scansionare una libreria a mano dalla sua sorgente."
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Scheduling"
@@ -5898,6 +5949,10 @@ msgstr "Mostra/nascondi filtri ({activeFilters} attivi)"
 #: src/components/ui/table/DataTable.tsx
 msgid "Show/Hide search"
 msgstr "Mostra/nascondi ricerca"
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Shown after you save."
+msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
@@ -6510,8 +6565,8 @@ msgid "There was an error generating time slots. Check the browser console log f
 msgstr "Si è verificato un errore durante la creazione delle fasce orarie. Controlla la console del browser per maggiori informazioni"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "There was an error submitting the request to update scanner settings. Please check the form and try again"
-msgstr "Si è verificato un errore durante l'aggiornamento delle impostazioni di scansione. Controlla i campi e riprova"
+#~ msgid "There was an error submitting the request to update scanner settings. Please check the form and try again"
+#~ msgstr "Si è verificato un errore durante l'aggiornamento delle impostazioni di scansione. Controlla i campi e riprova"
 
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "There was an error when submitting the form. Please see console logs for details."
@@ -6719,9 +6774,9 @@ msgstr "Thread"
 msgid "Thumbnail URL"
 msgstr "URL della miniatura"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 #: src/components/system/system-logs/LogDetail.tsx
 #: src/components/system/system-logs/SystemLogsView.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Time"
 msgstr "Ora"
 
@@ -7094,6 +7149,10 @@ msgstr "Usa le impostazioni dell'ambiente"
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Use ErsatzTV next Backend (Experimental)"
 msgstr "Usa il backend ErsatzTV next (sperimentale)"
+
+#: src/components/settings/scanner/scannerSettingsForm.ts
+msgid "Use five fields, or six with seconds first. This one has {count}."
+msgstr ""
 
 #: src/components/slot_scheduler/TimeSlotConfigDialogPanel.tsx
 #: src/components/slot_scheduler/TimeSlotConfigDialogPanel.tsx

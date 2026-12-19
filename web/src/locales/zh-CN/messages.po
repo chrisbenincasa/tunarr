@@ -132,10 +132,9 @@ msgstr "{0, plural, other {条路径}}"
 msgid "{0, plural, one {program} other {programs}}"
 msgstr "{0, plural, other {个节目}}"
 
-#. placeholder {0}: watch('intervalHours')
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "{0, plural, one {Scans run at this minute every hour.} other {Scans run at this time and every # hours after it, around the clock.}}"
-msgstr ""
+#~ msgid "{0, plural, one {Scans run at this minute every hour.} other {Scans run at this time and every # hours after it, around the clock.}}"
+#~ msgstr ""
 
 #. placeholder {0}: selectedMedia.length
 #: src/components/channel_config/SelectedProgrammingList.tsx
@@ -319,7 +318,7 @@ msgstr ""
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, other {# 小时}}"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "{hours, plural, one {Every hour} other {Every # hours}}"
 msgstr ""
 
@@ -568,6 +567,10 @@ msgstr ""
 
 #: src/components/custom-shows/CustomShowsView.tsx
 msgid "A playlist is an ordered list of videos that channels schedule as if they were episodes of one TV show."
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "A preview of the schedule above, in your time zone. It takes effect when you save."
 msgstr ""
 
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
@@ -1948,8 +1951,16 @@ msgstr "创建新合集"
 msgid "Creating..."
 msgstr ""
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Cron"
+msgstr ""
+
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Cron expression"
+#~ msgid "Cron expression"
+#~ msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Cron Expression"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
@@ -1962,8 +1973,8 @@ msgid "Custom"
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Custom (cron)"
-msgstr ""
+#~ msgid "Custom (cron)"
+#~ msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Custom (loudnorm)"
@@ -2048,8 +2059,7 @@ msgstr "数据目录："
 msgid "Day"
 msgstr "天"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Days"
 msgstr ""
 
@@ -2697,7 +2707,7 @@ msgstr "确保节目只在每小时的特定间隔点开始，使排期更整齐
 msgid "Enter 0 or a whole number above it."
 msgstr ""
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/scannerSettingsForm.ts
 msgid "Enter a cron expression."
 msgstr ""
 
@@ -2935,7 +2945,7 @@ msgstr ""
 msgid "Every"
 msgstr "每"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Every few hours"
 msgstr ""
 
@@ -3344,12 +3354,20 @@ msgid "First Episode"
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "First scan at"
+#~ msgid "First scan at"
+#~ msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "First Scan At"
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Five fields, or six with seconds first. <0>0 4 * * 0</0> scans at 4:00 AM every Sunday."
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
-msgstr ""
+#~ msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
+#~ msgstr ""
 
 #: src/App.tsx
 msgid "Fix"
@@ -3448,9 +3466,8 @@ msgstr ""
 msgid "Frame Rate"
 msgstr "帧率"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Frequency"
 msgstr "频率"
 
@@ -4574,9 +4591,13 @@ msgstr ""
 msgid "Next run"
 msgstr "下次运行"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Next scan: {next} (your time zone)"
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Next Scan"
 msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+#~ msgid "Next scan: {next} (your time zone)"
+#~ msgstr ""
 
 #: src/components/system/tasks/TasksView.tsx
 msgid "Next Scheduled Execution"
@@ -4801,13 +4822,21 @@ msgid "of the following"
 msgstr ""
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Off"
 msgstr ""
 
-#: src/pages/settings/ScannerSettingsPage.tsx
-msgid "On selected days"
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Off. You can still scan a library by hand from its media source."
 msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "On days"
+msgstr ""
+
+#: src/pages/settings/ScannerSettingsPage.tsx
+#~ msgid "On selected days"
+#~ msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
 #: src/components/channels/ChannelCard.tsx
@@ -5072,7 +5101,7 @@ msgstr "周期"
 msgid "Pick a channel style, choose content from your libraries, and Tunarr builds the schedule."
 msgstr ""
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/scannerSettingsForm.ts
 msgid "Pick at least one day."
 msgstr ""
 
@@ -5906,6 +5935,18 @@ msgstr ""
 msgid "Running..."
 msgstr "运行中…"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Runs at {list}, server time."
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Runs at minute <0>{minute}</0> of every hour."
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Runs every {step} hours from <0>{firstTime}</0>, around the clock."
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Sample rate cannot be changed when copying input audio"
 msgstr "复制输入音频时无法修改采样率"
@@ -5933,7 +5974,6 @@ msgstr "复制输入音频时无法修改采样率"
 #: src/pages/channels/RandomSlotEditorPage.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Save"
 msgstr "保存"
 
@@ -5983,7 +6023,7 @@ msgstr "扫描"
 msgid "Scan {0}"
 msgstr "扫描 {0}"
 
-#: src/pages/settings/ScannerSettingsPage.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Scan times use the server's time zone, which can differ from yours."
 msgstr ""
 
@@ -5995,6 +6035,8 @@ msgstr ""
 msgid "Scan your libraries"
 msgstr ""
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 #: src/components/shell/useShellNav.tsx
 msgid "Scanner"
 msgstr "扫描器"
@@ -6005,7 +6047,11 @@ msgid "Scanning"
 msgstr "扫描中"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
+#~ msgid "Scans every enabled library on this schedule. Collection and playlist sync from media servers run on the same schedule."
+#~ msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Scans every enabled library. Collection and playlist sync from media servers run on the same schedule."
 msgstr ""
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
@@ -6049,12 +6095,17 @@ msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Scheduled scans"
+#~ msgid "Scheduled scans"
+#~ msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Scheduled Scans"
 msgstr ""
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "Scheduled scans are off. You can still scan a library by hand from its media source."
-msgstr ""
+#~ msgid "Scheduled scans are off. You can still scan a library by hand from its media source."
+#~ msgstr ""
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Scheduling"
@@ -6342,6 +6393,10 @@ msgstr ""
 #: src/components/ui/table/DataTable.tsx
 #: src/components/ui/table/DataTable.tsx
 msgid "Show/Hide search"
+msgstr ""
+
+#: src/components/settings/scanner/ScannerSettingsView.tsx
+msgid "Shown after you save."
 msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
@@ -7007,8 +7062,8 @@ msgstr "生成时段时出错，详情请查看浏览器控制台日志"
 #~ msgstr "提交媒体源设置更新请求时出错，请检查表单后重试"
 
 #: src/pages/settings/ScannerSettingsPage.tsx
-msgid "There was an error submitting the request to update scanner settings. Please check the form and try again"
-msgstr ""
+#~ msgid "There was an error submitting the request to update scanner settings. Please check the form and try again"
+#~ msgstr ""
 
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "There was an error when submitting the form. Please see console logs for details."
@@ -7248,9 +7303,9 @@ msgstr "线程数"
 msgid "Thumbnail URL"
 msgstr "缩略图链接"
 
+#: src/components/settings/scanner/ScannerSettingsView.tsx
 #: src/components/system/system-logs/LogDetail.tsx
 #: src/components/system/system-logs/SystemLogsView.tsx
-#: src/pages/settings/ScannerSettingsPage.tsx
 msgid "Time"
 msgstr ""
 
@@ -7650,6 +7705,10 @@ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Use ErsatzTV next Backend (Experimental)"
+msgstr ""
+
+#: src/components/settings/scanner/scannerSettingsForm.ts
+msgid "Use five fields, or six with seconds first. This one has {count}."
 msgstr ""
 
 #: src/components/slot_scheduler/TimeSlotConfigDialogPanel.tsx
