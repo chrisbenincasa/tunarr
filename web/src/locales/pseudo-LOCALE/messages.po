@@ -112,6 +112,11 @@ msgstr ""
 msgid "{0, plural, one {Duplicated # channel} other {Duplicated # channels}}"
 msgstr ""
 
+#. placeholder {0}: show.episodeCount
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "{0, plural, one {episode} other {episodes}}"
+msgstr ""
+
 #. placeholder {0}: schedule.increment
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "{0, plural, one {Hour} other {Hours}}"
@@ -124,7 +129,8 @@ msgstr ""
 
 #. placeholder {0}: channel.programCount
 #. placeholder {0}: filler.contentCount
-#. placeholder {0}: show.contentCount
+#. placeholder {0}: preview.totalPrograms
+#: src/components/auto-channel/ContentPreview.tsx
 #: src/components/channels/ChannelCard.tsx
 #: src/components/custom-shows/CustomShowCard.tsx
 #: src/components/fillers/FillerListCard.tsx
@@ -259,6 +265,7 @@ msgstr ""
 msgid "{count, plural, one {day} other {days}}"
 msgstr ""
 
+#: src/components/auto-channel/programTypeCounts.ts
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {episode} other {episodes}}"
 msgstr ""
@@ -271,9 +278,25 @@ msgstr ""
 msgid "{count, plural, one {min} other {mins}}"
 msgstr ""
 
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {movie} other {movies}}"
+msgstr ""
+
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {music video} other {music videos}}"
+msgstr ""
+
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {other video} other {other videos}}"
+msgstr ""
+
 #: src/components/programming_controls/RemoveShowsModal.tsx
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {program} other {programs}}"
+msgstr ""
+
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {remote stream} other {remote streams}}"
 msgstr ""
 
 #: src/helpers/dayjs.ts
@@ -285,6 +308,7 @@ msgstr ""
 msgid "{count, plural, one {Slot reset. Rebuilding after the program currently on air.} other {# linked slots reset. Rebuilding after the program currently on air.}}"
 msgstr ""
 
+#: src/components/auto-channel/programTypeCounts.ts
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {track} other {tracks}}"
 msgstr ""
@@ -374,6 +398,10 @@ msgstr ""
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{shownCount, plural, one {Download last # line} other {Download last # lines}}"
+msgstr ""
+
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "{total, plural, one {{count} program} other {{count} programs}}"
 msgstr ""
 
 #: src/pages/channels/ChannelsPage.tsx
@@ -530,9 +558,41 @@ msgstr ""
 msgid "15 minutes"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1950s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1960s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1970s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1980s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1990s"
+msgstr ""
+
 #: src/helpers/slotSchedulerUtil.ts
 #: src/helpers/slotSchedulerUtil.ts
 msgid "2 hours"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "2000s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "2010s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "2020s"
 msgstr ""
 
 #: src/components/settings/general/BrowserSettingsTab.tsx
@@ -621,6 +681,10 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Actor"
+msgstr ""
+
 #: src/components/channel_config/AddProgrammingButton.tsx
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
@@ -660,6 +724,10 @@ msgstr ""
 #~ msgid "Add all selected programs to channel"
 #~ msgstr ""
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Add Block"
+msgstr ""
+
 #: src/components/programming_controls/AddBreaksModal.tsx
 msgid "Add Breaks"
 msgstr ""
@@ -695,6 +763,10 @@ msgstr ""
 #: src/components/profiles/condition/ConditionGroupEditor.tsx
 #: src/components/search/SearchGroupNode.tsx
 msgid "Add group"
+msgstr ""
+
+#: src/components/auto-channel/DynamicRoleManager.tsx
+msgid "Add Group"
 msgstr ""
 
 #: src/components/LanguagePriorityList.tsx
@@ -815,6 +887,14 @@ msgstr ""
 #~ msgid "Advanced"
 #~ msgstr ""
 
+#: src/components/auto-channel/AdvancedFilterSection.tsx
+msgid "Advanced Filter"
+msgstr ""
+
+#: src/components/auto-channel/AdvancedFilterSection.tsx
+msgid "Advanced filters combine with the selections above using AND logic. Content must match both your picker selections and this filter."
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Advanced options relating to audio. In general, do not change these unless you know what you are doing!"
 msgstr ""
@@ -880,6 +960,11 @@ msgstr ""
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "All Set!"
 #~ msgstr ""
+
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
+msgid "All Sources"
+msgstr ""
 
 #: src/components/channel_config/ChannelSubtitlePreferencesTable.tsx
 #~ msgid "Allow External"
@@ -956,6 +1041,10 @@ msgstr ""
 msgid "An error occurred: {0}"
 msgstr ""
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Another block starts at this time. Pick a different time."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/ui/table/filters/BooleanFilter.tsx
 msgid "Any"
@@ -971,6 +1060,10 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Applied"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "Apply"
 msgstr ""
 
 #. placeholder {0}: selectedChannelIds.length
@@ -1247,6 +1340,10 @@ msgstr ""
 
 #: src/components/programming_controls/AddRerunBlockModal.tsx
 msgid "Block"
+msgstr ""
+
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Block {num}"
 msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
@@ -1766,6 +1863,10 @@ msgstr ""
 msgid "Content for {presetName}"
 msgstr ""
 
+#: src/components/auto-channel/GlobalContentControls.tsx
+msgid "Content Source"
+msgstr ""
+
 #: src/components/system/system-logs/LogDetail.tsx
 msgid "Context"
 msgstr ""
@@ -1905,6 +2006,10 @@ msgstr ""
 #~ msgid "Counted from the start of each program. Set to 0 for no limit."
 #~ msgstr ""
 
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "Counting"
+msgstr ""
+
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Create"
@@ -2026,6 +2131,11 @@ msgstr ""
 #: src/pages/library/CustomShowsPage.tsx
 #~ msgid "Custom Shows are sequences of videos that represent a episodes of a virtual TV show. When you add these shows to a channel, the schedule tools will treat the videos as if they belonged to a single TV show."
 #~ msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgctxt "year range"
+msgid "Custom:"
+msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Customize how movie blocks are sorted"
@@ -2293,6 +2403,10 @@ msgstr ""
 
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 msgid "Did not receive an accessToken or userId from Jellyfin server."
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Director"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -2687,6 +2801,11 @@ msgstr ""
 msgid "Encountered an error when emptying trash. Check console logs for details."
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgctxt "year range"
+msgid "End"
+msgstr ""
+
 #: src/helpers/slotSchedulerUtil.ts
 msgid "End of the slot"
 msgstr ""
@@ -2785,6 +2904,7 @@ msgstr ""
 msgid "Episode Order"
 msgstr ""
 
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/library/TrashView.tsx
 #: src/components/programs/Episodes.tsx
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -2994,6 +3114,10 @@ msgstr ""
 msgid "Extract Embedded Subtitles"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Facet field"
+msgstr ""
+
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade In and Out"
 msgstr ""
@@ -3037,6 +3161,10 @@ msgstr ""
 
 #: src/components/programs/ProgramDetailsDialog.tsx
 msgid "Failed to load stream details! Check logs for details"
+msgstr ""
+
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "Failed to preview content: {errorMessage}"
 msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
@@ -3488,6 +3616,7 @@ msgstr ""
 msgid "Generating Bug Report Link..."
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
 #: src/components/profiles/condition/GenreAutocomplete.tsx
 #: src/components/profiles/condition/types.ts
 msgid "Genre"
@@ -3527,6 +3656,10 @@ msgstr ""
 
 #: src/components/base/ProgramViewToggleButton.tsx
 msgid "Grid"
+msgstr ""
+
+#: src/components/auto-channel/DynamicRoleManager.tsx
+msgid "Group {num}"
 msgstr ""
 
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
@@ -3672,6 +3805,11 @@ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Horizontal Margin %"
+msgstr ""
+
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgctxt "block start time"
+msgid "Hour"
 msgstr ""
 
 #: src/components/settings/xmltv/XmlTvSettingsView.tsx
@@ -3965,6 +4103,8 @@ msgstr ""
 msgid "Level"
 msgstr ""
 
+#: src/components/auto-channel/SimpleContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/settings/ConnectMediaSources.tsx
 #: src/components/settings/media_source/EditMediaSourceLibrariesDialog.tsx
 #: src/components/settings/media_source/MediaSourcesView.tsx
@@ -3972,6 +4112,8 @@ msgstr ""
 msgid "Libraries"
 msgstr ""
 
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/GlobalContentControls.tsx
 #: src/components/channel_config/ImportedLibrarySeletor.tsx
 #: src/components/channel_config/ImportedLibrarySeletor.tsx
 #: src/components/profiles/condition/LibrarySelect.tsx
@@ -4291,6 +4433,10 @@ msgstr ""
 msgid "Media Info"
 msgstr ""
 
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/channel_config/ProgrammingSelector.tsx
 #: src/components/channel_config/ProgrammingSelector.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -4342,6 +4488,11 @@ msgid "Mid-Roll"
 msgstr ""
 
 #: src/components/ui/table/filters/RangeFilter.tsx
+msgid "Min"
+msgstr ""
+
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgctxt "block start time"
 msgid "Min"
 msgstr ""
 
@@ -4432,6 +4583,7 @@ msgstr ""
 msgid "Movie, {0}"
 msgstr ""
 
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -4444,6 +4596,10 @@ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "MPEG-TS (legacy)"
+msgstr ""
+
+#: src/components/auto-channel/SimpleContentControls.tsx
+msgid "Music"
 msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -4505,6 +4661,10 @@ msgstr ""
 
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "Need at least one path"
+msgstr ""
+
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "Needs a selection"
 msgstr ""
 
 #: src/components/settings/hdhr/HdhrSettingsView.tsx
@@ -4626,6 +4786,10 @@ msgstr ""
 msgid "No condition"
 msgstr ""
 
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "No content found matching the query. Try broadening your search or checking your media sources."
+msgstr ""
+
 #: src/components/channels/BulkAssignFillersDialog.tsx
 msgid "No filler lists found. Create a filler list first."
 msgstr ""
@@ -4644,6 +4808,10 @@ msgstr ""
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "No log lines yet"
+msgstr ""
+
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "No matches"
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
@@ -4709,6 +4877,10 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "No rule matched. On a real stream, Tunarr would move on to the next profile: the source, then the channel, then the default profile, then the built-in profile."
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "No shows found"
 msgstr ""
 
 #: src/components/smart_collections/SmartCollectionsView.tsx
@@ -5248,6 +5420,10 @@ msgstr ""
 msgid "Presets"
 msgstr ""
 
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "Preview failed"
+msgstr ""
+
 #: src/components/channel_config/ChannelSubtitlePreferencesTable.tsx
 #~ msgid "Priority"
 #~ msgstr ""
@@ -5615,6 +5791,8 @@ msgstr ""
 msgid "Remove {count} {0}"
 msgstr ""
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+#: src/components/auto-channel/DynamicRoleManager.tsx
 #: src/components/LanguagePriorityList.tsx
 msgid "Remove {label}"
 msgstr ""
@@ -6119,13 +6297,29 @@ msgstr ""
 msgid "Search ({searchShortcut})"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search actors..."
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search directors..."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Search for a program"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "Search for a show"
+msgstr ""
+
 #: src/components/ProgramSearchAutocomplete.tsx
 msgid "Search for shows"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search genres..."
 msgstr ""
 
 #: src/routes/media_sources_/$mediaSourceId/libraries_.$libraryId.tsx
@@ -6157,8 +6351,16 @@ msgstr ""
 msgid "Search Server URL:"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search studios..."
+msgstr ""
+
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Search the Library"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search..."
 msgstr ""
 
 #: src/components/TopBar.tsx
@@ -6393,6 +6595,10 @@ msgstr ""
 msgid "Show/Hide search"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "Showing content from {startYear} to {endYear}"
+msgstr ""
+
 #: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Shown after you save."
 msgstr ""
@@ -6624,6 +6830,11 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgctxt "year range"
+msgid "Start"
+msgstr ""
+
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
@@ -6763,6 +6974,10 @@ msgstr ""
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Streamlink Executable Path"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Studio"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
@@ -7349,6 +7564,10 @@ msgstr ""
 msgid "Time Slots..."
 msgstr ""
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Time:"
+msgstr ""
+
 #: src/pages/system/SystemLogsPage.tsx
 #~ msgid "Timestamp"
 #~ msgstr ""
@@ -7424,6 +7643,15 @@ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Top Right"
+msgstr ""
+
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "Top Shows"
+msgstr ""
+
+#: src/components/auto-channel/ContentPreview.tsx
+msgctxt "content preview duration"
+msgid "total"
 msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
@@ -7622,6 +7850,14 @@ msgstr ""
 #: src/pages/system/TroubleshootPage.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Type"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "Type at least 2 characters..."
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "Type to search..."
 msgstr ""
 
 #: src/hooks/plex/usePlexLogin.tsx
@@ -7941,6 +8177,10 @@ msgstr ""
 
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Weight is relative to the channel's other filler lists. Channels that already have this list get the new weight and cooldown."
+msgstr ""
+
+#: src/components/auto-channel/DynamicRoleManager.tsx
+msgid "Weight:"
 msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx

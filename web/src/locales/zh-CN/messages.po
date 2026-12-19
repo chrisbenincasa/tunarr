@@ -112,6 +112,11 @@ msgstr ""
 msgid "{0, plural, one {Duplicated # channel} other {Duplicated # channels}}"
 msgstr ""
 
+#. placeholder {0}: show.episodeCount
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "{0, plural, one {episode} other {episodes}}"
+msgstr ""
+
 #. placeholder {0}: schedule.increment
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "{0, plural, one {Hour} other {Hours}}"
@@ -124,7 +129,8 @@ msgstr "{0, plural, other {条路径}}"
 
 #. placeholder {0}: channel.programCount
 #. placeholder {0}: filler.contentCount
-#. placeholder {0}: show.contentCount
+#. placeholder {0}: preview.totalPrograms
+#: src/components/auto-channel/ContentPreview.tsx
 #: src/components/channels/ChannelCard.tsx
 #: src/components/custom-shows/CustomShowCard.tsx
 #: src/components/fillers/FillerListCard.tsx
@@ -259,6 +265,7 @@ msgstr "{count, plural, other {# 条音轨}}"
 msgid "{count, plural, one {day} other {days}}"
 msgstr "{count, plural, other {天}}"
 
+#: src/components/auto-channel/programTypeCounts.ts
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {episode} other {episodes}}"
 msgstr "{count, plural, other {集}}"
@@ -271,10 +278,26 @@ msgstr "{count, plural, other {小时}}"
 msgid "{count, plural, one {min} other {mins}}"
 msgstr "{count, plural, other {分钟}}"
 
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {movie} other {movies}}"
+msgstr ""
+
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {music video} other {music videos}}"
+msgstr ""
+
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {other video} other {other videos}}"
+msgstr ""
+
 #: src/components/programming_controls/RemoveShowsModal.tsx
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {program} other {programs}}"
 msgstr "{count, plural, other {个节目}}"
+
+#: src/components/auto-channel/programTypeCounts.ts
+msgid "{count, plural, one {remote stream} other {remote streams}}"
+msgstr ""
 
 #: src/helpers/dayjs.ts
 msgid "{count, plural, one {second} other {seconds}}"
@@ -285,6 +308,7 @@ msgstr "{count, plural, other {秒}}"
 msgid "{count, plural, one {Slot reset. Rebuilding after the program currently on air.} other {# linked slots reset. Rebuilding after the program currently on air.}}"
 msgstr ""
 
+#: src/components/auto-channel/programTypeCounts.ts
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count, plural, one {track} other {tracks}}"
 msgstr "{count, plural, other {条音轨}}"
@@ -374,6 +398,10 @@ msgstr ""
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "{shownCount, plural, one {Download last # line} other {Download last # lines}}"
+msgstr ""
+
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "{total, plural, one {{count} program} other {{count} programs}}"
 msgstr ""
 
 #: src/pages/channels/ChannelsPage.tsx
@@ -530,9 +558,41 @@ msgstr "12 小时制"
 msgid "15 minutes"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1950s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1960s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1970s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1980s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "1990s"
+msgstr ""
+
 #: src/helpers/slotSchedulerUtil.ts
 #: src/helpers/slotSchedulerUtil.ts
 msgid "2 hours"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "2000s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "2010s"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "2020s"
 msgstr ""
 
 #: src/components/settings/general/BrowserSettingsTab.tsx
@@ -621,6 +681,10 @@ msgstr "访问令牌"
 msgid "Actions"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Actor"
+msgstr ""
+
 #: src/components/channel_config/AddProgrammingButton.tsx
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
@@ -660,6 +724,10 @@ msgstr ""
 #~ msgid "Add all selected programs to channel"
 #~ msgstr "Add all selected programs to channel"
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Add Block"
+msgstr ""
+
 #: src/components/programming_controls/AddBreaksModal.tsx
 msgid "Add Breaks"
 msgstr "添加广告时段"
@@ -696,6 +764,10 @@ msgstr "添加弹性时间"
 #: src/components/search/SearchGroupNode.tsx
 msgid "Add group"
 msgstr "添加分组"
+
+#: src/components/auto-channel/DynamicRoleManager.tsx
+msgid "Add Group"
+msgstr ""
 
 #: src/components/LanguagePriorityList.tsx
 msgid "Add language"
@@ -815,6 +887,14 @@ msgstr "调整权重"
 #~ msgid "Advanced"
 #~ msgstr "Advanced"
 
+#: src/components/auto-channel/AdvancedFilterSection.tsx
+msgid "Advanced Filter"
+msgstr ""
+
+#: src/components/auto-channel/AdvancedFilterSection.tsx
+msgid "Advanced filters combine with the selections above using AND logic. Content must match both your picker selections and this filter."
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Advanced options relating to audio. In general, do not change these unless you know what you are doing!"
 msgstr "音频相关的高级选项。通常情况下，除非你清楚自己在做什么，否则不要修改！"
@@ -880,6 +960,11 @@ msgstr "所有列表均已使用"
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "All Set!"
 #~ msgstr "一切就绪！"
+
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
+msgid "All Sources"
+msgstr ""
 
 #: src/components/channel_config/ChannelSubtitlePreferencesTable.tsx
 #~ msgid "Allow External"
@@ -956,6 +1041,10 @@ msgstr "数量"
 msgid "An error occurred: {0}"
 msgstr "发生错误：{0}"
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Another block starts at this time. Pick a different time."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 #: src/components/ui/table/filters/BooleanFilter.tsx
 msgid "Any"
@@ -971,6 +1060,10 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Applied"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "Apply"
 msgstr ""
 
 #. placeholder {0}: selectedChannelIds.length
@@ -1248,6 +1341,10 @@ msgstr "复制输入音频时无法修改码率"
 #: src/components/programming_controls/AddRerunBlockModal.tsx
 msgid "Block"
 msgstr "块"
+
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Block {num}"
+msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
 #: src/components/channel_config/ChannelProgrammingSort.tsx
@@ -1766,6 +1863,10 @@ msgstr ""
 msgid "Content for {presetName}"
 msgstr ""
 
+#: src/components/auto-channel/GlobalContentControls.tsx
+msgid "Content Source"
+msgstr ""
+
 #: src/components/system/system-logs/LogDetail.tsx
 msgid "Context"
 msgstr ""
@@ -1905,6 +2006,10 @@ msgstr ""
 #~ msgid "Counted from the start of each program. Set to 0 for no limit."
 #~ msgstr ""
 
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "Counting"
+msgstr ""
+
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Create"
@@ -2026,6 +2131,11 @@ msgstr "自定义节目"
 #: src/pages/library/CustomShowsPage.tsx
 #~ msgid "Custom Shows are sequences of videos that represent a episodes of a virtual TV show. When you add these shows to a channel, the schedule tools will treat the videos as if they belonged to a single TV show."
 #~ msgstr "自定义剧集是一组视频序列，相当于一部虚拟电视剧的分集。当你把这些剧集添加到频道后，排期工具会将这些视频视为属于同一部电视剧。"
+
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgctxt "year range"
+msgid "Custom:"
+msgstr ""
 
 #: src/components/programming_controls/AddBlockShuffleModal.tsx
 msgid "Customize how movie blocks are sorted"
@@ -2294,6 +2404,10 @@ msgstr "详情"
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 msgid "Did not receive an accessToken or userId from Jellyfin server."
 msgstr "未从 Jellyfin 服务器获取到 accessToken 或 userId。"
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Director"
+msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Disable"
@@ -2687,6 +2801,11 @@ msgstr "已启用（loudnorm）"
 msgid "Encountered an error when emptying trash. Check console logs for details."
 msgstr "清空回收站时出错，详情请查看控制台日志。"
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgctxt "year range"
+msgid "End"
+msgstr ""
+
 #: src/helpers/slotSchedulerUtil.ts
 msgid "End of the slot"
 msgstr ""
@@ -2785,6 +2904,7 @@ msgstr ""
 msgid "Episode Order"
 msgstr ""
 
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/library/TrashView.tsx
 #: src/components/programs/Episodes.tsx
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -2994,6 +3114,10 @@ msgstr ""
 msgid "Extract Embedded Subtitles"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Facet field"
+msgstr ""
+
 #: src/components/channel_config/WatermarkTimingFields.tsx
 msgid "Fade In and Out"
 msgstr ""
@@ -3038,6 +3162,10 @@ msgstr "加载智能合集失败"
 #: src/components/programs/ProgramDetailsDialog.tsx
 msgid "Failed to load stream details! Check logs for details"
 msgstr "加载流详情失败！详情请查看日志"
+
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "Failed to preview content: {errorMessage}"
+msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
@@ -3488,6 +3616,7 @@ msgstr ""
 msgid "Generating Bug Report Link..."
 msgstr "正在生成 Bug 报告链接…"
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
 #: src/components/profiles/condition/GenreAutocomplete.tsx
 #: src/components/profiles/condition/types.ts
 msgid "Genre"
@@ -3528,6 +3657,10 @@ msgstr ""
 #: src/components/base/ProgramViewToggleButton.tsx
 msgid "Grid"
 msgstr "网格"
+
+#: src/components/auto-channel/DynamicRoleManager.tsx
+msgid "Group {num}"
+msgstr ""
 
 #: src/components/programming_controls/ShuffleProgrammingModal.tsx
 msgid "Group episode programs by their show."
@@ -3672,6 +3805,11 @@ msgstr "当前浏览器不支持 HLS！"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Horizontal Margin %"
+msgstr ""
+
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgctxt "block start time"
+msgid "Hour"
 msgstr ""
 
 #: src/components/settings/xmltv/XmlTvSettingsView.tsx
@@ -3965,6 +4103,8 @@ msgstr ""
 msgid "Level"
 msgstr "级别"
 
+#: src/components/auto-channel/SimpleContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/settings/ConnectMediaSources.tsx
 #: src/components/settings/media_source/EditMediaSourceLibrariesDialog.tsx
 #: src/components/settings/media_source/MediaSourcesView.tsx
@@ -3972,6 +4112,8 @@ msgstr "级别"
 msgid "Libraries"
 msgstr "媒体库"
 
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/GlobalContentControls.tsx
 #: src/components/channel_config/ImportedLibrarySeletor.tsx
 #: src/components/channel_config/ImportedLibrarySeletor.tsx
 #: src/components/profiles/condition/LibrarySelect.tsx
@@ -4291,6 +4433,10 @@ msgstr "预计算排期的最大天数。注意排期长度还受频道允许的
 msgid "Media Info"
 msgstr "媒体信息"
 
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/GlobalContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/channel_config/ProgrammingSelector.tsx
 #: src/components/channel_config/ProgrammingSelector.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
@@ -4342,6 +4488,11 @@ msgid "Mid-Roll"
 msgstr "中插广告"
 
 #: src/components/ui/table/filters/RangeFilter.tsx
+msgid "Min"
+msgstr ""
+
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgctxt "block start time"
 msgid "Min"
 msgstr ""
 
@@ -4432,6 +4583,7 @@ msgstr "电影排序方式"
 msgid "Movie, {0}"
 msgstr "电影，{0}"
 
+#: src/components/auto-channel/SimpleContentControls.tsx
 #: src/components/channels/ChannelPrograms.tsx
 #: src/components/library/TrashView.tsx
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -4444,6 +4596,10 @@ msgstr "电影统一归为一组"
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "MPEG-TS (legacy)"
+msgstr ""
+
+#: src/components/auto-channel/SimpleContentControls.tsx
+msgid "Music"
 msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
@@ -4506,6 +4662,10 @@ msgstr "名称只能包含字母、数字、连字符和下划线"
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "Need at least one path"
 msgstr "至少需要一个路径"
+
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "Needs a selection"
+msgstr ""
 
 #: src/components/settings/hdhr/HdhrSettingsView.tsx
 msgid "Network Discovery (SSDP)"
@@ -4626,6 +4786,10 @@ msgstr ""
 msgid "No condition"
 msgstr ""
 
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "No content found matching the query. Try broadening your search or checking your media sources."
+msgstr ""
+
 #: src/components/channels/BulkAssignFillersDialog.tsx
 msgid "No filler lists found. Create a filler list first."
 msgstr ""
@@ -4644,6 +4808,10 @@ msgstr ""
 
 #: src/components/system/system-logs/SystemLogsView.tsx
 msgid "No log lines yet"
+msgstr ""
+
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "No matches"
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
@@ -4709,6 +4877,10 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "No rule matched. On a real stream, Tunarr would move on to the next profile: the source, then the channel, then the default profile, then the built-in profile."
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "No shows found"
 msgstr ""
 
 #: src/components/smart_collections/SmartCollectionsView.tsx
@@ -5248,6 +5420,10 @@ msgstr ""
 msgid "Presets"
 msgstr "预设"
 
+#: src/components/auto-channel/rolePreviewStatus.ts
+msgid "Preview failed"
+msgstr ""
+
 #: src/components/channel_config/ChannelSubtitlePreferencesTable.tsx
 #~ msgid "Priority"
 #~ msgstr "优先级"
@@ -5617,6 +5793,8 @@ msgstr "移除"
 msgid "Remove {count} {0}"
 msgstr "移除 {count} {0}"
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+#: src/components/auto-channel/DynamicRoleManager.tsx
 #: src/components/LanguagePriorityList.tsx
 msgid "Remove {label}"
 msgstr ""
@@ -6121,14 +6299,30 @@ msgstr "搜索"
 msgid "Search ({searchShortcut})"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search actors..."
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search directors..."
+msgstr ""
+
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Search for a program"
 msgstr "搜索节目"
 
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "Search for a show"
+msgstr ""
+
 #: src/components/ProgramSearchAutocomplete.tsx
 msgid "Search for shows"
 msgstr "搜索剧集"
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search genres..."
+msgstr ""
 
 #: src/routes/media_sources_/$mediaSourceId/libraries_.$libraryId.tsx
 msgid "Search is currently scoped to this Media Source Library."
@@ -6159,8 +6353,16 @@ msgstr ""
 msgid "Search Server URL:"
 msgstr "搜索服务器地址："
 
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search studios..."
+msgstr ""
+
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Search the Library"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Search..."
 msgstr ""
 
 #: src/components/TopBar.tsx
@@ -6395,6 +6597,10 @@ msgstr ""
 msgid "Show/Hide search"
 msgstr ""
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgid "Showing content from {startYear} to {endYear}"
+msgstr ""
+
 #: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Shown after you save."
 msgstr ""
@@ -6626,6 +6832,11 @@ msgstr "特别篇"
 msgid "Start"
 msgstr "开始"
 
+#: src/components/auto-channel/content-pickers/YearRangePicker.tsx
+msgctxt "year range"
+msgid "Start"
+msgstr ""
+
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 #: src/components/slot_scheduler/ResetScheduleDialog.tsx
@@ -6765,6 +6976,10 @@ msgstr ""
 
 #: src/components/settings/general/RemoteStreamToolsStatus.tsx
 msgid "Streamlink Executable Path"
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/FacetPicker.tsx
+msgid "Studio"
 msgstr ""
 
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
@@ -7351,6 +7566,10 @@ msgstr "时段"
 msgid "Time Slots..."
 msgstr "时段…"
 
+#: src/components/auto-channel/BlockConfigurator.tsx
+msgid "Time:"
+msgstr ""
+
 #: src/pages/system/SystemLogsPage.tsx
 #~ msgid "Timestamp"
 #~ msgstr "时间戳"
@@ -7426,6 +7645,15 @@ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Top Right"
+msgstr ""
+
+#: src/components/auto-channel/ContentPreview.tsx
+msgid "Top Shows"
+msgstr ""
+
+#: src/components/auto-channel/ContentPreview.tsx
+msgctxt "content preview duration"
+msgid "total"
 msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
@@ -7625,6 +7853,14 @@ msgstr "剧集按剧名分组"
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Type"
 msgstr "类型"
+
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "Type at least 2 characters..."
+msgstr ""
+
+#: src/components/auto-channel/content-pickers/SingleShowPicker.tsx
+msgid "Type to search..."
+msgstr ""
 
 #: src/hooks/plex/usePlexLogin.tsx
 msgid "Unable to find any successful Plex connections.<0/>Please check your browser console log for details."
@@ -7943,6 +8179,10 @@ msgstr ""
 
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Weight is relative to the channel's other filler lists. Channels that already have this list get the new weight and cooldown."
+msgstr ""
+
+#: src/components/auto-channel/DynamicRoleManager.tsx
+msgid "Weight:"
 msgstr ""
 
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
