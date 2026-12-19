@@ -8,6 +8,7 @@ import {
   SaveBar,
   useFormStatus,
 } from '@/components/ui/patterns/Form';
+import { localeWeekdays } from '@/helpers/dayjs.ts';
 import { useDayjs } from '@/hooks/useDayjs.ts';
 import { useThemeTokens } from '@/hooks/useTunarrTheme.ts';
 import { plural } from '@lingui/core/macro';
@@ -27,7 +28,7 @@ import {
   type LibraryScanSchedule,
   LibraryScanIntervalHours,
 } from '@tunarr/types/schemas';
-import { isNumber, range } from 'lodash-es';
+import { isNumber } from 'lodash-es';
 import { Fragment, useMemo } from 'react';
 import {
   type ScanScheduleFormValues,
@@ -70,15 +71,7 @@ export const ScannerSettingsView = ({
     values: s.values,
   }));
 
-  const weekdays = useMemo(() => {
-    const localeData = dayjs().localeData();
-    const names = localeData.weekdaysShort();
-    const first = localeData.firstDayOfWeek();
-    return range(0, 7).map((offset) => {
-      const day = (first + offset) % 7;
-      return { day, name: names[day] };
-    });
-  }, [dayjs]);
+  const weekdays = useMemo(() => localeWeekdays(dayjs()), [dayjs]);
 
   const intervalSlotsHelp = useMemo(() => {
     const start = dayjs()
