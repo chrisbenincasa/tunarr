@@ -10,7 +10,17 @@ import type {
   ProgramIterator,
   WeightedProgram,
 } from './ProgramIterator.ts';
+import type { WeightedFillerSnapshot } from './slotIteratorState.ts';
 import type { SlotSchedulerProgram } from './slotSchedulerUtil.ts';
+
+export type WeightedFillerSlotDef = Pick<
+  FillerProgrammingSlot,
+  | 'fillerListId'
+  | 'order'
+  | 'durationWeighting'
+  | 'decayFactor'
+  | 'recoveryFactor'
+>;
 
 export class WeightedFillerProgramIterator
   implements ProgramIterator<FillerProgram>
@@ -22,11 +32,12 @@ export class WeightedFillerProgramIterator
 
   constructor(
     programs: NonEmptyArray<SlotSchedulerProgram>,
-    private slotDef: FillerProgrammingSlot,
+    private slotDef: WeightedFillerSlotDef,
     private random: Random,
     private fillerType: Maybe<SlotFillerTypes> = undefined,
     private decayFactor: number = slotDef.decayFactor,
     private resetRate: number = slotDef.recoveryFactor,
+    resume?: WeightedFillerSnapshot,
   ) {
     this.maxDuration = maxBy(programs, (p) => p.duration)!.duration;
     const rawWeights = match([
@@ -75,13 +86,17 @@ export class WeightedFillerProgramIterator
           originalWeight: weight,
         }) satisfies WeightedProgram,
     ) as NonEmptyArray<WeightedProgram>;
+
+    if (resume) {
+      this.restoreState(resume);
+    }
   }
 
   private static fromState(
     weightedPrograms: NonEmptyArray<WeightedProgram>,
     lastSeenTimestampById: Map<string, number>,
     maxDuration: number,
-    slotDef: FillerProgrammingSlot,
+    slotDef: WeightedFillerSlotDef,
     random: Random,
     fillerType: Maybe<SlotFillerTypes>,
     decayFactor: number,
@@ -157,28 +172,29 @@ export class WeightedFillerProgramIterator
     for (let i = 0; i < cumulativeWeights.length; i++) {
       const program = programsToConsider[i]!;
       if (targetWeight < cumulativeWeights[i]!) {
-        this.lastSeenTimestampById.set(program.program.uuid, state.timeCursor);
-        program.currentWeight *= this.decayFactor;
-        return {
-          type: 'filler',
-          duration: program.program.duration,
-          fillerListId: this.slotDef.fillerListId,
-          id: program.program.uuid,
-          fillerType: this.fillerType,
-        };
+        return this.recordPick(program, state.timeCursor);
       }
     }
 
-    const p = last(programsToConsider)?.program;
-    if (!p) {
+    const fallback = last(programsToConsider);
+    if (!fallback) {
       return null;
     }
 
+    return this.recordPick(fallback, state.timeCursor);
+  }
+
+  private recordPick(
+    selected: WeightedProgram,
+    timeCursor: number,
+  ): FillerProgram {
+    this.lastSeenTimestampById.set(selected.program.uuid, timeCursor);
+    selected.currentWeight *= this.decayFactor;
     return {
       type: 'filler',
-      duration: p.duration,
+      duration: selected.program.duration,
       fillerListId: this.slotDef.fillerListId,
-      id: p.uuid,
+      id: selected.program.uuid,
       fillerType: this.fillerType,
     };
   }
@@ -196,6 +212,42 @@ export class WeightedFillerProgramIterator
   reset(): void {
     for (const program of this.weightedPrograms) {
       program.currentWeight = program.originalWeight;
+    }
+  }
+
+  serializeState(): WeightedFillerSnapshot {
+    const decayRatiosById: Record<string, number> = {};
+    for (const wp of this.weightedPrograms) {
+      decayRatiosById[wp.program.uuid] =
+        wp.originalWeight > 0 ? wp.currentWeight / wp.originalWeight : 1;
+    }
+    const lastSeenAtById: Record<string, number> = {};
+    for (const [uuid, ts] of this.lastSeenTimestampById) {
+      lastSeenAtById[uuid] = ts;
+    }
+    return {
+      type: 'weighted',
+      decayRatiosById,
+      lastSeenAtById,
+    };
+  }
+
+  restoreState(state: WeightedFillerSnapshot): void {
+    this.lastSeenTimestampById.clear();
+    const knownIds = new Set<string>();
+    for (const wp of this.weightedPrograms) {
+      knownIds.add(wp.program.uuid);
+      const ratio = state.decayRatiosById[wp.program.uuid];
+      if (ratio !== undefined && Number.isFinite(ratio) && ratio >= 0) {
+        wp.currentWeight = wp.originalWeight * ratio;
+      } else {
+        wp.currentWeight = wp.originalWeight;
+      }
+    }
+    for (const [uuid, ts] of Object.entries(state.lastSeenAtById)) {
+      if (knownIds.has(uuid) && Number.isFinite(ts)) {
+        this.lastSeenTimestampById.set(uuid, ts);
+      }
     }
   }
 }
