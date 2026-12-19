@@ -482,6 +482,16 @@ const stringOperatorTokens = new Set<TokenType>([
   InOperator,
 ]);
 
+const numericOperatorTokens = new Set<TokenType>([
+  EqOperator,
+  NeqOperator,
+  LessThanOrEqualOperator,
+  LessThanOperator,
+  GreaterThanOrEqualOperator,
+  GreaterThanOperator,
+  BetweenOperator,
+]);
+
 export class SearchParser extends EmbeddedActionsParser {
   constructor() {
     super(allTokens, { recoveryEnabled: false });
@@ -510,16 +520,19 @@ export class SearchParser extends EmbeddedActionsParser {
       },
       {
         // Attempt to consume an unquoted string. Consumes "integers", "identifiers",
-        // and string field tokens (when not starting a new `field <op>` clause)
+        // and string/numeric field tokens (when not starting a new `field <op>` clause)
         // and joins them with empty string to complete a singular string. This handles
         // things like dates (e.g. 2025-03-02) and unquoted values that match a field name
-        // (e.g. `title ~ summary`).
+        // (e.g. `title ~ summary`, `title ~ audience_rating`).
         ALT: () => {
           this.AT_LEAST_ONE2({
             GATE: () => {
               const next = this.LA(1);
               if (next.tokenType === StringField) {
                 return !stringOperatorTokens.has(this.LA(2).tokenType);
+              }
+              if (next.tokenType === NumericField) {
+                return !numericOperatorTokens.has(this.LA(2).tokenType);
               }
               return (
                 next.tokenType === Identifier || next.tokenType === Integer
@@ -543,6 +556,12 @@ export class SearchParser extends EmbeddedActionsParser {
                   ALT: () =>
                     valueParts.push(
                       this.CONSUME4(StringField, { LABEL: 'query' }).image,
+                    ),
+                },
+                {
+                  ALT: () =>
+                    valueParts.push(
+                      this.CONSUME4(NumericField, { LABEL: 'query' }).image,
                     ),
                 },
               ]);

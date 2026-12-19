@@ -1526,7 +1526,13 @@ describe('summary, rating, country, and collection fields', () => {
     },
   );
 
-  test.each(['summary', 'tagline'] as const)(
+  test.each([
+    'summary',
+    'tagline',
+    'audience_rating',
+    'critic_rating',
+    'year',
+  ] as const)(
     'accepts unquoted %s as a search value without shadowing',
     (word) => {
       const containsRequest = parsedSearchToRequest(
@@ -1605,12 +1611,15 @@ describe('summary, rating, country, and collection fields', () => {
     } satisfies SearchFilter);
   });
 
-  test('rejects missing unquoted value before another field clause instead of producing empty string', () => {
-    const lexerResult = tokenizeSearchQuery('title ~ summary in ["x"]');
-    expect(lexerResult.errors).toHaveLength(0);
-    const parser = new SearchParser();
-    parser.input = lexerResult.tokens;
-    parser.searchExpression();
-    expect(parser.errors.length).toBeGreaterThan(0);
-  });
+  test.each(['title ~ summary in ["x"]', 'title ~ audience_rating > 7'])(
+    'rejects missing unquoted value before another field clause (%s) instead of producing empty string',
+    (query) => {
+      const lexerResult = tokenizeSearchQuery(query);
+      expect(lexerResult.errors).toHaveLength(0);
+      const parser = new SearchParser();
+      parser.input = lexerResult.tokens;
+      parser.searchExpression();
+      expect(parser.errors.length).toBeGreaterThan(0);
+    },
+  );
 });
