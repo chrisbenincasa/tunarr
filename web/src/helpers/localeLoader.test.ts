@@ -3,6 +3,7 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   getEffectiveDayjsLocale,
+  getLinguiToDayjsLocale,
   registerDayjsLocale,
   registerEffectiveDayjsLocale,
   withClockFormat,
@@ -157,5 +158,11 @@ describe('withClockFormat', () => {
       LTS: 'HH:mm:ss',
       LLL: 'D [de] MMMM [de] YYYY HH:mm',
     });
+  });
+});
+
+describe('getLinguiToDayjsLocale', () => {
+  test('maps French to the French dayjs locale', () => {
+    expect(getLinguiToDayjsLocale('fr')).toBe('fr');
   });
 });
