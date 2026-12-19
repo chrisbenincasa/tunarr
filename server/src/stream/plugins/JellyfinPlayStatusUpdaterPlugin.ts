@@ -31,7 +31,7 @@ export class JellyfinPlayStatusUpdaterPlugin implements ProgramStreamPlugin {
       return Result.void();
     }
 
-    if (lineupItem.program.sourceType !== 'plex') {
+    if (lineupItem.program.sourceType !== 'jellyfin') {
       return Result.void();
     }
 
