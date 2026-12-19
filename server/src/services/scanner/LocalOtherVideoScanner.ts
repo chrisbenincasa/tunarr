@@ -160,7 +160,7 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
     }
 
     // Look for missing movies.
-    return Result.attemptAsync(async () => {
+    const missingResult = await Result.attemptAsync(async () => {
       if (isNonEmptyString(context.pathFilter)) {
         return;
       }
@@ -184,16 +184,34 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
       }
 
       await this.programDB.updateProgramsState(
-        missingMovies.map((movie) => movie.uuid),
+        missingMovies
+          .filter((movie) => movie.state !== 'missing')
+          .map((movie) => movie.uuid),
         'missing',
       );
-      await this.searchService.updatePrograms(
-        missingMovies.map((movie) => ({
-          id: movie.uuid,
-          state: 'missing',
-        })),
-      );
+
+      // Check search separately so a failed index update is retried on rescan.
+      for (const batch of chunk(missingMovies, 100)) {
+        const alreadyMissing = await this.searchService.getMissingProgramIds(
+          batch
+            .filter((movie) => movie.state === 'missing')
+            .map((movie) => movie.uuid),
+        );
+        await this.searchService.updatePrograms(
+          batch
+            .filter((movie) => !alreadyMissing.has(movie.uuid))
+            .map((movie) => ({ id: movie.uuid, state: 'missing' })),
+        );
+      }
     });
+    missingResult.ifError((error) =>
+      this.logger.error(
+        error,
+        'Failed to reconcile missing local videos in library %s',
+        context.library.uuid,
+      ),
+    );
+    return missingResult;
   }
 
   private async scanFolder(fullPath: string, context: LocalScanContext) {

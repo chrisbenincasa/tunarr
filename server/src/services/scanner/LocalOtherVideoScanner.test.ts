@@ -15,13 +15,86 @@ import type { MediaSourceProgressService } from './MediaSourceProgressService.ts
 
 describe('LocalOtherVideoScanner', () => {
   let libraryDir: string;
+  let context: LocalScanContext;
 
   beforeEach(async () => {
     libraryDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tunarr-ovscan-'));
+    context = {
+      mediaSource: { uuid: 'ms-1' } as MediaSourceWithRelations,
+      library: {
+        uuid: 'lib-1',
+        externalKey: libraryDir,
+      } as MediaSourceLibrary,
+      force: false,
+      percentMin: 0,
+      percentCompleteMultiplier: 1,
+    };
   });
 
   afterEach(async () => {
     await fs.rm(libraryDir, { recursive: true, force: true });
+  });
+
+  function createScanner(localMediaDB: LocalMediaDB) {
+    const programDB = {
+      getProgramInfoForMediaSourceLibrary: vi.fn().mockResolvedValue({}),
+      updateProgramsState: vi.fn().mockResolvedValue(undefined),
+    };
+    const searchService = {
+      getMissingProgramIds: vi.fn().mockResolvedValue(new Set()),
+      updatePrograms: vi.fn().mockResolvedValue(undefined),
+    };
+    const scanner = new LocalOtherVideoScanner(
+      new LocalFolderCanonicalizer(),
+      localMediaDB,
+      {} as never,
+      {} as never,
+      {} as never,
+      { scanProgress: vi.fn() } as unknown as MediaSourceProgressService,
+      {} as unknown as MediaSourceDB,
+      searchService as unknown as MeilisearchService,
+      programDB as unknown as IProgramDB,
+      {} as never,
+      { findExternalSubtitles: vi.fn().mockResolvedValue([]) } as never,
+      {} as never,
+    );
+    return { scanner, programDB, searchService };
+  }
+
+  test('only reindexes missing videos whose search state still needs repair', async () => {
+    const program = (uuid: string, state: 'ok' | 'missing') => ({
+      uuid,
+      externalKey: path.join(libraryDir, `${uuid}.mp4`),
+      state,
+    });
+    const { scanner, programDB, searchService } = createScanner({
+      findFolder: vi.fn().mockResolvedValue(undefined),
+      upsertFolder: vi.fn().mockResolvedValue({
+        isNew: true,
+        folder: { uuid: 'folder-1' },
+      }),
+    } as unknown as LocalMediaDB);
+    programDB.getProgramInfoForMediaSourceLibrary.mockResolvedValue({
+      fresh: program('fresh', 'ok'),
+      stale: program('stale', 'missing'),
+      indexed: program('indexed', 'missing'),
+    });
+    searchService.getMissingProgramIds.mockResolvedValue(new Set(['indexed']));
+
+    (await scanner.scanPath(context)).getOrThrow();
+
+    expect(programDB.updateProgramsState).toHaveBeenCalledWith(
+      ['fresh'],
+      'missing',
+    );
+    expect(searchService.getMissingProgramIds).toHaveBeenCalledWith([
+      'stale',
+      'indexed',
+    ]);
+    expect(searchService.updatePrograms).toHaveBeenCalledExactlyOnceWith([
+      { id: 'fresh', state: 'missing' },
+      { id: 'stale', state: 'missing' },
+    ]);
   });
 
   // A tool like Tdarr can rewrite a file in place. That changes the file's
@@ -60,40 +133,8 @@ describe('LocalOtherVideoScanner', () => {
       }),
     };
 
-    const programDB = {
-      getProgramInfoForMediaSourceLibrary: vi.fn().mockResolvedValue({}),
-      updateProgramsState: vi.fn().mockResolvedValue(undefined),
-    };
-
-    // Collaborators that only the per-file scan uses. The file is not a real
-    // video, so that scan fails and is logged, which this test ignores.
-    const scanner = new LocalOtherVideoScanner(
-      new LocalFolderCanonicalizer(),
-      localMediaDB as unknown as LocalMediaDB,
-      {} as never,
-      {} as never,
-      {} as never,
-      { scanProgress: vi.fn() } as unknown as MediaSourceProgressService,
-      {} as unknown as MediaSourceDB,
-      {
-        updatePrograms: vi.fn().mockResolvedValue(undefined),
-      } as unknown as MeilisearchService,
-      programDB as unknown as IProgramDB,
-      {} as never,
-      { findExternalSubtitles: vi.fn().mockResolvedValue([]) } as never,
-      {} as never,
-    );
-
-    const context: LocalScanContext = {
-      mediaSource: { uuid: 'ms-1' } as MediaSourceWithRelations,
-      library: {
-        uuid: 'lib-1',
-        externalKey: libraryDir,
-      } as MediaSourceLibrary,
-      force: false,
-      percentMin: 0,
-      percentCompleteMultiplier: 1,
-    };
+    // The file is not a real video, so its scan fails and is logged.
+    const { scanner } = createScanner(localMediaDB as unknown as LocalMediaDB);
 
     (await scanner.scanPath(context)).getOrThrow();
     expect(localMediaDB.upsertFolder).toHaveBeenCalledOnce();
