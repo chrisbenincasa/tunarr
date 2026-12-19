@@ -28,6 +28,7 @@ import { match } from 'ts-pattern';
 import { v4 } from 'uuid';
 import { usePolymorphicSlotFormContext } from '../../hooks/slot_scheduler/usePolymorphicSlotFormContext.ts';
 import { useSlotName } from '../../hooks/slot_scheduler/useSlotName.ts';
+import { formatTimeSlotStart } from '../../helpers/slotSchedulerUtil.ts';
 import { useDayjs } from '../../hooks/useDayjs.ts';
 import type {
   CommonSlotViewModel,
@@ -60,11 +61,12 @@ const useSlotIdentifier = () => {
       if (type === 'time') {
         const values = context.getValues();
         const timeslot = slot as TimeSlotViewModel;
-        const fmt = values.period === 'week' ? 'ddd LT' : 'LT';
-        return dayjs()
-          .startOf(values.period)
-          .add(timeslot.startTime)
-          .format(fmt);
+        return formatTimeSlotStart(
+          dayjs().locale(),
+          values.period,
+          timeslot.startTime,
+          'short',
+        );
       }
       return '';
     },

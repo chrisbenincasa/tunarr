@@ -1,3 +1,4 @@
+import { shellHeaderHeightCss } from '@/components/ui/patterns/AppShell';
 import { useMediaSources } from '@/hooks/settingsHooks.ts';
 import { useKnownMedia } from '@/store/programmingSelector/selectors.ts';
 import type {
@@ -256,7 +257,7 @@ export default function SelectedProgrammingList({
         <Paper
           sx={{
             position: 'fixed',
-            top: 64,
+            top: (theme) => shellHeaderHeightCss(theme.sizes.shellBarHeight),
             right: open ? drawerWidth : 0,
             mt: 1,
             zIndex: 10,

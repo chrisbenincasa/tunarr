@@ -24,9 +24,49 @@ describe('condensedProgramToLineupItem', () => {
       type: 'content',
       id: segment.id,
       customShowId: segment.customShowId,
+      customShowIndex: 0,
       durationMs: segment.duration,
       startOffsetMs: segment.startOffsetMs,
     });
+  });
+
+  test('preserves per-occurrence customShowIndex for custom show programs', () => {
+    const program: CondensedCustomProgram = {
+      type: 'custom',
+      id: v4(),
+      customShowId: v4(),
+      index: 208,
+      duration: 60_000,
+    };
+
+    expect(condensedProgramToLineupItem(program)).toEqual({
+      type: 'content',
+      id: program.id,
+      customShowId: program.customShowId,
+      customShowIndex: 208,
+      durationMs: program.duration,
+    });
+  });
+
+  test('omits customShowIndex when custom show index is negative', () => {
+    const program: CondensedCustomProgram = {
+      type: 'custom',
+      id: v4(),
+      customShowId: v4(),
+      index: -1,
+      duration: 60_000,
+    };
+
+    const item = condensedProgramToLineupItem(program);
+    expect(item).toEqual({
+      type: 'content',
+      id: program.id,
+      customShowId: program.customShowId,
+      durationMs: program.duration,
+    });
+    expect(
+      item.type === 'content' ? item.customShowIndex : null,
+    ).toBeUndefined();
   });
 
   test('converts a content program', () => {

@@ -131,7 +131,7 @@ Tunarr has various command line / environment variables for configuration. These
 | `TUNARR_DATABASE_PATH` | `--database` | `''` | Sets the path where Tunarr will write its data to. **NOTE** Do not set this if using Docker; use a bind mount pointed to `/config/tunarr` instead. |
 | `TUNARR_SERVER_PORT` | `--port`/`-p` | `8000` | Sets the port that the Tunarr server will listen on. **NOTE** When using Docker, prefer using a port mapping instead of setting this. |
 | `TUNARR_BIND_ADDR` | N/A | `0.0.0.0` | Sets the interface that Tunarr will bind to. By default, Tunarr listens on all network interfaces. **NOTE** This generally does not have to be changed. |
-| `TUNARR_SERVER_TRUST_PROXY` | `--trust_proxy` | `false` | Trusts `X-Forwarded-*` headers from a reverse proxy. Set it to the proxy's IP or CIDR (comma-separated for several), or `true` to trust any proxy. Hop counts such as `1` are not supported and trust no proxy. |
+| `TUNARR_SERVER_TRUST_PROXY` | `--trustProxy` | `false` | Trusts `X-Forwarded-*` headers from a reverse proxy. Set it to the proxy's IP or CIDR (comma-separated for several), or `true` to trust any proxy. `1` and `0` mean `true` and `false`. Hop counts such as `2` are not supported and trust no proxy. |
 | `TUNARR_CORS_ORIGINS` | N/A | (same-origin) | Comma-separated list of browser origins allowed to call the Tunarr API cross-origin, e.g. `https://tunarr.example.com`. By default Tunarr sends no CORS headers, so browsers permit same-origin requests only. Set this only if you serve the web UI from a different origin than the API. |
 
 ### Logging
@@ -189,7 +189,7 @@ Tunarr has various command line / environment variables for configuration. These
 
 | Environment Variable | Command Line Flag | Default | Description |
 | -------------------- | ----------------- | ------- | ----------- |
-| `TUNARR_SERVER_PRINT_ROUTES` | `--print_routes` | `false` | Prints all server routes at startup. Useful for debugging. |
+| `TUNARR_SERVER_PRINT_ROUTES` | `--printRoutes` | `false` | Prints all server routes at startup. Useful for debugging. |
 
 ## Hardware Transcoding
 
