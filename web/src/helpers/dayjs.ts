@@ -88,6 +88,23 @@ export function localeWeekdays(
   });
 }
 
+/**
+ * Title for a span of up to a few weeks, such as "Dec 2026", "Nov - Dec 2026"
+ * or "Dec 2026 - Jan 2027". Month names start with a capital letter, as in
+ * `localeWeekdays`, because some locales write them in lowercase ("gen").
+ */
+export function formatMonthSpan(start: Dayjs, end: Dayjs): string {
+  const month = (date: Dayjs, format: string) =>
+    upperFirst(date.format(format));
+  if (start.year() !== end.year()) {
+    return `${month(start, 'MMM YYYY')} - ${month(end, 'MMM YYYY')}`;
+  }
+  if (start.month() !== end.month()) {
+    return `${month(start, 'MMM')} - ${month(end, 'MMM')} ${start.format('YYYY')}`;
+  }
+  return month(start, 'MMM YYYY');
+}
+
 export function betterHumanize(
   dur: duration.Duration,
   options: Partial<Options> = {},

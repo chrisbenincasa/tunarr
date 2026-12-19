@@ -5,6 +5,7 @@ import type {
 import {
   isSelectableForNewSlot,
   slotDayOfWeek,
+  timeSlotStartDate,
   withSlotDayOfWeek,
   withSlotTimeOfDay,
 } from '@/helpers/slotSchedulerUtil';
@@ -25,7 +26,6 @@ import {
 } from '@mui/material';
 import { TimePicker } from '@mui/x-date-pickers';
 import type { Dayjs } from 'dayjs';
-import dayjs from 'dayjs';
 import { isNil, values } from 'lodash-es';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
@@ -365,9 +365,7 @@ export const EditTimeSlotDialogContent = ({
                         <TimePicker
                           reduceAnimations
                           {...field}
-                          value={dayjs()
-                            .startOf(currentPeriod)
-                            .add(field.value)}
+                          value={timeSlotStartDate(currentPeriod, field.value)}
                           onChange={(value) =>
                             updateSlotTime(value, field.onChange)
                           }

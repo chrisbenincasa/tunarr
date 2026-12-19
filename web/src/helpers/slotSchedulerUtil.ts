@@ -293,26 +293,18 @@ export function withSlotTimeOfDay(
 }
 
 /**
- * Labels a time slot by its start: the time for a daily slot, and the weekday
- * and time for a weekly one, such as "Martedì 08:00" in Italian ("Mar 08:00"
- * with the short name). `locale` is a dayjs locale name, such as the one
- * `useDayjs()().locale()` returns, so the 12/24-hour setting applies.
+ * A slot's start as a date, for labels and time pickers.
  *
  * A slot offset is a wall-clock day and time counted from Sunday 00:00, not
  * an elapsed duration. Adding it to the start of the current week would shift
- * the label by an hour in a week with a DST change, and `startOf('week')`
+ * the time by an hour in a week with a DST change, and `startOf('week')`
  * starts on Monday in most locales, which moved every slot to the next day.
- * So the label is built on a fixed week instead: January 7, 2024 is a Sunday,
+ * So the date falls on a fixed week instead: January 7, 2024 is a Sunday,
  * and no time zone changes its clocks that week.
  */
-export function formatTimeSlotStart(
-  locale: string,
-  period: SlotPeriod,
-  startTime: number,
-  weekday: 'short' | 'long' = 'long',
-): string {
+export function timeSlotStartDate(period: SlotPeriod, startTime: number) {
   const timeOfDay = dayjs.duration(startTime % OneDayMillis);
-  const start = dayjs(
+  return dayjs(
     new Date(
       2024,
       0,
@@ -320,7 +312,22 @@ export function formatTimeSlotStart(
       timeOfDay.hours(),
       timeOfDay.minutes(),
     ),
-  ).locale(locale);
+  );
+}
+
+/**
+ * Labels a time slot by its start: the time for a daily slot, and the weekday
+ * and time for a weekly one, such as "Martedì 08:00" in Italian ("Mar 08:00"
+ * with the short name). `locale` is a dayjs locale name, such as the one
+ * `useDayjs()().locale()` returns, so the 12/24-hour setting applies.
+ */
+export function formatTimeSlotStart(
+  locale: string,
+  period: SlotPeriod,
+  startTime: number,
+  weekday: 'short' | 'long' = 'long',
+): string {
+  const start = timeSlotStartDate(period, startTime).locale(locale);
   switch (period) {
     case 'day':
       return start.format('LT');

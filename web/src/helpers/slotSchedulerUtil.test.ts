@@ -21,6 +21,7 @@ import {
   slotPeriodMillis,
   slotScheduleSaveRequest,
   slotsForDayColumn,
+  timeSlotStartDate,
   unavailableCustomShowSlotIndexes,
   withSlotDayOfWeek,
   withSlotTimeOfDay,
@@ -432,6 +433,55 @@ describe('formatTimeSlotStart', () => {
     test('keeps the time of a daily slot on the DST change day', () => {
       vi.setSystemTime(new Date(2026, 2, 8, 12));
       expect(formatTimeSlotStart('en', 'day', 20 * hour)).toBe('8:00 PM');
+    });
+  });
+});
+
+describe('timeSlotStartDate', () => {
+  test('puts a weekly slot on its own weekday', () => {
+    const start = timeSlotStartDate('week', 2 * OneDayMillis + 8 * HOUR);
+    expect(start.day()).toBe(2);
+    expect(start.hour()).toBe(8);
+  });
+
+  // The slot editor's time picker shows this date and saves its hour and
+  // minute back with `withSlotTimeOfDay`, so the round trip must not move.
+  describe('in a week with a DST change', () => {
+    const roundTrip = (period: 'day' | 'week', startTime: number) => {
+      const start = timeSlotStartDate(period, startTime);
+      return withSlotTimeOfDay(startTime, start.hour(), start.minute(), period);
+    };
+
+    beforeAll(() => {
+      vi.stubEnv('TZ', 'America/New_York');
+      vi.useFakeTimers({ toFake: ['Date'] });
+    });
+
+    afterAll(() => {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    });
+
+    test('runs in a time zone with DST', () => {
+      expect(new Date(2026, 0, 15).getTimezoneOffset()).toBe(300);
+      expect(new Date(2026, 6, 15).getTimezoneOffset()).toBe(240);
+    });
+
+    test('keeps a weekly slot in the spring-forward week', () => {
+      vi.setSystemTime(new Date(2026, 2, 10, 12));
+      const monday8am = OneDayMillis + 8 * HOUR;
+      expect(timeSlotStartDate('week', monday8am).hour()).toBe(8);
+      expect(roundTrip('week', monday8am)).toBe(monday8am);
+    });
+
+    test('keeps a weekly slot in the fall-back week', () => {
+      vi.setSystemTime(new Date(2026, 10, 3, 12));
+      expect(roundTrip('week', OneDayMillis)).toBe(OneDayMillis);
+    });
+
+    test('keeps a daily slot on the DST change day', () => {
+      vi.setSystemTime(new Date(2026, 2, 8, 12));
+      expect(roundTrip('day', 20 * HOUR)).toBe(20 * HOUR);
     });
   });
 });

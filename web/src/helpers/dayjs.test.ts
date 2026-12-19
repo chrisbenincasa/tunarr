@@ -6,7 +6,35 @@ import 'dayjs/locale/es';
 import 'dayjs/locale/it';
 import 'dayjs/locale/zh-cn';
 import { describe, expect, test } from 'vitest';
-import { formatMonthDay, localeWeekdays } from './dayjs.ts';
+import { formatMonthDay, formatMonthSpan, localeWeekdays } from './dayjs.ts';
+
+describe('formatMonthSpan', () => {
+  const date = (month: number, day: number, year = 2026) =>
+    dayjs(new Date(year, month, day));
+
+  test('names one month when the span stays inside it', () => {
+    expect(formatMonthSpan(date(11, 6), date(11, 12))).toBe('Dec 2026');
+  });
+
+  test('names both months and the year once inside one year', () => {
+    expect(formatMonthSpan(date(10, 29), date(11, 5))).toBe('Nov - Dec 2026');
+  });
+
+  test('names both years when the span crosses one', () => {
+    expect(formatMonthSpan(date(11, 27), date(0, 2, 2027))).toBe(
+      'Dec 2026 - Jan 2027',
+    );
+  });
+
+  test('capitalizes month names that the locale writes in lowercase', () => {
+    expect(
+      formatMonthSpan(date(11, 28).locale('it'), date(0, 3, 2027).locale('it')),
+    ).toBe('Dic 2026 - Gen 2027');
+    expect(
+      formatMonthSpan(date(0, 26).locale('it'), date(1, 1).locale('it')),
+    ).toBe('Gen - Feb 2026');
+  });
+});
 
 describe('formatMonthDay', () => {
   const date = dayjs(new Date(2026, 10, 26, 12, 0));
