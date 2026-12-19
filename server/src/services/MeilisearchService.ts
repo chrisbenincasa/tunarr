@@ -872,6 +872,32 @@ export class MeilisearchService implements ISearchService {
     }
   }
 
+  async getMissingProgramIds(ids: string[]): Promise<Set<string>> {
+    if (ids.length === 0) {
+      return new Set();
+    }
+
+    try {
+      const { results } = await this.client()
+        .index(ProgramsIndex.name)
+        .getDocuments<{ id: string }>({
+          ids,
+          fields: ['id'],
+          filter: 'state = "missing"',
+          limit: ids.length,
+        });
+      return new Set(results.map(({ id }) => id));
+    } catch (error) {
+      if (
+        error instanceof MeilisearchApiError &&
+        error.response.status === 404
+      ) {
+        return new Set();
+      }
+      throw error;
+    }
+  }
+
   async indexMovie(programs: (Movie & HasMediaSourceAndLibraryId)[]) {
     if (isEmpty(programs)) {
       return;
