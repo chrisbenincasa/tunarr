@@ -163,7 +163,10 @@ describe('ProgramConverter.programDaoToTerminalProgram', () => {
 });
 
 type MovieOverrides = Partial<
-  Pick<MediaSourceMovie, 'audienceRating' | 'criticRating' | 'plot' | 'summary'>
+  Pick<
+    MediaSourceMovie,
+    'audienceRating' | 'criticRating' | 'plot' | 'summary' | 'tagline'
+  >
 >;
 
 type Fixture = {
@@ -345,5 +348,17 @@ describe('movie description round trip', () => {
     }
     expect(program.plot).toBe('A summary from Plex');
     expect(program.summary).toBe('A summary from Plex');
+  });
+
+  test('keeps a stored tagline', async ({ drizzle }) => {
+    const program = await roundTrip(drizzle, {
+      tagline: 'In space no one can hear you scream.',
+    });
+
+    expect(program?.type).toBe('movie');
+    if (program?.type !== 'movie') {
+      return;
+    }
+    expect(program.tagline).toBe('In space no one can hear you scream.');
   });
 });

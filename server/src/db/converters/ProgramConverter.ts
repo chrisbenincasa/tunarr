@@ -193,7 +193,7 @@ export class ProgramConverter {
           ...base,
           type: 'movie',
           plot: program.plot ?? program.summary,
-          tagline: null,
+          tagline: program.tagline,
           audienceRating: program.audienceRating,
           criticRating: program.criticRating,
           writers:
