@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   Chip,
   FormControl,
@@ -18,10 +21,10 @@ const ProgramTypes = ['movie', 'episode', 'track'] as const;
 
 type ProgramType = (typeof ProgramTypes)[number];
 
-const ProgramTypeLabels: Record<ProgramType, string> = {
-  movie: 'Movies',
-  episode: 'Episodes',
-  track: 'Music',
+const ProgramTypeLabels: Record<ProgramType, MessageDescriptor> = {
+  movie: msg`Movies`,
+  episode: msg`Episodes`,
+  track: msg`Music`,
 };
 
 type Props = {
@@ -35,6 +38,7 @@ export function SimpleContentControls({
   onQueryChange,
   compact,
 }: Props) {
+  const { t } = useLingui();
   const { data: mediaSources } = useQuery(getApiMediaSourcesOptions());
 
   const selectedSourceId = query.mediaSourceIds?.[0];
@@ -83,13 +87,17 @@ export function SimpleContentControls({
       alignItems={compact ? 'center' : 'flex-start'}
     >
       <FormControl size={controlSize} sx={{ minWidth: 180 }}>
-        <InputLabel>Media Source</InputLabel>
+        <InputLabel>
+          <Trans>Media Source</Trans>
+        </InputLabel>
         <Select
           value={selectedSourceId ?? ''}
-          label="Media Source"
+          label={t`Media Source`}
           onChange={(e) => handleSourceChange(e.target.value)}
         >
-          <MenuItem value="">All Sources</MenuItem>
+          <MenuItem value="">
+            <Trans>All Sources</Trans>
+          </MenuItem>
           {mediaSources?.map((source) => (
             <MenuItem key={source.id} value={source.id}>
               {source.name}
@@ -103,11 +111,13 @@ export function SimpleContentControls({
         sx={{ minWidth: 180 }}
         disabled={selectedSourceId === undefined}
       >
-        <InputLabel>Libraries</InputLabel>
+        <InputLabel>
+          <Trans>Libraries</Trans>
+        </InputLabel>
         <Select
           multiple
           value={query.libraryIds ?? []}
-          label="Libraries"
+          label={t`Libraries`}
           onChange={(e) => handleLibraryChange(e.target.value)}
         >
           {libraries?.map((lib) => (
@@ -129,7 +139,7 @@ export function SimpleContentControls({
           return (
             <Chip
               key={type}
-              label={ProgramTypeLabels[type]}
+              label={t(ProgramTypeLabels[type])}
               size={controlSize}
               variant={isSelected ? 'filled' : 'outlined'}
               color={isSelected ? 'primary' : 'default'}

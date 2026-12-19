@@ -10,6 +10,7 @@ import {
 } from '@/components/auto-channel/blockTimes';
 import {
   DynamicRoleManager,
+  groupLabel,
   type WeightedGroup,
 } from '@/components/auto-channel/DynamicRoleManager';
 import {
@@ -198,7 +199,7 @@ export function AutoCreateWizard() {
           { length: blockCount },
           (_, i) => ({
             role: `group_${i + 1}`,
-            label: `Group ${i + 1}`,
+            label: groupLabel(i + 1),
             weight: 1,
           }),
         );
