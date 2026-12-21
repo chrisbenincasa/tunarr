@@ -51,7 +51,7 @@ verdict trustworthy, and it doubles as the check that a later fix worked.
 |---|---|
 | Playback: tracks, A/V sync, stalls, transitions, hardware accel, codecs | `stream-repro` skill |
 | Time-slot schedules: start times, guide entries, redirect or custom-show slots | `stream-repro --schedule FILE --seconds 0` |
-| Web UI: a page errors, renders wrong, or a form misbehaves | e2e Playwright suite in `e2e/` (see CLAUDE.md) |
+| Web UI: a page errors, renders wrong, or a form misbehaves | e2e Playwright suite in `e2e/` (see `.claude/.codebase-info/testing.md`) |
 | Server or shared logic: scheduling math, canonicalization, API validation | A focused Vitest test next to the code |
 | Depends on the reporter's data or hardware | Say so and stop at the closest synthetic approximation |
 
