@@ -392,6 +392,9 @@ export class StreamProgramCalculator {
               ...baseItem,
               type: 'commercial',
               fillerListId: lineupItem.fillerListId,
+              ...(lineupItem.fillerSourceType
+                ? { fillerSourceType: lineupItem.fillerSourceType }
+                : {}),
               infiniteLoop: backingItem.duration < streamDuration,
               startOffset: lineupItem.startOffsetMs ?? 0,
             } satisfies CommercialStreamLineupItem;

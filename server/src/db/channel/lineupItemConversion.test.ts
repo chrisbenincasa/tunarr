@@ -103,6 +103,26 @@ describe('condensedProgramToLineupItem', () => {
     });
   });
 
+  test('preserves fillerSourceType when converting a playlist slot filler', () => {
+    const filler: CondensedFillerProgram = {
+      type: 'filler',
+      id: v4(),
+      fillerListId: v4(),
+      fillerSourceType: 'custom-show',
+      fillerType: 'post',
+      duration: 30_000,
+    };
+
+    expect(condensedProgramToLineupItem(filler)).toEqual({
+      type: 'content',
+      id: filler.id,
+      durationMs: filler.duration,
+      fillerListId: filler.fillerListId,
+      fillerSourceType: 'custom-show',
+      fillerType: 'post',
+    });
+  });
+
   test('converts a redirect program', () => {
     const redirect: RedirectProgram = {
       type: 'redirect',
