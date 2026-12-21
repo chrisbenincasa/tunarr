@@ -40,8 +40,8 @@ export function Root({ children }: { children?: React.ReactNode }) {
           >
             <Trans>
               FFmpeg not found. For all features to work, we recommend
-              installing FFmpeg 7.1+ or update your FFmpeg executable path in
-              settings.
+              installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or
+              updating your FFmpeg executable path in settings.
             </Trans>
           </Alert>
         ) : null}
