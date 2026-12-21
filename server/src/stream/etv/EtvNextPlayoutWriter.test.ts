@@ -75,6 +75,7 @@ function makeWriter({
   watermarkFails = false,
   channelContext = channel,
   remoteStreamResolver,
+  webvttSidecarEnabled = false,
 }: {
   items: StreamLineupItem[];
   streamFails?: boolean;
@@ -90,6 +91,7 @@ function makeWriter({
       typeof vi.fn<() => Promise<ResolvedRemoteStream | undefined>>
     >;
   };
+  webvttSidecarEnabled?: boolean;
 }) {
   let call = 0;
   const programCalculator = {
@@ -149,6 +151,19 @@ function makeWriter({
     ),
   };
 
+  const channelAssetResolver = {
+    resolveImageAsset: vi.fn((raw: string | undefined) => Promise.resolve(raw)),
+    resolveSoundtrackAsset: vi.fn((raw: string | undefined) =>
+      Promise.resolve(raw),
+    ),
+  };
+
+  const featureFlagService = {
+    get: vi.fn((flag: string) =>
+      flag === 'webvttSidecarEnabled' ? webvttSidecarEnabled : false,
+    ),
+  };
+
   const writer = new EtvNextPlayoutWriter(
     programCalculator as never,
     streamDetailsFetcher as never,
@@ -156,7 +171,9 @@ function makeWriter({
     onDemandService as never,
     streamSelector as never,
     watermarkResolver as never,
+    channelAssetResolver as never,
     remoteStreamResolver as never,
+    featureFlagService as never,
   );
 
   // The logger is normally supplied by the DI decorator.
@@ -176,6 +193,7 @@ function makeWriter({
     onDemandService,
     streamSelector,
     watermarkResolver,
+    channelAssetResolver,
     logger,
   };
 }
@@ -550,6 +568,257 @@ describe('watermarks', () => {
     expect(item.source).toMatchObject({ path: '/media/a.mkv' });
     expect(item.watermark).toBeUndefined();
     expect(logger.warn).toHaveBeenCalled();
+  });
+
+  test('skips resolving and attaching watermarks on hls_direct_v2 channels', async () => {
+    const { writer, watermarkResolver } = makeWriter({
+      items: [programItem(600_000)],
+      watermark,
+    });
+
+    const directV2Channel = {
+      ...channel,
+      streamMode: 'hls_direct_v2',
+    } as unknown as ChannelOrmWithTranscodeConfig;
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: directV2Channel,
+      startMs,
+    });
+
+    expect(item.watermark).toBeUndefined();
+    expect(watermarkResolver.resolve).not.toHaveBeenCalled();
+  });
+
+  test('skips resolving and attaching watermarks for remote streams on hls_direct_v2 channels', async () => {
+    const remoteStreamResolver = {
+      resolve: vi.fn(() =>
+        Promise.resolve({
+          source: new HttpStreamSource('https://cdn.example/live.m3u8'),
+          isLive: true,
+        }),
+      ),
+    };
+    const { writer, watermarkResolver } = makeWriter({
+      items: [
+        {
+          type: 'program',
+          program: { uuid: 'remote-1', mediaSourceId: REMOTE_MEDIA_SOURCE_ID },
+          infiniteLoop: false,
+          programBeginMs: startMs,
+          duration: 600_000,
+          streamDuration: 600_000,
+          startOffset: 0,
+        } as unknown as StreamLineupItem,
+      ],
+      watermark,
+      remoteStreamResolver,
+    });
+
+    const directV2Channel = {
+      ...channel,
+      streamMode: 'hls_direct_v2',
+    } as unknown as ChannelOrmWithTranscodeConfig;
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: directV2Channel,
+      startMs,
+    });
+
+    expect(item.watermark).toBeUndefined();
+    expect(watermarkResolver.resolve).not.toHaveBeenCalled();
+  });
+});
+
+describe('hls_direct_v2 subtitle handling', () => {
+  const englishAudio: AudioStreamDetails = {
+    index: 1,
+    codec: 'aac',
+    language: 'eng',
+  };
+  const audioDetails: NonEmptyArray<AudioStreamDetails> = [englishAudio];
+
+  const textSub: SubtitleStreamDetails = {
+    type: 'embedded',
+    codec: 'subrip',
+    index: 3,
+    default: true,
+    forced: false,
+    sdh: false,
+  };
+
+  const pgsSub: SubtitleStreamDetails = {
+    type: 'embedded',
+    codec: 'hdmv_pgs_subtitle',
+    index: 4,
+    default: false,
+    forced: false,
+    sdh: false,
+  };
+
+  const directV2Channel = {
+    ...channel,
+    streamMode: 'hls_direct_v2',
+  } as unknown as ChannelOrmWithTranscodeConfig;
+
+  test('omits subtitles in burn mode while keeping audio selection', async () => {
+    const { writer, streamSelector } = makeWriter({
+      items: [programItem(600_000)],
+      streamDetails: {
+        duration: tenMinutes,
+        audioDetails,
+        subtitleDetails: [textSub],
+      },
+      selection: { audioStream: englishAudio, subtitleStream: textSub },
+      webvttSidecarEnabled: false,
+    });
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: directV2Channel,
+      startMs,
+    });
+
+    expect(streamSelector.selectAudioAndSubtitleStreams).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hints: { allowUnextracted: true },
+      }),
+    );
+    expect(item.tracks).toEqual({
+      audio: { stream_index: 1 },
+    });
+  });
+
+  test('skips subtitle selection entirely for video-only items in burn mode', async () => {
+    const { writer, streamSelector } = makeWriter({
+      items: [programItem(600_000)],
+      streamDetails: {
+        duration: tenMinutes,
+        subtitleDetails: [textSub],
+      },
+      selection: { audioStream: englishAudio, subtitleStream: textSub },
+      webvttSidecarEnabled: false,
+    });
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: directV2Channel,
+      startMs,
+    });
+
+    expect(streamSelector.selectSubtitleStream).not.toHaveBeenCalled();
+    expect(item.tracks).toBeUndefined();
+  });
+
+  test('prefers and attaches text subtitles when WebVTT sidecar mode is enabled', async () => {
+    const { writer, streamSelector } = makeWriter({
+      items: [programItem(600_000)],
+      streamDetails: {
+        duration: tenMinutes,
+        audioDetails,
+        subtitleDetails: [pgsSub, textSub],
+      },
+      selection: { audioStream: englishAudio, subtitleStream: textSub },
+      webvttSidecarEnabled: true,
+    });
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: directV2Channel,
+      startMs,
+    });
+
+    expect(streamSelector.selectAudioAndSubtitleStreams).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hints: { preferTextBased: true },
+      }),
+    );
+    expect(item.tracks).toEqual({
+      audio: { stream_index: 1 },
+      subtitle: { stream_index: 3 },
+    });
+  });
+
+  test('skips image-based subtitles even when WebVTT sidecar mode is enabled', async () => {
+    const { writer, streamSelector } = makeWriter({
+      items: [programItem(600_000)],
+      streamDetails: {
+        duration: tenMinutes,
+        audioDetails,
+        subtitleDetails: [pgsSub],
+      },
+      selection: { audioStream: englishAudio, subtitleStream: pgsSub },
+      webvttSidecarEnabled: true,
+    });
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: directV2Channel,
+      startMs,
+    });
+
+    expect(streamSelector.selectAudioAndSubtitleStreams).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hints: { preferTextBased: true },
+      }),
+    );
+    expect(item.tracks).toEqual({
+      audio: { stream_index: 1 },
+    });
+  });
+
+  test('skips image-based subtitles for video-only items in convert mode', async () => {
+    const { writer, streamSelector } = makeWriter({
+      items: [programItem(600_000)],
+      streamDetails: {
+        duration: tenMinutes,
+        subtitleDetails: [pgsSub],
+      },
+      selection: { audioStream: englishAudio, subtitleStream: pgsSub },
+      webvttSidecarEnabled: true,
+    });
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: directV2Channel,
+      startMs,
+    });
+
+    expect(streamSelector.selectSubtitleStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hints: { preferTextBased: true },
+      }),
+    );
+    expect(item.tracks).toBeUndefined();
+  });
+
+  test('respects explicit subtitleMode passed to materializeProgram', async () => {
+    const { writer } = makeWriter({
+      items: [programItem(600_000)],
+      streamDetails: {
+        duration: tenMinutes,
+        audioDetails,
+        subtitleDetails: [textSub],
+      },
+      selection: { audioStream: englishAudio, subtitleStream: textSub },
+      webvttSidecarEnabled: false,
+    });
+
+    const converted = await writer.materializeProgram({
+      channel: directV2Channel,
+      lineupItem: programItem(600_000),
+      startMs,
+      subtitleMode: 'convert',
+    });
+    expect(converted.items[0]?.tracks).toEqual({
+      audio: { stream_index: 1 },
+      subtitle: { stream_index: 3 },
+    });
+
+    const burned = await writer.materializeProgram({
+      channel: directV2Channel,
+      lineupItem: programItem(600_000),
+      startMs,
+      subtitleMode: 'burn',
+    });
+    expect(burned.items[0]?.tracks).toEqual({
+      audio: { stream_index: 1 },
+    });
   });
 });
 
@@ -1082,5 +1351,60 @@ describe('remote stream items', () => {
     expect(remoteStreamResolver.resolve).toHaveBeenCalledOnce();
     expect(mediaSourceDB.getById).not.toHaveBeenCalled();
     expect(streamDetailsFetcher.getStream).not.toHaveBeenCalled();
+  });
+
+  test('resolves offline.picture and offline.soundtrack through ChannelAssetResolver and falls back when rejected', async () => {
+    const { writer, channelAssetResolver } = makeWriter({
+      items: [offlineItem(600_000)],
+    });
+    channelAssetResolver.resolveImageAsset.mockResolvedValue(undefined);
+    channelAssetResolver.resolveSoundtrackAsset.mockResolvedValue(undefined);
+
+    const offlineChannel = {
+      ...channel,
+      offline: {
+        mode: 'pic',
+        picture: 'file:///etc/passwd',
+        soundtrack: 'file:///etc/shadow',
+      },
+    } as unknown as ChannelOrmWithTranscodeConfig;
+
+    const { item } = await writer.resolveDynamicItem({
+      channel: offlineChannel,
+      startMs,
+    });
+
+    expect(channelAssetResolver.resolveImageAsset).toHaveBeenCalledWith(
+      'file:///etc/passwd',
+    );
+    expect(channelAssetResolver.resolveSoundtrackAsset).toHaveBeenCalledWith(
+      'file:///etc/shadow',
+    );
+    expect(item.tracks?.video?.source).toMatchObject({ source_type: 'lavfi' });
+    expect(item.tracks?.audio?.source).toEqual({
+      source_type: 'lavfi',
+      params: 'anullsrc',
+    });
+  });
+
+  test('does not resolve offline assets when mapping a normal program item', async () => {
+    const { writer, channelAssetResolver } = makeWriter({
+      items: [programItem(600_000)],
+    });
+
+    await writer.resolveDynamicItem({
+      channel: {
+        ...channel,
+        offline: {
+          mode: 'pic',
+          picture: 'https://slow.example/offline.png',
+          soundtrack: 'https://slow.example/loop.mp3',
+        },
+      } as unknown as ChannelOrmWithTranscodeConfig,
+      startMs,
+    });
+
+    expect(channelAssetResolver.resolveImageAsset).not.toHaveBeenCalled();
+    expect(channelAssetResolver.resolveSoundtrackAsset).not.toHaveBeenCalled();
   });
 });

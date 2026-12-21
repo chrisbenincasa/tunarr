@@ -20,6 +20,7 @@ type ScheduledTaskOptions = {
   visible?: boolean;
   runOnSchedule?: boolean;
   runAtStartup?: boolean;
+  skipIfRunning?: boolean;
 };
 
 export type UnknownScheduledTask = ScheduledTask<z.ZodType, unknown>;
@@ -35,6 +36,7 @@ export class ScheduledTask<TaskInputSchemaT extends z.ZodType, OutputT> {
   public runAtStartup = false;
   public visible: boolean = true;
   public lastExecution?: Date;
+  private readonly skipIfRunning: boolean;
 
   constructor(
     jobConstructor: TaskConstructor<TaskInputSchemaT, OutputT> | string,
@@ -60,6 +62,7 @@ export class ScheduledTask<TaskInputSchemaT extends z.ZodType, OutputT> {
     );
 
     this.visible = options?.visible ?? true;
+    this.skipIfRunning = options?.skipIfRunning ?? false;
 
     if (options?.runOnSchedule) {
       schedule.scheduleJob(jobName, dayjs().add(5, 'seconds').toDate(), () =>
@@ -89,6 +92,13 @@ export class ScheduledTask<TaskInputSchemaT extends z.ZodType, OutputT> {
     background: boolean = true,
     request?: z.infer<TaskInputSchemaT>,
   ): Promise<OutputT> {
+    if (this.skipIfRunning && this.running) {
+      this.logger.info(
+        'Skipping task %s because a previous run is still in progress',
+        this.name,
+      );
+      return undefined as OutputT;
+    }
     this.scheduledJob.cancelNext(false);
     // Can't reschedule a one-off job
     const rescheduleCb = () =>
@@ -130,6 +140,13 @@ export class ScheduledTask<TaskInputSchemaT extends z.ZodType, OutputT> {
   protected async runJobInternal(
     request?: z.infer<TaskInputSchemaT>,
   ): Promise<Result<OutputT>> {
+    if (this.skipIfRunning && this.running) {
+      this.logger.info(
+        'Skipping task %s because a previous run is still in progress',
+        this.name,
+      );
+      return Result.success(undefined as OutputT);
+    }
     this.running = true;
     const instance = this.factory();
     try {

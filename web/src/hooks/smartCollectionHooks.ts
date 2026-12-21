@@ -3,6 +3,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query';
+import { useLingui } from '@lingui/react/macro';
 import { useSnackbar } from 'notistack';
 import {
   deleteApiSmartCollectionsByIdMutation,
@@ -34,14 +35,16 @@ type MutationCallbacks = {
 };
 
 export const useCreateSmartCollection = (callbacks?: MutationCallbacks) => {
+  const { t } = useLingui();
   const snackbar = useSnackbar();
   const queryClient = useQueryClient();
   return useMutation({
     ...postApiSmartCollectionsMutation(),
     onSuccess: (vars) => {
+      const name = vars.name;
       snackbar.enqueueSnackbar({
         variant: 'success',
-        message: `Successfully created Smart Collection "${vars.name}"`,
+        message: t`Successfully created Smart Collection "${name}"`,
       });
       queryClient
         .invalidateQueries({
@@ -54,22 +57,23 @@ export const useCreateSmartCollection = (callbacks?: MutationCallbacks) => {
       console.error(err);
       snackbar.enqueueSnackbar({
         variant: 'error',
-        message:
-          'Error saving new Smart Collection. Check server logs and browser console for details.',
+        message: t`Error saving new Smart Collection. Check server logs and browser console for details.`,
       });
     },
   });
 };
 
 export const useUpdateSmartCollection = (opts?: MutationCallbacks) => {
+  const { t } = useLingui();
   const snackbar = useSnackbar();
   const queryClient = useQueryClient();
   return useMutation({
     ...putApiSmartCollectionsByIdMutation(),
     onSuccess: (vars) => {
+      const name = vars.name;
       snackbar.enqueueSnackbar({
         variant: 'success',
-        message: `Successfully updated Smart Collection "${vars.name}"`,
+        message: t`Successfully updated Smart Collection "${name}"`,
       });
       queryClient
         .invalidateQueries({
@@ -82,14 +86,14 @@ export const useUpdateSmartCollection = (opts?: MutationCallbacks) => {
       console.error(err);
       snackbar.enqueueSnackbar({
         variant: 'error',
-        message:
-          'Error updating Smart Collection. Check server logs and browser console for details.',
+        message: t`Error updating Smart Collection. Check server logs and browser console for details.`,
       });
     },
   });
 };
 
 export const useDeleteSmartCollection = () => {
+  const { t } = useLingui();
   const snackbar = useSnackbar();
   const queryClient = useQueryClient();
 
@@ -98,7 +102,7 @@ export const useDeleteSmartCollection = () => {
     onSuccess: () => {
       snackbar.enqueueSnackbar({
         variant: 'success',
-        message: `Successfully deletied Smart Collection`,
+        message: t`Successfully deleted Smart Collection`,
       });
       queryClient
         .invalidateQueries({
@@ -110,8 +114,7 @@ export const useDeleteSmartCollection = () => {
       console.error(err);
       snackbar.enqueueSnackbar({
         variant: 'error',
-        message:
-          'Error deleting Smart Collection. Check server logs and browser console for details.',
+        message: t`Error deleting Smart Collection. Check server logs and browser console for details.`,
       });
     },
   });

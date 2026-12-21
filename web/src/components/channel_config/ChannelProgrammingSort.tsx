@@ -65,7 +65,7 @@ export function ChannelProgrammingSort() {
 
   return (
     <>
-      <ButtonGroup aria-label="Sort tools button group">
+      <ButtonGroup aria-label={t`Sort tools`}>
         {!sort && (
           <Button
             startIcon={<ManualIcon />}

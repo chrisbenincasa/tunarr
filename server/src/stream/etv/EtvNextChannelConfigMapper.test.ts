@@ -1,4 +1,4 @@
-import type { FfmpegSettings } from '@tunarr/types';
+import type { ChannelStreamMode, FfmpegSettings } from '@tunarr/types';
 import { FfmpegSettingsSchema } from '@tunarr/types/schemas';
 import { describe, expect, test } from 'vitest';
 import type { TranscodeConfigOrm } from '@/db/schema/TranscodeConfig.js';
@@ -37,6 +37,8 @@ const transcodeConfig = (
   audioSampleRate: 48,
   audioVolumePercent: 100,
   audioLoudnormConfig: null,
+  fillerAudioVolumePercent: null,
+  fillerAudioLoudnormConfig: null,
   normalizeFrameRate: false,
   deinterlaceVideo: true,
   disableChannelOverlay: false,
@@ -65,6 +67,7 @@ const map = (
   tc: Partial<TranscodeConfigOrm> = {},
   fs: Partial<FfmpegSettings> = {},
   reportsFolder?: string,
+  streamMode?: ChannelStreamMode,
 ) =>
   toChannelConfig({
     transcodeConfig: transcodeConfig(tc),
@@ -72,6 +75,7 @@ const map = (
     playoutFolder: '/var/lib/tunarr/transcode/etv_abc/playout',
     subtitleMode: 'burn',
     reportsFolder,
+    streamMode,
   });
 
 describe('toChannelConfig', () => {
@@ -279,6 +283,18 @@ describe('toChannelConfig', () => {
     ]);
   });
 
+  test('names the filler audio levels it cannot apply per item', () => {
+    const { ignored } = map({
+      fillerAudioVolumePercent: 50,
+      fillerAudioLoudnormConfig: { i: -30, lra: 7, tp: -2 },
+    });
+
+    expect(ignored.map((i) => i.field).sort()).toEqual([
+      'fillerAudioLoudnormConfig',
+      'fillerAudioVolumePercent',
+    ]);
+  });
+
   test('names the per-stage hardware switches it cannot honour', () => {
     const { ignored } = map({
       hardwareAccelerationMode: 'vaapi',
@@ -328,6 +344,83 @@ describe('toChannelConfig', () => {
       map({ videoBitDepth: 10 }).config.normalization.video.bit_depth,
     ).toBe(10);
   });
+
+  test('sets video and audio mode to copy for hls_direct_v2 while retaining fallback transcode settings', () => {
+    const { config, ignored } = map(
+      {
+        videoFormat: 'hevc',
+        videoBitDepth: 10,
+        resolution: { widthPx: 1280, heightPx: 720 },
+        audioFormat: 'ac3',
+        audioBitRate: 384,
+      },
+      {},
+      undefined,
+      'hls_direct_v2',
+    );
+
+    expect(ChannelConfigSchema.safeParse(config).error?.issues).toBeUndefined();
+    expect(config.normalization.video).toMatchObject({
+      mode: 'copy',
+      format: 'hevc',
+      width: 1280,
+      height: 720,
+      bit_depth: 10,
+      bitrate_kbps: 10000,
+      buffer_kbps: 20000,
+    });
+    expect(config.normalization.audio).toMatchObject({
+      mode: 'copy',
+      format: 'ac3',
+      bitrate_kbps: 384,
+      channels: 2,
+      sample_rate_hz: 48000,
+    });
+    expect(config.normalization.video.copy_formats).toBeUndefined();
+    expect(config.normalization.audio.copy_formats).toBeUndefined();
+    expect(ignored).toEqual([]);
+  });
+
+  test('omits loudness normalization and reports audioLoudnormConfig as ignored for hls_direct_v2', () => {
+    const { config, ignored } = map(
+      { audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 } },
+      {},
+      undefined,
+      'hls_direct_v2',
+    );
+
+    expect(ChannelConfigSchema.safeParse(config).error?.issues).toBeUndefined();
+    expect(config.normalization.audio.mode).toBe('copy');
+    expect(config.normalization.audio.normalize_loudness).toBeUndefined();
+    expect(config.normalization.audio.loudness).toBeUndefined();
+    expect(ignored).toContainEqual({
+      field: 'audioLoudnormConfig',
+      reason:
+        'the backend does not normalize loudness when copying audio streams',
+    });
+  });
+
+  test.each(['hls', 'mpegts', undefined] as const)(
+    'preserves transcode defaults and loudnorm when streamMode is %s',
+    (streamMode) => {
+      const { config, ignored } = map(
+        { audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 } },
+        {},
+        undefined,
+        streamMode,
+      );
+
+      expect(config.normalization.video.mode).toBeUndefined();
+      expect(config.normalization.audio.mode).toBeUndefined();
+      expect(config.normalization.audio.normalize_loudness).toBe(true);
+      expect(config.normalization.audio.loudness).toEqual({
+        integrated_target: -16,
+        range_target: 11,
+        true_peak: -1.5,
+      });
+      expect(ignored).toEqual([]);
+    },
+  );
 });
 
 describe('unsupported transcode configs', () => {

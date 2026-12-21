@@ -1,6 +1,6 @@
 # Web Redesign on a Tunarr Component Layer
 
-> **Status (12/02/2026):** Partial. Phases 0 and 2 merged. Phase 3's pages all merged: `/channels` (#2414, #2421), the custom shows, filler lists, and smart collections pages (#2507), sources (#2516), tasks (#2519), logs (#2524), and trash (#2523). The trash program grid moves to Phase 5 with `MediaGrid`. `plans/mrt-replacement.md` Phase 1 merged in #2411. The forms, media browser, slot editors and infinite schedules mocks were all agreed on 11/30/2026 (see Decisions). Phase 4 started: PR 1 (form patterns and Settings → General) is in review in #2608. Phases 5–9 are not started.
+> **Status (12/16/2026):** Partial — see **`plans/web-redesign-ledger.md`** for the live phase-by-phase and PR-by-PR tracker. Phases 0, 2, and 3 are merged. Phase 4 has PR 1 (`#2608`, Settings → General) merged and PRs 2–4 (`#2693`, `#2694`, `#2695`, closing out Settings) in review. Phase 5 has a draft plan on `docs/web-redesign-phase-5-plan`. Phases 6–9 are not started.
 
 ## Why
 
@@ -139,7 +139,7 @@ Built on `feat/app-shell` (10/19/2026):
 - Library gained a Libraries tab (`/library`) that the mock doesn't show. System tabs follow the mock order: Status, Tasks, Logs, Debug, Troubleshoot.
 - The phone layout starts below MUI's `sm` breakpoint (600 px). The bottom bar shows up to five items and folds the rest under More.
 - `no-restricted-imports` in `web/.oxlintrc.json` bans `AppBar`, `Drawer`, `SwipeableDrawer` and `BottomNavigation` outside `components/ui/`. `SelectedProgrammingList.tsx` is exempt until its page is rebuilt.
-- Page sticky offsets still use the fixed 64 px `TopBarPadddingPx`. The dense bar is shorter, so dense pages show a small gap under sticky headers.
+- Page sticky offsets read `--tunarr-shell-header-height` published by `AppShell` (covering the top bar, sticky secondary section nav, and dense/phone heights), instead of a fixed 64 px offset.
 
 ### Phase 3. Collection pages
 

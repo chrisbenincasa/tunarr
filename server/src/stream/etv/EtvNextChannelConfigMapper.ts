@@ -1,4 +1,4 @@
-import type { FfmpegSettings } from '@tunarr/types';
+import type { ChannelStreamMode, FfmpegSettings } from '@tunarr/types';
 import type { TranscodeConfigOrm } from '@/db/schema/TranscodeConfig.js';
 import type {
   AudioFormat,
@@ -268,10 +268,18 @@ export function findUnsupportedSettings(
  */
 export function findIgnoredSettings(
   transcodeConfig: TranscodeConfigOrm,
+  streamMode?: ChannelStreamMode,
 ): IgnoredSetting[] {
   const ignored: IgnoredSetting[] = [];
   const note = (field: string, reason: string) =>
     ignored.push({ field, reason });
+
+  if (streamMode === 'hls_direct_v2' && transcodeConfig.audioLoudnormConfig) {
+    note(
+      'audioLoudnormConfig',
+      'the backend does not normalize loudness when copying audio streams',
+    );
+  }
 
   if (transcodeConfig.threadCount !== 0) {
     note('threadCount', 'the backend does not expose a thread count');
@@ -284,6 +292,15 @@ export function findIgnoredSettings(
   }
   if (transcodeConfig.audioVolumePercent !== 100) {
     note('audioVolumePercent', 'the backend has no volume filter');
+  }
+  if (transcodeConfig.fillerAudioVolumePercent !== null) {
+    note('fillerAudioVolumePercent', 'the backend has no per-item volume');
+  }
+  if (transcodeConfig.fillerAudioLoudnormConfig) {
+    note(
+      'fillerAudioLoudnormConfig',
+      'the backend normalizes loudness per channel, not per item',
+    );
   }
   if (transcodeConfig.normalizeFrameRate === true) {
     note('normalizeFrameRate', 'the backend does not normalize frame rate');
@@ -353,6 +370,7 @@ export function toChannelConfig({
   playoutFolder,
   reportsFolder,
   subtitleMode,
+  streamMode,
 }: {
   transcodeConfig: TranscodeConfigOrm;
   ffmpegSettings: MappedFfmpegSettings;
@@ -363,6 +381,12 @@ export function toChannelConfig({
    * them into the frame. Image subtitles burn either way.
    */
   subtitleMode: SubtitleMode;
+
+  /**
+   * Channel stream mode. `hls_direct_v2` requests stream copy with the
+   * transcode profile retained as fallback for uncopyable items.
+   */
+  streamMode?: ChannelStreamMode;
 
   /**
    * Where the worker writes its diagnostic dossiers. Unset only when the
@@ -377,7 +401,8 @@ export function toChannelConfig({
   }
   const { videoFormat, audioFormat, accel } = check.codecs;
 
-  const ignored = findIgnoredSettings(transcodeConfig);
+  const copyMode = streamMode === 'hls_direct_v2';
+  const ignored = findIgnoredSettings(transcodeConfig, streamMode);
   const usesAccel = !!accel;
 
   const vaapi = vaapiSelection(accel, transcodeConfig);
@@ -401,6 +426,7 @@ export function toChannelConfig({
     },
     normalization: {
       video: {
+        ...(copyMode ? { mode: 'copy' } : {}),
         format: videoFormat,
         width: transcodeConfig.resolution.widthPx,
         height: transcodeConfig.resolution.heightPx,
@@ -425,6 +451,7 @@ export function toChannelConfig({
         filters,
       },
       audio: {
+        ...(copyMode ? { mode: 'copy' } : {}),
         format: audioFormat,
         bitrate_kbps: transcodeConfig.audioBitRate,
         buffer_kbps: transcodeConfig.audioBufferSize,
@@ -433,7 +460,8 @@ export function toChannelConfig({
         // Tunarr stores kilohertz and emits `-ar 48k`; the backend passes this
         // field to ffmpeg as a raw hertz value.
         sample_rate_hz: transcodeConfig.audioSampleRate * 1000,
-        ...(transcodeConfig.audioLoudnormConfig
+        // Upstream forbids `normalize_loudness: true` when `audio.mode === 'copy'`.
+        ...(transcodeConfig.audioLoudnormConfig && !copyMode
           ? {
               normalize_loudness: true,
               loudness: {

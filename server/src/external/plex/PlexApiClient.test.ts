@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it, vi } from 'vitest';
 import { Result } from '@/types/result.js';
-import { PlexMovieSchema } from '@tunarr/types/plex';
+import { PlexMovieSchema, PlexMusicTrackSchema } from '@tunarr/types/plex';
 import { PlexApiClient, selectPlexVideoStream } from './PlexApiClient.js';
 
 const { fakeLogger } = vi.hoisted(() => {
@@ -576,6 +576,95 @@ describe('PlexApiClient', () => {
       expect(result.error.cause?.message).toBe(
         'Plex item ID = 1401 has no video streams',
       );
+    });
+
+    it('keeps audio streams when requireVideoStream is false', () => {
+      const { client } = makeMinimalPlexClient();
+      const result = client.plexMediaStreamsInject(
+        '1401',
+        broadcastMovie([
+          { streamType: 2, codec: 'flac', index: 0, channels: 2 },
+        ]),
+        false,
+      );
+
+      expect(result.isSuccess()).toBe(true);
+      expect(result.get().streams).toEqual([
+        expect.objectContaining({
+          streamType: 'audio',
+          codec: 'flac',
+          index: 0,
+          channels: 2,
+        }),
+      ]);
+    });
+  });
+
+  describe('getMusicTrack', () => {
+    it('preserves audio streams on tracks without video streams', async () => {
+      const { client, externalLibraryKey } = makeMinimalPlexClient();
+      const track = PlexMusicTrackSchema.parse({
+        ratingKey: '501',
+        key: '/library/metadata/501',
+        guid: 'plex://track/501',
+        librarySectionID: Number(externalLibraryKey),
+        type: 'track',
+        title: 'Track 501',
+        grandparentTitle: 'Artist 1',
+        parentTitle: 'Album 1',
+        duration: 210_000,
+        Media: [
+          {
+            id: 501,
+            duration: 210_000,
+            container: 'flac',
+            audioCodec: 'flac',
+            audioChannels: 2,
+            Part: [
+              {
+                id: 501,
+                key: '/library/parts/501/file.flac',
+                duration: 210_000,
+                file: '/music/Artist/Album/01.flac',
+                container: 'flac',
+                Stream: [
+                  {
+                    streamType: 2,
+                    codec: 'flac',
+                    index: 0,
+                    channels: 2,
+                    selected: true,
+                    displayTitle: 'FLAC (Stereo)',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+
+      vi.spyOn(client, 'doTypeCheckedGet' as never).mockResolvedValueOnce(
+        Result.success({
+          MediaContainer: {
+            size: 1,
+            Metadata: [track],
+          },
+        }) as never,
+      );
+
+      const result = await client.getMusicTrack('501');
+
+      expect(result.isSuccess()).toBe(true);
+      const mediaItem = result.get().mediaItem;
+      expect(mediaItem?.streams).toEqual([
+        expect.objectContaining({
+          streamType: 'audio',
+          codec: 'flac',
+          index: 0,
+          channels: 2,
+          selected: true,
+        }),
+      ]);
     });
   });
 });

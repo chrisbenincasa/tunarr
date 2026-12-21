@@ -340,12 +340,12 @@ type ToSourceOpts = {
  * Turns Tunarr's stream source into the playout equivalent.
  *
  * Only finite `local` and `http` sources read `in_point_ms`/`out_point_ms`
- * upstream, so a seekable range is attached to those and omitted for `script`
- * and live HTTP sources.
+ * upstream, so a seekable range is attached to those and omitted for `rtsp`,
+ * `script`, and live HTTP sources. The worker always plays `rtsp` as live.
  */
 function toSource(
   streamSource: StreamSource,
-  range: MediaRange,
+  range?: MediaRange,
   opts?: ToSourceOpts,
 ): PlayoutItemSource {
   switch (streamSource.type) {
@@ -353,8 +353,9 @@ function toSource(
       return {
         source_type: 'local',
         path: streamSource.path,
-        in_point_ms: range.inPointMs,
-        out_point_ms: range.outPointMs,
+        ...(range
+          ? { in_point_ms: range.inPointMs, out_point_ms: range.outPointMs }
+          : {}),
       };
     case 'http': {
       const headers = Object.entries(streamSource.extraHeaders).map(
@@ -372,12 +373,19 @@ function toSource(
       return {
         source_type: 'http',
         uri: streamSource.path,
-        in_point_ms: range.inPointMs,
-        out_point_ms: range.outPointMs,
+        ...(range
+          ? { in_point_ms: range.inPointMs, out_point_ms: range.outPointMs }
+          : {}),
         ...(headers.length > 0 ? { headers } : {}),
         ...(opts?.probeHint ? { probe_hint: opts.probeHint } : {}),
       };
     }
+    case 'rtsp':
+      return {
+        source_type: 'rtsp',
+        uri: streamSource.path,
+        ...(opts?.probeHint ? { probe_hint: opts.probeHint } : {}),
+      };
     case 'script':
       return {
         source_type: 'script',
@@ -550,6 +558,30 @@ export function toPlayoutItem({
   }
 
   const tracks = contentTracks(stream.selection, range);
+  const placeholderImage = stream.details?.placeholderImage;
+
+  if (
+    !stream.details?.videoDetails &&
+    placeholderImage &&
+    (placeholderImage.type === 'file' || placeholderImage.type === 'http')
+  ) {
+    const item = PlayoutItemSchema.parse({
+      ...base,
+      tracks: {
+        video: { source: toSource(placeholderImage) },
+        audio: {
+          source: toSource(stream.source, range, sourceOpts),
+          ...(tracks?.audio ?? {}),
+        },
+        ...(tracks?.subtitle ? { subtitle: tracks.subtitle } : {}),
+      },
+      ...(stream.watermark
+        ? { watermark: toWatermarkLayer(stream.watermark) }
+        : {}),
+    });
+
+    return { item, ignored };
+  }
 
   const item = PlayoutItemSchema.parse({
     ...base,

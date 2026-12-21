@@ -1,12 +1,16 @@
+import { plural } from '@lingui/core/macro';
 import type { ContentProgramType } from '@tunarr/types/schemas';
 
-const Nouns: Record<ContentProgramType, [singular: string, plural: string]> = {
-  movie: ['movie', 'movies'],
-  episode: ['episode', 'episodes'],
-  track: ['track', 'tracks'],
-  music_video: ['music video', 'music videos'],
-  other_video: ['other video', 'other videos'],
-  remote_stream: ['remote stream', 'remote streams'],
+const Nouns: Record<ContentProgramType, (count: number) => string> = {
+  movie: (count) => plural(count, { one: 'movie', other: 'movies' }),
+  episode: (count) => plural(count, { one: 'episode', other: 'episodes' }),
+  track: (count) => plural(count, { one: 'track', other: 'tracks' }),
+  music_video: (count) =>
+    plural(count, { one: 'music video', other: 'music videos' }),
+  other_video: (count) =>
+    plural(count, { one: 'other video', other: 'other videos' }),
+  remote_stream: (count) =>
+    plural(count, { one: 'remote stream', other: 'remote streams' }),
 };
 
 export type ProgramTypeCount = {
@@ -24,7 +28,6 @@ export function programTypeCounts(
     if (count === 0) {
       return [];
     }
-    const [singular, plural] = Nouns[type];
-    return [{ type, count, noun: count === 1 ? singular : plural }];
+    return [{ type, count, noun: Nouns[type](count) }];
   });
 }

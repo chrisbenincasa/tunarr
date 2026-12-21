@@ -4,9 +4,13 @@ import {
   BlockConfigurator,
   type TimeBlock,
 } from '@/components/auto-channel/BlockConfigurator';
-import { duplicateStartTimeRoles } from '@/components/auto-channel/blockTimes';
+import {
+  duplicateStartTimeRoles,
+  formatBlockStartTime,
+} from '@/components/auto-channel/blockTimes';
 import {
   DynamicRoleManager,
+  groupLabel,
   type WeightedGroup,
 } from '@/components/auto-channel/DynamicRoleManager';
 import {
@@ -49,7 +53,10 @@ import {
   useRolePreviews,
   type RolePreview,
 } from '@/hooks/useAutoChannel';
+import { useDayjs } from '@/hooks/useDayjs';
 import { useDownload } from '@/hooks/useDownload';
+import { msg } from '@lingui/core/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import {
   ArrowBack,
   ArrowForward,
@@ -89,9 +96,14 @@ import { mapValues, pick } from 'lodash-es';
 import type { ChangeEvent } from 'react';
 import { useCallback, useMemo, useState } from 'react';
 
-const steps = ['Choose Style', 'Select Content', 'Review & Create'];
+const steps = [
+  msg`Choose Style`,
+  msg`Select Content`,
+  msg({ message: 'Review & Create', context: 'auto-create step' }),
+];
 
 export function AutoCreateWizard() {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState(0);
   const [selectedPreset, setSelectedPreset] = useState<ChannelPreset | null>(
@@ -187,7 +199,7 @@ export function AutoCreateWizard() {
           { length: blockCount },
           (_, i) => ({
             role: `group_${i + 1}`,
-            label: `Group ${i + 1}`,
+            label: groupLabel(i + 1),
             weight: 1,
           }),
         );
@@ -386,6 +398,10 @@ export function AutoCreateWizard() {
     navigate,
   ]);
 
+  const createError = createMutation.error
+    ? (getApiErrorMessage(createMutation.error) ?? createMutation.error.message)
+    : undefined;
+
   const totalPrograms = Object.values(previews).reduce(
     (sum, p) => sum + (p.data?.totalPrograms ?? 0),
     0,
@@ -453,19 +469,19 @@ export function AutoCreateWizard() {
   return (
     <Box>
       <PageHeader
-        title="Auto-Create Channel"
-        subtitle="Pick a channel style, choose content from your libraries, and Tunarr builds the schedule."
+        title={t`Auto-Create Channel`}
+        subtitle={t`Pick a channel style, choose content from your libraries, and Tunarr builds the schedule.`}
       />
 
       <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
-        {steps.map((label, index) => (
-          <Step key={label}>
+        {steps.map((step, index) => (
+          <Step key={step.id}>
             {index < activeStep ? (
               <StepButton onClick={() => setActiveStep(index)}>
-                {label}
+                {t(step)}
               </StepButton>
             ) : (
-              <StepLabel>{label}</StepLabel>
+              <StepLabel>{t(step)}</StepLabel>
             )}
           </Step>
         ))}
@@ -475,11 +491,11 @@ export function AutoCreateWizard() {
         <PaddedPaper>
           <EmptyState
             icon={<VideoLibrary />}
-            title="Add a media source first"
-            description="Auto-create builds channels from your libraries. Add a Plex, Jellyfin, Emby, or local source, then come back."
+            title={t`Add a media source first`}
+            description={t`Auto-create builds channels from your libraries. Add a Plex, Jellyfin, Emby, or local source, then come back.`}
             actions={
               <RouterButtonLink to="/settings/sources" variant="contained">
-                Go to Sources
+                <Trans>Go to Sources</Trans>
               </RouterButtonLink>
             }
           />
@@ -488,11 +504,9 @@ export function AutoCreateWizard() {
         <PaddedPaper>{renderStepContent()}</PaddedPaper>
       )}
 
-      {createMutation.error && (
+      {createError !== undefined && (
         <Alert severity="error" sx={{ mt: 2 }}>
-          Failed to create channel:{' '}
-          {getApiErrorMessage(createMutation.error) ??
-            createMutation.error.message}
+          <Trans>Failed to create channel: {createError}</Trans>
         </Alert>
       )}
 
@@ -502,7 +516,7 @@ export function AutoCreateWizard() {
           onClick={handleBack}
           disabled={activeStep === 0}
         >
-          Back
+          <Trans>Back</Trans>
         </Button>
 
         {activeStep < steps.length - 1 ? (
@@ -516,7 +530,7 @@ export function AutoCreateWizard() {
               mediaSources.length === 0
             }
           >
-            Next
+            <Trans>Next</Trans>
           </Button>
         ) : (
           <Button
@@ -534,7 +548,11 @@ export function AutoCreateWizard() {
               ) : undefined
             }
           >
-            {createMutation.isPending ? 'Creating...' : 'Create Channel'}
+            {createMutation.isPending ? (
+              <Trans>Creating...</Trans>
+            ) : (
+              <Trans>Create Channel</Trans>
+            )}
           </Button>
         )}
       </Box>
@@ -588,9 +606,11 @@ function ChooseStyleStep({
         flexWrap="wrap"
         sx={{ mb: 2 }}
       >
-        <Typography variant="h6">Choose a channel style</Typography>
+        <Typography variant="h6">
+          <Trans>Choose a channel style</Trans>
+        </Typography>
         <Button component="label" startIcon={<FileUpload />}>
-          Import template
+          <Trans>Import template</Trans>
           <input
             hidden
             type="file"
@@ -650,6 +670,7 @@ function SelectContentStep({
   const firstHint = preset.contentRequirements[0]?.pickerHint?.type;
   const isWeightedMix = isDynamic && firstHint === 'weighted_mix';
   const isClassicTv = isDynamic && firstHint === 'classic_tv';
+  const presetName = preset.name;
 
   const renderRoleSection = (role: string) => {
     const req = roles.find((r) => r.role === role);
@@ -675,7 +696,7 @@ function SelectContentStep({
   return (
     <Box>
       <Typography variant="h6" sx={{ mb: 2 }}>
-        Content for {preset.name}
+        <Trans>Content for {presetName}</Trans>
       </Typography>
 
       <GlobalContentControls
@@ -719,6 +740,7 @@ function RoleSection({
   globalContext: GlobalContentContext;
   onSelectionChange: (selection: RoleSelection) => void;
 }) {
+  const { t } = useLingui();
   const update = (patch: Partial<RoleSelection>) =>
     onSelectionChange({ ...selection, ...patch });
 
@@ -785,6 +807,9 @@ function RoleSection({
   };
 
   const totalPrograms = preview?.data?.totalPrograms;
+  const matchCount = totalPrograms ?? 0;
+  const minPrograms = requirement.minPrograms;
+  const hintLabel = requirement.pickerHint?.label ?? t`Make a selection`;
   const tooFew =
     totalPrograms !== undefined &&
     totalPrograms > 0 &&
@@ -824,7 +849,7 @@ function RoleSection({
               onChange={(e) => handleOverrideToggle(e.target.checked)}
             />
           }
-          label="Override"
+          label={t`Override`}
         />
       </Stack>
       {requirement.description && (
@@ -866,15 +891,21 @@ function RoleSection({
 
       {tooFew && (
         <Alert severity="warning" sx={{ mt: 1 }}>
-          Only {totalPrograms} program{totalPrograms === 1 ? '' : 's'} match.
-          This role works best with at least {requirement.minPrograms}.
+          <Trans>
+            Only{' '}
+            <Plural
+              value={matchCount}
+              one="# program matches"
+              other="# programs match"
+            />
+            . This role works best with at least {minPrograms}.
+          </Trans>
         </Alert>
       )}
 
       {preview?.awaitingInput ? (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-          {requirement.pickerHint?.label ?? 'Make a selection'} to preview
-          matching programs.
+          <Trans>{hintLabel} to preview matching programs.</Trans>
         </Typography>
       ) : (
         <ContentPreview
@@ -887,7 +918,7 @@ function RoleSection({
   );
 }
 
-function ReviewStep({
+export function ReviewStep({
   preset,
   totalPrograms,
   roleCount,
@@ -910,82 +941,86 @@ function ReviewStep({
   timeBlocks: TimeBlock[];
   onExport: () => void;
 }) {
+  const { t } = useLingui();
+  const locale = useDayjs()().locale();
   const exportable = canExportPreset(preset);
-  const formatBlockTime = (ms: number) => {
-    const totalMinutes = Math.floor(ms / (60 * 1000));
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    const period = hours >= 12 ? 'PM' : 'AM';
-    const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
-    return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
-  };
+  const programCount = totalPrograms.toLocaleString();
 
   return (
     <Box>
       <Typography variant="h6" sx={{ mb: 2 }}>
-        Review & Create
+        <Trans context="auto-create step">Review & Create</Trans>
       </Typography>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 3 }}>
         <TextField
-          label="Channel Name"
+          label={t`Channel Name`}
           value={channelName}
           onChange={(e) => onNameChange(e.target.value)}
           placeholder={preset.name}
-          helperText="Leave blank to auto-generate"
+          helperText={t`Leave blank to auto-generate`}
           fullWidth
         />
         <TextField
-          label="Channel Number"
+          label={t`Channel Number`}
           type="number"
           value={channelNumber ?? ''}
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
             onNumberChange(isNaN(val) ? undefined : val);
           }}
-          helperText="Leave blank to auto-assign"
+          helperText={t`Leave blank to auto-assign`}
           fullWidth
         />
       </Box>
 
       <Box sx={{ mb: 2 }}>
         <Typography variant="subtitle2" color="text.secondary">
-          Preset
+          <Trans>Preset</Trans>
         </Typography>
         <Typography>{preset.name}</Typography>
       </Box>
 
       <Box sx={{ mb: 2 }}>
         <Typography variant="subtitle2" color="text.secondary">
-          Schedule Type
+          <Trans>Schedule Type</Trans>
         </Typography>
         <Typography>
-          {preset.scheduleType === 'random' ? 'Random Slots' : 'Time Slots'}
+          {preset.scheduleType === 'random' ? (
+            <Trans>Random Slots</Trans>
+          ) : (
+            <Trans>Time Slots</Trans>
+          )}
         </Typography>
       </Box>
 
       <Box sx={{ mb: 2 }}>
         <Typography variant="subtitle2" color="text.secondary">
-          Content
+          <Trans>Content</Trans>
         </Typography>
         <Typography>
-          <MonoText>{totalPrograms.toLocaleString()}</MonoText> program
-          {totalPrograms !== 1 ? 's' : ''} across{' '}
-          <MonoText>{roleCount}</MonoText> group{roleCount !== 1 ? 's' : ''}
+          <Trans>
+            <MonoText>{programCount}</MonoText>{' '}
+            <Plural value={totalPrograms} one="program" other="programs" />{' '}
+            across <MonoText>{roleCount}</MonoText>{' '}
+            <Plural value={roleCount} one="group" other="groups" />
+          </Trans>
         </Typography>
       </Box>
 
       {weightedGroups.length > 0 && (
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle2" color="text.secondary">
-            Weighted Groups
+            <Trans>Weighted Groups</Trans>
           </Typography>
           <Stack sx={{ mt: 0.5 }} gap={0.25}>
-            {weightedGroups.map((g) => (
-              <Stack key={g.role} direction="row" gap={1}>
-                <Typography sx={{ flexGrow: 1 }}>{g.label}</Typography>
+            {weightedGroups.map(({ role, label, weight }) => (
+              <Stack key={role} direction="row" gap={1}>
+                <Typography sx={{ flexGrow: 1 }}>{label}</Typography>
                 <Typography color="text.secondary">
-                  weight <MonoText>{g.weight}</MonoText>
+                  <Trans>
+                    weight <MonoText>{weight}</MonoText>
+                  </Trans>
                 </Typography>
               </Stack>
             ))}
@@ -996,7 +1031,7 @@ function ReviewStep({
       {timeBlocks.length > 0 && (
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle2" color="text.secondary">
-            Time Blocks
+            <Trans>Time Blocks</Trans>
           </Typography>
           <Stack sx={{ mt: 0.5 }} gap={0.25}>
             {[...timeBlocks]
@@ -1004,7 +1039,7 @@ function ReviewStep({
               .map((b) => (
                 <Stack key={b.role} direction="row" gap={2}>
                   <MonoText color="text.secondary" sx={{ minWidth: '8ch' }}>
-                    {formatBlockTime(b.startTime)}
+                    {formatBlockStartTime(b.startTime, locale)}
                   </MonoText>
                   <Typography>{b.label}</Typography>
                 </Stack>
@@ -1020,12 +1055,20 @@ function ReviewStep({
           onClick={onExport}
           disabled={!exportable}
         >
-          Export template
+          <Trans>Export template</Trans>
         </Button>
         <Typography variant="body2" color="text.secondary">
-          {exportable
-            ? 'Saves the style and your picks without your libraries, so others can build this channel from their own media.'
-            : "Binge channels can't be exported yet, because the show is specific to this server."}
+          {exportable ? (
+            <Trans>
+              Saves the style and your picks without your libraries, so others
+              can build this channel from their own media.
+            </Trans>
+          ) : (
+            <Trans>
+              Binge channels can't be exported yet, because the show is specific
+              to this server.
+            </Trans>
+          )}
         </Typography>
       </Stack>
     </Box>

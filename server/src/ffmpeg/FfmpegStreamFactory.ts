@@ -26,11 +26,7 @@ import {
 } from '@/util/index.js';
 import type { Logger } from '@/util/logging/LoggerFactory.js';
 import { makeLocalUrl } from '@/util/serverUtil.js';
-import type {
-  ChannelStreamMode,
-  LoudnormConfig,
-  Watermark,
-} from '@tunarr/types';
+import type { ChannelStreamMode, Watermark } from '@tunarr/types';
 import { ChannelStreamModes } from '@tunarr/types';
 import dayjs from 'dayjs';
 import type { Duration } from 'dayjs/plugin/duration.js';
@@ -39,6 +35,7 @@ import { find, isUndefined } from 'lodash-es';
 import type { DeepReadonly } from 'ts-essentials';
 import { match, P } from 'ts-pattern';
 import type { ContentBackedStreamLineupItem } from '../db/derived_types/StreamLineup.ts';
+import { ChannelAssetResolver } from '../services/ChannelAssetResolver.ts';
 import { FeatureFlagService } from '../services/FeatureFlagService.ts';
 import { isImageBasedSubtitle } from '../stream/util.ts';
 import { KEYS } from '../types/inject.ts';
@@ -47,6 +44,8 @@ import { Result } from '../types/result.ts';
 import { assisted, injected } from '../util/assistedInject.ts';
 import { InjectLogger } from '../util/inject.ts';
 import { loggingDef } from '../util/logging/loggingDef.ts';
+import type { AudioLevels } from './AudioLevels.ts';
+import { resolveAudioLevels } from './AudioLevels.ts';
 import type { FfmpegPlaybackParams } from './FfmpegPlaybackParamsCalculator.ts';
 import { FfmpegPlaybackParamsCalculator } from './FfmpegPlaybackParamsCalculator.ts';
 import { FfmpegProcess } from './FfmpegProcess.ts';
@@ -125,6 +124,8 @@ export class FfmpegStreamFactory {
     @injected(FeatureFlagService)
     private featureFlagService: FeatureFlagService,
     @injected(StreamSelector) private streamSelector: StreamSelector,
+    @injected(ChannelAssetResolver)
+    private channelAssetResolver: ChannelAssetResolver,
     @assisted private transcodeConfig: TranscodeConfigOrm,
     @assisted private channel: ChannelOrm,
   ) {
@@ -518,7 +519,7 @@ export class FfmpegStreamFactory {
       streamMode === ChannelStreamModes.HlsDirect
         ? null
         : duration.asMilliseconds(),
-      this.transcodeConfig.audioLoudnormConfig,
+      resolveAudioLevels(this.transcodeConfig, lineupItem.type),
     );
 
     let audioInput: Nullable<AudioInputSource> = null;
@@ -603,9 +604,16 @@ export class FfmpegStreamFactory {
 
     let watermarkSource: Nullable<WatermarkInputSource> = null;
     if (watermark?.enabled) {
-      const watermarkUrl = watermark.url ?? makeLocalUrl('/images/tunarr.png');
+      // Defense-in-depth: resolve watermark URLs here as well so callers that
+      // bypass WatermarkResolver (such as TroubleshootService) cannot hand raw
+      // schemes, metadata URLs, or untrusted local paths to FFmpeg.
+      const resolvedWatermarkUrl =
+        (await this.channelAssetResolver.resolveImageAsset(watermark.url)) ??
+        makeLocalUrl('/images/tunarr.png');
       watermarkSource = new WatermarkInputSource(
-        new HttpStreamSource(watermarkUrl),
+        isHttpUrl(resolvedWatermarkUrl)
+          ? new HttpStreamSource(resolvedWatermarkUrl)
+          : new FileStreamSource(resolvedWatermarkUrl),
         StillImageStream.create({
           frameSize: FrameSize.fromResolution({
             widthPx: watermark.width,
@@ -613,7 +621,7 @@ export class FfmpegStreamFactory {
           }),
           index: 0,
         }),
-        { ...watermark, url: watermarkUrl },
+        { ...watermark, url: resolvedWatermarkUrl },
       );
     }
 
@@ -899,12 +907,15 @@ export class FfmpegStreamFactory {
     ptsOffset: number = 0,
     realtime: boolean = true,
   ): Promise<Maybe<FfmpegTranscodeSession>> {
+    const resolvedPicture =
+      (await this.channelAssetResolver.resolveImageAsset(
+        this.channel.offline?.picture,
+      )) ?? makeLocalUrl('/images/generic-offline-screen.png');
+
     const offlineInput = VideoInputSource.withStream(
-      new HttpStreamSource(
-        isNonEmptyString(this.channel.offline?.picture)
-          ? this.channel.offline?.picture
-          : makeLocalUrl('/images/generic-offline-screen.png'),
-      ),
+      isHttpUrl(resolvedPicture)
+        ? new HttpStreamSource(resolvedPicture)
+        : new FileStreamSource(resolvedPicture),
       VideoStream.create({
         inputKind: 'stillimage',
         codec: 'unknown',
@@ -1005,7 +1016,10 @@ export class FfmpegStreamFactory {
   private createAudioState(
     playbackParams: FfmpegPlaybackParams,
     audioDuration: number | null,
-    loudnormConfig?: LoudnormConfig | null,
+    levels: AudioLevels = {
+      volumePercent: this.transcodeConfig.audioVolumePercent,
+      loudnormConfig: null,
+    },
   ): AudioState {
     return AudioState.create({
       audioEncoder: playbackParams.audioFormat,
@@ -1013,9 +1027,9 @@ export class FfmpegStreamFactory {
       audioBitrate: playbackParams.audioBitrate,
       audioBufferSize: playbackParams.audioBufferSize,
       audioSampleRate: playbackParams.audioSampleRate,
-      audioVolume: this.transcodeConfig.audioVolumePercent,
+      audioVolume: levels.volumePercent,
       audioDuration,
-      loudnormConfig: loudnormConfig ?? null,
+      loudnormConfig: levels.loudnormConfig,
     });
   }
 
@@ -1027,7 +1041,9 @@ export class FfmpegStreamFactory {
   private async createOfflineSoundtrackInput(
     audioState: AudioState,
   ): Promise<Maybe<AudioInputSource>> {
-    const soundtrack = this.channel.offline?.soundtrack;
+    const soundtrack = await this.channelAssetResolver.resolveSoundtrackAsset(
+      this.channel.offline?.soundtrack,
+    );
     if (!isNonEmptyString(soundtrack)) {
       return;
     }

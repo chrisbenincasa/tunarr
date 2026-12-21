@@ -5,7 +5,11 @@ import type { RemoteStreamToolService } from '@/services/RemoteStreamToolService
 import { Result } from '@/types/result.js';
 import { describe, expect, test, vi } from 'vitest';
 import { toPlayoutItem } from '../etv/EtvNextPlayoutItemMapper.ts';
-import { HttpStreamSource, ScriptStreamSource } from '../types.ts';
+import {
+  HttpStreamSource,
+  RtspStreamSource,
+  ScriptStreamSource,
+} from '../types.ts';
 import {
   RemoteStreamResolver,
   buildProbeHintFromJson,
@@ -84,6 +88,33 @@ describe('RemoteStreamResolver pure helpers', () => {
     // Invalid JSON -> omitted
     expect(buildProbeHintFromJson('{not json')).toBeUndefined();
     expect(buildProbeHintFromJson(null)).toBeUndefined();
+  });
+
+  test('resolveRemoteStreamShape gives raw rtsp:// URLs an RTSP source', () => {
+    for (const durationBehavior of ['live', 'finite'] as const) {
+      const shape = resolveRemoteStreamShape({
+        source: {
+          provider: 'raw',
+          durationBehavior,
+          streamUrl: 'RTSP://camera.local:554/stream1',
+          qualityPreference: null,
+          lastProbeResult: null,
+        },
+      });
+      expect(shape?.source).toBeInstanceOf(RtspStreamSource);
+      expect(shape?.source.path).toBe('RTSP://camera.local:554/stream1');
+    }
+
+    const httpWithRtspPath = resolveRemoteStreamShape({
+      source: {
+        provider: 'raw',
+        durationBehavior: 'live',
+        streamUrl: 'http://camera.local/rtsp://not-the-scheme',
+        qualityPreference: null,
+        lastProbeResult: null,
+      },
+    });
+    expect(httpWithRtspPath?.source).toBeInstanceOf(HttpStreamSource);
   });
 
   test('resolveRemoteStreamShape maps all Plan 2.1 rows and rejects disallowed pairs', () => {
@@ -520,6 +551,29 @@ describe('RemoteStreamResolver caching & EtvNextPlayoutItemMapper integration', 
       command: '/usr/bin/streamlink',
       args: ['--stdout', 'https://www.youtube.com/watch?v=4xDzrJKXOOY', 'best'],
       is_live: true,
+      probe_hint: hint,
+    });
+  });
+
+  test('toPlayoutItem maps an RTSP source without a seek range', () => {
+    const lineupItem = makeRemoteLineupItem();
+    const hint = buildProbeHintFromJson(validProbeHintJson);
+
+    const mapped = toPlayoutItem({
+      id: 'rtsp-1',
+      startMs: lineupItem.programBeginMs,
+      lineupItem,
+      resolution: { widthPx: 1920, heightPx: 1080 },
+      stream: {
+        source: new RtspStreamSource('rtsp://camera.local:554/stream1'),
+        isLive: true,
+        probeHint: hint,
+      },
+    });
+
+    expect(mapped.item.source).toEqual({
+      source_type: 'rtsp',
+      uri: 'rtsp://camera.local:554/stream1',
       probe_hint: hint,
     });
   });

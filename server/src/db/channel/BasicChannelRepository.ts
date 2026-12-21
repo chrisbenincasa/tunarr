@@ -4,6 +4,7 @@ import { KEYS } from '@/types/inject.js';
 import { Result } from '@/types/result.js';
 import type { Maybe } from '@/types/util.js';
 import dayjs from '@/util/dayjs.js';
+import { isLocalServerUrl } from '@/util/serverUtil.js';
 import type {
   SaveableChannel,
   UpdateChannelRequest,
@@ -20,6 +21,7 @@ import { isDefined, isNonEmptyString } from '../../util/index.ts';
 import type { ChannelAndLineup } from '../interfaces/IChannelDB.ts';
 import type { NewChannelOrm } from '../schema/Channel.ts';
 import { Channel } from '../schema/Channel.ts';
+import { ChannelFallback } from '../schema/ChannelFallback.ts';
 import { ChannelFillerShow } from '../schema/ChannelFillerShow.ts';
 import { ChannelPrograms } from '../schema/ChannelPrograms.ts';
 import type { DB } from '../schema/db.ts';
@@ -179,6 +181,15 @@ export class BasicChannelRepository {
         tx.insert(ChannelSubtitlePreferences).values(subtitlePreferences).run();
       }
 
+      if (isNonEmptyString(createReq.fallbackProgramId)) {
+        tx.insert(ChannelFallback)
+          .values({
+            channelUuid: channel.uuid,
+            programUuid: createReq.fallbackProgramId,
+          })
+          .run();
+      }
+
       return {
         ...channel,
         fillerShows: filler,
@@ -245,9 +256,8 @@ export class BasicChannelRepository {
       isNonEmptyString(updateReq.watermark?.url) &&
       URL.canParse(updateReq.watermark.url)
     ) {
-      const url = updateReq.watermark?.url;
-      const parsed = new URL(url);
-      if (!parsed.hostname.includes('localhost')) {
+      const url = updateReq.watermark.url;
+      if (!isLocalServerUrl(new URL(url))) {
         await Result.attemptAsync(() =>
           this.cacheImageService.getOrDownloadImageUrl(url),
         );
@@ -291,6 +301,21 @@ export class BasicChannelRepository {
         .run();
       if (subtitlePreferences) {
         tx.insert(ChannelSubtitlePreferences).values(subtitlePreferences).run();
+      }
+
+      // A channel has at most one fallback, so replace rather than add.
+      if (updateReq.fallbackProgramId !== undefined) {
+        tx.delete(ChannelFallback)
+          .where(eq(ChannelFallback.channelUuid, channel.uuid))
+          .run();
+        if (isNonEmptyString(updateReq.fallbackProgramId)) {
+          tx.insert(ChannelFallback)
+            .values({
+              channelUuid: channel.uuid,
+              programUuid: updateReq.fallbackProgramId,
+            })
+            .run();
+        }
       }
     });
 
@@ -415,6 +440,18 @@ export class BasicChannelRepository {
             })
             .from(ChannelPrograms)
             .where(eq(ChannelPrograms.channelUuid, channel.uuid)),
+        )
+        .run();
+
+      tx.insert(ChannelFallback)
+        .select(
+          tx
+            .select({
+              channelUuid: sql<string>`${newChannelId}`.as('channelUuid'),
+              programUuid: ChannelFallback.programUuid,
+            })
+            .from(ChannelFallback)
+            .where(eq(ChannelFallback.channelUuid, channel.uuid)),
         )
         .run();
 

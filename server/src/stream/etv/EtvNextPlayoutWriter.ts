@@ -12,6 +12,8 @@ import { MediaSourceDB } from '../../db/mediaSourceDB.ts';
 import type { ChannelOrm } from '../../db/schema/Channel.ts';
 import type { ChannelOrmWithTranscodeConfig } from '../../db/schema/derivedTypes.ts';
 import { StreamSelector } from '../../ffmpeg/StreamSelector.ts';
+import { ChannelAssetResolver } from '../../services/ChannelAssetResolver.ts';
+import { FeatureFlagService } from '../../services/FeatureFlagService.ts';
 import { OnDemandChannelService } from '../../services/OnDemandChannelService.ts';
 import { isNonEmptyString } from '../../util/index.ts';
 import { InjectLogger } from '../../util/inject.ts';
@@ -20,6 +22,7 @@ import { makeLocalUrl } from '../../util/serverUtil.ts';
 import { ProgramStreamDetailsFetcher } from '../ProgramStreamDetailsFetcher.ts';
 import { StreamProgramCalculator } from '../StreamProgramCalculator.ts';
 import type { StreamDetails, StreamSource } from '../types.ts';
+import { isImageBasedSubtitle } from '../util.ts';
 import { RemoteStreamResolver } from '../remote/RemoteStreamResolver.ts';
 import { WatermarkResolver } from '../WatermarkResolver.ts';
 import type {
@@ -32,6 +35,7 @@ import {
   StreamTerminationRequestedError,
   toPlayoutItem,
 } from './EtvNextPlayoutItemMapper.ts';
+import type { SubtitleMode } from './generated/channelConfig.ts';
 import type { PlayoutItem, ProbeHint } from './generated/playout.ts';
 
 /**
@@ -191,9 +195,14 @@ export class EtvNextPlayoutWriter {
     private onDemandService: OnDemandChannelService,
     @inject(StreamSelector) private streamSelector: StreamSelector,
     @inject(WatermarkResolver) private watermarkResolver: WatermarkResolver,
+    @inject(ChannelAssetResolver)
+    private channelAssetResolver: ChannelAssetResolver,
     @inject(RemoteStreamResolver)
     @optional()
     private remoteStreamResolver?: RemoteStreamResolver,
+    @inject(FeatureFlagService)
+    @optional()
+    private featureFlagService?: FeatureFlagService,
   ) {}
 
   /**
@@ -221,14 +230,26 @@ export class EtvNextPlayoutWriter {
     channel,
     lineupItem,
     startMs,
+    subtitleMode,
   }: {
     channel: ChannelOrmWithTranscodeConfig;
     lineupItem: StreamLineupItem;
     startMs: number;
+    subtitleMode?: SubtitleMode;
   }): Promise<MaterializedWindow> {
-    const stream = await this.resolveStream(channel, lineupItem);
+    const resolvedSubtitleMode = this.resolveSubtitleMode(subtitleMode);
+    const stream = await this.resolveStream(
+      channel,
+      lineupItem,
+      channel,
+      resolvedSubtitleMode,
+    );
+    const screens =
+      lineupItem.type === 'offline'
+        ? await this.screenOptionsWithOfflineAssets(channel)
+        : this.screenOptions(channel);
     const { item, ignored } = this.mapOrDegrade({
-      ...this.screenOptions(channel),
+      ...screens,
       id: `${channel.uuid}-troubleshoot`,
       startMs,
       lineupItem,
@@ -248,14 +269,25 @@ export class EtvNextPlayoutWriter {
     startMs,
     windowMs = DefaultWindowMs,
     idSeed = 0,
+    subtitleMode,
   }: {
     channel: ChannelOrmWithTranscodeConfig;
     startMs: number;
     windowMs?: number;
     idSeed?: number;
+    subtitleMode?: SubtitleMode;
   }): Promise<MaterializedWindow> {
     const endMs = startMs + windowMs;
-    const screens = this.screenOptions(channel);
+    const resolvedSubtitleMode = this.resolveSubtitleMode(subtitleMode);
+    const baseScreens = this.screenOptions(channel);
+    let offlineScreensPromise: Promise<ScreenOptions> | undefined;
+    const screensForItem = (itemType: StreamLineupItem['type']) => {
+      if (itemType !== 'offline') {
+        return Promise.resolve(baseScreens);
+      }
+      offlineScreensPromise ??= this.screenOptionsWithOfflineAssets(channel);
+      return offlineScreensPromise;
+    };
 
     const items: PlayoutItem[] = [];
     const ignored = new Set<string>();
@@ -312,8 +344,10 @@ export class EtvNextPlayoutWriter {
         channel,
         lineupItem,
         channelContext,
+        resolvedSubtitleMode,
       );
       const id = `${channel.uuid}-${idSeed + items.length}`;
+      const screens = await screensForItem(lineupItem.type);
       const mapping = this.mapOrDegrade({
         ...screens,
         id,
@@ -353,9 +387,30 @@ export class EtvNextPlayoutWriter {
         errorScreen === 'pic'
           ? makeLocalUrl('/images/generic-error-screen.png')
           : undefined,
-      offlinePicture: channel.offline?.picture,
-      offlineSoundtrack: channel.offline?.soundtrack,
       offlineMode: channel.offline?.mode,
+    };
+  }
+
+  /**
+   * Resolves `offline.picture` and `offline.soundtrack` only when an offline
+   * slot is actually being mapped, so normal program callbacks never wait on
+   * remote offline asset fetches.
+   */
+  private async screenOptionsWithOfflineAssets(
+    channel: ChannelOrmWithTranscodeConfig,
+  ): Promise<ScreenOptions> {
+    const base = this.screenOptions(channel);
+    const [offlinePicture, offlineSoundtrack] = await Promise.all([
+      this.channelAssetResolver.resolveImageAsset(channel.offline?.picture),
+      this.channelAssetResolver.resolveSoundtrackAsset(
+        channel.offline?.soundtrack,
+      ),
+    ]);
+
+    return {
+      ...base,
+      offlinePicture,
+      offlineSoundtrack,
     };
   }
 
@@ -381,12 +436,15 @@ export class EtvNextPlayoutWriter {
     channel,
     startMs,
     untilMs,
+    subtitleMode,
   }: {
     channel: ChannelOrmWithTranscodeConfig;
     startMs: number;
     untilMs?: number;
+    subtitleMode?: SubtitleMode;
   }): Promise<PlayoutItemMapping> {
     const screens = this.screenOptions(channel);
+    const resolvedSubtitleMode = this.resolveSubtitleMode(subtitleMode);
 
     // Unique per position, so the worker reads each answer as a new item
     // rather than as the previous one continuing.
@@ -441,10 +499,16 @@ export class EtvNextPlayoutWriter {
         channel,
         lineupItem,
         channelContext,
+        resolvedSubtitleMode,
       );
 
+      const itemScreens =
+        lineupItem.type === 'offline'
+          ? await this.screenOptionsWithOfflineAssets(channel)
+          : screens;
+
       return this.mapOrDegrade({
-        ...screens,
+        ...itemScreens,
         id,
         startMs,
         lineupItem,
@@ -705,6 +769,16 @@ export class EtvNextPlayoutWriter {
     }
   }
 
+  private resolveSubtitleMode(subtitleMode?: SubtitleMode): SubtitleMode {
+    if (subtitleMode) {
+      return subtitleMode;
+    }
+
+    return this.featureFlagService?.get('webvttSidecarEnabled')
+      ? 'convert'
+      : 'burn';
+  }
+
   /**
    * Resolves a content item's source.
    *
@@ -719,6 +793,7 @@ export class EtvNextPlayoutWriter {
     channel: ChannelOrmWithTranscodeConfig,
     lineupItem: StreamLineupItem,
     scheduleChannel: ChannelOrm = channel,
+    subtitleMode: SubtitleMode = this.resolveSubtitleMode(),
   ): Promise<
     | {
         source: StreamSource;
@@ -798,6 +873,7 @@ export class EtvNextPlayoutWriter {
       channel,
       contentItem,
       streamDetails,
+      subtitleMode,
     );
 
     const watermark = await this.resolveWatermark(
@@ -817,12 +893,19 @@ export class EtvNextPlayoutWriter {
   /**
    * A failure costs the watermark rather than the item, like a failed stream
    * selection does.
+   *
+   * Skipped on `hls_direct_v2` channels because attaching a watermark forces
+   * the worker to transcode video instead of copying it.
    */
   private async resolveWatermark(
     channel: ChannelOrmWithTranscodeConfig,
     scheduleChannel: ChannelOrm,
     lineupItem: ContentBackedStreamLineupItem,
   ): Promise<ResolvedWatermark | undefined> {
+    if (channel.streamMode === 'hls_direct_v2') {
+      return;
+    }
+
     try {
       const watermark = await this.watermarkResolver.resolve({
         channel: scheduleChannel,
@@ -850,25 +933,51 @@ export class EtvNextPlayoutWriter {
    * back to its own defaults instead of the slot playing an error screen.
    *
    * A file with no audio still gets a subtitle when the profile picks one.
+   *
+   * On `hls_direct_v2` channels, subtitles that force video transcoding are
+   * avoided: in `burn` mode subtitles are omitted altogether; in `convert`
+   * (WebVTT sidecar) mode text-based subtitles are preferred and image-based
+   * subtitles are skipped.
    */
   private async selectTracks(
     channel: ChannelOrmWithTranscodeConfig,
     lineupItem: ContentBackedStreamLineupItem,
     details: StreamDetails,
+    subtitleMode: SubtitleMode,
   ): Promise<PlayoutTrackSelection | undefined> {
     const { audioDetails, subtitleDetails } = details;
     if (!audioDetails && !subtitleDetails) {
       return;
     }
 
+    const copyMode = channel.streamMode === 'hls_direct_v2';
+    const omitSubtitles = copyMode && subtitleMode === 'burn';
+    const sidecarTextOnly = copyMode && subtitleMode === 'convert';
+
+    const hints = sidecarTextOnly
+      ? { preferTextBased: true }
+      : omitSubtitles
+        ? { allowUnextracted: true }
+        : undefined;
+
     try {
       if (!audioDetails) {
+        if (omitSubtitles) {
+          return;
+        }
+
         const subtitleStream = await this.streamSelector.selectSubtitleStream({
           channel,
           lineupItem,
           subtitleStreams: subtitleDetails ?? [],
+          ...(hints ? { hints } : {}),
         });
-        return subtitleStream ? { subtitleStream } : undefined;
+        const usableSubtitle =
+          subtitleStream &&
+          (!sidecarTextOnly || !isImageBasedSubtitle(subtitleStream.codec))
+            ? subtitleStream
+            : undefined;
+        return usableSubtitle ? { subtitleStream: usableSubtitle } : undefined;
       }
 
       const { audioStream, subtitleStream } =
@@ -877,9 +986,17 @@ export class EtvNextPlayoutWriter {
           lineupItem,
           audioStreams: audioDetails,
           subtitleStreams: subtitleDetails ?? [],
+          ...(hints ? { hints } : {}),
         });
 
-      return { audioStream, subtitleStream: subtitleStream ?? undefined };
+      const usableSubtitle =
+        omitSubtitles ||
+        !subtitleStream ||
+        (sidecarTextOnly && isImageBasedSubtitle(subtitleStream.codec))
+          ? undefined
+          : subtitleStream;
+
+      return { audioStream, subtitleStream: usableSubtitle };
     } catch (e) {
       this.logger.warn(
         e,

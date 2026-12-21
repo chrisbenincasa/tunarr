@@ -1,5 +1,6 @@
 import { renderWithProviders, screen } from '@/test/utils';
-import { describe, expect, test, vi } from 'vitest';
+import { loadCatalog } from '@/i18n.ts';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { SaveBar } from './SaveBar.tsx';
 
 const renderBar = (props: Partial<Parameters<typeof SaveBar>[0]> = {}) => {
@@ -75,5 +76,22 @@ describe('SaveBar', () => {
     await user.keyboard('{Control>}s{/Control}');
 
     expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
+describe('SaveBar in Italian', () => {
+  beforeEach(async () => {
+    await loadCatalog('it');
+  });
+
+  afterEach(async () => {
+    await loadCatalog('en');
+  });
+
+  test('names its region in the UI language for screen readers', () => {
+    renderBar();
+    expect(
+      screen.getByRole('region', { name: 'Modifiche non salvate' }),
+    ).toBeInTheDocument();
   });
 });

@@ -45,6 +45,8 @@ const channel = {
     audioSampleRate: 48,
     audioVolumePercent: 100,
     audioLoudnormConfig: null,
+    fillerAudioVolumePercent: null,
+    fillerAudioLoudnormConfig: null,
     threadCount: 0,
     hardwareAccelerationMode: 'none',
     vaapiDriver: 'system',
@@ -101,6 +103,7 @@ async function makeSession({
   spawnFails = false,
   exitsOnKill = true,
   reportsDirectory,
+  channelOverrides,
 }: {
   items?: PlayoutItem[];
   publishesReady?: boolean;
@@ -119,6 +122,8 @@ async function makeSession({
 
   /** Stands in for the folder beside the database that production uses. */
   reportsDirectory?: string;
+
+  channelOverrides?: Partial<ChannelOrmWithTranscodeConfig>;
 } = {}) {
   const transcodeDirectory = await makeTempDir();
   const outputDirectory = path.join(transcodeDirectory, workspaceName, 'out');
@@ -203,7 +208,14 @@ async function makeSession({
   const tokenRegistry = new EtvNextDynamicTokenRegistry();
 
   const session = new EtvNextSession(
-    channel,
+    {
+      ...channel,
+      ...channelOverrides,
+      transcodeConfig: {
+        ...channel.transcodeConfig,
+        ...channelOverrides?.transcodeConfig,
+      },
+    } as ChannelOrmWithTranscodeConfig,
     {
       transcodeDirectory,
       reportsDirectory,
@@ -262,6 +274,37 @@ describe('startup', () => {
     const windows = await fs.readdir(path.join(root, 'playout'));
     expect(windows).toHaveLength(1);
     expect(childProcessHelper.spawn).toHaveBeenCalled();
+  });
+
+  test('writes copy mode and drops loudnorm into channel.json for hls_direct_v2 channels', async () => {
+    const { session, transcodeDirectory } = await makeSession({
+      channelOverrides: {
+        streamMode: 'hls_direct_v2',
+        transcodeConfig: {
+          ...channel.transcodeConfig,
+          audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 },
+        },
+      },
+    });
+
+    await session.start();
+
+    const root = path.join(transcodeDirectory, workspaceName);
+    const config = JSON.parse(
+      await fs.readFile(path.join(root, 'channel.json'), 'utf-8'),
+    ) as {
+      normalization: {
+        video: { mode?: string };
+        audio: { mode?: string; normalize_loudness?: boolean };
+      };
+    };
+
+    expect(config.normalization.video.mode).toBe('copy');
+    expect(config.normalization.audio.mode).toBe('copy');
+    expect(config.normalization.audio.normalize_loudness).toBeUndefined();
+    expect(session.ignoredSettings).toContain(
+      'audioLoudnormConfig: the backend does not normalize loudness when copying audio streams',
+    );
   });
 
   test('spawns the worker against the workspace it just wrote', async () => {

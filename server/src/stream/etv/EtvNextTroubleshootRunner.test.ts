@@ -23,6 +23,8 @@ const transcodeConfig = {
   audioSampleRate: 48,
   audioVolumePercent: 100,
   audioLoudnormConfig: null,
+  fillerAudioVolumePercent: null,
+  fillerAudioLoudnormConfig: null,
   threadCount: 0,
   hardwareAccelerationMode: 'none',
   vaapiDriver: 'system',
@@ -34,11 +36,16 @@ const transcodeConfig = {
   errorScreen: 'blank',
 };
 
-const makeChannel = (overrides: Record<string, unknown> = {}) =>
+const makeChannel = (
+  overrides: Record<string, unknown> = {},
+  channelOverrides: Record<string, unknown> = {},
+) =>
   ({
     uuid: channelUuid,
     number: 7,
+    streamMode: 'hls',
     offline: { mode: 'pic' },
+    ...channelOverrides,
     transcodeConfig: { ...transcodeConfig, ...overrides },
   }) as unknown as ChannelOrmWithTranscodeConfig;
 
@@ -159,7 +166,10 @@ async function makeRunner({
     { spawn },
   );
 
-  const run = (channel = makeChannel()) =>
+  const run = (
+    channel = makeChannel(),
+    subtitleMode: 'burn' | 'convert' = 'burn',
+  ) =>
     runner.run({
       channel,
       lineupItem,
@@ -167,10 +177,10 @@ async function makeRunner({
       baseDirectory,
       sessionId: channelUuid,
       timeoutMs,
-      subtitleMode: 'burn',
+      subtitleMode,
     });
 
-  return { run, spawn, killed, outputDirectory, playoutWriter };
+  return { run, spawn, killed, root, outputDirectory, playoutWriter };
 }
 
 afterEach(async () => {
@@ -315,5 +325,38 @@ describe('EtvNextTroubleshootRunner', () => {
     expect(result.success).toBe(false);
     expect(result.notes.join(' ')).toContain('audioFormat');
     expect(spawn).not.toHaveBeenCalled();
+  });
+
+  test('passes channel streamMode and subtitleMode through for hls_direct_v2 runs', async () => {
+    const { run, root, playoutWriter } = await makeRunner();
+
+    const result = await run(
+      makeChannel(
+        { audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 } },
+        { streamMode: 'hls_direct_v2' },
+      ),
+      'convert',
+    );
+
+    expect(result.success).toBe(true);
+    const config = JSON.parse(
+      await fs.readFile(path.join(root, 'channel.json'), 'utf-8'),
+    ) as {
+      normalization: {
+        video: { mode?: string };
+        audio: { mode?: string; normalize_loudness?: boolean };
+        subtitle?: { mode?: string };
+      };
+    };
+    expect(config.normalization.video.mode).toBe('copy');
+    expect(config.normalization.audio.mode).toBe('copy');
+    expect(config.normalization.audio.normalize_loudness).toBeUndefined();
+    expect(config.normalization.subtitle?.mode).toBe('convert');
+    expect(result.notes).toContain(
+      'audioLoudnormConfig is ignored: the backend does not normalize loudness when copying audio streams',
+    );
+    expect(playoutWriter.materializeProgram).toHaveBeenCalledWith(
+      expect.objectContaining({ subtitleMode: 'convert' }),
+    );
   });
 });

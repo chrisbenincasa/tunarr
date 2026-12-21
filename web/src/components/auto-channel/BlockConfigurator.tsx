@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import Add from '@mui/icons-material/Add';
 import Close from '@mui/icons-material/Close';
 import {
@@ -11,8 +14,10 @@ import {
 } from '@mui/material';
 import type React from 'react';
 import { useCallback, useMemo } from 'react';
+import { useDayjs } from '../../hooks/useDayjs.ts';
 import {
   duplicateStartTimeRoles,
+  formatBlockStartTime,
   nextFreeStartTime,
   type TimeBlock,
 } from './blockTimes.ts';
@@ -30,13 +35,9 @@ type Props = {
 const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 
-function formatTime(ms: number): string {
-  const totalMinutes = Math.floor(ms / MS_PER_MINUTE);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  const period = hours >= 12 ? 'PM' : 'AM';
-  const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
-  return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+/** The display name of a new time block, in the current language. */
+function blockLabel(num: number): string {
+  return i18n._(msg`Block ${num}`);
 }
 
 function nextBlockId(blocks: TimeBlock[]): string {
@@ -60,6 +61,9 @@ export function BlockConfigurator({
   max,
   renderRoleContent,
 }: Props) {
+  const { t } = useLingui();
+  const removeLabel = (label: string) => t`Remove ${label}`;
+  const locale = useDayjs()().locale();
   const canRemove = blocks.length > min;
   const canAdd = blocks.length < max;
 
@@ -103,7 +107,7 @@ export function BlockConfigurator({
     const num = role.replace('block_', '');
     const newBlock: TimeBlock = {
       role,
-      label: `Block ${num}`,
+      label: blockLabel(Number(num)),
       startTime: nextFreeStartTime(blocks),
     };
     onBlocksChange([...blocks, newBlock]);
@@ -136,12 +140,12 @@ export function BlockConfigurator({
                   color="text.secondary"
                   sx={{ flexShrink: 0 }}
                 >
-                  Time:
+                  <Trans>Time:</Trans>
                 </Typography>
                 <TextField
                   type="number"
                   size="small"
-                  label="Hour"
+                  label={t({ message: 'Hour', context: 'block start time' })}
                   value={hours}
                   error={isDuplicate}
                   onChange={(e) =>
@@ -159,7 +163,7 @@ export function BlockConfigurator({
                 <TextField
                   type="number"
                   size="small"
-                  label="Min"
+                  label={t({ message: 'Min', context: 'block start time' })}
                   value={minutes}
                   error={isDuplicate}
                   onChange={(e) =>
@@ -179,14 +183,14 @@ export function BlockConfigurator({
                   color="text.secondary"
                   sx={{ flexShrink: 0, minWidth: 72 }}
                 >
-                  {formatTime(block.startTime)}
+                  {formatBlockStartTime(block.startTime, locale)}
                 </Typography>
 
                 <IconButton
                   size="small"
                   onClick={() => handleRemove(originalIndex)}
                   disabled={!canRemove}
-                  aria-label={`Remove ${block.label}`}
+                  aria-label={removeLabel(block.label)}
                 >
                   <Close fontSize="small" />
                 </IconButton>
@@ -195,7 +199,9 @@ export function BlockConfigurator({
 
             {isDuplicate && (
               <Typography variant="body2" color="error" sx={{ mb: 1.5 }}>
-                Another block starts at this time. Pick a different time.
+                <Trans>
+                  Another block starts at this time. Pick a different time.
+                </Trans>
               </Typography>
             )}
 
@@ -212,7 +218,7 @@ export function BlockConfigurator({
         size="small"
         sx={{ alignSelf: 'flex-start' }}
       >
-        Add Block
+        <Trans>Add Block</Trans>
       </Button>
     </Stack>
   );

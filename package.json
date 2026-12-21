@@ -16,6 +16,7 @@
     "test:docker-entrypoint": "./scripts/test-docker-entrypoint.sh",
     "test": "turbo run test",
     "preinstall": "npx only-allow pnpm",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .husky || true",
     "generate-docs-script": "tsx scripts/generate-docs-script.ts",
     "knip": "knip"
   },
@@ -44,12 +45,12 @@
   },
   "packageManager": "pnpm@12.15.0",
   "lint-staged": {
-    "*.{ts,tsx}": [
+    "*.{ts,tsx,mts,cts}": [
       "prettier --write",
       "oxlint --fix --no-error-on-unmatched-pattern"
     ],
-    "*.{md,css,yaml,yml}": [
-      "prettier --write"
+    "!(*.ts|*.tsx|*.mts|*.cts)": [
+      "prettier --write --ignore-unknown"
     ]
   }
 }
