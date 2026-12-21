@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   FormControl,
   InputLabel,
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function GlobalContentControls({ context, onContextChange }: Props) {
+  const { t } = useLingui();
   const { data: mediaSources } = useQuery(getApiMediaSourcesOptions());
 
   const { data: libraries } = useMediaSourceLibraries(
@@ -38,14 +40,16 @@ export function GlobalContentControls({ context, onContextChange }: Props) {
   return (
     <Stack spacing={2} sx={{ mb: 3 }}>
       <Typography variant="subtitle2" color="text.secondary">
-        Content Source
+        <Trans>Content Source</Trans>
       </Typography>
       <Stack direction="row" spacing={2}>
         <FormControl size="small" sx={{ minWidth: 200 }}>
-          <InputLabel>Media Source</InputLabel>
+          <InputLabel>
+            <Trans>Media Source</Trans>
+          </InputLabel>
           <Select
             value={context.mediaSourceId ?? ''}
-            label="Media Source"
+            label={t`Media Source`}
             onChange={(e) => {
               const val = e.target.value || undefined;
               onContextChange({
@@ -54,7 +58,9 @@ export function GlobalContentControls({ context, onContextChange }: Props) {
               });
             }}
           >
-            <MenuItem value="">All Sources</MenuItem>
+            <MenuItem value="">
+              <Trans>All Sources</Trans>
+            </MenuItem>
             {mediaSources?.map((source) => (
               <MenuItem key={source.id} value={source.id}>
                 {capitalize(source.type)}: {source.name}
@@ -68,11 +74,13 @@ export function GlobalContentControls({ context, onContextChange }: Props) {
           sx={{ minWidth: 200 }}
           disabled={!context.mediaSourceId}
         >
-          <InputLabel>Library</InputLabel>
+          <InputLabel>
+            <Trans>Library</Trans>
+          </InputLabel>
           <Select
             multiple
             value={context.libraryIds ?? []}
-            label="Library"
+            label={t`Library`}
             onChange={(e) => {
               const val = e.target.value;
               const ids = typeof val === 'string' ? [val] : val;

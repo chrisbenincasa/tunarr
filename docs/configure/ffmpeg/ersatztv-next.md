@@ -22,7 +22,7 @@ There are two ways in, meant to be used in that order.
 
 Either way, only channels set to **HLS**, **HLS Direct v2** or **MPEG-TS** are eligible. The worker only writes HLS, and HLS Direct remuxes without transcoding, which it cannot do, so HLS alt and HLS Direct always stay on Tunarr's pipeline. The per-channel box is disabled on those two modes.
 
-Nothing else about a channel changes. The stream mode you picked still means what it did.
+Nothing else about a channel changes. **HLS** and **MPEG-TS** behave the same way they do on Tunarr's pipeline; see [HLS Direct v2](#hls-direct-v2) below for how stream copying differs on this backend.
 
 ## How settings are translated
 
@@ -50,6 +50,7 @@ These translate to nothing on the worker. The channel streams; it streams withou
 | Audio volume | The worker has no volume filter. |
 | Filler audio levels | The worker sets audio per channel, not per item. |
 | Normalize frame rate | The worker does not normalize frame rate. |
+| Audio loudness normalization (HLS Direct v2) | The worker forbids loudness normalization when copying audio streams. |
 | VAAPI driver `nouveau` | It has no counterpart. `i965`, `ihd` and `radeonsi` translate. |
 
 Tunarr logs the dropped settings once when a channel starts, and the transcode config editor lists them.
@@ -71,18 +72,29 @@ in. It uses `/dev/dri/renderD128`, the same default the built-in pipeline uses,
 and lets libva choose the driver. An explicit device or driver is passed
 through untouched.
 
+## HLS Direct v2
+
+On an **HLS Direct v2** channel, Tunarr sets the worker's video and audio normalization modes to `copy` so compatible streams pass through without re-encoding (preserving source resolution, codec, and HDR metadata). The channel's transcode config is still written to `channel.json` as the worker's fallback whenever an item cannot be copied.
+
+Compared to Tunarr's built-in **HLS Direct v2** pipeline, the ErsatzTV next backend has several differences and upstream gaps:
+
+- **Single audio track per item.** The worker copies the single audio track picked by the channel's stream selection profile rather than copying every audio track and advertising multi-audio `EXT-X-MEDIA:TYPE=AUDIO` renditions in the master playlist.
+- **Codec-copy with automatic transcode fallback.** Rather than unconditional `-c:v copy` / `-copyts`, the worker copies items whose codecs match its copy-format allowlist and falls back to the channel's transcode profile for uncopyable items — including mid-GOP seeks, incompatible codecs (such as DTS or TrueHD), Dolby Vision profile 5, AVI containers, and synthetic or still-image offline and error screens.
+- **No audio loudness normalization.** ErsatzTV next forbids `loudnorm` when copying audio, so audio loudness normalization configured on the transcode profile is omitted on **HLS Direct v2** channels.
+- **Watermarks and burn-in or image subtitles are suppressed.** ErsatzTV next forces video transcoding whenever an item carries a watermark or a burned-in subtitle. To preserve stream copy, Tunarr skips channel watermarks on **HLS Direct v2** channels, prefers text-based subtitles and skips image-based subtitles (PGS, DVD) when **WebVTT sidecar subtitles** are enabled, and omits subtitles altogether when sidecar subtitles are disabled.
+
 ## Audio and subtitles
 
 The channel's stream selection profile picks the audio and subtitle tracks, the same way it does on Tunarr's own pipeline. Tunarr tells the worker which tracks to play for each program.
 
 - **Subtitles** play only when the profile's matched rule selects one.
-- **Image subtitles** (PGS, DVD) are always burned into the picture.
-- **Text subtitles** depend on the sidecar subtitles feature in **Settings > Features**. With it on, they become a WebVTT track that players can toggle. With it off, they are burned in, but only when they come from a separate file. Text subtitles embedded in the media file are skipped.
+- **Image subtitles** (PGS, DVD) are always burned into the picture on transcoded channels, and skipped on **HLS Direct v2** channels.
+- **Text subtitles** depend on the sidecar subtitles feature in **Settings > Features**. With it on, they become a WebVTT track that players can toggle (including on **HLS Direct v2** channels). With it off, they are burned in on transcoded channels when they come from a separate file (embedded text subtitles are skipped), and omitted on **HLS Direct v2** channels.
 - **A file with no audio** plays with silence, so the channel keeps its audio track.
 
 ## Watermarks
 
-The channel watermark is drawn by the worker, with the same image, position, size, margins and opacity as on Tunarr's own pipeline. The **Disable Watermarks** transcode setting and the channel's **Hide watermark during filler** switch work the same way, and a channel without a watermark URL falls back to its icon. Flex and error screens carry no watermark.
+The channel watermark is drawn by the worker, with the same image, position, size, margins and opacity as on Tunarr's own pipeline. The **Disable Watermarks** transcode setting and the channel's **Hide watermark during filler** switch work the same way, and a channel without a watermark URL falls back to its icon. Flex, error screens, and **HLS Direct v2** channels carry no watermark.
 
 Two timing settings behave a little differently:
 

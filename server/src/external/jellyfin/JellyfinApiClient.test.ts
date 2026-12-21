@@ -304,6 +304,98 @@ describe('JellyfinApiClient library scans with Jellyfin collections', () => {
   });
 });
 
+// Fake /Items for the children of one BoxSet. A recursive query also returns
+// what sits under each member (here, `nested`); a non-recursive one returns
+// only the members. Records every request so tests can count them.
+function mockJellyfinBoxSetChildren(
+  client: JellyfinApiClient,
+  boxSetId: string,
+  members: unknown[],
+  nested: unknown[],
+) {
+  const requests: Record<string, unknown>[] = [];
+  vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
+    _path: string,
+    _schema: unknown,
+    config: { params: Record<string, unknown> },
+  ) => {
+    requests.push(config.params);
+    const items =
+      config.params['parentId'] !== boxSetId
+        ? []
+        : config.params['recursive'] === 'false'
+          ? members
+          : [...members, ...nested];
+    const start = (config.params['startIndex'] as number | undefined) ?? 0;
+    const limit = (config.params['limit'] as number | undefined) ?? 50;
+    return Promise.resolve(
+      Result.success({
+        Items: items.slice(start, start + limit),
+        TotalRecordCount: items.length,
+        StartIndex: start,
+      }),
+    );
+  }) as never);
+  return requests;
+}
+
+describe('JellyfinApiClient collection items', () => {
+  it('requests each page of a collection once', async () => {
+    const client = makeMinimalJellyfinClient();
+    const requests = mockJellyfinBoxSetChildren(
+      client,
+      'boxset-1',
+      Array.from({ length: 120 }, (_, i) => series(`s${i}`, `Show ${i}`)),
+      [],
+    );
+
+    const items = await collect(client.getCollectionItems('boxset-1', 50));
+
+    expect(items).toHaveLength(120);
+    expect(requests.map((params) => params['startIndex'])).toEqual([
+      0, 50, 100,
+    ]);
+  });
+
+  it('returns only the direct members of a collection', async () => {
+    const client = makeMinimalJellyfinClient();
+    const requests = mockJellyfinBoxSetChildren(
+      client,
+      'boxset-1',
+      [series('s1', 'Member Show'), movie('m1', 'Member Movie')],
+      [series('nested-1', 'Not A Member')],
+    );
+
+    const items = await collect(client.getCollectionItems('boxset-1'));
+
+    expect(items.map((item) => item.externalId)).toEqual(['s1', 'm1']);
+    expect(requests.every((params) => params['recursive'] === 'false')).toBe(
+      true,
+    );
+  });
+
+  it('stops when a page comes back empty', async () => {
+    const client = makeMinimalJellyfinClient();
+    const requests: Record<string, unknown>[] = [];
+    vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
+      _path: string,
+      _schema: unknown,
+      config: { params: Record<string, unknown> },
+    ) => {
+      requests.push(config.params);
+      // Reports more items than it ever returns.
+      return Promise.resolve(
+        Result.success({ Items: [], TotalRecordCount: 500, StartIndex: 0 }),
+      );
+    }) as never);
+
+    const items = await collect(client.getCollectionItems('boxset-1', 50));
+
+    expect(items).toEqual([]);
+    expect(requests).toHaveLength(1);
+  });
+});
+
 // Jellyfin 12 answers /Artists/AlbumArtists with a total of 0 and no items when
 // the request sends includeItemTypes=MusicArtist. Only that endpoint lists
 // artists, so any other path gets no items.

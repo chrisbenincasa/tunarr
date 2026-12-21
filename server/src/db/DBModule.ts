@@ -13,7 +13,6 @@ import type { ICollectionDB } from './interfaces/ICollectionDB.ts';
 import { ProgramPlayHistoryDB } from './ProgramPlayHistoryDB.ts';
 import { RemoteProgramSourceDB } from './RemoteProgramSourceDB.ts';
 import { BasicChannelRepository } from './channel/BasicChannelRepository.ts';
-import { ChannelConfigRepository } from './channel/ChannelConfigRepository.ts';
 import { ChannelProgramRepository } from './channel/ChannelProgramRepository.ts';
 import { ChannelReadOpsRepository } from './channel/ChannelReadOpsRepository.ts';
 import { LineupRepository } from './channel/LineupRepository.ts';
@@ -60,9 +59,6 @@ const DBModule = new ContainerModule(({ bind }) => {
   // ChannelDB sub-repositories (must be registered before ChannelDB itself)
   // LineupRepository must come before BasicChannelRepository (it's injected into it)
   bind(KEYS.LineupRepository).to(LineupRepository).inSingletonScope();
-  bind(KEYS.ChannelConfigRepository)
-    .to(ChannelConfigRepository)
-    .inSingletonScope();
   bind(KEYS.ChannelProgramRepository)
     .to(ChannelProgramRepository)
     .inSingletonScope();

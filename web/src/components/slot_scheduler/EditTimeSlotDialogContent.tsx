@@ -5,6 +5,7 @@ import type {
 import {
   isSelectableForNewSlot,
   slotDayOfWeek,
+  timeSlotStartDate,
   withSlotDayOfWeek,
   withSlotTimeOfDay,
 } from '@/helpers/slotSchedulerUtil';
@@ -25,16 +26,16 @@ import {
 } from '@mui/material';
 import { TimePicker } from '@mui/x-date-pickers';
 import type { Dayjs } from 'dayjs';
-import dayjs from 'dayjs';
 import { isNil, values } from 'lodash-es';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { v4 } from 'uuid';
-import { weekdayNames } from '../../helpers/dayjs.ts';
+import { localeWeekdays } from '../../helpers/dayjs.ts';
 import { deriveMidRollDefaults } from '../../helpers/midRollDefaults.ts';
 import { useSlotProgramOptionsContext } from '../../hooks/programming_controls/useSlotProgramOptions.ts';
 import { useTimeSlotFormContext } from '../../hooks/slot_scheduler/useTimeSlotFormContext.ts';
+import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useFillerLists } from '../../hooks/useFillerLists.ts';
 import useStore from '../../store/index.ts';
 import { slotIsLinkable, type LinkMode } from '../../model/CommonSlotModels.ts';
@@ -57,8 +58,13 @@ export const EditTimeSlotDialogContent = ({
   onCancel,
   onClose,
 }: EditTimeSlotDialogContentProps) => {
-  const { t, i18n } = useLingui();
-  const dayNames = useMemo(() => weekdayNames(i18n.locale), [i18n.locale]);
+  const { t } = useLingui();
+  const providedDjs = useDayjs();
+  // Same order as the day tabs: the language's first day of the week first.
+  const weekdays = useMemo(
+    () => localeWeekdays(providedDjs(), 'long'),
+    [providedDjs],
+  );
   const {
     getValues: getSlotFormValues,
     setValue: setSlotFormValue,
@@ -341,8 +347,8 @@ export const EditTimeSlotDialogContent = ({
                               )
                             }
                           >
-                            {dayNames.map((name, value) => (
-                              <MenuItem key={value} value={value}>
+                            {weekdays.map(({ day, name }) => (
+                              <MenuItem key={day} value={day}>
                                 {name}
                               </MenuItem>
                             ))}
@@ -359,9 +365,7 @@ export const EditTimeSlotDialogContent = ({
                         <TimePicker
                           reduceAnimations
                           {...field}
-                          value={dayjs()
-                            .startOf(currentPeriod)
-                            .add(field.value)}
+                          value={timeSlotStartDate(currentPeriod, field.value)}
                           onChange={(value) =>
                             updateSlotTime(value, field.onChange)
                           }

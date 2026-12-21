@@ -3196,35 +3196,6 @@ export type GetChannelsResponses = {
     200: Array<{
         disableFillerOverlay: boolean;
         duration: number;
-        fallback?: Array<{
-            artistName?: string;
-            albumName?: string;
-            channel?: string;
-            customOrder?: number;
-            customShowId?: string;
-            customShowName?: string;
-            date?: string;
-            duration: number;
-            episode?: number;
-            episodeIcon?: string;
-            file?: string;
-            id: string;
-            icon?: string;
-            key?: string;
-            plexFile?: string;
-            rating?: string;
-            externalKey?: string;
-            season?: number;
-            seasonIcon?: string;
-            serverKey?: string;
-            showIcon?: string;
-            showTitle?: string;
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-            summary?: string;
-            title?: string;
-            type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-            year?: number;
-        }>;
         fillerCollections?: Array<{
             id: string;
             sourceType?: 'collection' | 'custom-show';
@@ -3294,16 +3265,9 @@ export type GetChannelsResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
+        fallbackProgramId?: string | null;
     }>;
 };
 
@@ -3364,16 +3328,9 @@ export type CreateChannelV2Data = {
             };
             streamMode: 'hls' | 'hls_slower' | 'mpegts' | 'hls_direct' | 'hls_direct_v2';
             transcodeConfigId: string;
-            subtitlesEnabled: boolean;
             useEtvNext?: boolean;
-            subtitlePreferences?: Array<{
-                langugeCode: string;
-                priority: number;
-                allowImageBased: boolean;
-                allowExternal: boolean;
-                filter?: 'none' | 'forced' | 'default' | 'any';
-            }>;
             streamSelectionProfileId?: string | null;
+            fallbackProgramId?: string | null;
         };
     } | {
         type: 'copy';
@@ -3408,35 +3365,6 @@ export type CreateChannelV2Responses = {
     201: {
         disableFillerOverlay: boolean;
         duration: number;
-        fallback?: Array<{
-            artistName?: string;
-            albumName?: string;
-            channel?: string;
-            customOrder?: number;
-            customShowId?: string;
-            customShowName?: string;
-            date?: string;
-            duration: number;
-            episode?: number;
-            episodeIcon?: string;
-            file?: string;
-            id: string;
-            icon?: string;
-            key?: string;
-            plexFile?: string;
-            rating?: string;
-            externalKey?: string;
-            season?: number;
-            seasonIcon?: string;
-            serverKey?: string;
-            showIcon?: string;
-            showTitle?: string;
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-            summary?: string;
-            title?: string;
-            type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-            year?: number;
-        }>;
         fillerCollections?: Array<{
             id: string;
             sourceType?: 'collection' | 'custom-show';
@@ -3506,16 +3434,9 @@ export type CreateChannelV2Responses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
+        fallbackProgramId?: string | null;
     };
 };
 
@@ -3571,35 +3492,6 @@ export type GetChannelsByNumberV2Responses = {
     200: {
         disableFillerOverlay: boolean;
         duration: number;
-        fallback?: Array<{
-            artistName?: string;
-            albumName?: string;
-            channel?: string;
-            customOrder?: number;
-            customShowId?: string;
-            customShowName?: string;
-            date?: string;
-            duration: number;
-            episode?: number;
-            episodeIcon?: string;
-            file?: string;
-            id: string;
-            icon?: string;
-            key?: string;
-            plexFile?: string;
-            rating?: string;
-            externalKey?: string;
-            season?: number;
-            seasonIcon?: string;
-            serverKey?: string;
-            showIcon?: string;
-            showTitle?: string;
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-            summary?: string;
-            title?: string;
-            type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-            year?: number;
-        }>;
         fillerCollections?: Array<{
             id: string;
             sourceType?: 'collection' | 'custom-show';
@@ -3669,16 +3561,9 @@ export type GetChannelsByNumberV2Responses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
+        fallbackProgramId?: string | null;
     };
 };
 
@@ -3737,16 +3622,9 @@ export type PutApiChannelsByIdData = {
         };
         streamMode: 'hls' | 'hls_slower' | 'mpegts' | 'hls_direct' | 'hls_direct_v2';
         transcodeConfigId: string;
-        subtitlesEnabled: boolean;
         useEtvNext?: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter?: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId?: string | null;
+        fallbackProgramId?: string | null;
     };
     path: {
         id: string;
@@ -3783,35 +3661,6 @@ export type PutApiChannelsByIdResponses = {
     200: {
         disableFillerOverlay: boolean;
         duration: number;
-        fallback?: Array<{
-            artistName?: string;
-            albumName?: string;
-            channel?: string;
-            customOrder?: number;
-            customShowId?: string;
-            customShowName?: string;
-            date?: string;
-            duration: number;
-            episode?: number;
-            episodeIcon?: string;
-            file?: string;
-            id: string;
-            icon?: string;
-            key?: string;
-            plexFile?: string;
-            rating?: string;
-            externalKey?: string;
-            season?: number;
-            seasonIcon?: string;
-            serverKey?: string;
-            showIcon?: string;
-            showTitle?: string;
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-            summary?: string;
-            title?: string;
-            type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-            year?: number;
-        }>;
         fillerCollections?: Array<{
             id: string;
             sourceType?: 'collection' | 'custom-show';
@@ -3881,16 +3730,9 @@ export type PutApiChannelsByIdResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
+        fallbackProgramId?: string | null;
     };
 };
 
@@ -4089,6 +3931,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
             icon?: string;
             id: string;
             fillerListId: string;
+            fillerSourceType?: 'collection' | 'custom-show';
             fillerType?: 'pre' | 'post' | 'head' | 'tail' | 'fallback' | 'mid';
         } | {
             type: 'redirect';
@@ -4625,6 +4468,7 @@ export type PostApiChannelsByIdProgrammingData = {
             icon?: string;
             id: string;
             fillerListId: string;
+            fillerSourceType?: 'collection' | 'custom-show';
             fillerType?: 'pre' | 'post' | 'head' | 'tail' | 'fallback' | 'mid';
         } | {
             type: 'redirect';
@@ -5198,6 +5042,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
             icon?: string;
             id: string;
             fillerListId: string;
+            fillerSourceType?: 'collection' | 'custom-show';
             fillerType?: 'pre' | 'post' | 'head' | 'tail' | 'fallback' | 'mid';
         } | {
             type: 'redirect';
@@ -5849,35 +5694,6 @@ export type GetApiChannelsByIdScheduleResponses = {
                 channel: {
                     disableFillerOverlay: boolean;
                     duration: number;
-                    fallback?: Array<{
-                        artistName?: string;
-                        albumName?: string;
-                        channel?: string;
-                        customOrder?: number;
-                        customShowId?: string;
-                        customShowName?: string;
-                        date?: string;
-                        duration: number;
-                        episode?: number;
-                        episodeIcon?: string;
-                        file?: string;
-                        id: string;
-                        icon?: string;
-                        key?: string;
-                        plexFile?: string;
-                        rating?: string;
-                        externalKey?: string;
-                        season?: number;
-                        seasonIcon?: string;
-                        serverKey?: string;
-                        showIcon?: string;
-                        showTitle?: string;
-                        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-                        summary?: string;
-                        title?: string;
-                        type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-                        year?: number;
-                    }>;
                     fillerCollections?: Array<{
                         id: string;
                         sourceType?: 'collection' | 'custom-show';
@@ -5947,16 +5763,9 @@ export type GetApiChannelsByIdScheduleResponses = {
                             lastHeartbeatStr?: string;
                         }>;
                     }>;
-                    subtitlesEnabled: boolean;
                     useEtvNext: boolean;
-                    subtitlePreferences?: Array<{
-                        langugeCode: string;
-                        priority: number;
-                        allowImageBased: boolean;
-                        allowExternal: boolean;
-                        filter: 'none' | 'forced' | 'default' | 'any';
-                    }>;
                     streamSelectionProfileId: string | null;
+                    fallbackProgramId?: string | null;
                 } | null;
                 isMissing: boolean;
             } | {
@@ -6224,35 +6033,6 @@ export type GetApiChannelsByIdScheduleResponses = {
                 channel: {
                     disableFillerOverlay: boolean;
                     duration: number;
-                    fallback?: Array<{
-                        artistName?: string;
-                        albumName?: string;
-                        channel?: string;
-                        customOrder?: number;
-                        customShowId?: string;
-                        customShowName?: string;
-                        date?: string;
-                        duration: number;
-                        episode?: number;
-                        episodeIcon?: string;
-                        file?: string;
-                        id: string;
-                        icon?: string;
-                        key?: string;
-                        plexFile?: string;
-                        rating?: string;
-                        externalKey?: string;
-                        season?: number;
-                        seasonIcon?: string;
-                        serverKey?: string;
-                        showIcon?: string;
-                        showTitle?: string;
-                        sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-                        summary?: string;
-                        title?: string;
-                        type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-                        year?: number;
-                    }>;
                     fillerCollections?: Array<{
                         id: string;
                         sourceType?: 'collection' | 'custom-show';
@@ -6322,16 +6102,9 @@ export type GetApiChannelsByIdScheduleResponses = {
                             lastHeartbeatStr?: string;
                         }>;
                     }>;
-                    subtitlesEnabled: boolean;
                     useEtvNext: boolean;
-                    subtitlePreferences?: Array<{
-                        langugeCode: string;
-                        priority: number;
-                        allowImageBased: boolean;
-                        allowExternal: boolean;
-                        filter: 'none' | 'forced' | 'default' | 'any';
-                    }>;
                     streamSelectionProfileId: string | null;
+                    fallbackProgramId?: string | null;
                 } | null;
                 isMissing: boolean;
             } | {
@@ -7256,6 +7029,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsResponses = {
             icon?: string;
             id: string;
             fillerListId: string;
+            fillerSourceType?: 'collection' | 'custom-show';
             fillerType?: 'pre' | 'post' | 'head' | 'tail' | 'fallback' | 'mid';
         } | {
             type: 'redirect';
@@ -7579,6 +7353,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsResponses = {
             icon?: string;
             id: string;
             fillerListId: string;
+            fillerSourceType?: 'collection' | 'custom-show';
             fillerType?: 'pre' | 'post' | 'head' | 'tail' | 'fallback' | 'mid';
         } | {
             type: 'redirect';
@@ -10177,13 +9952,6 @@ export type GetApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10224,13 +9992,6 @@ export type PostApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10250,13 +10011,6 @@ export type PutApiFfmpegSettingsData = {
         enableFileLogging?: boolean;
         fileLogRetentionCount?: number;
         logLevel?: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences?: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm?: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter?: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10293,13 +10047,6 @@ export type PutApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -11463,7 +11210,6 @@ export type GetApiSystemMigrationStateResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
-        hasMigratedLegacyStreamSelection: boolean;
     };
 };
 
@@ -11494,7 +11240,6 @@ export type PutApiSystemOnboardingResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
-        hasMigratedLegacyStreamSelection: boolean;
     };
 };
 
@@ -14389,35 +14134,6 @@ export type PostApiTroubleshootResponses = {
         channelConfig?: {
             disableFillerOverlay: boolean;
             duration: number;
-            fallback?: Array<{
-                artistName?: string;
-                albumName?: string;
-                channel?: string;
-                customOrder?: number;
-                customShowId?: string;
-                customShowName?: string;
-                date?: string;
-                duration: number;
-                episode?: number;
-                episodeIcon?: string;
-                file?: string;
-                id: string;
-                icon?: string;
-                key?: string;
-                plexFile?: string;
-                rating?: string;
-                externalKey?: string;
-                season?: number;
-                seasonIcon?: string;
-                serverKey?: string;
-                showIcon?: string;
-                showTitle?: string;
-                sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-                summary?: string;
-                title?: string;
-                type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-                year?: number;
-            }>;
             fillerCollections?: Array<{
                 id: string;
                 sourceType?: 'collection' | 'custom-show';
@@ -14487,16 +14203,9 @@ export type PostApiTroubleshootResponses = {
                     lastHeartbeatStr?: string;
                 }>;
             }>;
-            subtitlesEnabled: boolean;
             useEtvNext: boolean;
-            subtitlePreferences?: Array<{
-                langugeCode: string;
-                priority: number;
-                allowImageBased: boolean;
-                allowExternal: boolean;
-                filter: 'none' | 'forced' | 'default' | 'any';
-            }>;
             streamSelectionProfileId: string | null;
+            fallbackProgramId?: string | null;
         };
         streamSelection?: {
             levels: Array<{
@@ -17171,35 +16880,6 @@ export type PostApiAutoChannelsCreateResponses = {
     201: {
         disableFillerOverlay: boolean;
         duration: number;
-        fallback?: Array<{
-            artistName?: string;
-            albumName?: string;
-            channel?: string;
-            customOrder?: number;
-            customShowId?: string;
-            customShowName?: string;
-            date?: string;
-            duration: number;
-            episode?: number;
-            episodeIcon?: string;
-            file?: string;
-            id: string;
-            icon?: string;
-            key?: string;
-            plexFile?: string;
-            rating?: string;
-            externalKey?: string;
-            season?: number;
-            seasonIcon?: string;
-            serverKey?: string;
-            showIcon?: string;
-            showTitle?: string;
-            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
-            summary?: string;
-            title?: string;
-            type: 'movie' | 'episode' | 'track' | 'redirect' | 'custom' | 'flex';
-            year?: number;
-        }>;
         fillerCollections?: Array<{
             id: string;
             sourceType?: 'collection' | 'custom-show';
@@ -17269,16 +16949,9 @@ export type PostApiAutoChannelsCreateResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
+        fallbackProgramId?: string | null;
     };
 };
 
@@ -17306,6 +16979,7 @@ export type GetApiVersionResponses = {
         tunarr: string;
         ffmpeg: string;
         etvNext?: string;
+        timeZone: string;
     };
 };
 

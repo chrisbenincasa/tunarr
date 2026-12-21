@@ -21,6 +21,7 @@ const ContentLineupItemSchema = z
     // TODO: If a custom show is deleted, we have to remove
     // references to these content items in the lineup
     customShowId: z.uuid().optional(),
+    customShowIndex: z.number().int().nonnegative().optional(),
     fillerListId: z.uuid().optional(),
     fillerType: FillerType.optional(),
     startOffsetMs: z.number().nonnegative().optional(),

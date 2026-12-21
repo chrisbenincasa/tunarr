@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import Add from '@mui/icons-material/Add';
 import Close from '@mui/icons-material/Close';
 import {
@@ -11,6 +12,7 @@ import {
 } from '@mui/material';
 import type React from 'react';
 import { useCallback } from 'react';
+import { groupLabel } from './groupLabel.ts';
 
 export type WeightedGroup = {
   role: string;
@@ -52,6 +54,8 @@ export function DynamicRoleManager({
   max,
   renderRoleContent,
 }: Props) {
+  const { t } = useLingui();
+  const removeLabel = (label: string) => t`Remove ${label}`;
   const canRemove = groups.length > min;
   const canAdd = groups.length < max;
 
@@ -80,7 +84,7 @@ export function DynamicRoleManager({
     const num = role.replace('group_', '');
     const newGroup: WeightedGroup = {
       role,
-      label: `Group ${num}`,
+      label: groupLabel(Number(num)),
       weight: 1,
     };
     onGroupsChange([...groups, newGroup]);
@@ -103,7 +107,7 @@ export function DynamicRoleManager({
               size="small"
               onClick={() => handleRemove(index)}
               disabled={!canRemove}
-              aria-label={`Remove ${group.label}`}
+              aria-label={removeLabel(group.label)}
             >
               <Close fontSize="small" />
             </IconButton>
@@ -120,7 +124,7 @@ export function DynamicRoleManager({
               color="text.secondary"
               sx={{ flexShrink: 0 }}
             >
-              Weight:
+              <Trans>Weight:</Trans>
             </Typography>
             <Slider
               value={group.weight}
@@ -153,7 +157,7 @@ export function DynamicRoleManager({
         size="small"
         sx={{ alignSelf: 'flex-start' }}
       >
-        Add Group
+        <Trans>Add Group</Trans>
       </Button>
     </Stack>
   );

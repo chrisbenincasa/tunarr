@@ -9,6 +9,7 @@ import type { RouterPluginAsyncCallback } from '@/types/serverType.js';
 import type { Maybe } from '@/types/util.js';
 import { fileExists } from '@/util/fsUtil.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
+import { getServerTimeZone } from '@/util/schedulingUtil.js';
 import { getTunarrVersion } from '@/util/version.js';
 import type { SavedMultipartFile } from '@fastify/multipart';
 import fpStatic from '@fastify/static';
@@ -129,6 +130,7 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
           tunarr: getTunarrVersion(),
           ffmpeg: v.versionString,
           etvNext,
+          timeZone: getServerTimeZone(),
         });
       } catch (err) {
         logger.error(err);

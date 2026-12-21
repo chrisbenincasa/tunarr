@@ -82,7 +82,6 @@ beforeAll(async () => {
       streamMode: 'hls',
       transcodeConfigId: defaultConfig.uuid,
       disableFillerOverlay: false,
-      subtitlesEnabled: false,
     } as SaveableChannel);
     channelIds.push(result.channel.uuid);
   }

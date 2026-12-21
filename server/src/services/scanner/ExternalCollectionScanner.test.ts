@@ -1416,6 +1416,136 @@ describe('ExternalCollectionScanner', () => {
         );
       });
 
+      it("keeps the show's collection on episodes when only a season leaves the collection", async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const collection = makeCollection({
+          externalId: 'coll-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Favorites',
+        });
+        const tag = makeTag(collection.title);
+
+        const showUuid = v4();
+        const seasonUuid = v4();
+        const episodeUuid = v4();
+
+        useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [
+              episodeUuid,
+              { uuid: episodeUuid, type: 'episode', externalKey: 'ep-ext' },
+            ],
+          ]),
+          new Map([
+            [showUuid, { uuid: showUuid, type: 'show', externalKey: 'sh-ext' }],
+            [
+              seasonUuid,
+              { uuid: seasonUuid, type: 'season', externalKey: 'se-ext' },
+            ],
+          ]),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(collection),
+        );
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
+          {
+            uuid: episodeUuid,
+            type: 'episode',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 'ep-ext' }],
+          } as never,
+        ]);
+        vi.mocked(
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
+        ).mockResolvedValue([
+          {
+            uuid: showUuid,
+            type: 'show',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 'sh-ext' }],
+          } as never,
+          {
+            uuid: seasonUuid,
+            type: 'season',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: 'se-ext' }],
+          } as never,
+        ]);
+        vi.mocked(mocks.programDB.getChildren).mockImplementation(
+          (parentId) =>
+            Promise.resolve({
+              results:
+                parentId === showUuid
+                  ? [{ uuid: seasonUuid, type: 'season' }]
+                  : [{ uuid: episodeUuid, type: 'episode' }],
+              total: 1,
+            }) as never,
+        );
+        vi.mocked(
+          mocks.programDB.getProgramGroupingDescendants,
+        ).mockImplementation(
+          (groupingId) =>
+            Promise.resolve(
+              groupingId === showUuid
+                ? [{ uuid: episodeUuid, type: 'episode' }]
+                : [],
+            ) as never,
+        );
+
+        // First sync lists the show, its season and an episode, as a
+        // recursive collection listing did.
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(
+            makeShowItem('sh-ext'),
+            { type: 'season', externalId: 'se-ext' } as ProgramOrFolder,
+            { type: 'episode', externalId: 'ep-ext' } as ProgramOrFolder,
+          ),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: seasonUuid,
+            tags: [collection.title],
+            parent: { id: showUuid, tags: [collection.title] },
+            type: 'season',
+          } as ProgramSearchDocument,
+          {
+            id: episodeUuid,
+            tags: [collection.title],
+            parent: { id: seasonUuid, tags: [collection.title] },
+            grandparent: { id: showUuid, tags: [collection.title] },
+            type: 'episode',
+          } as TerminalProgramSearchDocument,
+        ]);
+
+        // Second sync lists only the show.
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeShowItem('sh-ext')),
+        );
+        await scanner.scan({ mediaSourceId: msId });
+
+        const updates = vi
+          .mocked(mocks.searchService.updatePrograms)
+          .mock.calls.flatMap(([partials]) => partials);
+        const episodeUpdate = updates.find((u) => u.id === episodeUuid);
+        expect(episodeUpdate).toMatchObject({
+          tags: [],
+          parent: { tags: [] },
+        });
+        expect(episodeUpdate?.grandparent).toBeUndefined();
+        const seasonUpdate = updates.find((u) => u.id === seasonUuid);
+        expect(seasonUpdate).toMatchObject({ tags: [] });
+        expect(seasonUpdate?.parent).toBeUndefined();
+      });
+
       it('keeps membership separate for same-titled collections on different media sources', async () => {
         const ms1Id = makeMediaSourceId();
         const ms2Id = makeMediaSourceId();

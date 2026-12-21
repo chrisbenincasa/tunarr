@@ -399,7 +399,6 @@ export async function createChannelViaApi(
         streamMode: 'hls',
         transcodeConfigId,
         disableFillerOverlay: false,
-        subtitlesEnabled: false,
         ...(onDemand ? { onDemand: { enabled: true } } : {}),
       },
     },

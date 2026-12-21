@@ -98,7 +98,6 @@ const baseChannel: Channel = {
   useEtvNext: false,
   onDemand: { enabled: false },
   programCount: 0,
-  subtitlesEnabled: false,
   streamSelectionProfileId: null,
   watermark: baseWatermark,
 };

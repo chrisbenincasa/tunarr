@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type * as Sdk from '../../../generated/sdk.gen.ts';
 
 const mocks = vi.hoisted(() => ({
@@ -12,6 +12,7 @@ vi.mock('../../../generated/sdk.gen.ts', async (importOriginal) => ({
 }));
 
 const { renderWithProviders, screen } = await import('../../../test/utils.tsx');
+const { loadCatalog } = await import('../../../i18n.ts');
 const { FacetPicker } = await import('./FacetPicker.tsx');
 
 const facetFields = ['genre', 'studio'];
@@ -103,5 +104,36 @@ describe('FacetPicker', () => {
     await user.click(screen.getByRole('button', { name: 'Genre' }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith([], '', 'genre');
+  });
+});
+
+describe('FacetPicker in Italian', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    mocks.facets.mockResolvedValue({ data: { facetValues: {} } });
+    await loadCatalog('it');
+  });
+
+  afterEach(async () => {
+    await loadCatalog('en');
+  });
+
+  test('translates the field names and the search placeholder', () => {
+    renderWithProviders(
+      <FacetPicker
+        facetFields={['actor', 'director']}
+        label="Persone"
+        field="actor"
+        value={[]}
+        onChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Attore' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Regista' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Persone')).toHaveAttribute(
+      'placeholder',
+      'Cerca attori...',
+    );
   });
 });

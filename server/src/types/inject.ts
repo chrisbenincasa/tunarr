@@ -111,7 +111,6 @@ const KEYS = {
   ChannelProgramRepository: Symbol.for('ChannelProgramRepository'),
   ChannelReadOpsRepository: Symbol.for('ChannelReadOpsRepository'),
   LineupRepository: Symbol.for('LineupRepository'),
-  ChannelConfigRepository: Symbol.for('ChannelConfigRepository'),
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

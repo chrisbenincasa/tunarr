@@ -4,16 +4,19 @@ import type {
   StreamSelectionProfileWithUsage,
 } from '@tunarr/types/schemas';
 import { BuiltInStreamSelectionProfileId } from '@tunarr/types/schemas';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { v4 } from 'uuid';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { container } from '../src/container.ts';
 import type { ChannelDB } from '../src/db/ChannelDB.ts';
 import type { ISettingsDB } from '../src/db/interfaces/ISettingsDB.ts';
+import { Channel } from '../src/db/schema/Channel.ts';
 import { Collection } from '../src/db/schema/Collection.ts';
+import { CustomShow } from '../src/db/schema/CustomShow.ts';
 import type { DrizzleDBAccess } from '../src/db/schema/index.ts';
 import { Program } from '../src/db/schema/Program.ts';
+import { StreamSelectionProfile as StreamSelectionProfileTable } from '../src/db/schema/StreamSelectionProfile.ts';
 import { TranscodeConfigDB } from '../src/db/TranscodeConfigDB.ts';
 import { KEYS } from '../src/types/inject.ts';
 import { getAvailablePort } from '../src/util/net.ts';
@@ -44,7 +47,6 @@ function makeChannelPayload(
     streamMode: 'hls',
     transcodeConfigId,
     disableFillerOverlay: false,
-    subtitlesEnabled: false,
     ...overrides,
   };
 }
@@ -434,5 +436,103 @@ describe('rule preview', () => {
     expect(res.json<{ message: string }>().message).toBe(
       `Program ${programId} has no media source`,
     );
+  });
+});
+
+describe('schema cleanup and ON DELETE SET NULL FKs', () => {
+  test('deleting a profile directly in SQLite nulls channel, custom_show, collection, and program references', async () => {
+    const drizzle = container.get<DrizzleDBAccess>(KEYS.DrizzleDB);
+    const profile = await createProfile('FK delete test');
+
+    const channelId = await createChannel({
+      streamSelectionProfileId: profile.uuid,
+    });
+
+    const customShowId = v4();
+    drizzle
+      .insert(CustomShow)
+      .values({
+        uuid: customShowId,
+        name: 'FK test custom show',
+        createdAt: 0,
+        updatedAt: 0,
+        streamSelectionProfileId: profile.uuid,
+      })
+      .run();
+
+    const fillerId = v4();
+    drizzle
+      .insert(Collection)
+      .values({
+        uuid: fillerId,
+        name: 'FK test filler',
+        kind: 'manual',
+        createdAt: 0,
+        updatedAt: 0,
+        streamSelectionProfileId: profile.uuid,
+      })
+      .run();
+
+    const [programId] = await seedPrograms(1);
+    if (!programId) {
+      throw new Error('Expected a seeded program');
+    }
+    drizzle
+      .update(Program)
+      .set({ streamSelectionProfileId: profile.uuid })
+      .where(eq(Program.uuid, programId))
+      .run();
+
+    // Bypass app-code null-out to verify the database FKs enforce ON DELETE SET NULL.
+    drizzle
+      .delete(StreamSelectionProfileTable)
+      .where(eq(StreamSelectionProfileTable.uuid, profile.uuid))
+      .run();
+
+    expect(
+      drizzle
+        .select({ id: Channel.streamSelectionProfileId })
+        .from(Channel)
+        .where(eq(Channel.uuid, channelId))
+        .get()?.id,
+    ).toBeNull();
+    expect(
+      drizzle
+        .select({ id: CustomShow.streamSelectionProfileId })
+        .from(CustomShow)
+        .where(eq(CustomShow.uuid, customShowId))
+        .get()?.id,
+    ).toBeNull();
+    expect(
+      drizzle
+        .select({ id: Collection.streamSelectionProfileId })
+        .from(Collection)
+        .where(eq(Collection.uuid, fillerId))
+        .get()?.id,
+    ).toBeNull();
+    expect(
+      drizzle
+        .select({ id: Program.streamSelectionProfileId })
+        .from(Program)
+        .where(eq(Program.uuid, programId))
+        .get()?.id,
+    ).toBeNull();
+  });
+
+  test('legacy subtitle preference tables and channel.subtitles_enabled column are dropped', () => {
+    const drizzle = container.get<DrizzleDBAccess>(KEYS.DrizzleDB);
+    const tables = drizzle
+      .all<{
+        name: string;
+      }>(
+        sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('channel_subtitle_preferences', 'custom_show_subtitle_preferences')`,
+      )
+      .map((r) => r.name);
+    expect(tables).toEqual([]);
+
+    const channelCols = drizzle
+      .all<{ name: string }>(sql`PRAGMA table_info('channel')`)
+      .map((r) => r.name);
+    expect(channelCols).not.toContain('subtitles_enabled');
   });
 });
