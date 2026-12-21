@@ -4,6 +4,8 @@ import {
   buildMeilisearchIndexSettings,
   extractPartialProgramSummaryAndPlot,
   extractProgramSummaryAndPlot,
+  getStreamTitleFields,
+  getSubtitleLanguages,
   MeilisearchService,
   ProgramsIndex,
 } from './MeilisearchService.js';
@@ -191,6 +193,28 @@ describe('MeilisearchService.buildFilterExpression', () => {
         filter,
       );
       expect(result).toBe('');
+    });
+  });
+
+  describe('track title filters', () => {
+    test.each([
+      ['contains', "audioTitles CONTAINS 'Commentary'"],
+      ['not contains', "audioTitles NOT CONTAINS 'Commentary'"],
+    ] as const)('%s', (op, expected) => {
+      const filter: SearchFilter = {
+        type: 'value',
+        fieldSpec: {
+          key: 'audioTitles',
+          name: 'audio_title',
+          type: 'string',
+          op,
+          value: ['Commentary'],
+        },
+      };
+
+      expect(MeilisearchService.buildFilterExpression(mockIndex, filter)).toBe(
+        expected,
+      );
     });
   });
 
@@ -1137,5 +1161,52 @@ describe('ProgramsIndex settings and movie plot indexing', () => {
       summary: undefined,
       plot: 'Updated plot',
     });
+  });
+});
+
+describe('getStreamTitleFields', () => {
+  test('puts audio and subtitle track titles on the search document fields', () => {
+    expect(
+      getStreamTitleFields([
+        { streamType: 'video', title: 'Main video' },
+        { streamType: 'audio', title: 'English' },
+        { streamType: 'audio', title: 'Commentary' },
+        { streamType: 'audio', title: 'English' },
+        { streamType: 'subtitles', title: 'English SDH' },
+        { streamType: 'external_subtitles', title: 'Signs & Songs' },
+        { streamType: 'subtitles', title: '' },
+        { streamType: 'audio' },
+      ]),
+    ).toEqual({
+      audioTitles: ['English', 'Commentary'],
+      subtitleTitles: ['English SDH', 'Signs & Songs'],
+    });
+  });
+
+  test('returns empty lists when the program has no streams', () => {
+    expect(getStreamTitleFields(undefined)).toEqual({
+      audioTitles: [],
+      subtitleTitles: [],
+    });
+  });
+});
+
+describe('getSubtitleLanguages', () => {
+  test('includes embedded, external, and sidecar subtitles once each', () => {
+    expect(
+      getSubtitleLanguages(
+        [
+          { streamType: 'audio', languageCodeISO6392: 'jpn' },
+          { streamType: 'subtitles', languageCodeISO6392: 'eng' },
+          { streamType: 'external_subtitles', languageCodeISO6392: 'spa' },
+          { streamType: 'subtitles', languageCodeISO6392: null },
+        ],
+        [{ language: 'fre' }, { language: 'eng' }],
+      ),
+    ).toEqual(['eng', 'spa', 'fra']);
+  });
+
+  test('handles a program with no streams or sidecars', () => {
+    expect(getSubtitleLanguages(undefined, null)).toEqual([]);
   });
 });

@@ -58,7 +58,7 @@ Playback should be unchanged, with one exception. The old settings could give ea
 | ------ | -------- |
 | Default | The track the media marks as selected, then the one marked default, then the first track. |
 | By language | The first track matching a language in the list, in list order. Drag languages or use the arrows to change the order. Can prefer the track with the most or fewest channels. Falls back to Default. |
-| By title | The first track whose title contains the given text. Falls back to Default. |
+| By title | The first track whose title contains the given text, such as `Commentary`. The title is the track name stored in the file, as your media server reports it. Falls back to Default. |
 
 ### Subtitles
 
@@ -132,6 +132,17 @@ Helper functions, which treat equivalent language codes as equal:
 | Condition | Audio | Subtitles |
 | --------- | ----- | --------- |
 | `program.showTitle == "Cowboy Bebop"` | By language: `eng` | Disable |
+
+**Commentary channel:** a channel that plays movies with their commentary track.
+
+1. Create a smart collection with the search `type = "movie" AND audio_title ~ "commentary"`. In the search builder, pick **Audio Track Title** and **contains**. Track title matching ignores case.
+2. Add the collection to a channel and assign it this profile:
+
+| Condition | Audio | Subtitles |
+| --------- | ----- | --------- |
+| `true` | By title: `Commentary` | Disable |
+
+**Subtitle Track Title** works the same way for subtitles, for example `subtitle_title ~ "sdh"`.
 
 ## Testing rules
 
