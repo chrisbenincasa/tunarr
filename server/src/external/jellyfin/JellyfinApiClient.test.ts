@@ -1,5 +1,8 @@
 import { Result } from '@/types/result.js';
-import type { JellyfinItem as ApiJellyfinItem } from '@tunarr/types/jellyfin';
+import {
+  JellyfinItem,
+  type JellyfinItem as ApiJellyfinItem,
+} from '@tunarr/types/jellyfin';
 import { describe, expect, it, vi } from 'vitest';
 import type { MediaStream } from '../../types/Media.ts';
 import movieWithExternalSubtitles from './__fixtures__/movie-with-external-subtitles.json' with { type: 'json' };
@@ -511,13 +514,13 @@ describe('JellyfinApiClient whole-millisecond duration flooring', () => {
 describe('JellyfinApiClient other video metadata', () => {
   it('maps Overview to summary', async () => {
     const client = makeMinimalJellyfinClient();
-    const video = {
+    const video = JellyfinItem.parse({
       ...movieWithExternalSubtitles,
       Id: 'other-video-1',
       Name: 'Filler Clip',
       Type: 'Video',
-      Summary: 'A Jellyfin overview',
-    };
+      Overview: 'A Jellyfin overview',
+    });
 
     vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
       _path: string,

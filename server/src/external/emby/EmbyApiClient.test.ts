@@ -1,4 +1,5 @@
 import { Result } from '@/types/result.js';
+import { EmbyItemSchema } from '@tunarr/types/emby';
 import { describe, expect, it, vi } from 'vitest';
 import { EmbyApiClient } from './EmbyApiClient.ts';
 
@@ -164,17 +165,17 @@ describe('EmbyApiClient whole-millisecond duration flooring', () => {
 });
 
 describe('EmbyApiClient other video metadata', () => {
-  it('maps Summary to summary', async () => {
+  it('maps Overview to summary', async () => {
     const client = makeMinimalEmbyClient();
     vi.spyOn(client, 'doTypeCheckedGet' as never).mockResolvedValue(
       Result.success({
         Items: [
-          {
+          EmbyItemSchema.parse({
             Id: 'other-video-1',
             Name: 'Filler Clip',
             Type: 'Video',
             RunTimeTicks: 60_000 * 10_000,
-            Summary: 'An Emby overview',
+            Overview: 'An Emby overview',
             MediaSources: [
               {
                 Protocol: 'File',
@@ -190,7 +191,7 @@ describe('EmbyApiClient other video metadata', () => {
                 ],
               },
             ],
-          },
+          }),
         ],
         TotalRecordCount: 1,
         StartIndex: 0,

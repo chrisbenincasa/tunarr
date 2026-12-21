@@ -518,6 +518,8 @@ export class ProgramDaoMinter {
       canonicalId: video.canonicalId,
       state: 'ok',
       summary: video.summary,
+      plot: video.plot,
+      tagline: video.tagline,
     } satisfies NewOtherVideoProgram;
 
     return {

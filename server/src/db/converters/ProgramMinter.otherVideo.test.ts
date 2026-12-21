@@ -68,19 +68,31 @@ function makeOtherVideo(
 describe('ProgramDaoMinter.mintOtherVideo', () => {
   const minter = new ProgramDaoMinter();
 
-  test('persists the summary on the program row', () => {
-    const video = makeOtherVideo({ summary: 'A local NFO plot' });
+  test('persists summary, plot, and tagline on the program row', () => {
+    const video = makeOtherVideo({
+      summary: 'A local NFO plot',
+      plot: 'A detailed plot',
+      tagline: 'A catchy tagline',
+    });
 
     const { program } = minter.mintOtherVideo(mediaSource, mediaLibrary, video);
 
     expect(program.summary).toBe('A local NFO plot');
+    expect(program.plot).toBe('A detailed plot');
+    expect(program.tagline).toBe('A catchy tagline');
   });
 
-  test('persists a null summary when the video has none', () => {
-    const video = makeOtherVideo({ summary: null });
+  test('persists null metadata fields when the video has none', () => {
+    const video = makeOtherVideo({
+      summary: null,
+      plot: null,
+      tagline: null,
+    });
 
     const { program } = minter.mintOtherVideo(mediaSource, mediaLibrary, video);
 
     expect(program.summary).toBeNull();
+    expect(program.plot).toBeNull();
+    expect(program.tagline).toBeNull();
   });
 });

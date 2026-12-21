@@ -1,8 +1,9 @@
-import { RemoteStream } from '@tunarr/types/schemas';
+import { tag } from '@tunarr/types';
+import { OtherVideoMetadata, RemoteStream } from '@tunarr/types/schemas';
 import type { Kysely } from 'kysely';
 import { v4 } from 'uuid';
 import { describe, expect, test } from 'vitest';
-import type { MediaSourceName } from '../schema/base.ts';
+import type { MediaSourceId, MediaSourceName } from '../schema/base.ts';
 import { ProgramSourceType } from '../schema/base.ts';
 import type { DB } from '../schema/db.ts';
 import type { ProgramWithRelationsOrm } from '../schema/derivedTypes.ts';
@@ -137,5 +138,55 @@ describe('ProgramConverter.programDaoToTerminalProgram', () => {
       { id: 'yt-123', type: 'imdb', sourceId: 'youtube' },
     ]);
     expect(parsed.artwork).toEqual([{ id: artworkId, type: 'thumbnail' }]);
+  });
+
+  test('passes summary, plot, and tagline through for other_video programs', () => {
+    const row = makeRemoteProgramRow({
+      type: ProgramType.OtherVideo,
+      sourceType: ProgramSourceType.Local,
+      externalSourceId: 'Local Videos' as MediaSourceName,
+      mediaSourceId: tag<MediaSourceId>('media-source-1'),
+      libraryId: 'library-1',
+      externalKey: '/media/filler.mkv',
+      externalIds: [],
+      title: 'Filler Clip',
+      summary: 'A local NFO plot',
+      plot: 'A detailed plot',
+      tagline: 'A catchy tagline',
+    });
+
+    const result = converter.programDaoToTerminalProgram(row);
+    expect(result).not.toBeNull();
+
+    const parsed = OtherVideoMetadata.parse(result);
+    expect(parsed.type).toBe('other_video');
+    expect(parsed.summary).toBe('A local NFO plot');
+    expect(parsed.plot).toBe('A detailed plot');
+    expect(parsed.tagline).toBe('A catchy tagline');
+  });
+
+  test('preserves null summary, plot, and tagline for other_video programs', () => {
+    const row = makeRemoteProgramRow({
+      type: ProgramType.OtherVideo,
+      sourceType: ProgramSourceType.Local,
+      externalSourceId: 'Local Videos' as MediaSourceName,
+      mediaSourceId: tag<MediaSourceId>('media-source-1'),
+      libraryId: 'library-1',
+      externalKey: '/media/filler.mkv',
+      externalIds: [],
+      title: 'Filler Clip',
+      summary: null,
+      plot: null,
+      tagline: null,
+    });
+
+    const result = converter.programDaoToTerminalProgram(row);
+    expect(result).not.toBeNull();
+
+    const parsed = OtherVideoMetadata.parse(result);
+    expect(parsed.type).toBe('other_video');
+    expect(parsed.summary).toBeNull();
+    expect(parsed.plot).toBeNull();
+    expect(parsed.tagline).toBeNull();
   });
 });
