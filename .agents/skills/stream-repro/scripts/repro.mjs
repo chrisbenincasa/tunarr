@@ -446,7 +446,6 @@ async function buildSyntheticChannel(base, clipsDir) {
       guideMinimumDuration: 30000,
       disableFillerOverlay: false,
       stealth: false,
-      subtitlesEnabled: true,
       streamMode: opt.mode === 'mpegts' ? 'mpegts' : opt.mode,
       transcodeConfigId: tc.id,
       icon: {},
