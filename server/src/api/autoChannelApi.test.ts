@@ -45,7 +45,6 @@ const channel: Channel = {
   programCount: 2,
   streamMode: 'hls',
   transcodeConfigId: '5f0e7c2a-3b1d-4e8f-9a6c-1d2b3c4d5e6f',
-  subtitlesEnabled: false,
   useEtvNext: false,
   streamSelectionProfileId: null,
 };

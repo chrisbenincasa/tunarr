@@ -1,7 +1,6 @@
 import z from 'zod/v4';
 import type { TupleToUnion } from '../util.js';
 import { ResolutionSchema } from './miscSchemas.js';
-import { SubtitlePreference } from './subtitleSchema.js';
 import {
   ChannelIconSchema,
   ContentProgramTypeSchema,
@@ -205,9 +204,6 @@ export const ChannelSchema = z.object({
   streamMode: ChannelStreamModeSchema,
   transcodeConfigId: z.uuid(),
   sessions: z.array(ChannelSessionSchema).optional(),
-  // Deprecated: subtitles are chosen by stream selection profiles. These
-  // are retained, unused, until the legacy settings are dropped.
-  subtitlesEnabled: z.boolean(),
 
   /**
    * Routes this channel to the ErsatzTV next backend while the global feature
@@ -219,7 +215,6 @@ export const ChannelSchema = z.object({
    * existed can still save a channel.
    */
   useEtvNext: z.boolean().default(false),
-  subtitlePreferences: z.array(SubtitlePreference).nonempty().optional(),
   // The channel's stream selection profile. null means the default profile.
   streamSelectionProfileId: z.uuid().nullable(),
 

@@ -92,9 +92,7 @@ function getDefaultFormValues(channel: Channel): DeepRequired<SaveableChannel> {
     onDemand: {
       enabled: channel.onDemand.enabled,
     },
-    subtitlesEnabled: channel.subtitlesEnabled,
     useEtvNext: channel.useEtvNext,
-    subtitlePreferences: channel.subtitlePreferences ?? [],
     streamSelectionProfileId: channel.streamSelectionProfileId ?? null,
     fallbackProgramId: channel.fallbackProgramId ?? null,
   };
