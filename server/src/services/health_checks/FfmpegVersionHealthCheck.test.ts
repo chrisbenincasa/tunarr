@@ -200,7 +200,7 @@ describe('FfmpegVersionHealthCheck', () => {
     [
       'unparsed 5.x prefix',
       {
-        versionString: 'n5.1-custom',
+        versionString: 'n5.x-custom',
         isUnknown: true,
       },
     ],
