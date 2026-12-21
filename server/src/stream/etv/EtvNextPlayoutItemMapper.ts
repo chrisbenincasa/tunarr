@@ -345,7 +345,7 @@ type ToSourceOpts = {
  */
 function toSource(
   streamSource: StreamSource,
-  range: MediaRange,
+  range?: MediaRange,
   opts?: ToSourceOpts,
 ): PlayoutItemSource {
   switch (streamSource.type) {
@@ -353,8 +353,9 @@ function toSource(
       return {
         source_type: 'local',
         path: streamSource.path,
-        in_point_ms: range.inPointMs,
-        out_point_ms: range.outPointMs,
+        ...(range
+          ? { in_point_ms: range.inPointMs, out_point_ms: range.outPointMs }
+          : {}),
       };
     case 'http': {
       const headers = Object.entries(streamSource.extraHeaders).map(
@@ -372,8 +373,9 @@ function toSource(
       return {
         source_type: 'http',
         uri: streamSource.path,
-        in_point_ms: range.inPointMs,
-        out_point_ms: range.outPointMs,
+        ...(range
+          ? { in_point_ms: range.inPointMs, out_point_ms: range.outPointMs }
+          : {}),
         ...(headers.length > 0 ? { headers } : {}),
         ...(opts?.probeHint ? { probe_hint: opts.probeHint } : {}),
       };
@@ -556,6 +558,30 @@ export function toPlayoutItem({
   }
 
   const tracks = contentTracks(stream.selection, range);
+  const placeholderImage = stream.details?.placeholderImage;
+
+  if (
+    !stream.details?.videoDetails &&
+    placeholderImage &&
+    (placeholderImage.type === 'file' || placeholderImage.type === 'http')
+  ) {
+    const item = PlayoutItemSchema.parse({
+      ...base,
+      tracks: {
+        video: { source: toSource(placeholderImage) },
+        audio: {
+          source: toSource(stream.source, range, sourceOpts),
+          ...(tracks?.audio ?? {}),
+        },
+        ...(tracks?.subtitle ? { subtitle: tracks.subtitle } : {}),
+      },
+      ...(stream.watermark
+        ? { watermark: toWatermarkLayer(stream.watermark) }
+        : {}),
+    });
+
+    return { item, ignored };
+  }
 
   const item = PlayoutItemSchema.parse({
     ...base,
