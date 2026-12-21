@@ -261,7 +261,19 @@ const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
 describe('authorization', () => {
   test('answers a session token with the item it asked for', async () => {
-    const { app, token } = await makeApp();
+    const { app, tokenRegistry, playoutWriter, channelDB } = await makeApp();
+    const token = tokenRegistry.issue(
+      channelUuid,
+      channelNumber,
+      'convert',
+      'hls_direct_v2',
+    );
+    channelDB.getChannelOrm.mockResolvedValueOnce({
+      ...makeChannel(),
+      name: 'Updated channel',
+      streamMode: 'hls',
+    });
+    const resolve = vi.spyOn(playoutWriter, 'resolveDynamicItem');
 
     const response = await request(app, {
       ...bearer(token),
@@ -273,6 +285,15 @@ describe('authorization', () => {
     const item = response.json<PlayoutItem>();
     expect(Date.parse(item.start)).toBe(nowMs);
     expect(item.source).toMatchObject({ source_type: 'local' });
+    expect(resolve).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channel: expect.objectContaining({
+          name: 'Updated channel',
+          streamMode: 'hls_direct_v2',
+        }),
+        subtitleMode: 'convert',
+      }),
+    );
   });
 
   test('refuses a request carrying no token', async () => {

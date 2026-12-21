@@ -20,9 +20,9 @@ There are two ways in, meant to be used in that order.
 
 **All channels at once.** Set `TUNARR_ERSATZTV_NEXT_ENABLED=true` (see [Environment Variables](../../getting-started/run.md#transcoding)), or turn on **ErsatzTV next Streaming Backend** under Settings → Features. Every eligible channel is then served by the worker whether or not it was ticked individually, so the per-channel box disappears from the editor while this is on. Switching it back off returns each channel to whatever its own box says.
 
-Either way, only channels set to **HLS**, **HLS Direct v2** or **MPEG-TS** are eligible. The worker only writes HLS, and HLS Direct remuxes without transcoding, which it cannot do, so HLS alt and HLS Direct always stay on Tunarr's pipeline. The per-channel box is disabled on those two modes.
+Either way, only channels set to **HLS**, **HLS Direct v2** or **MPEG-TS** are eligible. HLS alt and the original HLS Direct use Tunarr's pipeline. The original HLS Direct serves a direct stream per item, while the worker produces segmented HLS. The per-channel box is disabled on those two modes.
 
-Nothing else about a channel changes. The stream mode you picked still means what it did.
+Tunarr still manages the channel's programming and guide data.
 
 ## How settings are translated
 
@@ -71,9 +71,17 @@ in. It uses `/dev/dri/renderD128`, the same default the built-in pipeline uses,
 and lets libva choose the driver. An explicit device or driver is passed
 through untouched.
 
+## HLS Direct v2
+
+On **HLS Direct v2** channels, the worker copies compatible video and audio. Copying compatible HDR10 video preserves its original resolution and HDR signaling. The channel's transcode profile controls fallback encoding when the worker cannot copy a track, such as with an unsupported codec, Dolby Vision Profile 5, AVI, still images, some mid-program seeks, or generated offline and error screens. Tunarr’s built-in HLS Direct v2 uses FFmpeg’s `-c:v copy` and `-copyts` for video passthrough.
+
+The worker serves one audio track per item, selected by the channel's stream selection profile. Multi-audio renditions are available on Tunarr's built-in HLS Direct v2 pipeline. The worker skips audio loudness normalization in copy mode.
+
+With **WebVTT sidecar subtitles** enabled, the stream selection profile can choose a text track for a selectable WebVTT rendition. Direct v2 skips channel watermarks, image subtitles, and subtitle burn-in so they cannot force video encoding.
+
 ## Audio and subtitles
 
-The channel's stream selection profile picks the audio and subtitle tracks, the same way it does on Tunarr's own pipeline. Tunarr tells the worker which tracks to play for each program.
+The channel's stream selection profile picks the audio and subtitle tracks, the same way it does on Tunarr's own pipeline. Tunarr tells the worker which tracks to play for each program. The subtitle processing below applies to ordinary HLS and MPEG-TS.
 
 - **Subtitles** play only when the profile's matched rule selects one.
 - **Image subtitles** (PGS, DVD) are always burned into the picture.
@@ -82,7 +90,7 @@ The channel's stream selection profile picks the audio and subtitle tracks, the 
 
 ## Watermarks
 
-The channel watermark is drawn by the worker, with the same image, position, size, margins and opacity as on Tunarr's own pipeline. The **Disable Watermarks** transcode setting and the channel's **Hide watermark during filler** switch work the same way, and a channel without a watermark URL falls back to its icon. Flex and error screens carry no watermark.
+For ordinary HLS and MPEG-TS, the channel watermark is drawn by the worker, with the same image, position, size, margins and opacity as on Tunarr's own pipeline. The **Disable Watermarks** transcode setting and the channel's **Hide watermark during filler** switch work the same way, and a channel without a watermark URL falls back to its icon. Flex and error screens carry no watermark.
 
 Two timing settings behave a little differently:
 

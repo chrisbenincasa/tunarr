@@ -233,9 +233,10 @@ export class EtvNextApiController implements ApiController {
         try {
           const { item, ignored } = await this.playoutWriter.resolveDynamicItem(
             {
-              channel,
+              channel: { ...channel, streamMode: grant.streamMode },
               startMs: nowMs ?? wallClockMs,
               untilMs,
+              subtitleMode: grant.subtitleMode,
             },
           );
 

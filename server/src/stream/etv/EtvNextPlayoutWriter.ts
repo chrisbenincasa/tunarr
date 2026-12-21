@@ -11,6 +11,7 @@ import {
 import { MediaSourceDB } from '../../db/mediaSourceDB.ts';
 import type { ChannelOrm } from '../../db/schema/Channel.ts';
 import type { ChannelOrmWithTranscodeConfig } from '../../db/schema/derivedTypes.ts';
+import type { StreamSelectionHints } from '../../ffmpeg/StreamSelectionEvaluator.ts';
 import { StreamSelector } from '../../ffmpeg/StreamSelector.ts';
 import { ChannelAssetResolver } from '../../services/ChannelAssetResolver.ts';
 import { OnDemandChannelService } from '../../services/OnDemandChannelService.ts';
@@ -33,6 +34,7 @@ import {
   StreamTerminationRequestedError,
   toPlayoutItem,
 } from './EtvNextPlayoutItemMapper.ts';
+import type { SubtitleMode } from './generated/channelConfig.ts';
 import type { PlayoutItem, ProbeHint } from './generated/playout.ts';
 
 /**
@@ -224,12 +226,14 @@ export class EtvNextPlayoutWriter {
     channel,
     lineupItem,
     startMs,
+    subtitleMode = 'burn',
   }: {
     channel: ChannelOrmWithTranscodeConfig;
     lineupItem: StreamLineupItem;
     startMs: number;
+    subtitleMode?: SubtitleMode;
   }): Promise<MaterializedWindow> {
-    const stream = await this.resolveStream(channel, lineupItem);
+    const stream = await this.resolveStream(channel, lineupItem, subtitleMode);
     const screens =
       lineupItem.type === 'offline'
         ? await this.screenOptionsWithOfflineAssets(channel)
@@ -255,11 +259,13 @@ export class EtvNextPlayoutWriter {
     startMs,
     windowMs = DefaultWindowMs,
     idSeed = 0,
+    subtitleMode = 'burn',
   }: {
     channel: ChannelOrmWithTranscodeConfig;
     startMs: number;
     windowMs?: number;
     idSeed?: number;
+    subtitleMode?: SubtitleMode;
   }): Promise<MaterializedWindow> {
     const endMs = startMs + windowMs;
     const baseScreens = this.screenOptions(channel);
@@ -326,6 +332,7 @@ export class EtvNextPlayoutWriter {
       const stream = await this.resolveStream(
         channel,
         lineupItem,
+        subtitleMode,
         channelContext,
       );
       const id = `${channel.uuid}-${idSeed + items.length}`;
@@ -418,10 +425,12 @@ export class EtvNextPlayoutWriter {
     channel,
     startMs,
     untilMs,
+    subtitleMode = 'burn',
   }: {
     channel: ChannelOrmWithTranscodeConfig;
     startMs: number;
     untilMs?: number;
+    subtitleMode?: SubtitleMode;
   }): Promise<PlayoutItemMapping> {
     const screens = this.screenOptions(channel);
 
@@ -477,6 +486,7 @@ export class EtvNextPlayoutWriter {
       const stream = await this.resolveStream(
         channel,
         lineupItem,
+        subtitleMode,
         channelContext,
       );
 
@@ -760,6 +770,7 @@ export class EtvNextPlayoutWriter {
   private async resolveStream(
     channel: ChannelOrmWithTranscodeConfig,
     lineupItem: StreamLineupItem,
+    subtitleMode: SubtitleMode,
     scheduleChannel: ChannelOrm = channel,
   ): Promise<
     | {
@@ -840,6 +851,7 @@ export class EtvNextPlayoutWriter {
       channel,
       contentItem,
       streamDetails,
+      subtitleMode,
     );
 
     const watermark = await this.resolveWatermark(
@@ -865,6 +877,10 @@ export class EtvNextPlayoutWriter {
     scheduleChannel: ChannelOrm,
     lineupItem: ContentBackedStreamLineupItem,
   ): Promise<ResolvedWatermark | undefined> {
+    if (channel.streamMode === 'hls_direct_v2') {
+      return;
+    }
+
     try {
       const watermark = await this.watermarkResolver.resolve({
         channel: scheduleChannel,
@@ -897,28 +913,38 @@ export class EtvNextPlayoutWriter {
     channel: ChannelOrmWithTranscodeConfig,
     lineupItem: ContentBackedStreamLineupItem,
     details: StreamDetails,
+    subtitleMode: SubtitleMode,
   ): Promise<PlayoutTrackSelection | undefined> {
     const { audioDetails, subtitleDetails } = details;
     if (!audioDetails && !subtitleDetails) {
       return;
     }
 
+    const hints: StreamSelectionHints | undefined =
+      channel.streamMode === 'hls_direct_v2'
+        ? subtitleMode === 'convert'
+          ? { subtitleFilter: 'text-only', allowUnextracted: true }
+          : { subtitleFilter: 'disabled' }
+        : undefined;
+
+    const request = {
+      channel,
+      lineupItem,
+      subtitleStreams: subtitleDetails ?? [],
+      hints,
+    };
+
     try {
       if (!audioDetails) {
-        const subtitleStream = await this.streamSelector.selectSubtitleStream({
-          channel,
-          lineupItem,
-          subtitleStreams: subtitleDetails ?? [],
-        });
+        const subtitleStream =
+          await this.streamSelector.selectSubtitleStream(request);
         return subtitleStream ? { subtitleStream } : undefined;
       }
 
       const { audioStream, subtitleStream } =
         await this.streamSelector.selectAudioAndSubtitleStreams({
-          channel,
-          lineupItem,
+          ...request,
           audioStreams: audioDetails,
-          subtitleStreams: subtitleDetails ?? [],
         });
 
       return { audioStream, subtitleStream: subtitleStream ?? undefined };

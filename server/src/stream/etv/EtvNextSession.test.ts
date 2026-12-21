@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { ChannelOrmWithTranscodeConfig } from '../../db/schema/derivedTypes.ts';
+import { ChannelConfigSchema } from './generated/channelConfig.ts';
 import type { PlayoutItem } from './generated/playout.ts';
 import {
   DynamicRollThresholdMs,
@@ -103,6 +104,7 @@ async function makeSession({
   spawnFails = false,
   exitsOnKill = true,
   reportsDirectory,
+  streamMode = 'hls',
 }: {
   items?: PlayoutItem[];
   publishesReady?: boolean;
@@ -121,6 +123,7 @@ async function makeSession({
 
   /** Stands in for the folder beside the database that production uses. */
   reportsDirectory?: string;
+  streamMode?: ChannelOrmWithTranscodeConfig['streamMode'];
 } = {}) {
   const transcodeDirectory = await makeTempDir();
   const outputDirectory = path.join(transcodeDirectory, workspaceName, 'out');
@@ -205,7 +208,7 @@ async function makeSession({
   const tokenRegistry = new EtvNextDynamicTokenRegistry();
 
   const session = new EtvNextSession(
-    channel,
+    { ...channel, streamMode },
     {
       transcodeDirectory,
       reportsDirectory,
@@ -236,6 +239,7 @@ async function makeSession({
     killed,
     startMs,
     tokenRegistry,
+    featureFlagService,
   };
 }
 
@@ -247,24 +251,32 @@ afterEach(async () => {
 });
 
 describe('startup', () => {
-  test('writes a channel config and a playout window before spawning', async () => {
-    const { session, transcodeDirectory, childProcessHelper } =
-      await makeSession();
+  test.each([
+    ['hls', undefined],
+    ['hls_direct_v2', 'copy'],
+  ] as const)(
+    'writes a channel config and a playout window before spawning for %s',
+    async (streamMode, mode) => {
+      const { session, transcodeDirectory, childProcessHelper } =
+        await makeSession({ streamMode });
 
-    await session.start();
+      await session.start();
 
-    expect(session.state).toBe('started');
+      expect(session.state).toBe('started');
 
-    const root = path.join(transcodeDirectory, workspaceName);
-    const config = JSON.parse(
-      await fs.readFile(path.join(root, 'channel.json'), 'utf-8'),
-    ) as { normalization: { audio: { sample_rate_hz: number } } };
-    expect(config.normalization.audio.sample_rate_hz).toBe(48_000);
+      const root = path.join(transcodeDirectory, workspaceName);
+      const config = ChannelConfigSchema.parse(
+        JSON.parse(await fs.readFile(path.join(root, 'channel.json'), 'utf-8')),
+      );
+      expect(config.normalization.audio.sample_rate_hz).toBe(48_000);
+      expect(config.normalization.video.mode).toBe(mode);
+      expect(config.normalization.audio.mode).toBe(mode);
 
-    const windows = await fs.readdir(path.join(root, 'playout'));
-    expect(windows).toHaveLength(1);
-    expect(childProcessHelper.spawn).toHaveBeenCalled();
-  });
+      const windows = await fs.readdir(path.join(root, 'playout'));
+      expect(windows).toHaveLength(1);
+      expect(childProcessHelper.spawn).toHaveBeenCalled();
+    },
+  );
 
   test('spawns the worker against the workspace it just wrote', async () => {
     const { session, transcodeDirectory, outputDirectory, childProcessHelper } =
@@ -535,16 +547,20 @@ describe('the playout window', () => {
 
   // The worker plays what the single window file covers and shows black past
   // its finish, so a session outliving one window would go dark.
-  test('is rebuilt from the finish of the playing item', async () => {
+  test('is rebuilt from the finish of the playing item with the worker subtitle mode', async () => {
     const { session, playoutWriter, transcodeDirectory, startMs } =
-      await makeSession({ windowMs });
+      await makeSession({ windowMs, webvttEnabled: true });
     await session.start();
 
     await refreshAt(session, startMs + windowMs / 4);
 
+    expect(playoutWriter.materializeWindow.mock.calls[0]?.[0]).toMatchObject({
+      subtitleMode: 'convert',
+    });
     expect(playoutWriter.materializeWindow.mock.calls[1]?.[0]).toMatchObject({
       startMs: startMs + windowMs,
       idSeed: 1,
+      subtitleMode: 'convert',
     });
 
     const { items } = await readWindow(transcodeDirectory);
@@ -677,20 +693,34 @@ describe('the playlist clients are handed', () => {
     expect(playlist).toContain(`BANDWIDTH=${(5000 + 192) * 1100}`);
   });
 
-  test('advertises subtitles only when the sidecar flag is on', async () => {
-    const off = await makeSession();
-    expect(off.session.getMasterPlaylist()).not.toContain('live_sub.m3u8');
-
-    const on = await makeSession({ webvttEnabled: true });
-    expect(on.session.getMasterPlaylist()).toContain('live_sub.m3u8');
-  });
+  test.each([false, true])(
+    'advertises subtitles using the worker configuration when sidecars start %s',
+    async (webvttEnabled) => {
+      const { session, featureFlagService } = await makeSession({
+        webvttEnabled,
+      });
+      await session.start();
+      try {
+        featureFlagService.get.mockReturnValue(!webvttEnabled);
+        expect(session.getMasterPlaylist().includes('live_sub.m3u8')).toBe(
+          webvttEnabled,
+        );
+      } finally {
+        await session.stop();
+      }
+    },
+  );
 
   // The MPEG-TS wrapper remuxes everything it reads, and MPEG-TS has no
   // WebVTT.
   test('leaves subtitles out of the variant-only playlist', async () => {
     const { session } = await makeSession({ webvttEnabled: true });
-
-    expect(session.getMasterPlaylist(true)).not.toContain('live_sub.m3u8');
+    await session.start();
+    try {
+      expect(session.getMasterPlaylist(true)).not.toContain('live_sub.m3u8');
+    } finally {
+      await session.stop();
+    }
   });
 });
 
@@ -761,7 +791,11 @@ describe('the dynamic playout window', () => {
   // written to a file the way the rest of the playout is.
   test('hands the worker a token no file carries', async () => {
     const { session, transcodeDirectory, childProcessHelper, tokenRegistry } =
-      await makeSession({ playoutMode: 'dynamic' });
+      await makeSession({
+        playoutMode: 'dynamic',
+        webvttEnabled: true,
+        streamMode: 'hls_direct_v2',
+      });
 
     await session.start();
 
@@ -771,6 +805,8 @@ describe('the dynamic playout window', () => {
     expect(tokenRegistry.resolve(token)).toEqual({
       channelUuid,
       channelNumber: 7,
+      streamMode: 'hls_direct_v2',
+      subtitleMode: 'convert',
     });
 
     const { items } = await readWindow(transcodeDirectory);

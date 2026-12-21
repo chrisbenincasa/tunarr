@@ -30,6 +30,7 @@ import { createMultivariantPlaylist } from './EtvNextPlaylistCreator.ts';
 import type { EtvNextPlayoutWriter } from './EtvNextPlayoutWriter.ts';
 import { DefaultWindowMs } from './EtvNextPlayoutWriter.ts';
 import { DefaultStalenessMs, EtvNextWorkspace } from './EtvNextWorkspace.ts';
+import type { SubtitleMode } from './generated/channelConfig.ts';
 import type { PlayoutItem } from './generated/playout.ts';
 
 /**
@@ -124,6 +125,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
   #workspace: EtvNextWorkspace;
   #process?: ChildProcessWrapper;
   #ignoredSettings: string[] = [];
+  #subtitleMode: SubtitleMode = 'burn';
 
   #windowItems: PlayoutItem[] = [];
   #itemsEmitted = 0;
@@ -212,14 +214,16 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
 
     await this.#workspace.initialize();
 
+    this.#subtitleMode = this.featureFlagService.get('webvttSidecarEnabled')
+      ? 'convert'
+      : 'burn';
     const { config, ignored } = toChannelConfig({
       transcodeConfig: this.channel.transcodeConfig,
       ffmpegSettings: this.settingsDB.ffmpegSettings(),
       playoutFolder: this.#workspace.playoutDirectory,
       reportsFolder: await this.#prepareDossierFolder(),
-      subtitleMode: this.featureFlagService.get('webvttSidecarEnabled')
-        ? 'convert'
-        : 'burn',
+      subtitleMode: this.#subtitleMode,
+      streamMode: this.channel.streamMode,
     });
     await this.#workspace.writeChannelConfig(config);
 
@@ -286,6 +290,8 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
       const token = this.tokenRegistry.issue(
         this.channel.uuid,
         this.channel.number,
+        this.#subtitleMode,
+        this.channel.streamMode,
       );
       this.#dynamicToken = token;
 
@@ -298,6 +304,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
       channel: this.channel,
       startMs: Date.now(),
       windowMs: this.#windowMs,
+      subtitleMode: this.#subtitleMode,
     });
 
     if (window.items.length === 0) {
@@ -452,8 +459,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
       streamBaseUrl: `/stream/channels/${this.channel.uuid}/${this.sessionType}/`,
       videoBitrateKbps: transcodeConfig.videoBitRate,
       audioBitrateKbps: transcodeConfig.audioBitRate,
-      includeSubtitles:
-        !variantOnly && this.featureFlagService.get('webvttSidecarEnabled'),
+      includeSubtitles: !variantOnly && this.#subtitleMode === 'convert',
     });
   }
 
@@ -741,6 +747,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
         startMs: rebuildFromMs,
         windowMs: targetFinishMs - rebuildFromMs,
         idSeed: this.#itemsEmitted,
+        subtitleMode: this.#subtitleMode,
       });
 
       if (window.items.length === 0) {

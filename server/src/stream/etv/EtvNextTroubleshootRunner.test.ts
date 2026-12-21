@@ -6,6 +6,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { StreamLineupItem } from '../../db/derived_types/StreamLineup.ts';
 import type { ChannelOrmWithTranscodeConfig } from '../../db/schema/derivedTypes.ts';
 import { EtvNextTroubleshootRunner } from './EtvNextTroubleshootRunner.ts';
+import type { SubtitleMode } from './generated/channelConfig.ts';
+import { ChannelConfigSchema } from './generated/channelConfig.ts';
 import type { PlayoutItem } from './generated/playout.ts';
 
 const channelUuid = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
@@ -36,11 +38,15 @@ const transcodeConfig = {
   errorScreen: 'blank',
 };
 
-const makeChannel = (overrides: Record<string, unknown> = {}) =>
+const makeChannel = (
+  overrides: Record<string, unknown> = {},
+  streamMode: ChannelOrmWithTranscodeConfig['streamMode'] = 'hls',
+) =>
   ({
     uuid: channelUuid,
     number: 7,
     offline: { mode: 'pic' },
+    streamMode,
     transcodeConfig: { ...transcodeConfig, ...overrides },
   }) as unknown as ChannelOrmWithTranscodeConfig;
 
@@ -92,8 +98,10 @@ async function makeRunner({
   materialize,
   hangs = false,
   timeoutMs = 5_000,
+  subtitleMode = 'burn',
 }: {
   hangs?: boolean;
+  subtitleMode?: SubtitleMode;
   timeoutMs?: number;
   exitCode?: number | null;
   stderr?: string;
@@ -169,7 +177,7 @@ async function makeRunner({
       baseDirectory,
       sessionId: channelUuid,
       timeoutMs,
-      subtitleMode: 'burn',
+      subtitleMode,
     });
 
   return { run, spawn, killed, outputDirectory, playoutWriter };
@@ -198,6 +206,30 @@ describe('EtvNextTroubleshootRunner', () => {
     ).resolves.toContain('#EXT-X-ENDLIST');
 
     expect(spawn.mock.calls[0]?.[1]).toContain('--troubleshoot');
+  });
+
+  test('uses the Direct v2 copy policy and forwards the worker subtitle mode to playout', async () => {
+    const { run, outputDirectory, playoutWriter } = await makeRunner({
+      subtitleMode: 'convert',
+    });
+
+    await expect(run(makeChannel({}, 'hls_direct_v2'))).resolves.toMatchObject({
+      success: true,
+    });
+
+    const config = ChannelConfigSchema.parse(
+      JSON.parse(
+        await fs.readFile(
+          path.join(outputDirectory, '..', 'channel.json'),
+          'utf-8',
+        ),
+      ),
+    );
+    expect(config.normalization.video.mode).toBe('copy');
+    expect(config.normalization.audio.mode).toBe('copy');
+    expect(playoutWriter.materializeProgram).toHaveBeenCalledWith(
+      expect.objectContaining({ subtitleMode: 'convert' }),
+    );
   });
 
   // The caller deletes the workspace as soon as the run returns.

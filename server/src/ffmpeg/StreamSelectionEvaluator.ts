@@ -95,6 +95,9 @@ export function buildCelContext(
 }
 
 export type StreamSelectionHints = {
+  /** Restrict playback candidates after profiles see the source tracks. */
+  subtitleFilter?: 'text-only' | 'disabled';
+
   /** Sort text subtitles first and return embedded text subtitles unextracted. */
   preferTextBased?: boolean;
 
@@ -435,6 +438,19 @@ async function resolveSubtitleAction(
   lineupItem: ContentBackedStreamLineupItem,
   hints?: StreamSelectionHints,
 ): Promise<SubtitleStreamDetails | null> {
+  if (hints?.subtitleFilter === 'disabled') {
+    return null;
+  }
+
+  const eligibleStreams =
+    hints?.subtitleFilter === 'text-only'
+      ? subtitleStreams?.filter(
+          ({ codec }) =>
+            !isImageBasedSubtitle(codec) &&
+            !/^(?:dvb_subtitle|xsub)$/i.test(codec),
+        )
+      : subtitleStreams;
+
   // Sorting is a user preference, so the profile field and the caller hint both
   // feed it. Skipping extraction is a caller capability — only a caller that can
   // mux an embedded stream straight from the container may ask for it, so that
@@ -449,7 +465,7 @@ async function resolveSubtitleAction(
 
     case 'default': {
       const candidates = sortSubtitleCandidates(
-        subtitleStreams ?? [],
+        eligibleStreams ?? [],
         hints?.preferTextBased || action.preferTextBased,
       );
 
@@ -493,14 +509,14 @@ async function resolveSubtitleAction(
     case 'by_language': {
       if (
         action.filterType === 'none' ||
-        !subtitleStreams ||
-        subtitleStreams.length === 0
+        !eligibleStreams ||
+        eligibleStreams.length === 0
       ) {
         return null;
       }
 
       const candidates = sortSubtitleCandidates(
-        subtitleStreams,
+        eligibleStreams,
         hints?.preferTextBased || action.preferTextBased,
       );
 

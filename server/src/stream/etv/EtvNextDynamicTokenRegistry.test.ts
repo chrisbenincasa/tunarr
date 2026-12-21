@@ -5,13 +5,15 @@ import {
 } from './EtvNextDynamicTokenRegistry.ts';
 
 describe('issuing', () => {
-  test('a token resolves to the channel it was issued for', () => {
+  test('a token resolves to its channel and worker modes', () => {
     const registry = new EtvNextDynamicTokenRegistry();
-    const token = registry.issue('chan-1', 7);
+    const token = registry.issue('chan-1', 7, 'convert', 'hls_direct_v2');
 
     expect(registry.resolve(token)).toEqual({
       channelUuid: 'chan-1',
       channelNumber: 7,
+      streamMode: 'hls_direct_v2',
+      subtitleMode: 'convert',
     });
   });
 
@@ -72,6 +74,8 @@ describe('rejecting', () => {
     expect(registry.resolve(current)).toEqual({
       channelUuid: 'chan-1',
       channelNumber: 7,
+      streamMode: 'hls',
+      subtitleMode: 'burn',
     });
   });
 });

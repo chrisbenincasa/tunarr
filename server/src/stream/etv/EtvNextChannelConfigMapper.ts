@@ -1,4 +1,4 @@
-import type { FfmpegSettings } from '@tunarr/types';
+import type { ChannelStreamMode, FfmpegSettings } from '@tunarr/types';
 import type { TranscodeConfigOrm } from '@/db/schema/TranscodeConfig.js';
 import type {
   AudioFormat,
@@ -362,10 +362,12 @@ export function toChannelConfig({
   playoutFolder,
   reportsFolder,
   subtitleMode,
+  streamMode,
 }: {
   transcodeConfig: TranscodeConfigOrm;
   ffmpegSettings: MappedFfmpegSettings;
   playoutFolder: string;
+  streamMode?: ChannelStreamMode;
 
   /**
    * `convert` turns text subtitles into the WebVTT rendition, `burn` draws
@@ -387,6 +389,16 @@ export function toChannelConfig({
   const { videoFormat, audioFormat, accel } = check.codecs;
 
   const ignored = findIgnoredSettings(transcodeConfig);
+  const copyStreams = streamMode === 'hls_direct_v2';
+  const copyMode = copyStreams ? { mode: 'copy' as const } : {};
+  const { audioLoudnormConfig } = transcodeConfig;
+  if (copyStreams && audioLoudnormConfig) {
+    ignored.push({
+      field: 'audioLoudnormConfig',
+      reason: 'the backend cannot normalize loudness while copying audio',
+    });
+  }
+
   const usesAccel = !!accel;
 
   const vaapi = vaapiSelection(accel, transcodeConfig);
@@ -410,6 +422,7 @@ export function toChannelConfig({
     },
     normalization: {
       video: {
+        ...copyMode,
         format: videoFormat,
         width: transcodeConfig.resolution.widthPx,
         height: transcodeConfig.resolution.heightPx,
@@ -434,6 +447,7 @@ export function toChannelConfig({
         filters,
       },
       audio: {
+        ...copyMode,
         format: audioFormat,
         bitrate_kbps: transcodeConfig.audioBitRate,
         buffer_kbps: transcodeConfig.audioBufferSize,
@@ -442,13 +456,13 @@ export function toChannelConfig({
         // Tunarr stores kilohertz and emits `-ar 48k`; the backend passes this
         // field to ffmpeg as a raw hertz value.
         sample_rate_hz: transcodeConfig.audioSampleRate * 1000,
-        ...(transcodeConfig.audioLoudnormConfig
+        ...(!copyStreams && audioLoudnormConfig
           ? {
               normalize_loudness: true,
               loudness: {
-                integrated_target: transcodeConfig.audioLoudnormConfig.i,
-                range_target: transcodeConfig.audioLoudnormConfig.lra,
-                true_peak: transcodeConfig.audioLoudnormConfig.tp,
+                integrated_target: audioLoudnormConfig.i,
+                range_target: audioLoudnormConfig.lra,
+                true_peak: audioLoudnormConfig.tp,
               },
             }
           : {}),

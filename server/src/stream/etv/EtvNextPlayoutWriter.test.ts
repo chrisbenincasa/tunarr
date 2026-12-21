@@ -382,6 +382,43 @@ describe('stream selection', () => {
     });
   });
 
+  test.each([
+    ['burn', 'disabled', null],
+    ['convert', 'text-only', { ...pgs, codec: 'subrip', index: 5 }],
+  ] as const)(
+    'uses only compatible subtitle tracks in Direct v2 %s mode',
+    async (subtitleMode, subtitleFilter, subtitleStream) => {
+      const text = { ...pgs, codec: 'subrip', index: 5 };
+      const { writer, streamSelector } = makeWriter({
+        items: [programItem(600_000)],
+        streamDetails: {
+          duration: tenMinutes,
+          audioDetails,
+          subtitleDetails: [pgs, text],
+        },
+        selection: { audioStream: english, subtitleStream },
+      });
+
+      const { item } = await writer.resolveDynamicItem({
+        channel: { ...subtitledChannel, streamMode: 'hls_direct_v2' },
+        startMs,
+        subtitleMode,
+      });
+
+      expect(streamSelector.selectAudioAndSubtitleStreams).toHaveBeenCalledWith(
+        expect.objectContaining({
+          audioStreams: audioDetails,
+          subtitleStreams: [pgs, text],
+          hints: expect.objectContaining({ subtitleFilter }),
+        }),
+      );
+      expect(item.tracks).toEqual({
+        audio: { stream_index: 2 },
+        ...(subtitleStream ? { subtitle: { stream_index: 5 } } : {}),
+      });
+    },
+  );
+
   // Profiles own subtitles, so the legacy channel toggle no longer gates them.
   test('sends the profile subtitle on a channel with the legacy toggle off', async () => {
     const { writer } = makeWriter({
@@ -521,6 +558,23 @@ describe('watermarks', () => {
     expect(watermarkResolver.resolve).toHaveBeenCalledWith(
       expect.objectContaining({ channel: target }),
     );
+  });
+
+  test('keeps a redirect watermark off Direct v2', async () => {
+    const { writer, watermarkResolver } = makeWriter({
+      items: [programItem(600_000)],
+      watermark,
+      channelContext: { ...channel, uuid: 'chan-target', streamMode: 'hls' },
+    });
+
+    const { items } = await writer.materializeWindow({
+      channel: { ...channel, streamMode: 'hls_direct_v2' },
+      startMs,
+      windowMs: 600_000,
+    });
+
+    expect(items[0]?.watermark).toBeUndefined();
+    expect(watermarkResolver.resolve).not.toHaveBeenCalled();
   });
 
   test('draws none over flex', async () => {

@@ -1,13 +1,18 @@
 import { isNonEmptyString } from '@tunarr/shared/util';
+import type { ChannelStreamMode } from '@tunarr/types';
 import { bindingScopeValues, injectable } from 'inversify';
 import { randomBytes } from 'node:crypto';
 import type { Maybe } from '../../types/util.ts';
 import { safeEqual } from '../../util/basicAuth.ts';
+import type { SubtitleMode } from './generated/channelConfig.ts';
 
 /** What a valid token grants access to. */
 type EtvNextTokenGrant = {
   channelUuid: string;
   channelNumber: number;
+  /** The modes already written into the running worker's config. */
+  streamMode: ChannelStreamMode;
+  subtitleMode: SubtitleMode;
 };
 
 type Registration = EtvNextTokenGrant & { token: string };
@@ -29,9 +34,20 @@ export class EtvNextDynamicTokenRegistry {
   #byChannel = new Map<string, Registration>();
 
   /** Mints a token for a channel, replacing any token it already held. */
-  issue(channelUuid: string, channelNumber: number): string {
+  issue(
+    channelUuid: string,
+    channelNumber: number,
+    subtitleMode: SubtitleMode = 'burn',
+    streamMode: ChannelStreamMode = 'hls',
+  ): string {
     const token = randomBytes(32).toString('base64url');
-    this.#byChannel.set(channelUuid, { channelUuid, channelNumber, token });
+    this.#byChannel.set(channelUuid, {
+      channelUuid,
+      channelNumber,
+      streamMode,
+      subtitleMode,
+      token,
+    });
     return token;
   }
 
@@ -65,6 +81,8 @@ export class EtvNextDynamicTokenRegistry {
         return {
           channelUuid: registration.channelUuid,
           channelNumber: registration.channelNumber,
+          streamMode: registration.streamMode,
+          subtitleMode: registration.subtitleMode,
         };
       }
     }

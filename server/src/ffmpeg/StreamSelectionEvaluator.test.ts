@@ -18,6 +18,7 @@ import {
   evaluateSubtitleSelectionChain,
   resolveAudioAction,
 } from './StreamSelectionEvaluator.ts';
+import { SubtitleStreamPicker } from './SubtitleStreamPicker.ts';
 
 // Mock SubtitleStreamPicker so we don't hit the filesystem
 vi.mock('./SubtitleStreamPicker.ts', () => ({
@@ -2513,6 +2514,64 @@ describe('evaluateSubtitleSelection', () => {
 
     expect(result).toBeNull();
   });
+
+  it.each([
+    ['text-only', 'hdmv_pgs_subtitle', subtitleStreams, 2],
+    ['text-only', 'dvb_subtitle', subtitleStreams, 2],
+    ['text-only', 'XSUB', [], undefined],
+    ['disabled', 'hdmv_pgs_subtitle', subtitleStreams, undefined],
+  ] as const)(
+    'filters subtitle candidates in %s mode with %s',
+    async (subtitleFilter, codec, textStreams, expectedIndex) => {
+      const image = makeSubtitleStream({
+        index: 4,
+        codec,
+        type: 'embedded',
+        default: true,
+      });
+      const profile = makeProfile([
+        makeRule({
+          subtitleAction: { type: 'default', preferTextBased: false },
+        }),
+      ]);
+
+      const selected = await evaluateSubtitleSelection(
+        profile,
+        [image, ...textStreams],
+        makeCelService(true),
+        celContext,
+        lineupItem,
+        { subtitleFilter, allowUnextracted: true },
+      );
+
+      expect(selected?.index).toBe(expectedIndex);
+    },
+  );
+
+  it.each(['dvb_subtitle', 'xsub'])(
+    'leaves an unextracted native %s subtitle unselected',
+    async (codec) => {
+      vi.mocked(
+        SubtitleStreamPicker.getSubtitleDetailsWithExtractedPath,
+      ).mockResolvedValueOnce(undefined);
+      const embedded = makeSubtitleStream({ index: 4, codec, default: true });
+      const profile = makeProfile([
+        makeRule({
+          subtitleAction: { type: 'default', preferTextBased: false },
+        }),
+      ]);
+
+      const selected = await evaluateSubtitleSelection(
+        profile,
+        [embedded],
+        makeCelService(true),
+        celContext,
+        lineupItem,
+      );
+
+      expect(selected).toBeNull();
+    },
+  );
 
   it('falls back to the first candidate when nothing is flagged default', async () => {
     const profile = makeProfile([

@@ -66,14 +66,17 @@ const ffmpegSettings = (
 const map = (
   tc: Partial<TranscodeConfigOrm> = {},
   fs: Partial<FfmpegSettings> = {},
-  reportsFolder?: string,
+  options?: Pick<
+    Parameters<typeof toChannelConfig>[0],
+    'reportsFolder' | 'streamMode'
+  >,
 ) =>
   toChannelConfig({
     transcodeConfig: transcodeConfig(tc),
     ffmpegSettings: ffmpegSettings(fs),
     playoutFolder: '/var/lib/tunarr/transcode/etv_abc/playout',
     subtitleMode: 'burn',
-    reportsFolder,
+    ...options,
   });
 
 describe('toChannelConfig', () => {
@@ -205,16 +208,54 @@ describe('toChannelConfig', () => {
     },
   );
 
-  test('maps the loudnorm triple onto the loudness block', () => {
-    const { config } = map({
-      audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 },
-    });
+  test('copies both Direct v2 streams and keeps the fallback profile', () => {
+    const { config, ignored } = map({}, {}, { streamMode: 'hls_direct_v2' });
+    const { normalization } = map().config;
 
-    expect(config.normalization.audio).toMatchObject({
-      normalize_loudness: true,
-      loudness: { integrated_target: -16, range_target: 11, true_peak: -1.5 },
+    expect(config.normalization.video).toEqual({
+      ...normalization.video,
+      mode: 'copy',
+    });
+    expect(config.normalization.audio).toEqual({
+      ...normalization.audio,
+      mode: 'copy',
+    });
+    expect(ignored).toEqual([]);
+  });
+
+  test('omits and reports configured loudness normalization in copy mode', () => {
+    const { config, ignored } = map(
+      { audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 } },
+      {},
+      { streamMode: 'hls_direct_v2' },
+    );
+
+    expect(config.normalization.audio).not.toHaveProperty('normalize_loudness');
+    expect(config.normalization.audio).not.toHaveProperty('loudness');
+    expect(ignored).toContainEqual({
+      field: 'audioLoudnormConfig',
+      reason: 'the backend cannot normalize loudness while copying audio',
     });
   });
+
+  test.each(['hls', 'mpegts', undefined] as const)(
+    'keeps transcoding and applies loudness normalization for mode %s',
+    (streamMode) => {
+      const { config, ignored } = map(
+        { audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 } },
+        {},
+        { streamMode },
+      );
+
+      expect(config.normalization.video.mode).toBeUndefined();
+      expect(config.normalization.audio.mode).toBeUndefined();
+      expect(config.normalization.audio).toMatchObject({
+        normalize_loudness: true,
+        loudness: { integrated_target: -16, range_target: 11, true_peak: -1.5 },
+      });
+      expect(ignored).toEqual([]);
+    },
+  );
 
   test('leaves loudness out when the channel does not normalize', () => {
     const { config } = map({ audioLoudnormConfig: null });
@@ -230,8 +271,13 @@ describe('toChannelConfig', () => {
       map({}, { enableFileLogging: true }).config.ffmpeg.reports_folder,
     ).toBeUndefined();
     expect(
-      map({}, { enableFileLogging: false }, '/var/lib/tunarr/etv-diag').config
-        .ffmpeg.reports_folder,
+      map(
+        {},
+        { enableFileLogging: false },
+        {
+          reportsFolder: '/var/lib/tunarr/etv-diag',
+        },
+      ).config.ffmpeg.reports_folder,
     ).toBe('/var/lib/tunarr/etv-diag');
   });
 
