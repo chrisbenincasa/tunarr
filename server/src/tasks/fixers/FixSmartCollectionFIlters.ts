@@ -5,6 +5,7 @@ import {
   parseSmartCollectionSearchFields,
   SmartCollectionsDB,
 } from '../../db/SmartCollectionsDB.ts';
+import { CollectionSnapshotSyncService } from '../../services/CollectionSnapshotSyncService.ts';
 import { InjectLogger } from '../../util/inject.ts';
 import type { Logger } from '../../util/logging/LoggerFactory.ts';
 import Fixer from './fixer.ts';
@@ -16,6 +17,8 @@ export class FixSmartCollectionFilters extends Fixer {
   constructor(
     @inject(SmartCollectionsDB) private smartCollectionDB: SmartCollectionsDB,
     @inject(search.SearchParser) private searchParser: search.SearchParser,
+    @inject(CollectionSnapshotSyncService)
+    private collectionSnapshotSyncService: CollectionSnapshotSyncService,
   ) {
     super();
   }
@@ -55,7 +58,15 @@ export class FixSmartCollectionFilters extends Fixer {
             parseSmartCollectionSearchFields(collection.searchFields) ?? null,
         };
 
-        await this.smartCollectionDB.update(collection.uuid, newColl);
+        const updateResult = await this.smartCollectionDB.update(
+          collection.uuid,
+          newColl,
+        );
+        if (updateResult.isSuccess()) {
+          await this.collectionSnapshotSyncService.syncCollection(
+            collection.uuid,
+          );
+        }
       }
     }
   }

@@ -4,6 +4,7 @@ import { SmartCollectionsDB } from '@/db/SmartCollectionsDB.js';
 import { Collection } from '@/db/schema/Collection.js';
 import type { DrizzleDBAccess } from '@/db/schema/index.js';
 import { setGlobalOptionsUnchecked } from '@/globals.js';
+import type { CollectionSnapshotSyncService } from '@/services/CollectionSnapshotSyncService.js';
 import type { MeilisearchService } from '@/services/MeilisearchService.js';
 import { copyPreMigratedDb } from '@/testing/testDbFactory.js';
 import type { Logger } from '@/util/logging/LoggerFactory.js';
@@ -94,9 +95,14 @@ describe('FixSmartCollectionFilters', () => {
       })
       .run();
 
+    const collectionSnapshotSyncService = {
+      syncCollection: vi.fn(() => Promise.resolve(true)),
+    };
+
     const fixer = new FixSmartCollectionFilters(
       smartCollectionDB,
       new search.SearchParser(),
+      collectionSnapshotSyncService as unknown as CollectionSnapshotSyncService,
     );
     Object.defineProperty(fixer, 'logger', {
       value: {
@@ -119,6 +125,16 @@ describe('FixSmartCollectionFilters', () => {
       await smartCollectionDB.getById('coll-with-fields');
     expect(loadedWithFields?.keywords).toBe('plain keyword query');
     expect(loadedWithFields?.searchFields).toEqual(['title', 'plot']);
+
+    expect(collectionSnapshotSyncService.syncCollection).toHaveBeenCalledWith(
+      'coll-with-fields',
+    );
+    expect(collectionSnapshotSyncService.syncCollection).toHaveBeenCalledWith(
+      'coll-without-fields',
+    );
+    expect(
+      collectionSnapshotSyncService.syncCollection,
+    ).not.toHaveBeenCalledWith('coll-valid-filter');
 
     const rawWithoutFields = drizzle
       .select()
