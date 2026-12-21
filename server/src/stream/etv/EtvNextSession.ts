@@ -217,9 +217,8 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
       ffmpegSettings: this.settingsDB.ffmpegSettings(),
       playoutFolder: this.#workspace.playoutDirectory,
       reportsFolder: await this.#prepareDossierFolder(),
-      subtitleMode: this.featureFlagService.get('webvttSidecarEnabled')
-        ? 'convert'
-        : 'burn',
+      subtitleMode: this.#subtitleMode,
+      streamMode: this.channel.streamMode,
     });
     await this.#workspace.writeChannelConfig(config);
 
@@ -298,6 +297,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
       channel: this.channel,
       startMs: Date.now(),
       windowMs: this.#windowMs,
+      subtitleMode: this.#subtitleMode,
     });
 
     if (window.items.length === 0) {
@@ -472,6 +472,12 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
 
   get #tunarrPort(): number {
     return this.sessionOptions.tunarrPort ?? serverOptions().port;
+  }
+
+  get #subtitleMode(): 'convert' | 'burn' {
+    return this.featureFlagService.get('webvttSidecarEnabled')
+      ? 'convert'
+      : 'burn';
   }
 
   /**
@@ -741,6 +747,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
         startMs: rebuildFromMs,
         windowMs: targetFinishMs - rebuildFromMs,
         idSeed: this.#itemsEmitted,
+        subtitleMode: this.#subtitleMode,
       });
 
       if (window.items.length === 0) {

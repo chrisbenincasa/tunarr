@@ -341,28 +341,13 @@ export abstract class ExternalCollectionScanner<
         });
       }
 
-      if (diff.addedGroupings.length > 0) {
-        const allDescendentIds = await this.getAllDescendents(
+      searchUpdates.push(
+        ...(await this.getDescendantSearchUpdates(
           diff.addedGroupings,
-        );
-        for (const [typ, id] of allDescendentIds) {
-          if (typ === 'album' || typ === 'season') {
-            searchUpdates.push({
-              type: 'parent',
-              id,
-              collectionName: diff.title,
-              opType: 'add',
-            });
-          } else if (typ === 'episode' || typ === 'track') {
-            searchUpdates.push({
-              type: 'grandparent',
-              id,
-              collectionName: diff.title,
-              opType: 'add',
-            });
-          }
-        }
-      }
+          diff.title,
+          'add',
+        )),
+      );
 
       for (const id of diff.addedProgramIds) {
         searchUpdates.push({
@@ -449,18 +434,13 @@ export abstract class ExternalCollectionScanner<
             collectionName: title,
           });
         }
-        if (groupingsToUntag.length > 0) {
-          const groupingDescendantIds =
-            await this.getAllDescendents(groupingsToUntag);
-          for (const [typ, id] of groupingDescendantIds) {
-            searchUpdates.push({
-              collectionName: title,
-              id,
-              type: isGroupingItemType(typ) ? 'parent' : 'grandparent',
-              opType: 'del',
-            });
-          }
-        }
+        searchUpdates.push(
+          ...(await this.getDescendantSearchUpdates(
+            groupingsToUntag,
+            title,
+            'del',
+          )),
+        );
       }
 
       if (programsToUntag.length > 0 || groupingsToUntag.length > 0) {
@@ -629,18 +609,13 @@ export abstract class ExternalCollectionScanner<
         });
       }
 
-      if (groupingsToUntag.length > 0) {
-        const relatedDescendants =
-          await this.getAllDescendents(groupingsToUntag);
-        for (const [type, id] of relatedDescendants) {
-          searchUpdates.push({
-            type: isGroupingItemType(type) ? 'parent' : 'grandparent',
-            collectionName: title,
-            id,
-            opType: 'del',
-          });
-        }
-      }
+      searchUpdates.push(
+        ...(await this.getDescendantSearchUpdates(
+          groupingsToUntag,
+          title,
+          'del',
+        )),
+      );
 
       if (programsToUntag.length > 0 || groupingsToUntag.length > 0) {
         pendingUntags.push({
@@ -886,6 +861,50 @@ export abstract class ExternalCollectionScanner<
       removedGroupings: [...removedGroupingsById.values()],
       removedProgramIds,
     };
+  }
+
+  /**
+   * Search updates that mirror a grouping's collection onto its descendants.
+   * A descendant's `parent` is its season or album and its `grandparent` is
+   * its show or artist, so the field to update depends on the member's type,
+   * not only the descendant's. When a season leaves a collection while its
+   * show stays, its episodes lose the season's name from `parent.tags` and
+   * keep the show's in `grandparent.tags`.
+   */
+  private async getDescendantSearchUpdates(
+    groupings: GroupingRef[],
+    collectionName: string,
+    opType: SearchUpdate['opType'],
+  ): Promise<SearchUpdate[]> {
+    if (groupings.length === 0) {
+      return [];
+    }
+
+    const [topLevel, midLevel] = partition(
+      groupings,
+      (g) => g.type === 'show' || g.type === 'artist',
+    );
+    const updates: SearchUpdate[] = [];
+
+    // Seasons and albums are children of a show or artist; episodes and
+    // tracks are its grandchildren.
+    for (const [typ, id] of await this.getAllDescendents(topLevel)) {
+      updates.push({
+        id,
+        collectionName,
+        opType,
+        type: isGroupingItemType(typ) ? 'parent' : 'grandparent',
+      });
+    }
+
+    // Episodes and tracks are children of a season or album.
+    for (const [typ, id] of await this.getAllDescendents(midLevel)) {
+      if (!isGroupingItemType(typ)) {
+        updates.push({ id, collectionName, opType, type: 'parent' });
+      }
+    }
+
+    return updates;
   }
 
   private async getAllDescendents(

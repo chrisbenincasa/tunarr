@@ -3658,7 +3658,7 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-#: src/components/auto-channel/DynamicRoleManager.tsx
+#: src/components/auto-channel/groupLabel.ts
 msgid "Group {num}"
 msgstr ""
 

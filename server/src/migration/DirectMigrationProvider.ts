@@ -286,8 +286,12 @@ export class DirectMigrationProvider implements MigrationProvider {
         migration1797537407: makeMigrationFromSqlFile(
           './sql/0063_offline_clip_without_fallback_to_pic.sql',
         ),
-        migration1797712755: makeMigrationFromSqlFile(
-          './sql/0064_powerful_mentallo.sql',
+        migration1797713550: {
+          ...makeMigrationFromSqlFile('./sql/0064_lyrical_layla_miller.sql'),
+          noTransaction: true,
+        },
+        migration1797896279: makeMigrationFromSqlFile(
+          './sql/0065_nebulous_reavers.sql',
         ),
       } satisfies Record<string, TunarrDatabaseMigration>,
       wrapWithTransaction,

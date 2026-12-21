@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2633a7f0-1e14-489b-8f7a-ed32eae84de8",
+  "id": "62f8b94b-a3d6-48f5-b442-fb5e01567d1e",
   "prevId": "e1bc4299-a547-4563-992d-9c76499650f4",
   "tables": {
     "artwork": {
@@ -322,14 +322,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "subtitles_enabled": {
-          "name": "subtitles_enabled",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
         },
         "use_etv_next": {
           "name": "use_etv_next",
@@ -1952,20 +1944,6 @@
         "rating": {
           "name": "rating",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "audience_rating": {
-          "name": "audience_rating",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "critic_rating": {
-          "name": "critic_rating",
-          "type": "real",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -3902,176 +3880,6 @@
           "tableTo": "program_grouping",
           "columnsFrom": [
             "group_id"
-          ],
-          "columnsTo": [
-            "uuid"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "channel_subtitle_preferences": {
-      "name": "channel_subtitle_preferences",
-      "columns": {
-        "uuid": {
-          "name": "uuid",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "language_code": {
-          "name": "language_code",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "priority": {
-          "name": "priority",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "allow_image_based": {
-          "name": "allow_image_based",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "allow_external": {
-          "name": "allow_external",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "filter_type": {
-          "name": "filter_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'any'"
-        },
-        "channel_id": {
-          "name": "channel_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "channel_priority_index": {
-          "name": "channel_priority_index",
-          "columns": [
-            "channel_id",
-            "priority"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "channel_subtitle_preferences_channel_id_channel_uuid_fk": {
-          "name": "channel_subtitle_preferences_channel_id_channel_uuid_fk",
-          "tableFrom": "channel_subtitle_preferences",
-          "tableTo": "channel",
-          "columnsFrom": [
-            "channel_id"
-          ],
-          "columnsTo": [
-            "uuid"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "custom_show_subtitle_preferences": {
-      "name": "custom_show_subtitle_preferences",
-      "columns": {
-        "uuid": {
-          "name": "uuid",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "language_code": {
-          "name": "language_code",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "priority": {
-          "name": "priority",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "allow_image_based": {
-          "name": "allow_image_based",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "allow_external": {
-          "name": "allow_external",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "filter_type": {
-          "name": "filter_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'any'"
-        },
-        "custom_show_id": {
-          "name": "custom_show_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "custom_show_priority_index": {
-          "name": "custom_show_priority_index",
-          "columns": [
-            "custom_show_id",
-            "priority"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "custom_show_subtitle_preferences_custom_show_id_custom_show_uuid_fk": {
-          "name": "custom_show_subtitle_preferences_custom_show_id_custom_show_uuid_fk",
-          "tableFrom": "custom_show_subtitle_preferences",
-          "tableTo": "custom_show",
-          "columnsFrom": [
-            "custom_show_id"
           ],
           "columnsTo": [
             "uuid"

@@ -1962,6 +1962,7 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
       mediaItem: this.plexMediaStreamsInject(
         plexTrack.ratingKey,
         plexTrack,
+        false,
       ).getOrElse(() => emptyMediaItem(plexTrack)),
       // TODO:
       // genres: plexJoinItemInject(plexTrack.Genre),
