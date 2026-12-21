@@ -10,9 +10,9 @@ import {
 } from '@/components/auto-channel/blockTimes';
 import {
   DynamicRoleManager,
-  groupLabel,
   type WeightedGroup,
 } from '@/components/auto-channel/DynamicRoleManager';
+import { groupLabel } from '@/components/auto-channel/groupLabel';
 import {
   GlobalContentControls,
   type GlobalContentContext,
