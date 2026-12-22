@@ -191,12 +191,27 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
       );
 
       // Check search separately so a failed index update is retried on rescan.
+      // TODO: Use a conditional Meilisearch Rhai update to skip the read.
       for (const batch of chunk(missingMovies, 100)) {
-        const alreadyMissing = await this.searchService.getMissingProgramIds(
+        await wait();
+        const indexedMissing = await this.searchService.getPrograms(
           batch
             .filter((movie) => movie.state === 'missing')
             .map((movie) => movie.uuid),
+          {
+            filter: {
+              type: 'value',
+              fieldSpec: {
+                key: 'state',
+                type: 'faceted_string',
+                op: '=',
+                value: ['missing'],
+              },
+            },
+            idsOnly: true,
+          },
         );
+        const alreadyMissing = new Set(indexedMissing.map(({ id }) => id));
         await this.searchService.updatePrograms(
           batch
             .filter((movie) => !alreadyMissing.has(movie.uuid))

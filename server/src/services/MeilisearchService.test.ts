@@ -1,5 +1,6 @@
 import { SearchFilter } from '@tunarr/types/api';
-import { describe, expect, test } from 'vitest';
+import { MeilisearchApiError } from 'meilisearch';
+import { describe, expect, test, vi } from 'vitest';
 import {
   buildMeilisearchIndexSettings,
   extractPartialProgramSummaryAndPlot,
@@ -7,6 +8,98 @@ import {
   MeilisearchService,
   ProgramsIndex,
 } from './MeilisearchService.js';
+
+describe('MeilisearchService.getPrograms', () => {
+  function mockDocuments() {
+    const getDocuments = vi.fn();
+    const service = Object.create(
+      MeilisearchService.prototype,
+    ) as MeilisearchService;
+    vi.spyOn(service, 'client').mockReturnValue({
+      index: () => ({ getDocuments }),
+    } as unknown as ReturnType<MeilisearchService['client']>);
+    return { service, getDocuments };
+  }
+
+  test('fetches only matching IDs in one request for a scanner batch', async () => {
+    const { service, getDocuments } = mockDocuments();
+    const ids = ['missing', 'ok'];
+    getDocuments.mockResolvedValue({ results: [{ id: 'missing' }], total: 1 });
+
+    await expect(
+      service.getPrograms(ids, {
+        idsOnly: true,
+        filter: {
+          type: 'value',
+          fieldSpec: {
+            key: 'state',
+            type: 'faceted_string',
+            op: '=',
+            value: ['missing'],
+          },
+        },
+      }),
+    ).resolves.toEqual([{ id: 'missing' }]);
+    expect(getDocuments).toHaveBeenCalledExactlyOnceWith({
+      ids,
+      fields: ['id'],
+      filter: "state = 'missing'",
+      offset: 0,
+      limit: 2,
+    });
+  });
+
+  test('returns full documents from each page by default', async () => {
+    const { service, getDocuments } = mockDocuments();
+    const docs = [
+      { id: 'first', title: 'First' },
+      { id: 'second', title: 'Second' },
+    ];
+    const ids = docs.map(({ id }) => id);
+    getDocuments
+      .mockResolvedValueOnce({ results: docs.slice(0, 1), total: 2 })
+      .mockResolvedValueOnce({ results: docs.slice(1), total: 2 });
+
+    await expect(service.getPrograms(ids)).resolves.toEqual(docs);
+    expect(getDocuments.mock.calls).toEqual([
+      [{ ids, offset: 0, limit: 2, filter: '' }],
+      [{ ids, offset: 1, limit: 2, filter: '' }],
+    ]);
+  });
+
+  test('skips the request for an empty ID list', async () => {
+    const { service, getDocuments } = mockDocuments();
+
+    await expect(service.getPrograms([], { idsOnly: true })).resolves.toEqual(
+      [],
+    );
+    expect(getDocuments).not.toHaveBeenCalled();
+  });
+
+  test('treats a missing index as empty and propagates other errors', async () => {
+    const { service, getDocuments } = mockDocuments();
+    const missingIndex = new MeilisearchApiError(
+      new Response(null, { status: 404 }),
+      {
+        code: 'index_not_found',
+        message: 'Index not found',
+        type: 'invalid_request',
+        link: '',
+      },
+    );
+    const timeout = new Error('Request timed out');
+    getDocuments
+      .mockRejectedValueOnce(missingIndex)
+      .mockRejectedValueOnce(timeout);
+
+    await expect(
+      service.getPrograms(['id'], { idsOnly: true }),
+    ).resolves.toEqual([]);
+    await expect(service.getPrograms(['id'], { idsOnly: true })).rejects.toBe(
+      timeout,
+    );
+  });
+});
 
 // Mock index configuration for testing
 const mockIndex = {

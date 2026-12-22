@@ -35,13 +35,21 @@ describe('LocalOtherVideoScanner', () => {
     await fs.rm(libraryDir, { recursive: true, force: true });
   });
 
-  function createScanner(localMediaDB: LocalMediaDB) {
+  function createScanner(
+    localMediaDB = {
+      findFolder: vi.fn().mockResolvedValue(undefined),
+      upsertFolder: vi.fn().mockResolvedValue({
+        isNew: true,
+        folder: { uuid: 'folder-1' },
+      }),
+    } as unknown as LocalMediaDB,
+  ) {
     const programDB = {
       getProgramInfoForMediaSourceLibrary: vi.fn().mockResolvedValue({}),
       updateProgramsState: vi.fn().mockResolvedValue(undefined),
     };
     const searchService = {
-      getMissingProgramIds: vi.fn().mockResolvedValue(new Set()),
+      getPrograms: vi.fn().mockResolvedValue([]),
       updatePrograms: vi.fn().mockResolvedValue(undefined),
     };
     const scanner = new LocalOtherVideoScanner(
@@ -67,19 +75,13 @@ describe('LocalOtherVideoScanner', () => {
       externalKey: path.join(libraryDir, `${uuid}.mp4`),
       state,
     });
-    const { scanner, programDB, searchService } = createScanner({
-      findFolder: vi.fn().mockResolvedValue(undefined),
-      upsertFolder: vi.fn().mockResolvedValue({
-        isNew: true,
-        folder: { uuid: 'folder-1' },
-      }),
-    } as unknown as LocalMediaDB);
+    const { scanner, programDB, searchService } = createScanner();
     programDB.getProgramInfoForMediaSourceLibrary.mockResolvedValue({
       fresh: program('fresh', 'ok'),
       stale: program('stale', 'missing'),
       indexed: program('indexed', 'missing'),
     });
-    searchService.getMissingProgramIds.mockResolvedValue(new Set(['indexed']));
+    searchService.getPrograms.mockResolvedValue([{ id: 'indexed' }]);
 
     (await scanner.scanPath(context)).getOrThrow();
 
@@ -87,14 +89,49 @@ describe('LocalOtherVideoScanner', () => {
       ['fresh'],
       'missing',
     );
-    expect(searchService.getMissingProgramIds).toHaveBeenCalledWith([
-      'stale',
-      'indexed',
-    ]);
+    expect(searchService.getPrograms).toHaveBeenCalledExactlyOnceWith(
+      ['stale', 'indexed'],
+      {
+        idsOnly: true,
+        filter: {
+          type: 'value',
+          fieldSpec: {
+            key: 'state',
+            type: 'faceted_string',
+            op: '=',
+            value: ['missing'],
+          },
+        },
+      },
+    );
     expect(searchService.updatePrograms).toHaveBeenCalledExactlyOnceWith([
       { id: 'fresh', state: 'missing' },
       { id: 'stale', state: 'missing' },
     ]);
+  });
+
+  test('logs and returns a missing-video search failure', async () => {
+    const { scanner, programDB, searchService } = createScanner();
+    const logger = { debug: vi.fn(), error: vi.fn() };
+    Object.defineProperty(scanner, 'logger', { value: logger });
+    programDB.getProgramInfoForMediaSourceLibrary.mockResolvedValue({
+      stale: {
+        uuid: 'stale',
+        externalKey: path.join(libraryDir, 'stale.mp4'),
+        state: 'missing',
+      },
+    });
+    const timeout = new Error('Search timed out');
+    searchService.getPrograms.mockRejectedValue(timeout);
+
+    const result = await scanner.scanPath(context);
+    expect(result.isFailure()).toBe(true);
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ cause: timeout }),
+      'Failed to reconcile missing local videos in library %s',
+      context.library.uuid,
+    );
+    expect(searchService.updatePrograms).not.toHaveBeenCalled();
   });
 
   // A tool like Tdarr can rewrite a file in place. That changes the file's
