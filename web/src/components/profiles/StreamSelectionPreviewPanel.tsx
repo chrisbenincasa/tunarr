@@ -72,6 +72,8 @@ type Props = {
   // Validates only the rules, so other fields such as the profile name don't
   // block a test. Resolves false when a rule has errors.
   validateRules: () => Promise<boolean>;
+  // Skips the outer accordion when rendered inside an Inspector panel.
+  embedded?: boolean;
 };
 
 type RunTarget = {
@@ -83,6 +85,7 @@ type RunTarget = {
 export function StreamSelectionPreviewPanel({
   getRules,
   validateRules,
+  embedded = false,
 }: Props) {
   const { program, channelId, setProgram, setChannelId } = usePreviewTarget();
   const [searchQuery, setSearchQuery] = useState<SearchRequest>({
@@ -142,6 +145,97 @@ export function StreamSelectionPreviewPanel({
       runTarget.programId !== program?.uuid ||
       runTarget.channelId !== channelId);
 
+  const body = (
+    <Stack spacing={2}>
+      <ProgramSearchAutocomplete<TerminalProgram>
+        searchQuery={searchQuery}
+        enabled={searchQuery.query !== undefined && searchQuery.query !== ''}
+        value={program}
+        includeItem={includeProgram}
+        onChange={setProgram}
+        onQueryChange={(q) => setSearchQuery({ ...searchQuery, query: q })}
+        label={t`Search for a program`}
+        renderOptionTitle={formatTerminalProgramTitle}
+      />
+
+      <FormControl fullWidth>
+        <InputLabel>
+          <Trans>Channel (optional)</Trans>
+        </InputLabel>
+        <Select
+          value={channelId}
+          label={t`Channel (optional)`}
+          onChange={(e) => setChannelId(e.target.value)}
+        >
+          <MenuItem value={NoChannel}>
+            <em>
+              <Trans>None</Trans>
+            </em>
+          </MenuItem>
+          {channels?.map((ch) => (
+            <MenuItem key={ch.id} value={ch.id}>
+              {ch.number} - {ch.name}
+            </MenuItem>
+          ))}
+        </Select>
+        <FormHelperText>
+          <Trans>
+            Supplies the channel name and number to rule conditions.
+          </Trans>
+        </FormHelperText>
+      </FormControl>
+
+      <Box>
+        <Button
+          type="button"
+          variant="contained"
+          startIcon={
+            previewMutation.isPending ? (
+              <CircularProgress size={16} color="inherit" />
+            ) : (
+              <PlayArrow />
+            )
+          }
+          disabled={!program || previewMutation.isPending}
+          onClick={() => void handleRun()}
+        >
+          <Trans>Run</Trans>
+        </Button>
+      </Box>
+
+      {rulesInvalid && (
+        <Typography variant="body2" color="text.secondary">
+          <Trans>Fix the errors in the rules above to run a test.</Trans>
+        </Typography>
+      )}
+
+      {previewMutation.isError && (
+        <Alert severity="error">
+          {getApiErrorMessage(previewMutation.error) ??
+            t`The test could not be run.`}
+        </Alert>
+      )}
+
+      {result && !previewMutation.isPending && (
+        <PreviewResults
+          result={result}
+          isStale={isStale}
+          troubleshootLink={
+            <TroubleshootLink
+              programId={result.program.uuid}
+              channelId={result.channel?.uuid}
+              channelName={result.channel?.name}
+            />
+          }
+        />
+      )}
+    </Stack>
+  );
+
+  if (embedded) {
+    return body;
+  }
+
   return (
     <Accordion disableGutters sx={{ mb: 2 }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -156,94 +250,7 @@ export function StreamSelectionPreviewPanel({
           </Typography>
         </Stack>
       </AccordionSummary>
-      <AccordionDetails>
-        <Stack spacing={2}>
-          <ProgramSearchAutocomplete<TerminalProgram>
-            searchQuery={searchQuery}
-            enabled={
-              searchQuery.query !== undefined && searchQuery.query !== ''
-            }
-            value={program}
-            includeItem={includeProgram}
-            onChange={setProgram}
-            onQueryChange={(q) => setSearchQuery({ ...searchQuery, query: q })}
-            label={t`Search for a program`}
-            renderOptionTitle={formatTerminalProgramTitle}
-          />
-
-          <FormControl fullWidth>
-            <InputLabel>
-              <Trans>Channel (optional)</Trans>
-            </InputLabel>
-            <Select
-              value={channelId}
-              label={t`Channel (optional)`}
-              onChange={(e) => setChannelId(e.target.value)}
-            >
-              <MenuItem value={NoChannel}>
-                <em>
-                  <Trans>None</Trans>
-                </em>
-              </MenuItem>
-              {channels?.map((ch) => (
-                <MenuItem key={ch.id} value={ch.id}>
-                  {ch.number} - {ch.name}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>
-              <Trans>
-                Supplies the channel name and number to rule conditions.
-              </Trans>
-            </FormHelperText>
-          </FormControl>
-
-          <Box>
-            <Button
-              type="button"
-              variant="contained"
-              startIcon={
-                previewMutation.isPending ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <PlayArrow />
-                )
-              }
-              disabled={!program || previewMutation.isPending}
-              onClick={() => void handleRun()}
-            >
-              <Trans>Run</Trans>
-            </Button>
-          </Box>
-
-          {rulesInvalid && (
-            <Typography variant="body2" color="text.secondary">
-              <Trans>Fix the errors in the rules above to run a test.</Trans>
-            </Typography>
-          )}
-
-          {previewMutation.isError && (
-            <Alert severity="error">
-              {getApiErrorMessage(previewMutation.error) ??
-                t`The test could not be run.`}
-            </Alert>
-          )}
-
-          {result && !previewMutation.isPending && (
-            <PreviewResults
-              result={result}
-              isStale={isStale}
-              troubleshootLink={
-                <TroubleshootLink
-                  programId={result.program.uuid}
-                  channelId={result.channel?.uuid}
-                  channelName={result.channel?.name}
-                />
-              }
-            />
-          )}
-        </Stack>
-      </AccordionDetails>
+      <AccordionDetails>{body}</AccordionDetails>
     </Accordion>
   );
 }
