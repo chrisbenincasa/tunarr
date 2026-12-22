@@ -1,34 +1,172 @@
-import { EditCustomShowsForm } from '@/components/custom-shows/EditCustomShowForm.tsx';
+import ChannelLineupList from '@/components/channel_config/ChannelLineupList.tsx';
+import {
+  type CustomShowFormValues,
+  toCustomShowFormValues,
+  useCustomShowForm,
+} from '@/components/custom-shows/customShowForm.ts';
+import { CustomShowFormView } from '@/components/custom-shows/CustomShowFormView.tsx';
+import { CustomShowSortToolsMenu } from '@/components/custom-shows/CustomShowSortToolsMenu.tsx';
+import { StreamSelectionProfileSelect } from '@/components/profiles/StreamSelectionProfileSelect.tsx';
+import {
+  getApiCustomShowsByIdProgramsQueryKey,
+  getApiCustomShowsByIdQueryKey,
+  getApiCustomShowsQueryKey,
+} from '@/generated/@tanstack/react-query.gen.ts';
+import {
+  createCustomShow,
+  getApiMediaSources,
+  getApiPlexByMediaSourceIdPlaylists,
+} from '@/generated/sdk.gen.ts';
+import { isNonEmptyString } from '@/helpers/util.ts';
 import { useSuspendedStore } from '@/hooks/useSuspendedStore.ts';
+import {
+  clearCurrentCustomShow,
+  moveProgramInCustomShow,
+  resetCustomShowProgramming,
+  updateCurrentCustomShow,
+} from '@/store/customShowEditor/actions.ts';
+import { removeCustomShowProgram } from '@/store/entityEditor/util';
 import useStore from '@/store/index.ts';
-import { Trans } from '@lingui/react/macro';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Breadcrumbs from '../../components/Breadcrumbs.tsx';
-import PaddedPaper from '../../components/base/PaddedPaper.tsx';
-import { condenseCustomShowEditorPrograms } from '../../store/selectors.ts';
+import { condenseCustomShowEditorPrograms } from '@/store/selectors.ts';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { useStore as useFormStore } from '@tanstack/react-form';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import type { Playlist } from '@tunarr/types';
+import { useState } from 'react';
 
 export function NewCustomShowPage() {
+  const { t } = useLingui();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const customShow = useSuspendedStore((s) => s.customShowEditor.currentEntity);
   const customShowPrograms = useStore((s) =>
     condenseCustomShowEditorPrograms(s.customShowEditor.programList),
   );
+  const programsDirty = useStore((s) => s.customShowEditor.dirty.programs);
+
+  const [defaultValues] = useState<CustomShowFormValues>(() =>
+    toCustomShowFormValues(customShow),
+  );
+
+  const createShowMutation = useMutation({
+    mutationKey: ['custom-shows', 'new'],
+    mutationFn: async (values: CustomShowFormValues) => {
+      const body = {
+        name: values.name,
+        streamSelectionProfileId: values.streamSelectionProfileId,
+        ...(values.syncEnabled ? {} : { programs: customShowPrograms }),
+        enableSync: values.syncEnabled,
+        ...(values.syncEnabled &&
+        isNonEmptyString(values.syncMediaSourceId) &&
+        isNonEmptyString(values.syncExternalPlaylistId)
+          ? {
+              syncMediaSourceId: values.syncMediaSourceId,
+              syncMediaSourceType: 'plex' as const,
+              syncExternalPlaylistId: values.syncExternalPlaylistId,
+            }
+          : {
+              syncMediaSourceId: null,
+              syncMediaSourceType: null,
+              syncExternalPlaylistId: null,
+            }),
+      };
+      return createCustomShow({ body, throwOnError: true });
+    },
+  });
+
+  const save = async (values: CustomShowFormValues) => {
+    const created = await createShowMutation.mutateAsync(values);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: getApiCustomShowsQueryKey() }),
+      queryClient.invalidateQueries({
+        queryKey: getApiCustomShowsByIdQueryKey({
+          path: { id: created.data.id },
+        }),
+        exact: true,
+      }),
+      queryClient.invalidateQueries({
+        queryKey: getApiCustomShowsByIdProgramsQueryKey({
+          path: { id: created.data.id },
+        }),
+        exact: true,
+      }),
+    ]);
+    await navigate({ to: '/library/playlists' }).catch(console.error);
+    clearCurrentCustomShow();
+  };
+
+  const form = useCustomShowForm(defaultValues, save);
+  const { syncEnabled, selectedMediaSourceId } = useFormStore(
+    form.store,
+    (s) => ({
+      syncEnabled: s.values.syncEnabled,
+      selectedMediaSourceId: s.values.syncMediaSourceId,
+    }),
+  );
+
+  const { data: mediaSources = [] } = useQuery({
+    queryKey: ['settings', 'media-sources'],
+    queryFn: async () =>
+      (await getApiMediaSources({ throwOnError: true })).data,
+  });
+
+  const { data: playlists, isLoading: playlistsLoading } = useQuery({
+    queryKey: ['plex', selectedMediaSourceId, 'playlists'],
+    queryFn: async () =>
+      (
+        await getApiPlexByMediaSourceIdPlaylists({
+          path: { mediaSourceId: selectedMediaSourceId },
+          throwOnError: true,
+        })
+      ).data,
+    enabled: syncEnabled && !!selectedMediaSourceId,
+  });
+  const externalPlaylists: Playlist[] = playlists?.result ?? [];
 
   return (
-    <Box>
-      <Box>
-        <Breadcrumbs />
-        <Typography variant="h4" sx={{ mb: 2 }}>
-          <Trans>New Playlist</Trans>
-        </Typography>
-      </Box>
-      <PaddedPaper sx={{ mb: 2 }}>
-        <EditCustomShowsForm
-          isNew={true}
-          customShow={customShow}
-          customShowPrograms={customShowPrograms}
+    <CustomShowFormView
+      form={form}
+      defaultValues={defaultValues}
+      isNew={true}
+      title={<Trans>New Playlist</Trans>}
+      isSynced={false}
+      programCount={customShowPrograms.length}
+      programsDirty={programsDirty}
+      mediaSources={mediaSources}
+      externalPlaylists={externalPlaylists}
+      externalPlaylistsLoading={playlistsLoading}
+      sortMenu={<CustomShowSortToolsMenu />}
+      programsList={
+        <ChannelLineupList
+          type="selector"
+          programListSelector={(s) => s.customShowEditor.programList}
+          moveProgram={moveProgramInCustomShow}
+          deleteProgram={removeCustomShowProgram}
+          enableDnd={!syncEnabled}
+          enableRowDelete={!syncEnabled}
+          enableRowEdit={!syncEnabled}
+          virtualListProps={{ width: '100%', height: 600, itemSize: 35 }}
         />
-      </PaddedPaper>
-    </Box>
+      }
+      renderStreamSelectionProfile={(props) => (
+        <StreamSelectionProfileSelect
+          {...props}
+          unassignedLabel={t`None (use the channel's profile)`}
+          helperText={t`Chooses audio and subtitle streams for programs scheduled from this playlist.`}
+        />
+      )}
+      onAddMedia={() => {
+        updateCurrentCustomShow(form.state.values);
+        navigate({ to: '/library/playlists/new/programming' }).catch(
+          console.warn,
+        );
+      }}
+      onResetPrograms={() => resetCustomShowProgramming()}
+      onCancel={() => {
+        clearCurrentCustomShow();
+        navigate({ to: '/library/playlists' }).catch(console.warn);
+      }}
+    />
   );
 }

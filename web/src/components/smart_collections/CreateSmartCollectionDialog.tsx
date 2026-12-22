@@ -1,3 +1,5 @@
+import { firstError } from '@/components/ui/patterns/Form';
+import { useAppForm } from '@/hooks/form.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Save } from '@mui/icons-material';
 import {
@@ -12,13 +14,10 @@ import {
   Stack,
   TextField,
 } from '@mui/material';
-import { search } from '@tunarr/shared/util';
+import { useStore } from '@tanstack/react-form';
+import { isNonEmptyString, search } from '@tunarr/shared/util';
 import type { KeywordSearchField, SearchFilter } from '@tunarr/types/schemas';
 import { isEmpty } from 'lodash-es';
-import { useSnackbar } from 'notistack';
-import { useCallback } from 'react';
-import type { FieldErrors } from 'react-hook-form';
-import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   useCreateSmartCollection,
   useSmartCollections,
@@ -34,101 +33,94 @@ type Props = {
   };
 };
 
-type SmartCollectionForm = {
-  name: string;
-  id: string;
-  filter: SearchFilter;
-  keywords: string;
-  searchFields: KeywordSearchField[] | null;
-};
-
 export const CreateSmartCollectionDialog = ({
   onClose,
   initialQuery,
 }: Props) => {
   const { t } = useLingui();
   const { data: existingCollections } = useSmartCollections();
-  const snackbar = useSnackbar();
-  const {
-    control,
-    handleSubmit,
-    formState: { isValid },
-  } = useForm<SmartCollectionForm>({
-    mode: 'all',
-    defaultValues: {
-      name: '',
-      filter: initialQuery?.filter,
-      keywords: initialQuery?.keywords ?? '',
-      searchFields: initialQuery?.searchFields ?? null,
-      id: 'new',
-    },
-  });
   const insertSmartCollection = useCreateSmartCollection({
     onSuccess: () => {
       onClose();
     },
   });
-
   const updateSmartCollection = useUpdateSmartCollection({
     onSuccess: () => {
       onClose();
     },
   });
 
-  const [existingId] = useWatch({ control, name: ['id'] });
+  const keywords = initialQuery?.keywords ?? '';
+  const searchFields = initialQuery?.searchFields ?? null;
+  const filter = initialQuery?.filter;
 
-  const saveSmartCollection = useCallback(
-    (values: SmartCollectionForm) => {
-      if (values.id === 'new') {
+  const form = useAppForm({
+    defaultValues: {
+      name: '',
+      id: 'new',
+    },
+    validators: {
+      onChange: ({ value }) => {
+        const fields: Partial<Record<string, string>> = {};
+        if (
+          (isEmpty(value.id) || value.id === 'new') &&
+          !isNonEmptyString(value.name.trim())
+        ) {
+          fields['name'] = t`Name is required.`;
+        }
+        return isEmpty(fields) ? undefined : { fields };
+      },
+    },
+    onSubmit: ({ value }) => {
+      if (value.id === 'new') {
         insertSmartCollection.mutate({
           body: {
-            name: values.name,
-            filter: values.filter,
-            keywords: values.keywords,
-            searchFields: values.searchFields,
+            name: value.name,
+            filter,
+            keywords,
+            searchFields,
           },
           throwOnError: true,
         });
       } else {
         updateSmartCollection.mutate({
           path: {
-            id: values.id,
+            id: value.id,
           },
           body: {
-            filter: values.filter,
-            keywords: values.keywords,
-            searchFields: values.searchFields,
+            filter,
+            keywords,
+            searchFields,
           },
         });
       }
     },
-    [insertSmartCollection, updateSmartCollection],
-  );
+  });
 
-  const handleError = useCallback(
-    (errors: FieldErrors) => {
-      console.error(errors);
-      snackbar.enqueueSnackbar({
-        variant: 'error',
-        message: t`Error saving new Smart Collection. Check server logs and browser console for details.`,
-      });
-    },
-    [snackbar, t],
-  );
+  const { existingId, canSubmit, isSubmitting } = useStore(form.store, (s) => ({
+    existingId: s.values.id,
+    canSubmit: s.canSubmit,
+    isSubmitting: s.isSubmitting,
+  }));
+
+  const isCreating = isEmpty(existingId) || existingId === 'new';
 
   return (
-    <>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
       <DialogTitle>
         <Trans>Save Smart Collection</Trans>
       </DialogTitle>
       <DialogContent>
         <Stack gap={2} sx={{ pt: 1 }}>
-          <Controller
-            control={control}
-            name="id"
-            render={({ field }) => {
+          <form.Field name="id">
+            {(field) => {
               const existingFilter = existingCollections.find(
-                (coll) => coll.uuid === field.value,
+                (coll) => coll.uuid === field.state.value,
               )?.filter;
               const filterString = existingFilter
                 ? search.searchFilterToString(existingFilter)
@@ -137,8 +129,8 @@ export const CreateSmartCollectionDialog = ({
                 <FormControl>
                   <Select
                     disabled={existingCollections.length === 0}
-                    {...field}
-                    value={field.value ? field.value : 'new'}
+                    value={field.state.value || 'new'}
+                    onChange={(e) => field.handleChange(e.target.value)}
                   >
                     {existingCollections.map((coll) => (
                       <MenuItem key={coll.uuid} value={coll.uuid}>
@@ -150,45 +142,36 @@ export const CreateSmartCollectionDialog = ({
                     </MenuItem>
                   </Select>
                   <FormHelperText>
-                    {field.value === 'new'
+                    {field.state.value === 'new'
                       ? t`Creates a new collection`
                       : t`Existing query: ${filterString}`}
                   </FormHelperText>
                 </FormControl>
               );
             }}
-          />
-          {(isEmpty(existingId) || existingId === 'new') && (
-            <Controller
-              name="name"
-              control={control}
-              rules={{
-                required: true,
-                minLength: 1,
+          </form.Field>
+          {isCreating && (
+            <form.Field name="name">
+              {(field) => {
+                const error = firstError(field.state.meta.errors);
+                return (
+                  <TextField
+                    label={t`Name`}
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    error={!!error}
+                    helperText={error}
+                  />
+                );
               }}
-              render={({ field }) => <TextField label={t`Name`} {...field} />}
-            />
+            </form.Field>
           )}
-          <Controller
-            name="keywords"
-            control={control}
-            render={({ field }) => (
-              <TextField disabled label={t`Keywords`} {...field} />
-            )}
-          />
-          <Controller
-            name="filter"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                disabled
-                label={t`Filter`}
-                {...field}
-                value={
-                  field.value ? search.searchFilterToString(field.value) : ''
-                }
-              />
-            )}
+          <TextField disabled label={t`Keywords`} value={keywords} />
+          <TextField
+            disabled
+            label={t`Filter`}
+            value={filter ? search.searchFilterToString(filter) : ''}
           />
         </Stack>
       </DialogContent>
@@ -197,14 +180,14 @@ export const CreateSmartCollectionDialog = ({
           <Trans>Cancel</Trans>
         </Button>
         <Button
+          type="submit"
           variant="contained"
-          disabled={!isValid}
+          disabled={!canSubmit || isSubmitting}
           startIcon={<Save />}
-          onClick={handleSubmit(saveSmartCollection, handleError)}
         >
           <Trans>Save</Trans>
         </Button>
       </DialogActions>
-    </>
+    </form>
   );
 };

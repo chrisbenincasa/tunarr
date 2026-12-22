@@ -7,7 +7,7 @@ One-page tracker for the Tunarr web redesign. **Update this file in every redesi
 
 ## Next up
 
-1. **Continue Phase 4 (Entity new/edit pages)**: PR 5 (Channel new/edit) is in progress; next up are PR 6 (Playlists, fillers, smart collections), PR 7 (Transcode config), PR 8 (Stream selection).
+1. **Continue Phase 4 (Entity new/edit pages)**: PR 5 (Channel new/edit) and PR 6 (Playlists, fillers, smart collections) are implemented on stacked branches; next up are PR 7 (Transcode config) and PR 8 (Stream selection).
 2. **Unblock Phase 5 (Media Browser)**: Review the 9 open questions in the draft plan on branch `docs/web-redesign-phase-5-plan` (`plans/web-redesign-phase-5-media-browser.md`).
 
 ## Phase overview
@@ -18,7 +18,7 @@ One-page tracker for the Tunarr web redesign. **Update this file in every redesi
 | **1** | Mocks            | Done (Phases 2–7)                             | Private Claude canvases (local HTML exports)         | App shell, collection, forms/settings, media browser, lineup, slot editors, infinite schedules, guide agreed             |
 | **2** | App shell        | Merged                                        | App shell mock (10/19/2026)                          | Top nav `AppShell`, ⌘K search, help menu, phone bottom nav (`#2356`; sticky sub-nav follow-up in `#2639`)                |
 | **3** | Collection pages | Merged                                        | Collection mock                                      | `CollectionView` + `DataTable` across Channels, Playlists, Fillers, Smart Collections, Sources, Tasks, Logs, Trash shell |
-| **4** | Forms & settings | In progress (4 merged, 1 in progress, 3 todo) | Forms mock (11/30/2026)                              | Settings pages merged (PRs 1–4); Channel new/edit (PR 5) in progress; PRs 6–8 remaining                                  |
+| **4** | Forms & settings | In progress (4 merged, 2 in progress, 2 todo) | Forms mock (11/30/2026)                              | Settings pages merged (PRs 1–4); PRs 5–6 in progress; PRs 7–8 remaining                                                  |
 | **5** | Media browser    | Draft plan                                    | Media browser mock (11/30/2026)                      | Draft plan on `docs/web-redesign-phase-5-plan`; awaiting open-question calls                                             |
 | **6** | Lineup editor    | Todo                                          | Lineup mock                                          | `LineupEditor` (poster rows / table / `Inspector` / `SaveBar`), coordinated with `plans/channels-lineup-lazy-loading.md` |
 | **7** | Slot editors     | Todo                                          | Slot editors & infinite schedules mocks (11/30/2026) | Time-slot & random-slot editors, Rebuild each cycle, relative weights; coordinated with MRT Phase 3                      |
@@ -66,7 +66,7 @@ One-page tracker for the Tunarr web redesign. **Update this file in every redesi
 | 3   | **Settings → Scanner**                                                                                                         | Merged      | `#2694` | `Segmented`, `FilterChip`, live preview, Storybook `dayjs` plugins |
 | 4   | **Settings → FFmpeg** + remove legacy `SettingsLayout` heading/`Paper`                                                         | Merged      | `#2695` | Updates `tables.spec.ts` to `/profiles/transcode`                  |
 | 5   | **Channel new/edit** (`/channels/new`, `/channels/$id/edit`)                                                                   | In progress | —       | Adds `CreateBar`; drops `EditChannelForm` from legacy list         |
-| 6   | **Playlist, filler list, smart collection new/edit**                                                                           | Todo        | —       | `Programs` / `General` / `Sync` tabs                               |
+| 6   | **Playlist, filler list, smart collection new/edit**                                                                           | In progress | —       | `Programs` / `General` / `Sync` tabs; TanStack Form dialogs        |
 | 7   | **Transcode config new/edit** (`/profiles/transcode/*`)                                                                        | Todo        | —       | ETV next compatibility banner; drops `TranscodeConfigSettingsForm` |
 | 8   | **Stream selection profile new/edit** (`/profiles/stream-selection/*`)                                                         | Todo        | —       | Adds collapsible `Inspector` + "Read, then edit" conditions        |
 
