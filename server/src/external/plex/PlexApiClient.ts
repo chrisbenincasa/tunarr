@@ -2123,6 +2123,13 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
       );
     }
 
+    const duration = relevantMedia.duration ?? relevantMediaPart.duration;
+    if (isNil(duration)) {
+      return Result.forError(
+        new Error(`Plex item ID = ${itemId} has no duration`),
+      );
+    }
+
     const videoStreams = filter(
       apiMediaStreams,
       (stream): stream is PlexMediaVideoStream => stream.streamType === 1,
@@ -2296,8 +2303,7 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
     chapters.push(...intros, ...outros);
 
     return Result.success({
-      // Handle if this is not present...
-      duration: relevantMedia.duration!,
+      duration,
       sampleAspectRatio: isNonEmptyString(videoStream?.pixelAspectRatio)
         ? videoStream.pixelAspectRatio
         : '1:1',

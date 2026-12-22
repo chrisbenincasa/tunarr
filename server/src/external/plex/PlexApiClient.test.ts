@@ -598,6 +598,48 @@ describe('PlexApiClient', () => {
         }),
       ]);
     });
+
+    function audioOnlyMovie(partDuration: number | undefined) {
+      const movie = broadcastMovie([
+        { streamType: 2, codec: 'flac', index: 0, channels: 2 },
+      ]);
+      return PlexMovieSchema.parse({
+        ...movie,
+        Media: movie.Media.map((media) => ({
+          ...media,
+          duration: undefined,
+          Part: media.Part.map((part) => ({ ...part, duration: partDuration })),
+        })),
+      });
+    }
+
+    it('uses the part duration when Media has none', () => {
+      const { client } = makeMinimalPlexClient();
+      const result = client.plexMediaStreamsInject(
+        '1401',
+        audioOnlyMovie(210_000),
+        false,
+      );
+
+      expect(result.isSuccess()).toBe(true);
+      expect(result.get().duration).toBe(210_000);
+    });
+
+    it('fails when neither Media nor Part has a duration', () => {
+      const { client } = makeMinimalPlexClient();
+      const result = client.plexMediaStreamsInject(
+        '1401',
+        audioOnlyMovie(undefined),
+        false,
+      );
+
+      if (!result.isFailure()) {
+        throw new Error('expected a failure');
+      }
+      expect(result.error.cause?.message).toBe(
+        'Plex item ID = 1401 has no duration',
+      );
+    });
   });
 
   describe('getMusicTrack', () => {
