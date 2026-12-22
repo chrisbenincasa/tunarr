@@ -154,7 +154,6 @@
         "src/components/programs/ProgramDetailsDialog.tsx",
         "src/components/search/SearchInputToggle.tsx",
         "src/components/settings/ConnectMediaSources.tsx",
-        "src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx",
         "src/components/slot_scheduler/EditRandomSlotDialogContent.tsx",
         "src/components/slot_scheduler/EditTimeSlotDialogContent.tsx",
         "src/components/slot_scheduler/MidRollConfigPanel.tsx",

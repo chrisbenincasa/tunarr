@@ -23,7 +23,7 @@ One-page tracker for the Tunarr web redesign. **Update this file in every redesi
 | **6** | Lineup editor    | Todo                                          | Lineup mock                                          | `LineupEditor` (poster rows / table / `Inspector` / `SaveBar`), coordinated with `plans/channels-lineup-lazy-loading.md` |
 | **7** | Slot editors     | Todo                                          | Slot editors & infinite schedules mocks (11/30/2026) | Time-slot & random-slot editors, Rebuild each cycle, relative weights; coordinated with MRT Phase 3                      |
 | **8** | One-offs         | Todo                                          | Guide mock (others TBD)                              | Guide, Watch, Welcome, System Status / Debug / Troubleshoot                                                              |
-| **9** | Lock-in          | Todo                                          | —                                                    | Empty `web/.oxlintrc.json` legacy ban list (23 files remaining), remove duplicate `sx` colors, update docs               |
+| **9** | Lock-in          | Todo                                          | —                                                    | Empty `web/.oxlintrc.json` legacy ban list (22 files remaining), remove duplicate `sx` colors, update docs               |
 
 ## Detailed ledger
 
@@ -67,7 +67,7 @@ One-page tracker for the Tunarr web redesign. **Update this file in every redesi
 | 4   | **Settings → FFmpeg** + remove legacy `SettingsLayout` heading/`Paper`                                                         | Merged      | `#2695` | Updates `tables.spec.ts` to `/profiles/transcode`                  |
 | 5   | **Channel new/edit** (`/channels/new`, `/channels/$id/edit`)                                                                   | In progress | —       | Adds `CreateBar`; drops `EditChannelForm` from legacy list         |
 | 6   | **Playlist, filler list, smart collection new/edit**                                                                           | In progress | —       | `Programs` / `General` / `Sync` tabs; TanStack Form dialogs        |
-| 7   | **Transcode config new/edit** (`/profiles/transcode/*`)                                                                        | Todo        | —       | ETV next compatibility banner; drops `TranscodeConfigSettingsForm` |
+| 7   | **Transcode config new/edit** (`/profiles/transcode/*`)                                                                        | In progress | —       | ETV next compatibility banner; drops `TranscodeConfigSettingsForm` |
 | 8   | **Stream selection profile new/edit** (`/profiles/stream-selection/*`)                                                         | Todo        | —       | Adds collapsible `Inspector` + "Read, then edit" conditions        |
 
 ### Phase 5 — Media browser
@@ -84,7 +84,7 @@ One-page tracker for the Tunarr web redesign. **Update this file in every redesi
 | **6** | Lineup editor (`/channels/$id/programming`, playlists, fillers)                                            | Todo   | Coordinate with `plans/channels-lineup-lazy-loading.md`                 |
 | **7** | Slot editors (`slot-editor`, `time-slot-editor`, infinite schedules UI)                                    | Todo   | Coordinate with `plans/mrt-replacement.md` Phase 3                      |
 | **8** | One-offs (`/guide`, `/channels/$id/watch`, `/welcome`, `/system`, `/system/debug`, `/system/troubleshoot`) | Todo   | Welcome checklist refreshed in `#2337`; Guide mocks exist               |
-| **9** | Lock-in (empty `web/.oxlintrc.json` legacy list, token cleanup, docs)                                      | Todo   | 23 files currently on the `web/.oxlintrc.json` legacy ban-list override |
+| **9** | Lock-in (empty `web/.oxlintrc.json` legacy list, token cleanup, docs)                                      | Todo   | 22 files currently on the `web/.oxlintrc.json` legacy ban-list override |
 
 ### Parallel track — MRT replacement (`plans/mrt-replacement.md`)
 
