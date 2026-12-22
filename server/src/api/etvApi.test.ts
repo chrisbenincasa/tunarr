@@ -1,3 +1,4 @@
+import type { ChannelStreamMode } from '@tunarr/types';
 import Fastify from 'fastify';
 import {
   serializerCompiler,
@@ -20,6 +21,7 @@ import type {
   AccelRuntime,
   RuntimeCapability,
 } from '../stream/etv/generated/describe.ts';
+import type { SubtitleMode } from '../stream/etv/generated/channelConfig.ts';
 import type { PlayoutItem } from '../stream/etv/generated/playout.ts';
 import { FileStreamSource } from '../stream/types.ts';
 import { Result } from '../types/result.ts';
@@ -121,6 +123,7 @@ async function makeApp({
     ffmpeg: { path: 'ffmpeg', version: '8.1', hwaccels: [] },
     accels: [],
   },
+  sessionModes = { streamMode: 'hls', subtitleMode: 'burn' },
 }: {
   lineupItem?: StreamLineupItem;
   scheduleFails?: boolean;
@@ -128,6 +131,10 @@ async function makeApp({
   errorScreen?: string;
   transcodeConfig?: Partial<TranscodeConfigOrm>;
   probeRuntime?: RuntimeCapability;
+  sessionModes?: {
+    streamMode: ChannelStreamMode;
+    subtitleMode: SubtitleMode;
+  };
 } = {}) {
   const programCalculator = {
     getCurrentLineupItem: vi.fn(() =>
@@ -202,7 +209,11 @@ async function makeApp({
   };
 
   const tokenRegistry = new EtvNextDynamicTokenRegistry();
-  const token = tokenRegistry.issue(channelUuid, channelNumber);
+  const token = tokenRegistry.issue({
+    channelUuid,
+    channelNumber,
+    ...sessionModes,
+  });
 
   const describeProbe = fakeDescribe(probeRuntime);
   const hardwareProbe = new EtvNextHardwareProbe(
@@ -322,6 +333,29 @@ describe('the requested channel', () => {
 
     expect(response.statusCode).toBe(200);
     expect(channelDB.getChannelOrm).toHaveBeenCalledWith(channelUuid);
+  });
+
+  // The worker's config was written for the modes the session started with.
+  // An item resolved for different ones would force a transcode or drop the
+  // subtitles the playlist advertises.
+  test('is resolved in the modes the session started with', async () => {
+    const { app, token, playoutWriter } = await makeApp({
+      sessionModes: { streamMode: 'hls_direct_v2', subtitleMode: 'convert' },
+    });
+    const resolve = vi.spyOn(playoutWriter, 'resolveDynamicItem');
+
+    const response = await request(app, bearer(token));
+
+    expect(response.statusCode).toBe(200);
+    expect(resolve).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channel: expect.objectContaining({
+          uuid: channelUuid,
+          streamMode: 'hls_direct_v2',
+        }),
+        subtitleMode: 'convert',
+      }),
+    );
   });
 
   test('reports a channel that has been deleted underneath the worker', async () => {
