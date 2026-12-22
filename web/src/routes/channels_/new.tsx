@@ -1,3 +1,4 @@
+import { resolveChannelTab } from '@/components/channel_config/channelForm';
 import { DefaultChannel } from '@/helpers/constants';
 import { transcodeConfigsQueryOptions } from '@/hooks/settingsHooks';
 import { NewChannelPage } from '@/pages/channels/NewChannelPage';
@@ -21,10 +22,18 @@ function defaultNewChannel(num: number, transcodeConfigId: string): Channel {
   };
 }
 
-// TODO: Share this schema between new and edit routes
 const editChannelParamsSchema = z.object({
   tab: z
-    .union([z.literal('flex'), z.literal('epg'), z.literal('ffmpeg')])
+    .enum([
+      'general',
+      'filler',
+      'guide',
+      'streaming',
+      'properties',
+      'flex',
+      'epg',
+      'ffmpeg',
+    ])
     .optional()
     .catch(undefined),
 });
@@ -50,5 +59,10 @@ export const Route = createFileRoute('/channels_/new')({
 
     return newChannel;
   },
-  component: () => <NewChannelPage />,
+  component: NewChannelPageWrapper,
 });
+
+function NewChannelPageWrapper() {
+  const { tab } = Route.useSearch();
+  return <NewChannelPage initialTab={resolveChannelTab(tab)} />;
+}
