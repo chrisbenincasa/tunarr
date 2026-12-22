@@ -30,6 +30,11 @@ export const numericBij: Bij<number, string> = {
   from: (str) => parseInt(str),
 };
 
+export const decimalBij: Bij<number, string> = {
+  to: (n) => n.toString(),
+  from: (str) => parseFloat(str),
+};
+
 export const TitleSearchFieldSpec = {
   key: 'title',
   type: 'string' as const,
@@ -303,6 +308,8 @@ export const SearchFieldSpecs: NonEmptyArray<
     visibleForLibraryTypes: ['movies', 'shows'] as NoInfer<
       ReadonlyArray<MediaSourceLibrary['mediaType']>
     >,
+    // Ratings are fractional, such as 6.4 or 8.5.
+    uiBijection: decimalBij,
   } satisfies SearchFieldSpec<'numeric'>,
   {
     key: 'criticRating',
@@ -313,6 +320,8 @@ export const SearchFieldSpecs: NonEmptyArray<
     visibleForLibraryTypes: ['movies', 'shows'] as NoInfer<
       ReadonlyArray<MediaSourceLibrary['mediaType']>
     >,
+    // Ratings are fractional, such as 6.4 or 8.5.
+    uiBijection: decimalBij,
   } satisfies SearchFieldSpec<'numeric'>,
 ];
 

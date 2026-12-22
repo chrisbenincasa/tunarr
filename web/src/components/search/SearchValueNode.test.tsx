@@ -1,9 +1,16 @@
 import { renderWithProviders, screen, within } from '@/test/utils';
 import type { UserEvent } from '@testing-library/user-event';
-import { FormProvider, useForm } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { describe, expect, test } from 'vitest';
 import type { SearchForm } from './SearchInput.tsx';
 import { SearchValueNode } from './SearchValueNode.tsx';
+
+function FormValue() {
+  const value = useWatch<SearchForm>({
+    name: 'filter.filter.children.0.fieldSpec.value',
+  });
+  return <output data-testid="form-value">{JSON.stringify(value)}</output>;
+}
 
 function Harness() {
   const methods = useForm<SearchForm>({
@@ -34,6 +41,7 @@ function Harness() {
         only
         remove={() => {}}
       />
+      <FormValue />
     </FormProvider>
   );
 }
@@ -103,4 +111,49 @@ describe('SearchValueNode operator dropdown', () => {
       expect(operatorSelect()).toHaveTextContent('contains');
     },
   );
+});
+
+describe('SearchValueNode numeric values', () => {
+  test.each(['Audience Rating', 'Critic Rating'])(
+    'keeps a decimal typed into %s',
+    async (fieldLabel) => {
+      const { user } = renderWithProviders(<Harness />);
+      await choose(user, fieldSelect(), fieldLabel);
+
+      const input = screen.getByRole('textbox', { name: 'Value' });
+      await user.clear(input);
+      await user.type(input, '7.5');
+
+      expect(input).toHaveValue('7.5');
+      expect(screen.getByTestId('form-value')).toHaveTextContent('7.5');
+    },
+  );
+
+  test('keeps whole numbers for Minutes', async () => {
+    const { user } = renderWithProviders(<Harness />);
+    await choose(user, fieldSelect(), 'Minutes');
+
+    const input = screen.getByRole('textbox', { name: 'Value' });
+    await user.clear(input);
+    await user.type(input, '45');
+
+    expect(input).toHaveValue('45');
+    expect(screen.getByTestId('form-value')).toHaveTextContent('2700000');
+  });
+
+  test('shows the stored value again after a cleared field loses focus', async () => {
+    const { user } = renderWithProviders(<Harness />);
+    await choose(user, fieldSelect(), 'Audience Rating');
+
+    const input = screen.getByRole('textbox', { name: 'Value' });
+    await user.clear(input);
+    await user.type(input, '8.25');
+    await user.clear(input);
+    expect(input).toHaveValue('');
+
+    await user.tab();
+
+    expect(input).toHaveValue('8.25');
+    expect(screen.getByTestId('form-value')).toHaveTextContent('8.25');
+  });
 });
