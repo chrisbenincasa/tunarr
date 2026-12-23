@@ -6,6 +6,7 @@ import type { StateCreator } from 'zustand';
 export const SupportedLocales = [
   'en',
   'es',
+  'fr',
   'it',
   'zh-CN',
   'pseudo-LOCALE',

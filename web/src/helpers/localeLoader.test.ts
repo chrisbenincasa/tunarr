@@ -3,6 +3,7 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   getEffectiveDayjsLocale,
+  getLinguiToDayjsLocale,
   registerDayjsLocale,
   registerEffectiveDayjsLocale,
   withClockFormat,
@@ -64,6 +65,16 @@ describe('getEffectiveDayjsLocale', () => {
       expect(fmt.format(new Date(2026, 10, 26, 13, 30))).toBe(hour);
     },
   );
+
+  test('French 12-hour time uses a valid Intl locale with the h12 cycle', () => {
+    const locale = getEffectiveDayjsLocale('fr', '12h');
+
+    expect(locale).toBe('fr-u-hc-h12');
+    expect(
+      new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions()
+        .hourCycle,
+    ).toBe('h12');
+  });
 });
 
 describe('registerEffectiveDayjsLocale', () => {
@@ -91,6 +102,18 @@ describe('registerEffectiveDayjsLocale', () => {
     expect(formats.LLL).toBe('D MMMM YYYY h:mm A');
     expect(dayjs('2026-11-26T13:30:00').locale(name).format('LLL')).toBe(
       '26 novembre 2026 1:30 PM',
+    );
+  });
+
+  test('French with 24-hour time keeps the day-first date and French month names', async () => {
+    const name = await registerEffectiveDayjsLocale('fr', '24h');
+
+    const formats = formatsOf(name);
+    expect(formats.L).toBe('DD/MM/YYYY');
+    expect(formats.LT).toBe('HH:mm');
+    expect(formats.LLL).toBe('D MMMM YYYY HH:mm');
+    expect(dayjs('2026-11-26T13:30:00').locale(name).format('LLL')).toBe(
+      '26 novembre 2026 13:30',
     );
   });
 
@@ -157,5 +180,11 @@ describe('withClockFormat', () => {
       LTS: 'HH:mm:ss',
       LLL: 'D [de] MMMM [de] YYYY HH:mm',
     });
+  });
+});
+
+describe('getLinguiToDayjsLocale', () => {
+  test('maps French to the French dayjs locale', () => {
+    expect(getLinguiToDayjsLocale('fr')).toBe('fr');
   });
 });
