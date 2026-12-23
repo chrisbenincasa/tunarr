@@ -32,7 +32,6 @@ import type {
   FacetDistribution,
   FacetStats,
   FilterableAttributes,
-  ResourceResults,
   SearchParams,
   Settings,
   Task,
@@ -920,32 +919,46 @@ export class MeilisearchService implements ISearchService {
     }
   }
 
-  async getPrograms(ids: string[]): Promise<ProgramSearchDocument[]> {
+  async getPrograms(
+    ids: string[],
+    options?: { filter?: SearchFilter; idsOnly?: false },
+  ): Promise<ProgramSearchDocument[]>;
+  async getPrograms(
+    ids: string[],
+    options: { filter?: SearchFilter; idsOnly: true },
+  ): Promise<Pick<ProgramSearchDocument, 'id'>[]>;
+  async getPrograms(
+    ids: string[],
+    { filter, idsOnly }: { filter?: SearchFilter; idsOnly?: boolean } = {},
+  ): Promise<Pick<ProgramSearchDocument, 'id'>[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
     try {
-      if (ids.length === 0) {
-        return [];
-      }
-
-      const results: ProgramSearchDocument[] = [];
-      let res: ResourceResults<ProgramSearchDocument[]>;
-      let offset = 0;
-      do {
-        res = await this.#client!.index<ProgramSearchDocument>(
-          ProgramsIndex.name,
-        ).getDocuments({
+      const filterExpression = filter
+        ? MeilisearchService.buildFilterExpression(ProgramsIndex, filter)
+        : '';
+      const results: Pick<ProgramSearchDocument, 'id'>[] = [];
+      const index = this.client().index<ProgramSearchDocument>(
+        ProgramsIndex.name,
+      );
+      for (;;) {
+        const page = await index.getDocuments({
           ids,
-          offset,
-          limit: 100,
-          filter: '',
+          offset: results.length,
+          limit: Math.min(ids.length, 100),
+          filter: filterExpression,
+          ...(idsOnly ? { fields: ['id'] } : {}),
         });
-        results.push(...res.results);
-        offset += res.results.length;
-      } while (results.length < res.total || res.results.length > 0);
-
-      return results;
+        results.push(...page.results);
+        if (page.results.length === 0 || results.length >= page.total) {
+          return results;
+        }
+      }
     } catch (e) {
       if (e instanceof MeilisearchApiError && e.response.status === 404) {
-        return Promise.resolve([]);
+        return [];
       }
       throw e;
     }
