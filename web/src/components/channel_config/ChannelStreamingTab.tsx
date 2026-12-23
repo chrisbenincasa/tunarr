@@ -32,11 +32,19 @@ import type {
 } from '@tunarr/types';
 import { isEtvNextOnlyHardwareAccel } from '@tunarr/types/schemas';
 import { find, range, round } from 'lodash-es';
-import { type ReactNode, useCallback, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   type ChannelFormApi,
   type ChannelFormTab,
   EtvNextRoutableModes,
+  isNonNegativeFinite,
+  isWatermarkPercent,
 } from './channelForm.ts';
 import { minutesToSeconds, secondsToMinutes } from './watermarkTimeLimit.ts';
 
@@ -188,6 +196,86 @@ export const ChannelStreamingTab = ({
     watermark.position === 'bottom-left' ||
     watermark.position === 'bottom-right';
   const fadePeriod = watermark.fadeConfig[0]?.periodMins ?? 0;
+  const hasFadeConfig = watermark.fadeConfig[0] !== undefined;
+
+  // Hiding the watermark fields (toggling watermark off or switching to a
+  // direct stream mode) skips their validation. Remember the last valid value
+  // for each numeric field and restore any invalid one when the fields hide so
+  // NaN or out-of-range numbers cannot reach the save payload.
+  const lastValidWatermarkRef = useRef({
+    width: watermark.width,
+    horizontalMargin: watermark.horizontalMargin,
+    verticalMargin: watermark.verticalMargin,
+    periodMins: fadePeriod,
+    duration: watermark.duration,
+  });
+  const wasWatermarkActiveRef = useRef(watermarkActive);
+
+  useEffect(() => {
+    const last = lastValidWatermarkRef.current;
+    if (watermarkActive) {
+      if (isWatermarkPercent(watermark.width)) {
+        last.width = watermark.width;
+      }
+      if (isWatermarkPercent(watermark.horizontalMargin)) {
+        last.horizontalMargin = watermark.horizontalMargin;
+      }
+      if (isWatermarkPercent(watermark.verticalMargin)) {
+        last.verticalMargin = watermark.verticalMargin;
+      }
+      if (isNonNegativeFinite(fadePeriod)) {
+        last.periodMins = fadePeriod;
+      }
+      if (isNonNegativeFinite(watermark.duration)) {
+        last.duration = watermark.duration;
+      }
+    } else if (wasWatermarkActiveRef.current) {
+      if (
+        !isWatermarkPercent(watermark.width) &&
+        isWatermarkPercent(last.width)
+      ) {
+        form.setFieldValue('watermark.width', last.width);
+      }
+      if (
+        !isWatermarkPercent(watermark.horizontalMargin) &&
+        isWatermarkPercent(last.horizontalMargin)
+      ) {
+        form.setFieldValue('watermark.horizontalMargin', last.horizontalMargin);
+      }
+      if (
+        !isWatermarkPercent(watermark.verticalMargin) &&
+        isWatermarkPercent(last.verticalMargin)
+      ) {
+        form.setFieldValue('watermark.verticalMargin', last.verticalMargin);
+      }
+      if (
+        hasFadeConfig &&
+        !isNonNegativeFinite(fadePeriod) &&
+        isNonNegativeFinite(last.periodMins)
+      ) {
+        form.setFieldValue(
+          'watermark.fadeConfig[0].periodMins',
+          last.periodMins,
+        );
+      }
+      if (
+        !isNonNegativeFinite(watermark.duration) &&
+        isNonNegativeFinite(last.duration)
+      ) {
+        form.setFieldValue('watermark.duration', last.duration);
+      }
+    }
+    wasWatermarkActiveRef.current = watermarkActive;
+  }, [
+    fadePeriod,
+    form,
+    hasFadeConfig,
+    watermark.duration,
+    watermark.horizontalMargin,
+    watermark.verticalMargin,
+    watermark.width,
+    watermarkActive,
+  ]);
 
   return (
     <>

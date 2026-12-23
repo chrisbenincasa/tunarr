@@ -287,4 +287,79 @@ describe('ChannelFormView', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   });
+
+  test('restores the last valid watermark values when toggling watermark off', async () => {
+    const onSave = vi.fn();
+    const { user } = renderWithProviders(
+      <Harness initialTab="streaming" onSave={onSave} />,
+    );
+
+    const limit = screen.getByLabelText('Hide Watermark After (minutes)');
+    await user.clear(limit);
+    await user.type(limit, '30x');
+    expect(limit).toHaveAttribute('aria-invalid', 'true');
+
+    const width = screen.getByLabelText('Width %');
+    await user.clear(width);
+    await user.type(width, '150');
+    expect(width).toHaveAttribute('aria-invalid', 'true');
+
+    const hMargin = screen.getByLabelText('Horizontal Margin %');
+    await user.clear(hMargin);
+    await user.type(hMargin, 'abc');
+    expect(hMargin).toHaveAttribute('aria-invalid', 'true');
+
+    const vMargin = screen.getByLabelText('Vertical Margin %');
+    await user.clear(vMargin);
+    await user.type(vMargin, '-5');
+    expect(vMargin).toHaveAttribute('aria-invalid', 'true');
+
+    const fade = screen.getByLabelText('Fade Period (mins)');
+    await user.clear(fade);
+    await user.type(fade, 'bad');
+    expect(fade).toHaveAttribute('aria-invalid', 'true');
+
+    await user.click(screen.getByLabelText('Enable Watermark'));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        watermark: expect.objectContaining({
+          enabled: false,
+          duration: 1800,
+          width: 15,
+          horizontalMargin: 1,
+          verticalMargin: 1,
+          fadeConfig: [expect.objectContaining({ periodMins: 5 })],
+        }),
+      }),
+    );
+  });
+
+  test('restores the last valid watermark limit when switching to HLS Direct', async () => {
+    const onSave = vi.fn();
+    const { user } = renderWithProviders(
+      <Harness initialTab="streaming" onSave={onSave} />,
+    );
+
+    const limit = screen.getByLabelText('Hide Watermark After (minutes)');
+    await user.clear(limit);
+    await user.type(limit, '45m');
+    expect(limit).toHaveAttribute('aria-invalid', 'true');
+
+    await user.click(screen.getByLabelText('Channel Stream Mode'));
+    await user.click(screen.getByRole('option', { name: 'HLS Direct' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        streamMode: 'hls_direct',
+        watermark: expect.objectContaining({
+          duration: 2700,
+        }),
+      }),
+    );
+  });
 });

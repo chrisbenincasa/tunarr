@@ -248,6 +248,14 @@ export function adjustFillerListWeights(
   });
 }
 
+export function isWatermarkPercent(value: number): boolean {
+  return Number.isFinite(value) && value >= 0 && value <= 100;
+}
+
+export function isNonNegativeFinite(value: number): boolean {
+  return Number.isFinite(value) && value >= 0;
+}
+
 export type ChannelValidationContext = {
   existingNumbers: readonly number[];
   initialNumber?: number;
@@ -318,38 +326,23 @@ export function validateChannelForm(
     values.streamMode !== 'hls_direct_v2';
 
   if (watermarkActive) {
-    if (
-      !Number.isFinite(values.watermark.width) ||
-      values.watermark.width < 0 ||
-      values.watermark.width > 100
-    ) {
+    if (!isWatermarkPercent(values.watermark.width)) {
       errors['watermark.width'] = t`Enter a percentage between 0 and 100.`;
     }
-    if (
-      !Number.isFinite(values.watermark.horizontalMargin) ||
-      values.watermark.horizontalMargin < 0 ||
-      values.watermark.horizontalMargin > 100
-    ) {
+    if (!isWatermarkPercent(values.watermark.horizontalMargin)) {
       errors['watermark.horizontalMargin'] =
         t`Enter a percentage between 0 and 100.`;
     }
-    if (
-      !Number.isFinite(values.watermark.verticalMargin) ||
-      values.watermark.verticalMargin < 0 ||
-      values.watermark.verticalMargin > 100
-    ) {
+    if (!isWatermarkPercent(values.watermark.verticalMargin)) {
       errors['watermark.verticalMargin'] =
         t`Enter a percentage between 0 and 100.`;
     }
     const fadePeriod = values.watermark.fadeConfig[0]?.periodMins ?? 0;
-    if (!Number.isFinite(fadePeriod) || fadePeriod < 0) {
+    if (!isNonNegativeFinite(fadePeriod)) {
       errors['watermark.fadeConfig[0].periodMins'] =
         t`Enter a number of minutes, 0 or more.`;
     }
-    if (
-      !Number.isFinite(values.watermark.duration) ||
-      values.watermark.duration < 0
-    ) {
+    if (!isNonNegativeFinite(values.watermark.duration)) {
       errors['watermark.duration'] = t`Enter a number of minutes, 0 or more.`;
     }
   }
