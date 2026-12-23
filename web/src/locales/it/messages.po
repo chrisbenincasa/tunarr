@@ -7539,6 +7539,10 @@ msgstr "Visualizza profilo"
 msgid "View Stream Selection Profile"
 msgstr "Visualizza profilo di selezione dei flussi"
 
+#: src/components/channels/ChannelsView.tsx
+msgid "Visible"
+msgstr "Visibili"
+
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Vulkan (ErsatzTV next only)"
 msgstr "Vulkan (solo ErsatzTV next)"
