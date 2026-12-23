@@ -78,12 +78,21 @@ Example with two linked *Seinfeld* slots in rerun mode:
 
 This mimics the "rerun" pattern of traditional TV where the same episode airs at different times of day (e.g. a primetime airing and a late-night repeat).
 
+### Mixing Continue and Rerun
+
+In a time slot schedule, one group can hold both continue and rerun slots. The continue slots play new episodes, and each rerun slot replays what the continue slots aired earlier in the same day or week, depending on the schedule's period.
+
+A rerun slot can run out of episodes to replay. **Overflow Behavior** on the rerun slot sets what happens then:
+
+- **Fill with Flex** (default): The rest of the slot is flex time.
+- **Continue with New Content**: The slot plays the next new episodes.
+
 ## Validation Rules
 
 Tunarr validates linked slot groups when you save a schedule. The following rules are enforced:
 
 - **Consistent content**: All slots in a group must reference the same content source and ordering. Mismatched content keys produce an error.
-- **Consistent link mode**: All slots in a group must use the same link mode. You cannot mix continue and rerun within a single group.
+- **Link mode**: In a random slot schedule, all slots in a group must use the same link mode. A time slot schedule can mix continue and rerun slots in one group. See [Mixing Continue and Rerun](#mixing-continue-and-rerun).
 - **Orphaned link mode**: If a slot has a link mode set but no iteration group (i.e. it is not linked to anything), the link mode is silently stripped during validation.
 
 ## Linkable Slot Types
@@ -99,7 +108,9 @@ Not all slot types support linking. The following slot types can be linked:
 | Flex | No |
 | Redirect | No |
 
-Filler, flex, and redirect slots do not maintain program iterators in the same way, so linking does not apply to them.
+Filler, flex, and redirect slots do not maintain program iterators in the same way, so they cannot share one.
+
+You can still use **Link to existing slot** while editing one of these slots. The slot then takes on the content of the slot you pick and becomes a show, playlist, or smart collection slot in that group.
 
 ## Unlinking
 

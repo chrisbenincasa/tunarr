@@ -117,6 +117,22 @@ const CallbackWindowMs = 10_000;
 export const MaxCallbacksPerWindow = 60;
 
 /**
+ * Whether a subtitle track is a bitmap, which the worker cannot convert to
+ * WebVTT.
+ *
+ * ffprobe reports DVB and XSUB tracks as `dvb_subtitle` and `xsub`, which
+ * `isImageBasedSubtitle` misses. They are not added there because the
+ * built-in pipeline would then pick them for burn-in, and its builder sends
+ * them to the text subtitle filter, which cannot render them.
+ */
+function isBitmapSubtitle(codec: string) {
+  return (
+    isImageBasedSubtitle(codec) ||
+    ['dvb_subtitle', 'xsub'].includes(codec.toLowerCase())
+  );
+}
+
+/**
  * The item served when even the error screen could not be built.
  *
  * Nothing about the request is trusted here, so it carries its own clock and
@@ -936,8 +952,8 @@ export class EtvNextPlayoutWriter {
    *
    * On `hls_direct_v2` channels, subtitles that force video transcoding are
    * avoided: in `burn` mode subtitles are omitted altogether; in `convert`
-   * (WebVTT sidecar) mode text-based subtitles are preferred and image-based
-   * subtitles are skipped.
+   * (WebVTT sidecar) mode bitmap subtitles are removed before the profile
+   * runs, so it can fall back to a text track.
    */
   private async selectTracks(
     channel: ChannelOrmWithTranscodeConfig,
@@ -960,6 +976,12 @@ export class EtvNextPlayoutWriter {
         ? { allowUnextracted: true }
         : undefined;
 
+    const subtitleStreams = sidecarTextOnly
+      ? (subtitleDetails ?? []).filter(
+          (stream) => !isBitmapSubtitle(stream.codec),
+        )
+      : (subtitleDetails ?? []);
+
     try {
       if (!audioDetails) {
         if (omitSubtitles) {
@@ -969,12 +991,12 @@ export class EtvNextPlayoutWriter {
         const subtitleStream = await this.streamSelector.selectSubtitleStream({
           channel,
           lineupItem,
-          subtitleStreams: subtitleDetails ?? [],
+          subtitleStreams,
           ...(hints ? { hints } : {}),
         });
         const usableSubtitle =
           subtitleStream &&
-          (!sidecarTextOnly || !isImageBasedSubtitle(subtitleStream.codec))
+          (!sidecarTextOnly || !isBitmapSubtitle(subtitleStream.codec))
             ? subtitleStream
             : undefined;
         return usableSubtitle ? { subtitleStream: usableSubtitle } : undefined;
@@ -985,14 +1007,14 @@ export class EtvNextPlayoutWriter {
           channel,
           lineupItem,
           audioStreams: audioDetails,
-          subtitleStreams: subtitleDetails ?? [],
+          subtitleStreams,
           ...(hints ? { hints } : {}),
         });
 
       const usableSubtitle =
         omitSubtitles ||
         !subtitleStream ||
-        (sidecarTextOnly && isImageBasedSubtitle(subtitleStream.codec))
+        (sidecarTextOnly && isBitmapSubtitle(subtitleStream.codec))
           ? undefined
           : subtitleStream;
 

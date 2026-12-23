@@ -599,3 +599,67 @@ describe('JellyfinApiClient whole-millisecond duration flooring', () => {
     expect(otherVideos[0]?.duration).toBe(expectedMs);
   });
 });
+
+describe('JellyfinApiClient search metadata', () => {
+  it('maps movie countries and ratings from the real /Items response', async () => {
+    const client = makeMinimalJellyfinClient();
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success(movieWithExternalSubtitles as never),
+    );
+
+    const result = await client.getMovie(ITEM_ID);
+
+    expect(result.isSuccess()).toBe(true);
+    expect(result.get()).toMatchObject({
+      countries: [{ name: 'United States of America' }],
+      collections: [],
+      audienceRating: 6.428,
+      criticRating: 85,
+    });
+  });
+
+  it('maps show countries and ratings', async () => {
+    const client = makeMinimalJellyfinClient();
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success({
+        Id: 'series-1',
+        Name: 'Series One',
+        Type: 'Series',
+        ProductionLocations: ['United Kingdom', 'Ireland'],
+        CommunityRating: 8.1,
+        CriticRating: 92,
+      } as never),
+    );
+
+    const result = await client.getShow('series-1');
+
+    expect(result.isSuccess()).toBe(true);
+    expect(result.get()).toMatchObject({
+      countries: [{ name: 'United Kingdom' }, { name: 'Ireland' }],
+      collections: [],
+      audienceRating: 8.1,
+      criticRating: 92,
+    });
+  });
+
+  it('maps a show without search metadata to empty values', async () => {
+    const client = makeMinimalJellyfinClient();
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success({
+        Id: 'series-2',
+        Name: 'Series Two',
+        Type: 'Series',
+      } as never),
+    );
+
+    const result = await client.getShow('series-2');
+
+    expect(result.isSuccess()).toBe(true);
+    expect(result.get()).toMatchObject({
+      countries: [],
+      collections: [],
+      audienceRating: null,
+      criticRating: null,
+    });
+  });
+});

@@ -28,6 +28,21 @@ const tuesdaySlot: TimeSlotViewModel = {
   isMissing: false,
 };
 
+const tuesdayFillerId = '7c2d9e10-5b6a-4f3c-8d1e-2a3b4c5d6e7f';
+
+const thursdayFillerSlot = {
+  id: '1b7e4c52-3a7c-4c0a-9a53-6f1d2e3c4b5a',
+  type: 'filler',
+  startTime: 4 * OneDayMs + 8 * OneHourMs,
+  fillerListId: 'd5625f3b-bc72-4715-846d-f80de1e6327c',
+  fillerList: null,
+  order: 'shuffle_prefer_short',
+  durationWeighting: 'linear',
+  decayFactor: 0.5,
+  recoveryFactor: 0.05,
+  isMissing: false,
+} satisfies TimeSlotViewModel;
+
 function TimeSlotFormProvider({
   slots,
   children,
@@ -70,9 +85,12 @@ function SlotForm({
   return <FormProvider {...form}>{children}</FormProvider>;
 }
 
-async function linkToTuesday(editedSlot: TimeSlotViewModel) {
+function renderControl(
+  editedSlot: TimeSlotViewModel,
+  otherSlots: TimeSlotViewModel[],
+) {
   let slotForm: UseFormReturn<CommonSlotViewModel> | undefined;
-  const allSlots = [tuesdaySlot, editedSlot];
+  const allSlots = [...otherSlots, editedSlot];
   const { user } = renderWithProviders(
     <TimeSlotFormProvider slots={allSlots}>
       <SlotForm
@@ -85,6 +103,19 @@ async function linkToTuesday(editedSlot: TimeSlotViewModel) {
       </SlotForm>
     </TimeSlotFormProvider>,
   );
+  return {
+    user,
+    getSlot: () => {
+      if (!slotForm) {
+        throw new Error('The slot form never rendered');
+      }
+      return slotForm.getValues();
+    },
+  };
+}
+
+async function linkToTuesday(editedSlot: TimeSlotViewModel) {
+  const { user, getSlot } = renderControl(editedSlot, [tuesdaySlot]);
 
   await user.click(
     screen.getByRole('button', { name: 'Link to existing slot' }),
@@ -94,10 +125,7 @@ async function linkToTuesday(editedSlot: TimeSlotViewModel) {
   );
   await user.click(await screen.findByRole('option'));
 
-  if (!slotForm) {
-    throw new Error('The slot form never rendered');
-  }
-  return slotForm.getValues();
+  return getSlot();
 }
 
 describe('SlotLinkingControl', () => {
@@ -129,5 +157,34 @@ describe('SlotLinkingControl', () => {
     expect(linked.type === 'custom-show' ? linked.customShowId : '').toBe(
       tuesdaySlot.customShowId,
     );
+  });
+
+  test('keeps the id of a filler slot that links to a playlist slot', async () => {
+    const linked = await linkToTuesday(thursdayFillerSlot);
+
+    expect(linked.type).toBe('custom-show');
+    expect('id' in linked ? linked.id : undefined).toBe(thursdayFillerSlot.id);
+  });
+
+  test('does not offer filler slots as a link source', () => {
+    renderControl({ type: 'flex', startTime: 5 * OneDayMs }, [
+      thursdayFillerSlot,
+    ]);
+
+    expect(
+      screen.getByRole('button', { name: 'Link to existing slot' }),
+    ).toBeDisabled();
+  });
+
+  test('does not show a filler slot saved with a link group as linked', () => {
+    const iterationGroup = 'ee7770ff-6483-4c8c-bb60-f0891c4138af';
+    renderControl({ ...thursdayFillerSlot, iterationGroup }, [
+      { ...thursdayFillerSlot, id: tuesdayFillerId, iterationGroup },
+    ]);
+
+    expect(screen.queryByRole('button', { name: 'Unlink' })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Link to existing slot' }),
+    ).toBeInTheDocument();
   });
 });

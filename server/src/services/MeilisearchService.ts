@@ -31,6 +31,7 @@ import type {
   EnqueuedTask,
   FacetDistribution,
   FacetStats,
+  FilterableAttributes,
   ResourceResults,
   SearchParams,
   Settings,
@@ -106,6 +107,11 @@ interface TunarrSearchIndex<Type extends BaseDocument> {
   name: string;
   primaryKey: string;
   filterable: Paths<FlattenArrayTypes<Type>>[];
+  /**
+   * Large text fields filtered with equality / contains / starts-with only
+   * (no facetSearch or range comparison indexing).
+   */
+  equalityFilterable?: Paths<FlattenArrayTypes<Type>>[];
   sortable: Paths<FlattenArrayTypes<Type>>[];
   searchable?: Paths<FlattenArrayTypes<Type>>[];
   caseSensitiveFilters?: Path<FlattenArrayTypes<Type>>[];
@@ -117,6 +123,7 @@ export type GenericTunarrSearchIndex = {
   name: string;
   primaryKey: string;
   filterable: string[];
+  equalityFilterable?: string[];
   sortable: string[];
   searchable?: string[];
   caseSensitiveFilters?: string[];
@@ -192,7 +199,12 @@ export const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
     'grandparent.studio',
     'audioLanguages',
     'subtitleLanguages',
+    'countries.name',
+    'collections.name',
+    'audienceRating',
+    'criticRating',
   ],
+  equalityFilterable: ['summary', 'plot', 'tagline'],
   sortable: [
     'title',
     'sortTitle',
@@ -201,6 +213,8 @@ export const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
     'originalReleaseYear',
     'addedAt',
     'index',
+    'audienceRating',
+    'criticRating',
   ],
   searchable: [...ProgramsSearchableAttributes],
   caseSensitiveFilters: [
@@ -301,6 +315,10 @@ type BaseProgramSearchDocument = {
   tags: string[];
   state: ProgramState;
   addedAt: Nullable<number>;
+  countries: StringName[];
+  collections: StringName[];
+  audienceRating: Nullable<number>;
+  criticRating: Nullable<number>;
 };
 
 export type TerminalProgramSearchDocument<
@@ -404,6 +422,67 @@ export type ProgramIndexPartialUpdate =
       Partial<ProgramGroupingSearchDocument<ProgramGroupingType>>,
       'id'
     >;
+
+/**
+ * ANDs a scope clause onto a filter. The filter is parenthesized because
+ * Meilisearch binds AND tighter than OR, so an unwrapped top-level OR would
+ * leak results from outside the scope.
+ */
+export function scopeFilter(filter: Maybe<string>, clause: string): string {
+  return isNonEmptyString(filter) ? `(${filter}) AND ${clause}` : clause;
+}
+
+type RatingAndOriginSource = {
+  audienceRating?: number | null;
+  criticRating?: number | null;
+  countries?: StringName[];
+  collections?: StringName[];
+};
+
+type RatingAndOriginFields = {
+  audienceRating: number | null;
+  criticRating: number | null;
+  countries: StringName[];
+  collections: StringName[];
+};
+
+/**
+ * Ratings, countries, and collections for an index document, defaulting
+ * missing values to null or empty.
+ */
+export function ratingAndOriginFields(
+  source: Maybe<RatingAndOriginSource>,
+): RatingAndOriginFields {
+  return {
+    audienceRating: source?.audienceRating ?? null,
+    criticRating: source?.criticRating ?? null,
+    countries: source?.countries ?? [],
+    collections: source?.collections ?? [],
+  };
+}
+
+/**
+ * Ratings, countries, and collections for a program's index document.
+ * Episodes inherit all four from their show.
+ */
+export function programRatingAndOriginFields(
+  program:
+    | ({ type: 'movie' } & RatingAndOriginSource)
+    | { type: 'episode'; season?: { show?: RatingAndOriginSource } }
+    | { type: 'track' | 'other_video' | 'music_video' | 'remote_stream' },
+): RatingAndOriginFields {
+  switch (program.type) {
+    case 'movie':
+      return ratingAndOriginFields(program);
+    case 'episode':
+      return ratingAndOriginFields(program.season?.show);
+    case 'track':
+    case 'other_video':
+    case 'music_video':
+    case 'remote_stream':
+      return ratingAndOriginFields(undefined);
+  }
+}
 
 @injectable()
 export class MeilisearchService implements ISearchService {
@@ -974,6 +1053,7 @@ export class MeilisearchService implements ISearchService {
       ),
       tags: show.tags,
       studio: show.studios,
+      ...ratingAndOriginFields(show),
       state: 'ok',
       addedAt: show.createdAt ?? null,
     };
@@ -1023,6 +1103,10 @@ export class MeilisearchService implements ISearchService {
           `${eid.type}|${eid.sourceId ?? ''}|${eid.id}` satisfies MergedExternalId,
       ),
       tags: season.tags,
+      countries: [],
+      collections: [],
+      audienceRating: null,
+      criticRating: null,
       state: 'ok',
       addedAt: season.createdAt ?? null,
       parent: {
@@ -1147,6 +1231,10 @@ export class MeilisearchService implements ISearchService {
           `${eid.type}|${eid.sourceId ?? ''}|${eid.id}` satisfies MergedExternalId,
       ),
       tags: artist.tags,
+      countries: [],
+      collections: [],
+      audienceRating: null,
+      criticRating: null,
       state: 'ok',
       addedAt: artist.createdAt ?? null,
     };
@@ -1195,6 +1283,10 @@ export class MeilisearchService implements ISearchService {
           `${eid.type}|${eid.sourceId ?? ''}|${eid.id}` satisfies MergedExternalId,
       ),
       tags: album.tags,
+      countries: [],
+      collections: [],
+      audienceRating: null,
+      criticRating: null,
       state: 'ok',
       addedAt: album.createdAt ?? null,
       parent: {
@@ -1558,11 +1650,7 @@ export class MeilisearchService implements ISearchService {
       index.filterable.includes('libraryId')
     ) {
       const encodedLibraryId = encodeCaseSensitiveId(request.libraryId);
-      if (isNonEmptyString(filter)) {
-        filter += ` AND libraryId = "${encodedLibraryId}"`;
-      } else {
-        filter = `libraryId = "${encodedLibraryId}"`;
-      }
+      filter = scopeFilter(filter, `libraryId = "${encodedLibraryId}"`);
     }
 
     if (
@@ -1570,11 +1658,7 @@ export class MeilisearchService implements ISearchService {
       index.filterable.includes('mediaSourceId')
     ) {
       const encodedMediaSourceId = encodeCaseSensitiveId(request.mediaSourceId);
-      if (isNonEmptyString(filter)) {
-        filter += ` AND mediaSourceId = "${encodedMediaSourceId}"`;
-      } else {
-        filter = `mediaSourceId = "${encodedMediaSourceId}"`;
-      }
+      filter = scopeFilter(filter, `mediaSourceId = "${encodedMediaSourceId}"`);
     }
 
     if (isNonEmptyString(request.query)) {
@@ -1653,11 +1737,7 @@ export class MeilisearchService implements ISearchService {
       index.filterable.includes('libraryId')
     ) {
       const encodedLibraryId = encodeCaseSensitiveId(request.libraryId);
-      if (isNonEmptyString(filter)) {
-        filter += ` AND libraryId = "${encodedLibraryId}"`;
-      } else {
-        filter = `libraryId = "${encodedLibraryId}"`;
-      }
+      filter = scopeFilter(filter, `libraryId = "${encodedLibraryId}"`);
     }
 
     if (
@@ -1665,11 +1745,7 @@ export class MeilisearchService implements ISearchService {
       index.filterable.includes('mediaSourceId')
     ) {
       const encodedMediaSourceId = encodeCaseSensitiveId(request.mediaSourceId);
-      if (isNonEmptyString(filter)) {
-        filter += ` AND mediaSourceId = "${encodedMediaSourceId}"`;
-      } else {
-        filter = `mediaSourceId = "${encodedMediaSourceId}"`;
-      }
+      filter = scopeFilter(filter, `mediaSourceId = "${encodedMediaSourceId}"`);
     }
 
     this.logger.debug(
@@ -2005,6 +2081,9 @@ export class MeilisearchService implements ISearchService {
         break;
     }
 
+    const { audienceRating, criticRating, countries, collections } =
+      programRatingAndOriginFields(program);
+
     return {
       id: program.uuid,
       duration: program.duration ?? null,
@@ -2037,6 +2116,10 @@ export class MeilisearchService implements ISearchService {
       studio: program.studios ?? [],
       tags: program.tags,
       addedAt: program.createdAt ?? null,
+      countries,
+      collections,
+      audienceRating,
+      criticRating,
       mediaSourceId: encodeCaseSensitiveId(program.mediaSourceId),
       libraryId: encodeCaseSensitiveId(program.libraryId),
       videoWidth: width,
@@ -2181,6 +2264,28 @@ export class MeilisearchService implements ISearchService {
     }; // satisfies TerminalProgramSearchDocument<typeof program.type>;
   }
 
+  static buildFilterableAttributes(
+    index: Pick<GenericTunarrSearchIndex, 'filterable' | 'equalityFilterable'>,
+  ): FilterableAttributes {
+    if (!index.equalityFilterable || index.equalityFilterable.length === 0) {
+      return index.filterable;
+    }
+
+    return [
+      ...index.filterable,
+      {
+        attributePatterns: index.equalityFilterable,
+        features: {
+          facetSearch: false,
+          filter: {
+            equality: true,
+            comparison: false,
+          },
+        },
+      },
+    ];
+  }
+
   private async syncIndexSettings(index: GenericTunarrSearchIndex) {
     const programsIndex = this.client().index(index.name);
     const settings = buildMeilisearchIndexSettings(index);
@@ -2250,7 +2355,7 @@ export function buildMeilisearchIndexSettings(
   index: GenericTunarrSearchIndex,
 ): Settings {
   return {
-    filterableAttributes: index.filterable,
+    filterableAttributes: MeilisearchService.buildFilterableAttributes(index),
     sortableAttributes: index.sortable,
     ...(index.searchable ? { searchableAttributes: index.searchable } : {}),
   };

@@ -741,6 +741,35 @@ describe('hls_direct_v2 subtitle handling', () => {
     expect(item.tracks).toBeUndefined();
   });
 
+  // ffprobe names DVB and XSUB tracks `dvb_subtitle` and `xsub`. Left in, a
+  // profile could pick one over a text track the worker can convert.
+  test.each(['dvb_subtitle', 'xsub'])(
+    'keeps %s tracks away from the profile in convert mode',
+    async (codec) => {
+      const bitmapSub: SubtitleStreamDetails = {
+        ...textSub,
+        codec,
+        index: 5,
+      };
+      const { writer, streamSelector } = makeWriter({
+        items: [programItem(600_000)],
+        streamDetails: {
+          duration: tenMinutes,
+          audioDetails,
+          subtitleDetails: [bitmapSub, textSub],
+        },
+        selection: { audioStream: englishAudio, subtitleStream: textSub },
+        webvttSidecarEnabled: true,
+      });
+
+      await writer.resolveDynamicItem({ channel: directV2Channel, startMs });
+
+      expect(streamSelector.selectAudioAndSubtitleStreams).toHaveBeenCalledWith(
+        expect.objectContaining({ subtitleStreams: [textSub] }),
+      );
+    },
+  );
+
   test('respects explicit subtitleMode passed to materializeProgram', async () => {
     const { writer } = makeWriter({
       items: [programItem(600_000)],

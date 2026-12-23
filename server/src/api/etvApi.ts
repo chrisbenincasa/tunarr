@@ -231,11 +231,14 @@ export class EtvNextApiController implements ApiController {
         }
 
         try {
+          // The worker's config was written with the session's modes, so the
+          // item has to use them too, even if the channel changed since.
           const { item, ignored } = await this.playoutWriter.resolveDynamicItem(
             {
-              channel,
+              channel: { ...channel, streamMode: grant.streamMode },
               startMs: nowMs ?? wallClockMs,
               untilMs,
+              subtitleMode: grant.subtitleMode,
             },
           );
 

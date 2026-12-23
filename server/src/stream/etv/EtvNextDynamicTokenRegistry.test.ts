@@ -4,21 +4,25 @@ import {
   parseBearerToken,
 } from './EtvNextDynamicTokenRegistry.ts';
 
-describe('issuing', () => {
-  test('a token resolves to the channel it was issued for', () => {
-    const registry = new EtvNextDynamicTokenRegistry();
-    const token = registry.issue('chan-1', 7);
+const grant = (channelUuid: string, channelNumber: number) => ({
+  channelUuid,
+  channelNumber,
+  streamMode: 'hls_direct_v2' as const,
+  subtitleMode: 'convert' as const,
+});
 
-    expect(registry.resolve(token)).toEqual({
-      channelUuid: 'chan-1',
-      channelNumber: 7,
-    });
+describe('issuing', () => {
+  test('a token resolves to the channel and modes it was issued for', () => {
+    const registry = new EtvNextDynamicTokenRegistry();
+    const token = registry.issue(grant('chan-1', 7));
+
+    expect(registry.resolve(token)).toEqual(grant('chan-1', 7));
   });
 
   test('two channels never share a token', () => {
     const registry = new EtvNextDynamicTokenRegistry();
-    const first = registry.issue('chan-1', 7);
-    const second = registry.issue('chan-2', 8);
+    const first = registry.issue(grant('chan-1', 7));
+    const second = registry.issue(grant('chan-2', 8));
 
     expect(first).not.toBe(second);
     expect(registry.resolve(second)?.channelUuid).toBe('chan-2');
@@ -26,8 +30,8 @@ describe('issuing', () => {
 
   test('restarting a channel invalidates its old token', () => {
     const registry = new EtvNextDynamicTokenRegistry();
-    const first = registry.issue('chan-1', 7);
-    registry.issue('chan-1', 7);
+    const first = registry.issue(grant('chan-1', 7));
+    registry.issue(grant('chan-1', 7));
 
     expect(registry.resolve(first)).toBeUndefined();
     expect(registry.size).toBe(1);
@@ -37,7 +41,7 @@ describe('issuing', () => {
 describe('rejecting', () => {
   test('nothing resolves without a token', () => {
     const registry = new EtvNextDynamicTokenRegistry();
-    registry.issue('chan-1', 7);
+    registry.issue(grant('chan-1', 7));
 
     expect(registry.resolve(undefined)).toBeUndefined();
     expect(registry.resolve('')).toBeUndefined();
@@ -45,7 +49,7 @@ describe('rejecting', () => {
 
   test('a token no session holds resolves to nothing', () => {
     const registry = new EtvNextDynamicTokenRegistry();
-    registry.issue('chan-1', 7);
+    registry.issue(grant('chan-1', 7));
 
     expect(registry.resolve('not-a-real-token')).toBeUndefined();
   });
@@ -54,7 +58,7 @@ describe('rejecting', () => {
   // cannot keep resolving items.
   test('a revoked token stops working', () => {
     const registry = new EtvNextDynamicTokenRegistry();
-    const token = registry.issue('chan-1', 7);
+    const token = registry.issue(grant('chan-1', 7));
 
     registry.revoke('chan-1', token);
 
@@ -64,15 +68,12 @@ describe('rejecting', () => {
 
   test('a stale revoke leaves the replacement token alone', () => {
     const registry = new EtvNextDynamicTokenRegistry();
-    const stale = registry.issue('chan-1', 7);
-    const current = registry.issue('chan-1', 7);
+    const stale = registry.issue(grant('chan-1', 7));
+    const current = registry.issue(grant('chan-1', 7));
 
     registry.revoke('chan-1', stale);
 
-    expect(registry.resolve(current)).toEqual({
-      channelUuid: 'chan-1',
-      channelNumber: 7,
-    });
+    expect(registry.resolve(current)).toEqual(grant('chan-1', 7));
   });
 });
 

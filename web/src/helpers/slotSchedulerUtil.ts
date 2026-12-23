@@ -14,6 +14,7 @@ import type {
   TimeSlotSchedule,
   UpdateChannelProgrammingRequest,
 } from '@tunarr/types/api';
+import { slotIsLinkable } from '@tunarr/types/api';
 import { msg } from '@lingui/core/macro';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
@@ -619,18 +620,18 @@ export const getSlotIdForProgram = (
 
 /**
  * Counts how many slots in `slots` share an iteration group with `slot`.
- * Unlinked slots (or non-linkable slots like flex/redirect) return 1.
+ * Unlinked slots (or non-linkable slots like filler/flex/redirect) return 1.
  */
 export function linkedSlotCountFor(
   slots: readonly BaseSlot[],
   slot: BaseSlot,
 ): number {
-  const group = 'iterationGroup' in slot ? slot.iterationGroup : undefined;
+  const group = slotIsLinkable(slot) ? slot.iterationGroup : undefined;
   if (!group) {
     return 1;
   }
   return slots.filter(
     (candidate) =>
-      'iterationGroup' in candidate && candidate.iterationGroup === group,
+      slotIsLinkable(candidate) && candidate.iterationGroup === group,
   ).length;
 }

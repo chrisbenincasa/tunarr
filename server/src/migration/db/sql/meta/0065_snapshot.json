@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "be3598b0-9e1c-4134-bc09-55f8c620014a",
+  "id": "8f611d81-5b1e-4dc8-ad86-816c9830f89f",
   "prevId": "62f8b94b-a3d6-48f5-b442-fb5e01567d1e",
   "tables": {
     "artwork": {
@@ -439,16 +439,9 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "channel_filler": {
-      "name": "channel_filler",
+    "channel_filler_show": {
+      "name": "channel_filler_show",
       "columns": {
-        "uuid": {
-          "name": "uuid",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
         "channel_uuid": {
           "name": "channel_uuid",
           "type": "text",
@@ -456,18 +449,11 @@
           "notNull": true,
           "autoincrement": false
         },
-        "collection_uuid": {
-          "name": "collection_uuid",
+        "filler_show_uuid": {
+          "name": "filler_show_uuid",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "custom_show_uuid": {
-          "name": "custom_show_uuid",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
         "cooldown": {
@@ -485,30 +471,11 @@
           "autoincrement": false
         }
       },
-      "indexes": {
-        "channel_filler_channel_collection_unique_idx": {
-          "name": "channel_filler_channel_collection_unique_idx",
-          "columns": [
-            "channel_uuid",
-            "collection_uuid"
-          ],
-          "isUnique": true,
-          "where": "\"channel_filler\".\"collection_uuid\" IS NOT NULL"
-        },
-        "channel_filler_channel_custom_show_unique_idx": {
-          "name": "channel_filler_channel_custom_show_unique_idx",
-          "columns": [
-            "channel_uuid",
-            "custom_show_uuid"
-          ],
-          "isUnique": true,
-          "where": "\"channel_filler\".\"custom_show_uuid\" IS NOT NULL"
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
-        "channel_filler_channel_uuid_channel_uuid_fk": {
-          "name": "channel_filler_channel_uuid_channel_uuid_fk",
-          "tableFrom": "channel_filler",
+        "channel_filler_show_channel_uuid_channel_uuid_fk": {
+          "name": "channel_filler_show_channel_uuid_channel_uuid_fk",
+          "tableFrom": "channel_filler_show",
           "tableTo": "channel",
           "columnsFrom": [
             "channel_uuid"
@@ -519,25 +486,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "channel_filler_collection_uuid_collection_uuid_fk": {
-          "name": "channel_filler_collection_uuid_collection_uuid_fk",
-          "tableFrom": "channel_filler",
-          "tableTo": "collection",
+        "channel_filler_show_filler_show_uuid_filler_show_uuid_fk": {
+          "name": "channel_filler_show_filler_show_uuid_filler_show_uuid_fk",
+          "tableFrom": "channel_filler_show",
+          "tableTo": "filler_show",
           "columnsFrom": [
-            "collection_uuid"
-          ],
-          "columnsTo": [
-            "uuid"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "channel_filler_custom_show_uuid_custom_show_uuid_fk": {
-          "name": "channel_filler_custom_show_uuid_custom_show_uuid_fk",
-          "tableFrom": "channel_filler",
-          "tableTo": "custom_show",
-          "columnsFrom": [
-            "custom_show_uuid"
+            "filler_show_uuid"
           ],
           "columnsTo": [
             "uuid"
@@ -546,14 +500,17 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "channel_filler_single_source_check": {
-          "name": "channel_filler_single_source_check",
-          "value": "(\"channel_filler\".\"collection_uuid\" IS NOT NULL) != (\"channel_filler\".\"custom_show_uuid\" IS NOT NULL)"
+      "compositePrimaryKeys": {
+        "channel_filler_show_channel_uuid_filler_show_uuid_pk": {
+          "columns": [
+            "channel_uuid",
+            "filler_show_uuid"
+          ],
+          "name": "channel_filler_show_channel_uuid_filler_show_uuid_pk"
         }
-      }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "channel_programs": {
       "name": "channel_programs",
@@ -617,175 +574,6 @@
             "program_uuid"
           ],
           "name": "channel_programs_channel_uuid_program_uuid_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "collection": {
-      "name": "collection",
-      "columns": {
-        "uuid": {
-          "name": "uuid",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'manual'"
-        },
-        "query": {
-          "name": "query",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "keywords": {
-          "name": "keywords",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "search_fields": {
-          "name": "search_fields",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "last_synced_at": {
-          "name": "last_synced_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "stream_selection_profile_id": {
-          "name": "stream_selection_profile_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "collection_stream_selection_profile_id_stream_selection_profiles_uuid_fk": {
-          "name": "collection_stream_selection_profile_id_stream_selection_profiles_uuid_fk",
-          "tableFrom": "collection",
-          "tableTo": "stream_selection_profiles",
-          "columnsFrom": [
-            "stream_selection_profile_id"
-          ],
-          "columnsTo": [
-            "uuid"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "collection_content": {
-      "name": "collection_content",
-      "columns": {
-        "collection_uuid": {
-          "name": "collection_uuid",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "index": {
-          "name": "index",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "program_uuid": {
-          "name": "program_uuid",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "collection_content_program_uuid_idx": {
-          "name": "collection_content_program_uuid_idx",
-          "columns": [
-            "program_uuid"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "collection_content_collection_uuid_collection_uuid_fk": {
-          "name": "collection_content_collection_uuid_collection_uuid_fk",
-          "tableFrom": "collection_content",
-          "tableTo": "collection",
-          "columnsFrom": [
-            "collection_uuid"
-          ],
-          "columnsTo": [
-            "uuid"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "collection_content_program_uuid_program_uuid_fk": {
-          "name": "collection_content_program_uuid_program_uuid_fk",
-          "tableFrom": "collection_content",
-          "tableTo": "program",
-          "columnsFrom": [
-            "program_uuid"
-          ],
-          "columnsTo": [
-            "uuid"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "collection_content_collection_uuid_program_uuid_pk": {
-          "columns": [
-            "collection_uuid",
-            "program_uuid"
-          ],
-          "name": "collection_content_collection_uuid_program_uuid_pk"
         }
       },
       "uniqueConstraints": {},
@@ -1302,6 +1090,139 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "filler_show": {
+      "name": "filler_show",
+      "columns": {
+        "uuid": {
+          "name": "uuid",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stream_selection_profile_id": {
+          "name": "stream_selection_profile_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "filler_show_stream_selection_profile_id_stream_selection_profiles_uuid_fk": {
+          "name": "filler_show_stream_selection_profile_id_stream_selection_profiles_uuid_fk",
+          "tableFrom": "filler_show",
+          "tableTo": "stream_selection_profiles",
+          "columnsFrom": [
+            "stream_selection_profile_id"
+          ],
+          "columnsTo": [
+            "uuid"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "filler_show_content": {
+      "name": "filler_show_content",
+      "columns": {
+        "filler_show_uuid": {
+          "name": "filler_show_uuid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "index": {
+          "name": "index",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "program_uuid": {
+          "name": "program_uuid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "filler_show_content_program_uuid_idx": {
+          "name": "filler_show_content_program_uuid_idx",
+          "columns": [
+            "program_uuid"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "filler_show_content_filler_show_uuid_filler_show_uuid_fk": {
+          "name": "filler_show_content_filler_show_uuid_filler_show_uuid_fk",
+          "tableFrom": "filler_show_content",
+          "tableTo": "filler_show",
+          "columnsFrom": [
+            "filler_show_uuid"
+          ],
+          "columnsTo": [
+            "uuid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "filler_show_content_program_uuid_program_uuid_fk": {
+          "name": "filler_show_content_program_uuid_program_uuid_fk",
+          "tableFrom": "filler_show_content",
+          "tableTo": "program",
+          "columnsFrom": [
+            "program_uuid"
+          ],
+          "columnsTo": [
+            "uuid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "filler_show_content_filler_show_uuid_program_uuid_pk": {
+          "columns": [
+            "filler_show_uuid",
+            "program_uuid"
+          ],
+          "name": "filler_show_content_filler_show_uuid_program_uuid_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -2023,6 +1944,20 @@
         "rating": {
           "name": "rating",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "audience_rating": {
+          "name": "audience_rating",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "critic_rating": {
+          "name": "critic_rating",
+          "type": "real",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -3284,13 +3219,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "filler_custom_show_id": {
-          "name": "filler_custom_show_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {
@@ -3353,25 +3281,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "program_play_history_filler_list_id_collection_uuid_fk": {
-          "name": "program_play_history_filler_list_id_collection_uuid_fk",
+        "program_play_history_filler_list_id_filler_show_uuid_fk": {
+          "name": "program_play_history_filler_list_id_filler_show_uuid_fk",
           "tableFrom": "program_play_history",
-          "tableTo": "collection",
+          "tableTo": "filler_show",
           "columnsFrom": [
             "filler_list_id"
-          ],
-          "columnsTo": [
-            "uuid"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "program_play_history_filler_custom_show_id_custom_show_uuid_fk": {
-          "name": "program_play_history_filler_custom_show_id_custom_show_uuid_fk",
-          "tableFrom": "program_play_history",
-          "tableTo": "custom_show",
-          "columnsFrom": [
-            "filler_custom_show_id"
           ],
           "columnsTo": [
             "uuid"
@@ -3751,6 +3666,51 @@
           "value": "\"remote_program_source\".\"duration_behavior\" in ('finite', 'live')"
         }
       }
+    },
+    "smart_collection": {
+      "name": "smart_collection",
+      "columns": {
+        "uuid": {
+          "name": "uuid",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "query": {
+          "name": "query",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "keywords": {
+          "name": "keywords",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "search_fields": {
+          "name": "search_fields",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "stream_selection_profiles": {
       "name": "stream_selection_profiles",
