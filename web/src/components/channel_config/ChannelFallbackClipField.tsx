@@ -71,7 +71,6 @@ export function ChannelFallbackClipField({
       name="fallbackProgramId"
       renderOptionTitle={formatTerminalProgramTitle}
       error={!!error}
-      helperText={error}
     />
   );
 }

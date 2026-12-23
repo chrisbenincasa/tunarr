@@ -13,17 +13,19 @@ vi.mock('../ProgramSearchAutocomplete.tsx', () => ({
     value,
     onChange,
     onClear,
+    error,
     helperText,
     name,
   }: {
     value: TerminalProgram | null;
     onChange: (program: TerminalProgram) => void;
     onClear?: () => void;
+    error?: boolean;
     helperText?: string;
     name?: string;
   }) => (
     <div>
-      <input aria-label="Clip search" name={name} />
+      <input aria-label="Clip search" name={name} aria-invalid={error} />
       <output aria-label="Selected clip">{value?.title ?? ''}</output>
       {helperText && <p>{helperText}</p>}
       {onClear && (
@@ -83,6 +85,24 @@ describe('ChannelFallbackClipField', () => {
 
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  test('marks the input invalid without duplicating helper text', () => {
+    renderWithProviders(
+      <ChannelFallbackClipField
+        value={null}
+        onChange={vi.fn()}
+        error="Choose a clip to play during flex time."
+      />,
+    );
+
+    expect(screen.getByLabelText('Clip search')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    expect(
+      screen.queryByText('Choose a clip to play during flex time.'),
+    ).not.toBeInTheDocument();
   });
 });
 
