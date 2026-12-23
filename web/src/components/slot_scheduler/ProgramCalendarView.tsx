@@ -7,12 +7,13 @@ import dayjs from 'dayjs';
 import 'dayjs/plugin/duration';
 import 'dayjs/plugin/localeData';
 import weekday from 'dayjs/plugin/weekday';
-import { countBy, range } from 'lodash-es';
+import { countBy, range, upperFirst } from 'lodash-es';
 import { useCallback, useMemo, useState } from 'react';
 import { useDaysInMonth } from '../../hooks/calendarHooks.ts';
 import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useSuspendedStore } from '../../hooks/useSuspendedStore.ts';
 import type { State } from '../../store/index.ts';
+import { localeWeekdays } from '../../helpers/dayjs.ts';
 import { materializedProgramListSelector } from '../../store/selectors.ts';
 import type {
   UIChannelProgram,
@@ -212,7 +213,8 @@ export const ProgramCalendarView = ({
           flex={1}
           style={{ display: 'flex', alignItems: 'center' }}
         >
-          {localeData.months()[calendarState.month]} {calendarState.year}
+          {upperFirst(localeData.months()[calendarState.month])}{' '}
+          {calendarState.year}
         </Typography>
       </Stack>
       <Grid
@@ -230,9 +232,9 @@ export const ProgramCalendarView = ({
           },
         }}
       >
-        {localeData.weekdays().map((name) => (
+        {localeWeekdays(monthStart, 'long').map(({ day, name }) => (
           <Grid
-            key={`day_header_${name}`}
+            key={`day_header_${day}`}
             size={{ xs: 12 / 7 }}
             sx={{ textAlign: 'center' }}
           >

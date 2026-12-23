@@ -1,7 +1,11 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it, vi } from 'vitest';
 import { Result } from '@/types/result.js';
-import { PlexMovieSchema } from '@tunarr/types/plex';
+import {
+  PlexMovieSchema,
+  PlexMusicTrackSchema,
+  PlexTvShowSchema,
+} from '@tunarr/types/plex';
 import { PlexApiClient, selectPlexVideoStream } from './PlexApiClient.js';
 
 const { fakeLogger } = vi.hoisted(() => {
@@ -576,6 +580,223 @@ describe('PlexApiClient', () => {
       expect(result.error.cause?.message).toBe(
         'Plex item ID = 1401 has no video streams',
       );
+    });
+
+    it('keeps audio streams when requireVideoStream is false', () => {
+      const { client } = makeMinimalPlexClient();
+      const result = client.plexMediaStreamsInject(
+        '1401',
+        broadcastMovie([
+          { streamType: 2, codec: 'flac', index: 0, channels: 2 },
+        ]),
+        false,
+      );
+
+      expect(result.isSuccess()).toBe(true);
+      expect(result.get().streams).toEqual([
+        expect.objectContaining({
+          streamType: 'audio',
+          codec: 'flac',
+          index: 0,
+          channels: 2,
+        }),
+      ]);
+    });
+
+    function audioOnlyMovie(partDuration: number | undefined) {
+      const movie = broadcastMovie([
+        { streamType: 2, codec: 'flac', index: 0, channels: 2 },
+      ]);
+      return PlexMovieSchema.parse({
+        ...movie,
+        Media: movie.Media.map((media) => ({
+          ...media,
+          duration: undefined,
+          Part: media.Part.map((part) => ({ ...part, duration: partDuration })),
+        })),
+      });
+    }
+
+    it('uses the part duration when Media has none', () => {
+      const { client } = makeMinimalPlexClient();
+      const result = client.plexMediaStreamsInject(
+        '1401',
+        audioOnlyMovie(210_000),
+        false,
+      );
+
+      expect(result.isSuccess()).toBe(true);
+      expect(result.get().duration).toBe(210_000);
+    });
+
+    it('fails when neither Media nor Part has a duration', () => {
+      const { client } = makeMinimalPlexClient();
+      const result = client.plexMediaStreamsInject(
+        '1401',
+        audioOnlyMovie(undefined),
+        false,
+      );
+
+      if (!result.isFailure()) {
+        throw new Error('expected a failure');
+      }
+      expect(result.error.cause?.message).toBe(
+        'Plex item ID = 1401 has no duration',
+      );
+    });
+  });
+
+  describe('getMusicTrack', () => {
+    it('preserves audio streams on tracks without video streams', async () => {
+      const { client, externalLibraryKey } = makeMinimalPlexClient();
+      const track = PlexMusicTrackSchema.parse({
+        ratingKey: '501',
+        key: '/library/metadata/501',
+        guid: 'plex://track/501',
+        librarySectionID: Number(externalLibraryKey),
+        type: 'track',
+        title: 'Track 501',
+        grandparentTitle: 'Artist 1',
+        parentTitle: 'Album 1',
+        duration: 210_000,
+        Media: [
+          {
+            id: 501,
+            duration: 210_000,
+            container: 'flac',
+            audioCodec: 'flac',
+            audioChannels: 2,
+            Part: [
+              {
+                id: 501,
+                key: '/library/parts/501/file.flac',
+                duration: 210_000,
+                file: '/music/Artist/Album/01.flac',
+                container: 'flac',
+                Stream: [
+                  {
+                    streamType: 2,
+                    codec: 'flac',
+                    index: 0,
+                    channels: 2,
+                    selected: true,
+                    displayTitle: 'FLAC (Stereo)',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+
+      vi.spyOn(client, 'doTypeCheckedGet' as never).mockResolvedValueOnce(
+        Result.success({
+          MediaContainer: {
+            size: 1,
+            Metadata: [track],
+          },
+        }) as never,
+      );
+
+      const result = await client.getMusicTrack('501');
+
+      expect(result.isSuccess()).toBe(true);
+      const mediaItem = result.get().mediaItem;
+      expect(mediaItem?.streams).toEqual([
+        expect.objectContaining({
+          streamType: 'audio',
+          codec: 'flac',
+          index: 0,
+          channels: 2,
+          selected: true,
+        }),
+      ]);
+    });
+  });
+
+  describe('search metadata', () => {
+    function mockMetadata(client: PlexApiClient, item: unknown) {
+      vi.spyOn(client, 'doTypeCheckedGet' as never).mockResolvedValueOnce(
+        Result.success({
+          MediaContainer: { size: 1, Metadata: [item] },
+        }) as never,
+      );
+    }
+
+    // Plex calls the critic score `rating` on movies.
+    it('maps movie countries, collections, and ratings', async () => {
+      const { client, externalLibraryKey } = makeMinimalPlexClient();
+      mockMetadata(
+        client,
+        PlexMovieSchema.parse({
+          ...makePlexMovieMetadata('601', Number(externalLibraryKey)),
+          Country: [{ tag: 'Japan' }, { tag: 'France' }],
+          Collection: [{ tag: 'Studio Ghibli' }],
+          audienceRating: 8.6,
+          rating: 9.7,
+        }),
+      );
+
+      const result = await client.getMovie('601');
+
+      expect(result.isSuccess()).toBe(true);
+      expect(result.get()).toMatchObject({
+        countries: [{ name: 'Japan' }, { name: 'France' }],
+        collections: [{ name: 'Studio Ghibli' }],
+        audienceRating: 8.6,
+        criticRating: 9.7,
+      });
+    });
+
+    it('maps a movie without search metadata to empty values', async () => {
+      const { client, externalLibraryKey } = makeMinimalPlexClient();
+      mockMetadata(
+        client,
+        PlexMovieSchema.parse(
+          makePlexMovieMetadata('602', Number(externalLibraryKey)),
+        ),
+      );
+
+      const result = await client.getMovie('602');
+
+      expect(result.isSuccess()).toBe(true);
+      expect(result.get()).toMatchObject({
+        countries: [],
+        collections: [],
+        audienceRating: null,
+        criticRating: null,
+      });
+    });
+
+    // Plex reports no critic score for shows.
+    it('maps show countries, collections, and audience rating', async () => {
+      const { client, externalLibraryKey } = makeMinimalPlexClient();
+      mockMetadata(
+        client,
+        PlexTvShowSchema.parse({
+          ratingKey: '701',
+          key: '/library/metadata/701/children',
+          guid: 'plex://show/701',
+          librarySectionID: Number(externalLibraryKey),
+          type: 'show',
+          title: 'Show 701',
+          leafCount: 10,
+          addedAt: Date.now(),
+          Country: [{ tag: 'United Kingdom' }],
+          Collection: [{ tag: 'Sci-Fi Classics' }],
+          audienceRating: 7.25,
+        }),
+      );
+
+      const result = await client.getShow('701');
+
+      expect(result.isSuccess()).toBe(true);
+      expect(result.get()).toMatchObject({
+        countries: [{ name: 'United Kingdom' }],
+        collections: [{ name: 'Sci-Fi Classics' }],
+        audienceRating: 7.25,
+        criticRating: null,
+      });
     });
   });
 });

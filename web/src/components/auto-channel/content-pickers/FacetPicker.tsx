@@ -1,4 +1,7 @@
 import { Segmented } from '@/components/ui/Segmented';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Autocomplete, Box, Chip, TextField, Typography } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import { search } from '@tunarr/shared/util';
@@ -15,6 +18,16 @@ type FacetValue = { label: string; count: number };
 const ShowLevelField: Partial<Record<string, string>> = {
   genre: 'show_genre',
   studio: 'show_studio',
+};
+
+type FieldText = { label: MessageDescriptor; placeholder: MessageDescriptor };
+
+// The facet fields the presets offer. Other fields fall back to their raw name.
+const FieldTexts: Partial<Record<string, FieldText>> = {
+  genre: { label: msg`Genre`, placeholder: msg`Search genres...` },
+  actor: { label: msg`Actor`, placeholder: msg`Search actors...` },
+  director: { label: msg`Director`, placeholder: msg`Search directors...` },
+  studio: { label: msg`Studio`, placeholder: msg`Search studios...` },
 };
 
 function fieldFilter(field: string, values: string[]): SearchFilter {
@@ -49,6 +62,7 @@ export function FacetPicker({
   mediaSourceId,
   libraryId,
 }: Props) {
+  const { t } = useLingui();
   const [inputValue, setInputValue] = useState('');
   const [options, setOptions] = useState<FacetValue[]>([]);
 
@@ -56,6 +70,7 @@ export function FacetPicker({
     field !== undefined && facetFields.includes(field) ? field : facetFields[0];
   const indexField =
     search.virtualFieldToIndexField[activeField] ?? activeField;
+  const activeText = FieldTexts[activeField];
 
   const fetchFacets = useMutation({
     mutationFn: async (query: string) => {
@@ -127,11 +142,14 @@ export function FacetPicker({
       {facetFields.length > 1 && (
         <Box sx={{ mb: 1 }}>
           <Segmented
-            aria-label="Facet field"
-            options={facetFields.map((field) => ({
-              value: field,
-              label: capitalize(field),
-            }))}
+            aria-label={t`Facet field`}
+            options={facetFields.map((field) => {
+              const text = FieldTexts[field];
+              return {
+                value: field,
+                label: text ? t(text.label) : capitalize(field),
+              };
+            })}
             value={activeField}
             onChange={(nextField) => {
               // A pick on one field doesn't apply to another, so clear it.
@@ -187,7 +205,7 @@ export function FacetPicker({
           <TextField
             {...params}
             label={label}
-            placeholder={`Search ${activeField}s...`}
+            placeholder={activeText ? t(activeText.placeholder) : t`Search...`}
             size="small"
           />
         )}

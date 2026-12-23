@@ -19,13 +19,14 @@ import { DBAccess } from './DBAccess.ts';
 import { ContentItem } from './derived_types/Lineup.ts';
 import type { IChannelDB } from './interfaces/IChannelDB.ts';
 import { ChannelPrograms } from './schema/ChannelPrograms.ts';
+import { CustomShow } from './schema/CustomShow.ts';
+import { CustomShowContent } from './schema/CustomShowContent.ts';
 import { FillerShow } from './schema/FillerShow.ts';
 import { Program } from './schema/Program.ts';
 import { IProgramDB } from './interfaces/IProgramDB.ts';
 import { BasicChannelRepository } from './channel/BasicChannelRepository.ts';
 import { ChannelProgramRepository } from './channel/ChannelProgramRepository.ts';
 import { LineupRepository } from './channel/LineupRepository.ts';
-import { ChannelConfigRepository } from './channel/ChannelConfigRepository.ts';
 import { ChannelReadOpsRepository } from './channel/ChannelReadOpsRepository.ts';
 import { MaterializeLineupCommand } from '../commands/MaterializeLineupCommand.ts';
 
@@ -114,13 +115,10 @@ const test = baseTest.extend<Fixture>({
       dbAccess.drizzle!,
     );
 
-    const channelConfigRepo = new ChannelConfigRepository(dbAccess.db!);
-
     const channelDb = new ChannelDB(
       basicChannelRepo,
       channelProgramRepo,
       lineupRepo,
-      channelConfigRepo,
       channelReadOpsRepo,
     );
 
@@ -169,7 +167,6 @@ function createSaveableChannel(
     stealth: false,
     streamMode: 'hls' as const,
     transcodeConfigId,
-    subtitlesEnabled: false,
     ...overrides,
   };
 }
@@ -592,6 +589,227 @@ describe('ChannelDB', () => {
       ).toEqual([
         { type: 'custom', startOffsetMs: undefined },
         { type: 'custom', startOffsetMs: 1000 },
+      ]);
+    });
+
+    test('should preserve per-occurrence index for repeated custom show entries across save and reload', async ({
+      channelDb,
+      defaultTranscodeConfigId,
+      drizzle,
+    }) => {
+      const created = await channelDb.saveChannel(
+        createSaveableChannel(defaultTranscodeConfigId, {
+          name: 'Repeated Custom Show Channel',
+          number: 605,
+        }),
+      );
+
+      const repeatedProgramId = v4();
+      const otherProgramId = v4();
+      const customShowId = v4();
+
+      await drizzle.insert(Program).values([
+        {
+          uuid: repeatedProgramId,
+          duration: 30_000,
+          type: 'movie',
+          sourceType: 'plex',
+          externalKey: faker.string.alphanumeric({ length: 16 }),
+          externalSourceId: faker.string.alphanumeric({ length: 16 }),
+          title: 'Repeated Episode',
+          year: 2020,
+        },
+        {
+          uuid: otherProgramId,
+          duration: 45_000,
+          type: 'movie',
+          sourceType: 'plex',
+          externalKey: faker.string.alphanumeric({ length: 16 }),
+          externalSourceId: faker.string.alphanumeric({ length: 16 }),
+          title: 'Other Episode',
+          year: 2020,
+        },
+      ]);
+
+      await drizzle.insert(CustomShow).values({
+        uuid: customShowId,
+        name: 'Playlist With Repeats',
+      });
+
+      await drizzle.insert(CustomShowContent).values([
+        {
+          customShowUuid: customShowId,
+          contentUuid: repeatedProgramId,
+          index: 0,
+        },
+        {
+          customShowUuid: customShowId,
+          contentUuid: otherProgramId,
+          index: 1,
+        },
+        {
+          customShowUuid: customShowId,
+          contentUuid: repeatedProgramId,
+          index: 208,
+        },
+      ]);
+
+      await channelDb.updateLineup(created.channel.uuid, {
+        type: 'manual',
+        lineup: [
+          {
+            type: 'custom',
+            id: repeatedProgramId,
+            customShowId,
+            index: 0,
+            duration: 30_000,
+          },
+          {
+            type: 'custom',
+            id: otherProgramId,
+            customShowId,
+            index: 1,
+            duration: 45_000,
+          },
+          {
+            type: 'custom',
+            id: repeatedProgramId,
+            customShowId,
+            index: 208,
+            duration: 30_000,
+          },
+        ],
+      });
+
+      // Reload from disk (bypassing cache) to verify persistence in lineup.json
+      const diskLineup = await channelDb.loadLineup(created.channel.uuid, true);
+      expect(
+        diskLineup.items.map((item) =>
+          item.type === 'content'
+            ? {
+                id: item.id,
+                customShowId: item.customShowId,
+                customShowIndex: item.customShowIndex,
+              }
+            : null,
+        ),
+      ).toEqual([
+        { id: repeatedProgramId, customShowId, customShowIndex: 0 },
+        { id: otherProgramId, customShowId, customShowIndex: 1 },
+        { id: repeatedProgramId, customShowId, customShowIndex: 208 },
+      ]);
+
+      const condensed = await channelDb.loadCondensedLineup(
+        created.channel.uuid,
+      );
+      expect(
+        condensed?.lineup.map((p) =>
+          p.type === 'custom'
+            ? { id: p.id, customShowId: p.customShowId, index: p.index }
+            : null,
+        ),
+      ).toEqual([
+        { id: repeatedProgramId, customShowId, index: 0 },
+        { id: otherProgramId, customShowId, index: 1 },
+        { id: repeatedProgramId, customShowId, index: 208 },
+      ]);
+    });
+
+    test('should fall back to DB index lookup for legacy custom show items without customShowIndex', async ({
+      channelDb,
+      defaultTranscodeConfigId,
+      drizzle,
+    }) => {
+      const created = await channelDb.saveChannel(
+        createSaveableChannel(defaultTranscodeConfigId, {
+          name: 'Legacy Custom Show Channel',
+          number: 606,
+        }),
+      );
+
+      const existingProgramId = v4();
+      const missingFromShowProgramId = v4();
+      const customShowId = v4();
+
+      await drizzle.insert(Program).values([
+        {
+          uuid: existingProgramId,
+          duration: 30_000,
+          type: 'movie',
+          sourceType: 'plex',
+          externalKey: faker.string.alphanumeric({ length: 16 }),
+          externalSourceId: faker.string.alphanumeric({ length: 16 }),
+          title: 'Legacy Episode',
+          year: 2020,
+        },
+        {
+          uuid: missingFromShowProgramId,
+          duration: 30_000,
+          type: 'movie',
+          sourceType: 'plex',
+          externalKey: faker.string.alphanumeric({ length: 16 }),
+          externalSourceId: faker.string.alphanumeric({ length: 16 }),
+          title: 'Removed From Show Episode',
+          year: 2020,
+        },
+      ]);
+
+      await drizzle.insert(CustomShow).values({
+        uuid: customShowId,
+        name: 'Legacy Playlist',
+      });
+
+      await drizzle.insert(CustomShowContent).values([
+        {
+          customShowUuid: customShowId,
+          contentUuid: existingProgramId,
+          index: 5,
+        },
+        {
+          customShowUuid: customShowId,
+          contentUuid: existingProgramId,
+          index: 42,
+        },
+      ]);
+
+      // Simulate a legacy lineup.json with items lacking customShowIndex,
+      // mixed with an item that carries an explicit customShowIndex.
+      await channelDb.saveLineup(created.channel.uuid, {
+        items: [
+          {
+            type: 'content' as const,
+            id: existingProgramId,
+            customShowId,
+            durationMs: 30_000,
+          },
+          {
+            type: 'content' as const,
+            id: existingProgramId,
+            customShowId,
+            customShowIndex: 42,
+            durationMs: 30_000,
+          },
+          {
+            type: 'content' as const,
+            id: missingFromShowProgramId,
+            customShowId,
+            durationMs: 30_000,
+          },
+        ],
+        startTimeOffsets: [0, 30_000, 60_000],
+      });
+
+      const condensed = await channelDb.loadCondensedLineup(
+        created.channel.uuid,
+      );
+      expect(
+        condensed?.lineup.map((p) =>
+          p.type === 'custom' ? { id: p.id, index: p.index } : null,
+        ),
+      ).toEqual([
+        { id: existingProgramId, index: 5 },
+        { id: existingProgramId, index: 42 },
+        { id: missingFromShowProgramId, index: -1 },
       ]);
     });
 

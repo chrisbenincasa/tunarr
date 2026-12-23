@@ -30,6 +30,11 @@ export const numericBij: Bij<number, string> = {
   from: (str) => parseInt(str),
 };
 
+export const decimalBij: Bij<number, string> = {
+  to: (n) => n.toString(),
+  from: (str) => parseFloat(str),
+};
+
 export const TitleSearchFieldSpec = {
   key: 'title',
   type: 'string' as const,
@@ -260,6 +265,64 @@ export const SearchFieldSpecs: NonEmptyArray<
     uiVisible: true,
     visibleForLibraryTypes: 'all',
   },
+  {
+    key: 'summary',
+    type: 'string' as const,
+    displayName: 'Summary',
+    uiVisible: true,
+    visibleForLibraryTypes: 'all',
+  } satisfies SearchFieldSpec<'string'>,
+  {
+    key: 'tagline',
+    type: 'string' as const,
+    displayName: 'Tagline',
+    uiVisible: true,
+    visibleForLibraryTypes: 'all',
+  } satisfies SearchFieldSpec<'string'>,
+  {
+    key: 'countries.name',
+    name: 'country',
+    type: 'faceted_string' as const,
+    displayName: 'Country',
+    uiVisible: true,
+    visibleForLibraryTypes: ['movies', 'shows'] as NoInfer<
+      ReadonlyArray<MediaSourceLibrary['mediaType']>
+    >,
+  } satisfies SearchFieldSpec<'faceted_string'>,
+  {
+    key: 'collections.name',
+    name: 'collection',
+    type: 'faceted_string' as const,
+    displayName: 'Collection',
+    uiVisible: true,
+    visibleForLibraryTypes: ['movies', 'shows'] as NoInfer<
+      ReadonlyArray<MediaSourceLibrary['mediaType']>
+    >,
+  } satisfies SearchFieldSpec<'faceted_string'>,
+  {
+    key: 'audienceRating',
+    name: 'audience_rating',
+    type: 'numeric' as const,
+    displayName: 'Audience Rating',
+    uiVisible: true,
+    visibleForLibraryTypes: ['movies', 'shows'] as NoInfer<
+      ReadonlyArray<MediaSourceLibrary['mediaType']>
+    >,
+    // Ratings are fractional, such as 6.4 or 8.5.
+    uiBijection: decimalBij,
+  } satisfies SearchFieldSpec<'numeric'>,
+  {
+    key: 'criticRating',
+    name: 'critic_rating',
+    type: 'numeric' as const,
+    displayName: 'Critic Rating',
+    uiVisible: true,
+    visibleForLibraryTypes: ['movies', 'shows'] as NoInfer<
+      ReadonlyArray<MediaSourceLibrary['mediaType']>
+    >,
+    // Ratings are fractional, such as 6.4 or 8.5.
+    uiBijection: decimalBij,
+  } satisfies SearchFieldSpec<'numeric'>,
 ];
 
 interface Bij<In, Out = In> {

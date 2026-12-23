@@ -35,7 +35,6 @@ async function createChannel(
         streamMode: 'hls',
         transcodeConfigId,
         disableFillerOverlay: false,
-        subtitlesEnabled: false,
       },
     },
   });

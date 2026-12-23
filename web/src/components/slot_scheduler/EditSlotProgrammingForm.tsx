@@ -15,6 +15,7 @@ import {
   Select,
 } from '@mui/material';
 import { isNonEmptyString } from '@tunarr/shared/util';
+import { slotIsLinkable } from '@tunarr/types/api';
 import { filter, map } from 'lodash-es';
 import { useMemo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
@@ -78,7 +79,15 @@ export const EditSlotProgrammingForm = <
     }
 
     const slot = newSlotForType(value);
-    reset((prev) => ({ ...prev, ...slot }));
+    // Only an unlinked slot can change type. Clear the link fields that an old
+    // filler slot may still carry, or the new content would join that group.
+    reset((prev) => ({
+      ...prev,
+      iterationGroup: undefined,
+      linkMode: undefined,
+      rerunOverflow: undefined,
+      ...slot,
+    }));
   };
 
   return (
@@ -91,7 +100,7 @@ export const EditSlotProgrammingForm = <
           onChange={(e) =>
             handleTypeChange(e.target.value as ProgramOption['type'])
           }
-          disabled={isNonEmptyString(iterationGroup)}
+          disabled={slotIsLinkable(type) && isNonEmptyString(iterationGroup)}
         >
           {map(
             filter(ProgramOptionTypes, ({ value }) =>

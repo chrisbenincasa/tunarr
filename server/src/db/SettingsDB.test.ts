@@ -76,6 +76,37 @@ describe('removed plexStream settings', () => {
   });
 });
 
+describe('removed legacy stream selection settings', () => {
+  test('a settings file with ffmpeg.languagePreferences and hasMigratedLegacyStreamSelection loads and drops them', () => {
+    const defaults = defaultSettings('/tmp/tunarr-test');
+
+    const parsed = SettingsFileSchema.parse({
+      ...defaults,
+      migration: {
+        ...defaults.migration,
+        hasMigratedLegacyStreamSelection: true,
+      },
+      settings: {
+        ...defaults.settings,
+        ffmpeg: {
+          ...defaults.settings.ffmpeg,
+          languagePreferences: {
+            preferences: [
+              { iso6391: 'en', iso6392: 'eng', displayName: 'English' },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(parsed.settings.ffmpeg).not.toHaveProperty('languagePreferences');
+    expect(parsed.migration).not.toHaveProperty(
+      'hasMigratedLegacyStreamSelection',
+    );
+    expect(parsed.settings).toEqual(defaults.settings);
+  });
+});
+
 describe('legacy media source settings', () => {
   const parseWithMediaSource = (mediaSource: Record<string, unknown>) =>
     SettingsFileSchema.parse({

@@ -128,7 +128,6 @@ export function newChannel(
     offline: { mode: 'pic' },
     streamMode: 'hls',
     transcodeConfigId,
-    subtitlesEnabled: false,
     fillerCollections:
       fillerListId === undefined
         ? []

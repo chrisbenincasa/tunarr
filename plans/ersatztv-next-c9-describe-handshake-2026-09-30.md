@@ -1,6 +1,6 @@
 # ErsatzTV next — C9 capability handshake
 
-> **Status (11/22/2026):** Mostly done. Upstream shipped `describe` in `v0.2.5`. Tunarr checks the contract at startup (#2445, `753e91b5c`) and runs `describe --probe` to warn when the worker can't use the hardware (#2446, `EtvNextHardwareProbe.ts`). Left are reading supported formats from `describe` instead of the vendored enums, and judging whether the probe can replace Tunarr's own capability code.
+> **Status (12/18/2026):** Mostly done. Upstream shipped `describe` in `v0.2.5` (#402, #411) and expanded `describe.json` on `main` (`#492`–`#501`, post-`v0.2.11`) with `ffmpeg.profile` (`conservative` | `partial` | `full`), `ffmpeg.limitations`, `ffmpeg.recommended_version`, and `ffmpeg.recommended_url` (newly required on `FfmpegRuntime`). Tunarr pins `v0.2.11`, checks the contract at startup (#2445, `753e91b5c`), and runs `describe --probe` to warn when the worker can't use hardware (#2446, `EtvNextHardwareProbe.ts`). Left on Tunarr's side: reading supported formats from `describe` instead of the vendored enums, adopting the new `ffmpeg.profile` / `limitations` fields once pinned past `v0.2.11`, and judging whether the probe can replace Tunarr's own capability code.
 
 Part of [`ersatztv-next-upstream-blockers-2026-09-30.md`](ersatztv-next-upstream-blockers-2026-09-30.md). The argument is in main plan §15.C, "C9 in full."
 

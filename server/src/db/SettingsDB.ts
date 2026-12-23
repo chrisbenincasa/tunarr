@@ -111,9 +111,6 @@ export const MigrationStateSchema = z.object({
     .describe(
       'Whether the first-run welcome checklist was finished or skipped',
     ),
-  // Set once the legacy language/subtitle preferences have been converted
-  // into stream selection profiles.
-  hasMigratedLegacyStreamSelection: z.boolean().optional().default(false),
 });
 
 export type MigrationState = z.infer<typeof MigrationStateSchema>;
@@ -156,8 +153,6 @@ export const defaultSettings = (dbBasePath: string): SettingsFile => ({
     legacyMigration: false,
     hasMigratedTo1_0: false,
     hasEnabledLogRollByDefault: false,
-    // Fresh installs have no legacy preferences to convert.
-    hasMigratedLegacyStreamSelection: true,
   },
   settings: {
     clientId: uuidv4(),
