@@ -169,7 +169,7 @@ export default function WelcomePage() {
               docsUrl={docsLink('configure/ffmpeg/')}
             >
               <Typography>
-                {systemState.isInContainer ? (
+                {systemState.isInContainer && !ffmpegOk ? (
                   <Trans>
                     Tunarr uses FFmpeg to transcode streams. Your container
                     image includes it, but Tunarr could not use it.
