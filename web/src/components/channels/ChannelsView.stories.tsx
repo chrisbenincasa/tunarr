@@ -154,6 +154,15 @@ export const StatusFilter: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Stealth' }));
     await expect(rowNames(canvasElement)).toEqual(['Music Videos']);
 
+    await userEvent.click(canvas.getByRole('button', { name: 'Visible' }));
+    await expect(rowNames(canvasElement)).toEqual([
+      'Saturday Morning Cartoons',
+      'Classic Sitcoms',
+      '80s Movie Night',
+      'Sci-Fi Marathon',
+      'Kids Block',
+    ]);
+
     await userEvent.click(canvas.getByRole('button', { name: 'Streaming' }));
     await expect(rowNames(canvasElement)).toEqual([
       'Saturday Morning Cartoons',

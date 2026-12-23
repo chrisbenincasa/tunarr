@@ -8106,6 +8106,10 @@ msgstr ""
 msgid "View Stream Selection Profile"
 msgstr ""
 
+#: src/components/channels/ChannelsView.tsx
+msgid "Visible"
+msgstr ""
+
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Vulkan (ErsatzTV next only)"
 msgstr ""
