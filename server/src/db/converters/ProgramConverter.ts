@@ -192,8 +192,10 @@ export class ProgramConverter {
         typed = {
           ...base,
           type: 'movie',
-          plot: program.summary,
-          tagline: null,
+          plot: program.plot ?? program.summary,
+          tagline: program.tagline,
+          audienceRating: program.audienceRating,
+          criticRating: program.criticRating,
           writers:
             program.credits
               ?.filter((c) => c.type === 'writer')

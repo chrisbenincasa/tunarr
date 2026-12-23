@@ -98,6 +98,24 @@ export type TerminalProgramInput = {
     plot: string | null;
     tagline: string | null;
     rating: string | null;
+    countries?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    collections?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    audienceRating?: number | null;
+    criticRating?: number | null;
     mediaSourceId: string;
     libraryId: string;
     canonicalId: string;
@@ -645,6 +663,24 @@ export type ShowInput = {
     releaseDate: number | null;
     releaseDateString: string | null;
     year: number | null;
+    countries?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    collections?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    audienceRating?: number | null;
+    criticRating?: number | null;
     seasons?: Array<{
         uuid: string;
         sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -1655,6 +1691,24 @@ export type TerminalProgram = {
     plot: string | null;
     tagline: string | null;
     rating: string | null;
+    countries?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    collections?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    audienceRating?: number | null;
+    criticRating?: number | null;
     mediaSourceId: string;
     libraryId: string;
     canonicalId: string;
@@ -2202,6 +2256,24 @@ export type Show = {
     releaseDate: number | null;
     releaseDateString: string | null;
     year: number | null;
+    countries?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    collections?: Array<{
+        uuid?: string;
+        name: string;
+        externalInfo?: {
+            source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            id: string;
+        } | null;
+    }>;
+    audienceRating?: number | null;
+    criticRating?: number | null;
     seasons?: Array<{
         uuid: string;
         sourceType: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -3270,15 +3342,7 @@ export type GetChannelsResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
         fallbackProgramId?: string | null;
     }>;
@@ -3340,15 +3404,7 @@ export type CreateChannelV2Data = {
             };
             streamMode: 'hls' | 'hls_slower' | 'mpegts' | 'hls_direct' | 'hls_direct_v2';
             transcodeConfigId: string;
-            subtitlesEnabled: boolean;
             useEtvNext?: boolean;
-            subtitlePreferences?: Array<{
-                langugeCode: string;
-                priority: number;
-                allowImageBased: boolean;
-                allowExternal: boolean;
-                filter?: 'none' | 'forced' | 'default' | 'any';
-            }>;
             streamSelectionProfileId?: string | null;
             fallbackProgramId?: string | null;
         };
@@ -3453,15 +3509,7 @@ export type CreateChannelV2Responses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
         fallbackProgramId?: string | null;
     };
@@ -3587,15 +3635,7 @@ export type GetChannelsByNumberV2Responses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
         fallbackProgramId?: string | null;
     };
@@ -3655,15 +3695,7 @@ export type PutApiChannelsByIdData = {
         };
         streamMode: 'hls' | 'hls_slower' | 'mpegts' | 'hls_direct' | 'hls_direct_v2';
         transcodeConfigId: string;
-        subtitlesEnabled: boolean;
         useEtvNext?: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter?: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId?: string | null;
         fallbackProgramId?: string | null;
     };
@@ -3770,15 +3802,7 @@ export type PutApiChannelsByIdResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
         fallbackProgramId?: string | null;
     };
@@ -5781,15 +5805,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                             lastHeartbeatStr?: string;
                         }>;
                     }>;
-                    subtitlesEnabled: boolean;
                     useEtvNext: boolean;
-                    subtitlePreferences?: Array<{
-                        langugeCode: string;
-                        priority: number;
-                        allowImageBased: boolean;
-                        allowExternal: boolean;
-                        filter: 'none' | 'forced' | 'default' | 'any';
-                    }>;
                     streamSelectionProfileId: string | null;
                     fallbackProgramId?: string | null;
                 } | null;
@@ -6123,15 +6139,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                             lastHeartbeatStr?: string;
                         }>;
                     }>;
-                    subtitlesEnabled: boolean;
                     useEtvNext: boolean;
-                    subtitlePreferences?: Array<{
-                        langugeCode: string;
-                        priority: number;
-                        allowImageBased: boolean;
-                        allowExternal: boolean;
-                        filter: 'none' | 'forced' | 'default' | 'any';
-                    }>;
                     streamSelectionProfileId: string | null;
                     fallbackProgramId?: string | null;
                 } | null;
@@ -8176,7 +8184,7 @@ export type PostApiProgramsSearchData = {
             restrictSearchTo?: Array<'title' | 'show_title' | 'season_title' | 'actor' | 'director' | 'writer' | 'tagline' | 'summary' | 'plot'>;
             filter?: SearchFilterInput | null;
             sort?: Array<{
-                field: 'title' | 'sortTitle' | 'duration' | 'originalReleaseDate' | 'originalReleaseYear' | 'addedAt' | 'index';
+                field: 'title' | 'sortTitle' | 'duration' | 'originalReleaseDate' | 'originalReleaseYear' | 'addedAt' | 'index' | 'audienceRating' | 'criticRating';
                 direction: 'asc' | 'desc';
             }> | null;
         };
@@ -9968,13 +9976,6 @@ export type GetApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10015,13 +10016,6 @@ export type PostApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10041,13 +10035,6 @@ export type PutApiFfmpegSettingsData = {
         enableFileLogging?: boolean;
         fileLogRetentionCount?: number;
         logLevel?: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences?: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm?: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter?: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -10084,13 +10071,6 @@ export type PutApiFfmpegSettingsResponses = {
         enableFileLogging: boolean;
         fileLogRetentionCount: number;
         logLevel: 'panic' | 'fatal' | 'error' | 'warning' | 'info' | 'verbose' | 'debug' | 'trace';
-        languagePreferences: {
-            preferences: Array<{
-                iso6391: string;
-                iso6392: string;
-                displayName: string;
-            }>;
-        };
         transcodeDirectory?: string;
         scalingAlgorithm: 'bicubic' | 'fast_bilinear' | 'lanczos' | 'spline';
         deinterlaceFilter: 'none' | 'bwdif=0' | 'bwdif=1' | 'w3fdif' | 'yadif=0' | 'yadif=1';
@@ -11254,7 +11234,6 @@ export type GetApiSystemMigrationStateResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
-        hasMigratedLegacyStreamSelection: boolean;
     };
 };
 
@@ -11285,7 +11264,6 @@ export type PutApiSystemOnboardingResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
-        hasMigratedLegacyStreamSelection: boolean;
     };
 };
 
@@ -11804,6 +11782,24 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
             plot: string | null;
             tagline: string | null;
             rating: string | null;
+            countries?: Array<{
+                uuid?: string;
+                name: string;
+                externalInfo?: {
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+                    id: string;
+                } | null;
+            }>;
+            collections?: Array<{
+                uuid?: string;
+                name: string;
+                externalInfo?: {
+                    source: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+                    id: string;
+                } | null;
+            }>;
+            audienceRating?: number | null;
+            criticRating?: number | null;
             mediaSourceId: string;
             libraryId: string;
             canonicalId: string;
@@ -14251,15 +14247,7 @@ export type PostApiTroubleshootResponses = {
                     lastHeartbeatStr?: string;
                 }>;
             }>;
-            subtitlesEnabled: boolean;
             useEtvNext: boolean;
-            subtitlePreferences?: Array<{
-                langugeCode: string;
-                priority: number;
-                allowImageBased: boolean;
-                allowExternal: boolean;
-                filter: 'none' | 'forced' | 'default' | 'any';
-            }>;
             streamSelectionProfileId: string | null;
             fallbackProgramId?: string | null;
         };
@@ -16532,15 +16520,7 @@ export type PostApiAutoChannelsCreateResponses = {
                 lastHeartbeatStr?: string;
             }>;
         }>;
-        subtitlesEnabled: boolean;
         useEtvNext: boolean;
-        subtitlePreferences?: Array<{
-            langugeCode: string;
-            priority: number;
-            allowImageBased: boolean;
-            allowExternal: boolean;
-            filter: 'none' | 'forced' | 'default' | 'any';
-        }>;
         streamSelectionProfileId: string | null;
         fallbackProgramId?: string | null;
     };

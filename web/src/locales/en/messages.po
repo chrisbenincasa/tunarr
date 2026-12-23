@@ -3658,7 +3658,7 @@ msgstr "Go to Sources"
 msgid "Grid"
 msgstr "Grid"
 
-#: src/components/auto-channel/DynamicRoleManager.tsx
+#: src/components/auto-channel/groupLabel.ts
 msgid "Group {num}"
 msgstr "Group {num}"
 
@@ -8107,6 +8107,10 @@ msgstr "View profile"
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "View Stream Selection Profile"
 msgstr "View Stream Selection Profile"
+
+#: src/components/channels/ChannelsView.tsx
+msgid "Visible"
+msgstr "Visible"
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "Vulkan (ErsatzTV next only)"

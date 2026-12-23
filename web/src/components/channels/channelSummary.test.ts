@@ -220,6 +220,12 @@ describe('matchesStatusFilter', () => {
     }
   });
 
+  test('drops only stealth channels for visible', () => {
+    expect(matchesStatusFilter(watched, 'visible')).toBe(true);
+    expect(matchesStatusFilter(openButEmpty, 'visible')).toBe(true);
+    expect(matchesStatusFilter(hidden, 'visible')).toBe(false);
+  });
+
   test('keeps only watched channels for streaming', () => {
     expect(matchesStatusFilter(watched, 'streaming')).toBe(true);
     expect(matchesStatusFilter(openButEmpty, 'streaming')).toBe(false);

@@ -101,7 +101,6 @@ function makeChannel(overrides: Partial<ChannelOrm> = {}): ChannelOrm {
     name: 'Test Channel',
     number: 1,
     streamMode: 'hls',
-    subtitlesEnabled: false,
     offline: { mode: 'pic' },
     duration: 0,
     groupTitle: null,
@@ -123,9 +122,6 @@ function makeFfmpegSettings(): ReadableFfmpegSettings {
     enableLogging: false,
     enableFileLogging: false,
     logLevel: 'warning',
-    languagePreferences: {
-      preferences: [{ iso6391: 'en', iso6392: 'eng', displayName: 'English' }],
-    },
     scalingAlgorithm: 'bicubic',
     deinterlaceFilter: 'none',
     hlsDirectOutputFormat: 'mpegts',
@@ -1217,7 +1213,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(textSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1260,7 +1256,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(textSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1297,7 +1293,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(imageSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1322,43 +1318,6 @@ describe('FfmpegStreamFactory', () => {
         expect(result!.renditions.subtitle).toBeUndefined();
       });
 
-      test('applies the selected subtitle regardless of the legacy subtitlesEnabled flag', async () => {
-        const config = makeTranscodeConfig();
-        const capturing = createCapturingPipelineBuilderFactory();
-
-        const sut = new FfmpegStreamFactory(
-          makeMockFfmpegInfo(),
-          makeMockSettingsDB(makeFfmpegSettings()),
-          capturing.factory,
-          makeMockFeatureFlagService({ webvttSidecarEnabled: true }),
-          makeMockStreamSelector(textSubtitleStream),
-          makeMockChannelAssetResolver(),
-          config,
-          makeChannel({ subtitlesEnabled: false }),
-        );
-
-        const result = await sut.createStreamSession({
-          stream: {
-            source: new HttpStreamSource('http://example.com/video.ts'),
-            details: makeStreamDetails(),
-          },
-          options: {
-            startTime: dayjs.duration(0),
-            duration: dayjs.duration({ seconds: 30 }),
-            outputFormat: { type: 'mpegts' as const },
-            ptsOffset: 0,
-            realtime: true,
-            streamMode: 'hls',
-          },
-          lineupItem: makeLineupItem(),
-        });
-
-        // Stream selection profiles own subtitles; the channel flag is unused.
-        const subtitleInput = capturing.getCapturedSubtitleInput();
-        expect(subtitleInput).not.toBeNull();
-        expect(result).toBeDefined();
-      });
-
       test('skips subtitles when stream selector returns no subtitle', async () => {
         const config = makeTranscodeConfig();
         const capturing = createCapturingPipelineBuilderFactory();
@@ -1371,7 +1330,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(null),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1407,7 +1366,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(externalSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1472,7 +1431,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(extractedEmbeddedStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         await sut.createStreamSession({
@@ -1525,7 +1484,7 @@ describe('FfmpegStreamFactory', () => {
           streamSelector,
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1577,7 +1536,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(textSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         await sut.createStreamSession({
@@ -1615,7 +1574,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1639,47 +1598,6 @@ describe('FfmpegStreamFactory', () => {
         expect(result!.renditions.subtitle).toBeUndefined();
       });
 
-      test('applies the selected subtitle regardless of the legacy subtitlesEnabled flag', async () => {
-        const config = makeTranscodeConfig();
-        const capturing = createCapturingPipelineBuilderFactory();
-        const details = makeStreamDetails();
-        details.subtitleDetails = [textSubtitleStream];
-
-        // The selector returns a usable subtitle, so the assertion shows
-        // whether the channel flag still suppresses it.
-        const sut = new FfmpegStreamFactory(
-          makeMockFfmpegInfo(),
-          makeMockSettingsDB(makeFfmpegSettings()),
-          capturing.factory,
-          makeMockFeatureFlagService({ webvttSidecarEnabled: true }),
-          makeMockStreamSelector(textSubtitleStream),
-          makeMockChannelAssetResolver(),
-          config,
-          makeChannel({ subtitlesEnabled: false }),
-        );
-
-        const result = await sut.createStreamSession({
-          stream: {
-            source: new HttpStreamSource('http://example.com/video.ts'),
-            details,
-          },
-          options: {
-            startTime: dayjs.duration(0),
-            duration: dayjs.duration({ seconds: 30 }),
-            outputFormat: hlsDirectV2Format,
-            ptsOffset: 0,
-            realtime: true,
-            streamMode: 'hls',
-          },
-          lineupItem: makeLineupItem(),
-        });
-
-        // Stream selection profiles own subtitles; the channel flag is unused.
-        const subtitleInput = capturing.getCapturedSubtitleInput();
-        expect(subtitleInput).not.toBeNull();
-        expect(result).toBeDefined();
-      });
-
       test('skips subtitles when no subtitle details in stream', async () => {
         const config = makeTranscodeConfig();
         const capturing = createCapturingPipelineBuilderFactory();
@@ -1694,7 +1612,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({

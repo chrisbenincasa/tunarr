@@ -30,7 +30,6 @@ function channelPayload(): Partial<SaveableChannel> {
     streamMode: 'hls',
     transcodeConfigId,
     disableFillerOverlay: false,
-    subtitlesEnabled: false,
   };
 }
 

@@ -9,6 +9,7 @@ import { escapeRegExp } from 'lodash-es';
 export const LINGUI_TO_DAYJS: Record<string, string> = {
   en: 'en',
   es: 'es',
+  fr: 'fr',
   it: 'it',
   'zh-CN': 'zh-cn',
   'pseudo-LOCALE': 'en',

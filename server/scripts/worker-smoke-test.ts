@@ -374,7 +374,6 @@ async function checkTimeSlotDispatch() {
         streamMode: 'hls',
         transcodeConfigId,
         disableFillerOverlay: false,
-        subtitlesEnabled: false,
       },
     });
 

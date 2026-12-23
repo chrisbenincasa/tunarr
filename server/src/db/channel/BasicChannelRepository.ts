@@ -27,8 +27,6 @@ import { ChannelPrograms } from '../schema/ChannelPrograms.ts';
 import type { DB } from '../schema/db.ts';
 import type { ChannelOrmWithRelations } from '../schema/derivedTypes.ts';
 import type { DrizzleDBAccess } from '../schema/index.ts';
-import type { NewChannelSubtitlePreferenceOrm } from '../schema/SubtitlePreferences.ts';
-import { ChannelSubtitlePreferences } from '../schema/SubtitlePreferences.ts';
 import type { ChannelReadOpsRepository } from './ChannelReadOpsRepository.ts';
 import { LineupRepository } from './LineupRepository.ts';
 
@@ -80,7 +78,6 @@ function updateRequestToChannel(
     guideFlexTitle: updateReq.guideFlexTitle,
     transcodeConfigId: updateReq.transcodeConfigId,
     streamMode: updateReq.streamMode,
-    subtitlesEnabled: updateReq.subtitlesEnabled,
     useEtvNext: updateReq.useEtvNext,
     streamSelectionProfileId: updateReq.streamSelectionProfileId,
   } satisfies Partial<NewChannelOrm>;
@@ -108,7 +105,6 @@ function createRequestToChannel(saveReq: SaveableChannel): NewChannelOrm {
     guideFlexTitle: saveReq.guideFlexTitle,
     streamMode: saveReq.streamMode,
     transcodeConfigId: saveReq.transcodeConfigId,
-    subtitlesEnabled: saveReq.subtitlesEnabled,
     useEtvNext: saveReq.useEtvNext,
     streamSelectionProfileId: saveReq.streamSelectionProfileId ?? null,
   } satisfies NewChannelOrm;
@@ -163,22 +159,6 @@ export class BasicChannelRepository {
           )
           .returning()
           .all();
-      }
-
-      const subtitlePreferences = createReq.subtitlePreferences?.map(
-        (pref) =>
-          ({
-            channelId: channel.uuid,
-            uuid: v4(),
-            languageCode: pref.langugeCode,
-            allowExternal: pref.allowExternal,
-            allowImageBased: pref.allowImageBased,
-            filterType: pref.filter,
-            priority: pref.priority,
-          }) satisfies NewChannelSubtitlePreferenceOrm,
-      );
-      if (subtitlePreferences) {
-        tx.insert(ChannelSubtitlePreferences).values(subtitlePreferences).run();
       }
 
       if (isNonEmptyString(createReq.fallbackProgramId)) {
@@ -284,25 +264,6 @@ export class BasicChannelRepository {
 
         tx.insert(ChannelFillerShow).values(channelFillerShows).run();
       }
-      const subtitlePreferences = updateReq.subtitlePreferences?.map(
-        (pref) =>
-          ({
-            channelId: channel.uuid,
-            uuid: v4(),
-            languageCode: pref.langugeCode,
-            allowExternal: pref.allowExternal,
-            allowImageBased: pref.allowImageBased,
-            filterType: pref.filter,
-            priority: pref.priority,
-          }) satisfies NewChannelSubtitlePreferenceOrm,
-      );
-      tx.delete(ChannelSubtitlePreferences)
-        .where(eq(ChannelSubtitlePreferences.channelId, channel.uuid))
-        .run();
-      if (subtitlePreferences) {
-        tx.insert(ChannelSubtitlePreferences).values(subtitlePreferences).run();
-      }
-
       // A channel has at most one fallback, so replace rather than add.
       if (updateReq.fallbackProgramId !== undefined) {
         tx.delete(ChannelFallback)
@@ -479,9 +440,6 @@ export class BasicChannelRepository {
       marked = true;
 
       this.drizzleDB.transaction((tx) => {
-        tx.delete(ChannelSubtitlePreferences)
-          .where(eq(ChannelSubtitlePreferences.channelId, channelId))
-          .run();
         tx.delete(Channel).where(eq(Channel.uuid, channelId)).run();
       });
 

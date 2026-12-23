@@ -5,7 +5,7 @@ import type { FieldKey, FieldPrefix } from '@/types/SearchBuilder.ts';
 import { TextField } from '@mui/material';
 import { isNumber2Tuple } from '@tunarr/shared/util';
 import { castArray, isNumber } from 'lodash-es';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import type { SearchForm } from './SearchInput.tsx';
 
@@ -18,24 +18,25 @@ type Props = {
 export const NumericValueSearchNode = ({ uiSpec, formKey }: Props) => {
   const { t } = useLingui();
   const { control } = useFormContext<SearchForm>();
+  const uiBijection = uiSpec.uiBijection ?? numericBij;
+
+  // The text as typed, kept until the field loses focus. A partial entry such
+  // as "7." parses to the stored value, so showing the number instead would
+  // erase the decimal point.
+  const [typed, setTyped] = useState<string>();
 
   const handleValueChange = useCallback(
-    (
-      // spec: SearchFieldSpec<SearchField['type']>,
-      value: string,
-      originalOnChange: (...args: unknown[]) => void,
-    ) => {
-      const fromUiValue = (uiSpec.uiBijection ?? numericBij).from(value);
-      if (uiSpec.bijection) {
-        originalOnChange(uiSpec.bijection.to(fromUiValue));
-      } else {
-        if (isNaN(fromUiValue)) {
-          return;
-        }
-        originalOnChange(fromUiValue);
+    (value: string, originalOnChange: (...args: unknown[]) => void) => {
+      setTyped(value);
+      const fromUiValue = uiBijection.from(value);
+      if (isNaN(fromUiValue)) {
+        return;
       }
+      originalOnChange(
+        uiSpec.bijection ? uiSpec.bijection.to(fromUiValue) : fromUiValue,
+      );
     },
-    [uiSpec.bijection, uiSpec.uiBijection],
+    [uiSpec.bijection, uiBijection],
   );
 
   return (
@@ -53,12 +54,21 @@ export const NumericValueSearchNode = ({ uiSpec, formKey }: Props) => {
           v = uiSpec.bijection.from(v);
         }
 
+        const shown =
+          typed !== undefined && (typed === '' || uiBijection.from(typed) === v)
+            ? typed
+            : uiBijection.to(v);
+
         return (
           <TextField
             label={t`Value`}
             size="small"
-            value={v}
+            value={shown}
             onChange={(e) => handleValueChange(e.target.value, field.onChange)}
+            onBlur={() => {
+              setTyped(undefined);
+              field.onBlur();
+            }}
           />
         );
       }}

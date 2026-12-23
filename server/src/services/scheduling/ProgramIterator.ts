@@ -287,7 +287,8 @@ export class RecordingProgramIterator<
  * When the buffer is exhausted:
  * - overflowMode 'flex': returns null (caller fills with flex)
  * - overflowMode 'continue': delegates to the recording iterator,
- *   advancing the shared base iterator
+ *   advancing the shared base iterator. The new programs join the buffer, so
+ *   the group's other rerun slots replay them
  */
 export class ReplayProgramIterator<
   ProgramT extends CondensedChannelProgram = CondensedChannelProgram,
@@ -334,6 +335,9 @@ export class ReplayProgramIterator<
 
     if (this.overflowMode === 'continue' && this.#overflowed) {
       this.recorder.next();
+      // The recorder just added the program this slot aired to the buffer.
+      // Move past it so this slot doesn't replay it.
+      this.#replayCursor = this.recorder.periodBuffer.length;
     }
   }
 

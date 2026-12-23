@@ -3658,7 +3658,7 @@ msgstr ""
 msgid "Grid"
 msgstr "网格"
 
-#: src/components/auto-channel/DynamicRoleManager.tsx
+#: src/components/auto-channel/groupLabel.ts
 msgid "Group {num}"
 msgstr ""
 
@@ -8106,6 +8106,10 @@ msgstr ""
 
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "View Stream Selection Profile"
+msgstr ""
+
+#: src/components/channels/ChannelsView.tsx
+msgid "Visible"
 msgstr ""
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts

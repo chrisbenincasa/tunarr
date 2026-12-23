@@ -41,6 +41,8 @@ function makeRemoteProgramRow(
     plexFilePath: null,
     plexRatingKey: null,
     rating: null,
+    audienceRating: null,
+    criticRating: null,
     seasonIcon: null,
     seasonNumber: null,
     seasonUuid: null,
@@ -152,6 +154,45 @@ describe('ApiProgramConverters.convertProgram', () => {
     ]);
     expect(parsed.genres).toEqual([{ name: 'Animation' }]);
     expect(parsed.tags).toEqual(['live', 'featured']);
+  });
+
+  test('passes movie audience and critic ratings through', () => {
+    const row = makeRemoteProgramRow({
+      type: ProgramType.Movie,
+      sourceType: ProgramSourceType.Plex,
+      externalSourceId: 'plex' as MediaSourceName,
+      mediaSourceId: v4(),
+      libraryId: v4(),
+      title: 'Spirited Away',
+      audienceRating: 8.6,
+      criticRating: 9.7,
+    });
+
+    const result = ApiProgramConverters.convertProgram(row, undefined);
+
+    expect(result).toMatchObject({
+      type: 'movie',
+      audienceRating: 8.6,
+      criticRating: 9.7,
+    });
+  });
+
+  test('keeps missing movie ratings null', () => {
+    const row = makeRemoteProgramRow({
+      type: ProgramType.Movie,
+      sourceType: ProgramSourceType.Plex,
+      externalSourceId: 'plex' as MediaSourceName,
+      mediaSourceId: v4(),
+      libraryId: v4(),
+    });
+
+    const result = ApiProgramConverters.convertProgram(row, undefined);
+
+    expect(result).toMatchObject({
+      type: 'movie',
+      audienceRating: null,
+      criticRating: null,
+    });
   });
 });
 

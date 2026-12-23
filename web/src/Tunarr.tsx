@@ -6,11 +6,13 @@ import { I18nProvider } from '@lingui/react';
 import { ThemeProvider, createTheme } from '@mui/material';
 import {
   esES as muiEsES,
+  frFR as muiFrFR,
   itIT as muiItIT,
   zhCN as muiZhCN,
 } from '@mui/material/locale';
 import {
   esES as pickersEsES,
+  frFR as pickersFrFR,
   itIT as pickersItIT,
   zhCN as pickersZhCN,
 } from '@mui/x-date-pickers/locales';
@@ -46,6 +48,9 @@ export const Tunarr = () => {
     const theme = createTunarrTheme(density);
     if (locale === 'es') {
       return createTheme(theme, muiEsES, pickersEsES);
+    }
+    if (locale === 'fr') {
+      return createTheme(theme, muiFrFR, pickersFrFR);
     }
     if (locale === 'it') {
       return createTheme(theme, muiItIT, pickersItIT);
