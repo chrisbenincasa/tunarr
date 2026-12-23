@@ -3,6 +3,7 @@ import type { FfmpegVersionResult } from '@/ffmpeg/ffmpegInfo.js';
 import { FfmpegInfo } from '@/ffmpeg/ffmpegInfo.js';
 import { KEYS } from '@/types/inject.js';
 import { fileExists } from '@/util/fsUtil.js';
+import { isNonEmptyString } from '@/util/index.js';
 import { inject, injectable } from 'inversify';
 import { isNil, some } from 'lodash-es';
 import { match } from 'ts-pattern';
@@ -97,7 +98,7 @@ export class FfmpegVersionHealthCheck implements HealthCheck {
     app: string,
     executablePath: string,
   ): HealthCheckResult | null {
-    if (version.error) {
+    if (isNonEmptyString(version.error)) {
       return healthCheckResult({
         type: 'error',
         context: `Found ${app} at ${executablePath}, but failed to execute it: ${version.error}`,

@@ -97,6 +97,20 @@ describe('FfmpegVersionHealthCheck', () => {
     expect(status.context).toContain('EACCES: permission denied');
   });
 
+  test('ignores an empty execution error string', async () => {
+    const check = makeCheck({
+      versionString: 'N-118245-gabcdef1234',
+      isUnknown: true,
+      error: '',
+    });
+
+    const status = await check.getStatus();
+    expect(status.type).toBe('info');
+    expect(status.context).toContain(
+      'Found ffmpeg (version N-118245-gabcdef1234)',
+    );
+  });
+
   test.each([
     ['ErsatzTV-ffmpeg 9.1-2 (n9.1-etv.2)', version91Etv],
     [
