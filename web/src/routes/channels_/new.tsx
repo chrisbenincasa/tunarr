@@ -1,4 +1,3 @@
-import { resolveChannelTab } from '@/components/channel_config/channelForm';
 import { DefaultChannel } from '@/helpers/constants';
 import { transcodeConfigsQueryOptions } from '@/hooks/settingsHooks';
 import { NewChannelPage } from '@/pages/channels/NewChannelPage';
@@ -59,10 +58,5 @@ export const Route = createFileRoute('/channels_/new')({
 
     return newChannel;
   },
-  component: NewChannelPageWrapper,
+  component: NewChannelPage,
 });
-
-function NewChannelPageWrapper() {
-  const { tab } = Route.useSearch();
-  return <NewChannelPage initialTab={resolveChannelTab(tab)} />;
-}

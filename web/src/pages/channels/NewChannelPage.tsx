@@ -3,8 +3,8 @@ import {
   KeptFallbackClipField,
 } from '@/components/channel_config/ChannelFallbackClipField.tsx';
 import {
-  type ChannelFormTab,
   type ChannelFormValues,
+  resolveChannelTab,
   toChannelFormValues,
   toChannelSavePayload,
   useChannelForm,
@@ -46,17 +46,14 @@ async function uploadAudio(file: File) {
   return response.data.filePath;
 }
 
-export function NewChannelPage({
-  initialTab,
-}: {
-  initialTab?: ChannelFormTab;
-}) {
+export function NewChannelPage() {
   const { t } = useLingui();
   const snackbar = useSnackbar();
   const navigate = useNavigate({ from: '/channels/new' });
   const queryClient = useQueryClient();
   const { backendUri } = useSettings();
   const workingChannel = Route.useLoaderData();
+  const { tab } = Route.useSearch();
   const { data: channels } = useChannels();
   const { data: transcodeConfigs } = useTranscodeConfigs();
   const { data: fillerLists = [], isPending: fillerListsLoading } =
@@ -117,7 +114,7 @@ export function NewChannelPage({
       transcodeConfigs={transcodeConfigs}
       etvNextEnabledGlobally={etvNextEnabledGlobally}
       scheduleState={{ locked: false, rebuilding: false, failed: false }}
-      initialTab={initialTab}
+      initialTab={resolveChannelTab(tab)}
       onCancel={() => void navigate({ to: '/channels' })}
       onUploadImage={uploadImage}
       onUploadAudio={uploadAudio}
