@@ -181,6 +181,10 @@ export function SlotLinkingControl({
           : v4(),
       iterationGroup: groupId,
       linkMode,
+
+      // An old filler slot may still carry the overflow setting of a link that
+      // the scheduler ignored.
+      rerunOverflow: undefined,
     });
 
     if (isNewGroup) {

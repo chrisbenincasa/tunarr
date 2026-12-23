@@ -166,6 +166,21 @@ describe('SlotLinkingControl', () => {
     expect('id' in linked ? linked.id : undefined).toBe(thursdayFillerSlot.id);
   });
 
+  test('drops the overflow setting of an old filler link when it links again', async () => {
+    const linked = await linkToTuesday({
+      ...thursdayFillerSlot,
+      iterationGroup: 'ee7770ff-6483-4c8c-bb60-f0891c4138af',
+      linkMode: 'rerun',
+      rerunOverflow: 'continue',
+    });
+
+    expect(linked.type).toBe('custom-show');
+    expect(linked).toMatchObject({
+      linkMode: 'continue',
+      rerunOverflow: undefined,
+    });
+  });
+
   test('does not offer filler slots as a link source', () => {
     renderControl({ type: 'flex', startTime: 5 * OneDayMs }, [
       thursdayFillerSlot,
