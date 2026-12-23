@@ -21,10 +21,12 @@ msgstr " Stratégie de programmation"
 msgid " the following day."
 msgstr " le jour suivant."
 
+#. placeholder {0}: channel.name
 #: src/pages/watch/ChannelWatchPage.tsx
 msgid "\"{0}\" Live"
 msgstr "\"{0}\" en direct"
 
+#. placeholder {0}: channel.name
 #: src/components/channels/ChannelSessionsDialog.tsx
 msgid "\"{0}\" Sessions"
 msgstr "Sessions de \"{0}\""
@@ -41,28 +43,37 @@ msgstr "Les chaînes \"masquées\" n’apparaissent pas dans les guides TV, sur 
 msgid "\"Use environment settings\" reads the LOG_LEVEL variable, or Info when it isn't set. Debug and Trace log a lot, so use them while you track down a problem."
 msgstr "\"Utiliser les paramètres d’environnement\" lit la variable LOG_LEVEL, ou Info si elle n’est pas définie. Les niveaux Debug et Trace génèrent beaucoup de journaux : utilisez-les pour rechercher un problème."
 
+#. placeholder {0}: badge.count
 #: src/components/ui/patterns/AppShell/NavBadge.tsx
 msgid "{0, plural, one {(# health check issue)} other {(# health check issues)}}"
 msgstr "{0, plural, one {(# problème de vérification de l’état du système)} other {(# problèmes de vérification de l’état du système)}}"
 
+#. placeholder {0}: customShow.contentCount
 #: src/components/channel_config/SelectedProgrammingList.tsx
 msgid "{0, plural, one {# item} other {# items}}"
 msgstr "{0, plural, one {# élément} other {# éléments}}"
 
+#. placeholder {0}: filler.contentCount
+#. placeholder {0}: programList.length
+#. placeholder {0}: value?.programCount ?? 0
 #: src/components/channel_config/ChannelLineupList.tsx
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/slot_scheduler/FillerListSlotProgrammingForm.tsx
 msgid "{0, plural, one {# program} other {# programs}}"
 msgstr "{0, plural, one {# programme} other {# programmes}}"
 
+#. placeholder {0}: customShow.contentCount
 #: src/components/channel_config/CustomShowProgrammingSelector.tsx
 msgid "{0, plural, one {# Program} other {# Programs}}"
 msgstr "{0, plural, one {# programme} other {# programmes}}"
 
+#. placeholder {0}: media.childCount ?? 0
+#. placeholder {1}: media.grandchildCount ?? 0
 #: src/components/channel_config/SelectedProgrammingList.tsx
 msgid "{0, plural, one {# season} other {# seasons}}, {1, plural, one {# total episode} other {# total episodes}}"
 msgstr "{0, plural, one {# saison} other {# saisons}}, {1, plural, one {# épisode au total} other {# épisodes au total}}"
 
+#. placeholder {0}: selectedMedia.length
 #: src/components/channel_config/SelectedProgrammingActions.tsx
 msgid "{0, plural, one {# Selected Item} other {# Selected Items}}"
 msgstr "{0, plural, one {# élément sélectionné} other {# éléments sélectionnés}}"
@@ -76,38 +87,49 @@ msgstr "{0, plural, one {# élément sélectionné} other {# éléments sélecti
 #~ msgid "{0, plural, one {# source connected.} other {# sources connected.}}"
 #~ msgstr "{0, plural, one {# source connectée.} other {# sources connectées.}}"
 
+#. placeholder {0}: status.connections
 #: src/components/channels/ChannelStatusPill.tsx
 msgid "{0, plural, one {# watching} other {# watching}}"
 msgstr "{0, plural, one {# spectateur} other {# spectateurs}}"
 
+#. placeholder {0}: schedule.increment
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "{0, plural, one {Day} other {Days}}"
 msgstr "{0, plural, one {jour} other {jours}}"
 
+#. placeholder {0}: channels.length
 #: src/components/channels/ChannelsDeleteDialog.tsx
 msgid "{0, plural, one {Delete # channel?} other {Delete # channels?}}"
 msgstr "{0, plural, one {Supprimer # chaîne ?} other {Supprimer # chaînes ?}}"
 
+#. placeholder {0}: result.succeeded
 #: src/components/channels/useChannelBulkActions.ts
 msgid "{0, plural, one {Deleted # channel} other {Deleted # channels}}"
 msgstr "{0, plural, one {# chaîne supprimée} other {# chaînes supprimées}}"
 
+#. placeholder {0}: result.succeeded
 #: src/components/channels/useChannelBulkActions.ts
 msgid "{0, plural, one {Duplicated # channel} other {Duplicated # channels}}"
 msgstr "{0, plural, one {# chaîne dupliquée} other {# chaînes dupliquées}}"
 
+#. placeholder {0}: show.episodeCount
 #: src/components/auto-channel/ContentPreview.tsx
 msgid "{0, plural, one {episode} other {episodes}}"
 msgstr "{0, plural, one {épisode} other {épisodes}}"
 
+#. placeholder {0}: schedule.increment
 #: src/components/settings/general/GeneralSettingsFields.tsx
 msgid "{0, plural, one {Hour} other {Hours}}"
 msgstr "{0, plural, one {Heure} other {Heures}}"
 
+#. placeholder {0}: paths.length
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "{0, plural, one {Path} other {Paths}}"
 msgstr "{0, plural, one {Chemin} other {Chemins}}"
 
+#. placeholder {0}: channel.programCount
+#. placeholder {0}: filler.contentCount
+#. placeholder {0}: preview.totalPrograms
 #: src/components/auto-channel/ContentPreview.tsx
 #: src/components/channels/ChannelCard.tsx
 #: src/components/custom-shows/CustomShowCard.tsx
@@ -116,22 +138,29 @@ msgstr "{0, plural, one {Chemin} other {Chemins}}"
 msgid "{0, plural, one {program} other {programs}}"
 msgstr "{0, plural, one {programme} other {programmes}}"
 
+#. placeholder {0}: selectedMedia.length
 #: src/components/channel_config/SelectedProgrammingList.tsx
 msgid "{0, plural, one {Selected Item} other {Selected Items}}"
 msgstr "{0, plural, one {Élément sélectionné} other {Éléments sélectionnés}}"
 
+#. placeholder {0}: meta.description
 #: src/components/settings/features/FeaturesSettingsView.tsx
 msgid "{0} An environment variable sets this, so it can't change here."
 msgstr "{0} Une variable d’environnement définit cette valeur, vous ne pouvez donc pas la modifier ici."
 
+#. placeholder {0}: result.audioStreams.length
+#. placeholder {1}: result.subtitleStreams.length
+#. placeholder {2}: result.program.title
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "{0} audio and {1} subtitle streams available in {2}."
 msgstr "{0} pistes audio et {1} pistes de sous-titres disponibles dans {2}."
 
+#. placeholder {0}: stream.channels
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "{0} ch"
 msgstr "{0} ch"
 
+#. placeholder {0}: channels.length
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "{0} channel(s)"
 msgstr "{0} chaîne(s)"
@@ -140,14 +169,20 @@ msgstr "{0} chaîne(s)"
 #~ msgid "{0} custom show(s)"
 #~ msgstr "{0} émission(s) personnalisée(s)"
 
+#. placeholder {0}: fillerLists.length
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "{0} filler list(s)"
 msgstr "{0} liste(s) de contenus de remplissage"
 
+#. placeholder {0}: t(ProgramTypeLabels[programType])
 #: src/components/programs/ProgramDetailsDialog.tsx
 msgid "{0} Info"
 msgstr "{0} infos"
 
+#. placeholder {0}: warning.programs.length
+#. placeholder {1}: slot.programCount
+#. placeholder {2}: import { betterHumanize } from '@/helpers/dayjs.ts'; import { alternateColors } from '@/helpers/util.ts'; import { plural } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { useProgramTitleFormatter } from '@/hooks/useProgramTitleFormatter.ts'; import type { ProgramTooLongWarning, SlotTableWarnings, } from '@/model/CommonSlotModels'; import { removeChannelProgramsById } from '@/store/entityEditor/util.ts'; import { useStoreProgramLookup } from '@/store/selectors.ts'; import { Delete, Error, ExpandMore, WarningAmber } from '@mui/icons-material'; import { Accordion, AccordionDetails, AccordionSummary, Box, Button, IconButton, ListItem, ListItemText, Stack, Typography, } from '@mui/material'; import { seq } from '@tunarr/shared/util'; import type { BaseSlot } from '@tunarr/types/api'; import dayjs from 'dayjs'; import { map, uniqBy, values } from 'lodash-es'; import { averageProgramDurationMs } from '@/helpers/slots.ts'; import type { ListChildComponentProps } from 'react-window'; import { FixedSizeList } from 'react-window'; type Props = { slot: BaseSlot & SlotTableWarnings; slotType: 'time' | 'random'; warning: ProgramTooLongWarning; }; export const SlotProgrammingTooLongWarningDetails = ({ slot, warning, slotType, }: Props) => { const formatter = useProgramTitleFormatter(); const programLookup = useStoreProgramLookup(); const longPrograms = seq.collect( uniqBy(warning.programs, (p) => p.id), ({ id }) => { return programLookup[id]; }, ); const renderLongProgramRow = (props: ListChildComponentProps) => { const program = longPrograms[props.index]; if (!program.id) { return null; } const programId = program.id; return ( <ListItem style={props.style} sx={{ backgroundColor: (theme) => alternateColors(props.index, theme.palette.mode), }} key={programId} component="div" > <ListItemText primary={formatter(program)} /> <IconButton onClick={() => removeChannelProgramsById(programId)} edge="end" aria-label="delete" size="small" > <Delete fontSize="small" /> </IconButton> </ListItem> ); }; const averageLengthMs = averageProgramDurationMs(slot, values(programLookup)); return ( <Accordion defaultExpanded={slot.warnings.length === 1} key={warning.type} elevation={5} > <AccordionSummary expandIcon={<ExpandMore />}> {warning.programs.length === slot.programCount ? ( <Error sx={{ mr: 1, color: (theme) => theme.palette.error.main }} /> ) : ( <WarningAmber sx={{ mr: 1, color: (theme) => theme.palette.warning.main }} /> )} <Typography> <Trans>Programs Too Long</Trans> </Typography> </AccordionSummary> <AccordionDetails> <Stack> <Stack direction="row"> <Button onClick={() => removeChannelProgramsById( new Set(map(warning.programs, (p) => p.id)), ) } > <Trans>Remove All</Trans> </Button> </Stack> <div> <p> <Trans> {warning.programs.length} of {slot.programCount}{' '} {plural(slot.programCount, { one: 'program', other: 'programs', })}{' '} exceed the length of this slot ( {betterHumanize(dayjs.duration(slot.durationMs ?? 0))}). </Trans> {averageLengthMs !== undefined && ( <> {' '} <Trans> Average program length:{' '} {betterHumanize(dayjs.duration(averageLengthMs))} </Trans> </> )} <br /> <Trans> This could cause the following slot's programs to go unscheduled. Possible solutions include: </Trans> </p> <ul> {} {slotType === 'time' && ( <li> <Trans>Increasing "Max Overflow" for the schedule.</Trans> </li> )} <li> <Trans>Increasing the slot duration.</Trans> </li> <li> <Trans>Removing overrun programs from the channel.</Trans> </li> </ul> </div> <Box sx={{ width: '100%', height: 400 }}> <FixedSizeList height={400} width={'100%'} itemSize={46} itemCount={longPrograms.length} overscanCount={5} > {renderLongProgramRow} </FixedSizeList> </Box> </Stack> </AccordionDetails> </Accordion> ); }; 
+#. placeholder {3}: betterHumanize(dayjs.duration(slot.durationMs ?? 0))
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "{0} of {1} {2} exceed the length of this slot ({3})."
 msgstr "{0} sur {1} {2} dépassent la durée de ce créneau ({3})."
@@ -156,18 +191,24 @@ msgstr "{0} sur {1} {2} dépassent la durée de ce créneau ({3})."
 #~ msgid "{0} of {1} {2} exceed the length of this slot ({3}). Average program length: {4}"
 #~ msgstr "{0} sur {1} {2} dépassent la durée de ce créneau ({3}). Durée moyenne des programmes : {4}"
 
+#. placeholder {0}: result.failed
+#. placeholder {1}: channels.length
 #: src/components/channels/useChannelBulkActions.ts
 msgid "{0} of {1} channels failed to delete"
 msgstr "{0} chaîne(s) sur {1} n’ont pas pu être supprimées"
 
+#. placeholder {0}: result.failed
+#. placeholder {1}: channels.length
 #: src/components/channels/useChannelBulkActions.ts
 msgid "{0} of {1} channels failed to duplicate"
 msgstr "{0} chaîne(s) sur {1} n’ont pas pu être dupliquées"
 
+#. placeholder {0}: customShows.length
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "{0} playlist(s)"
 msgstr "{0} liste(s) de lecture"
 
+#. placeholder {0}: program.title
 #: src/components/programs/MediaDetailCard.tsx
 msgid "{0} Poster"
 msgstr "{0} affiche"
@@ -181,6 +222,8 @@ msgstr "{block} heures"
 msgid "{changes, plural, one {unsaved change} other {unsaved changes}}"
 msgstr "{changes, plural, one {modification non enregistrée} other {modifications non enregistrées}}"
 
+#. placeholder {0}: <> <MonoText>{count}</MonoText> selected </>
+#. placeholder {1}: <> <MonoText>{count}</MonoText> selected </>
 #: src/components/ui/patterns/CollectionView/SelectionBar.tsx
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
@@ -266,6 +309,7 @@ msgstr "{count, plural, one {Créneau réinitialisé. Le planning sera reconstru
 msgid "{count, plural, one {track} other {tracks}}"
 msgstr "{count, plural, one {piste} other {pistes}}"
 
+#. placeholder {0}: betterHumanize( dayjs.duration(details.totalDuration), { style: 'short', }, )
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "{count} {programLabel}, {0}"
 msgstr "{count} {programLabel}, {0}"
@@ -398,10 +442,12 @@ msgstr "# programmes"
 msgid "+{more} more"
 msgstr "+{more} de plus"
 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0}"
 msgstr "<0>{changes}</0> {0}"
 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0} on <1>{changedSections}</1> tabs"
 msgstr "<0>{changes}</0> {0} dans <1>{changedSections}</1> onglets"
@@ -438,10 +484,12 @@ msgstr "<0>{sourceCount}</0> {sourceCount, plural, one {source multimédia} othe
 #~ msgid "<0>Error deleting custom show: {0}<1/>Please consider opening a bug with details!</0>"
 #~ msgstr "<0>Erreur lors de la suppression de l’émission personnalisée : {0}<1/>Veuillez envisager de signaler le problème en fournissant des détails !</0>"
 
+#. placeholder {0}: e.message
 #: src/pages/library/FillerListsPage.tsx
 msgid "<0>Error deleting filler list: {0}<1/>Please consider opening a bug with details!</0>"
 msgstr "<0>Erreur lors de la suppression de la liste de contenus de remplissage : {0}<1/>Pensez à ouvrir un ticket de bug en fournissant des détails !</0>"
 
+#. placeholder {0}: e.message
 #: src/pages/library/CustomShowsPage.tsx
 msgid "<0>Error deleting playlist: {0}<1/>Please consider opening a bug with details!</0>"
 msgstr "<0>Erreur lors de la suppression de la playlist : {0}<1/>Pensez à ouvrir un ticket de bug en fournissant des détails !</0>"
@@ -611,6 +659,7 @@ msgstr "A-Z (décroissant)"
 msgid "about "
 msgstr "environ "
 
+#. placeholder {0}: formatBytes(size)
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "About {0}"
 msgstr "À propos de {0}"
@@ -646,6 +695,7 @@ msgstr "Acteur"
 msgid "Add"
 msgstr "Ajouter"
 
+#. placeholder {0}: t(ProgramTypeLabels[item.type])
 #: src/components/library/ProgramListItem.tsx
 msgid "Add {0}"
 msgstr "Ajouter {0}"
@@ -783,6 +833,9 @@ msgstr "Ajouter des séries TV ou des films au contenu de remplissage"
 msgid "Add TV Shows or Movies to programming list."
 msgstr "Ajouter des séries TV ou des films à la liste de programmation."
 
+#. placeholder {0}: data.added
+#. placeholder {1}: data.added
+#. placeholder {2}: data.updated
 #: src/hooks/useBulkAssignFillers.tsx
 msgid "Added {0} {1, plural, one {assignment} other {assignments}}, updated {2}."
 msgstr "Ajout de {0} {1, plural, one {affectation} other {affectations}}, mise à jour de {2}."
@@ -979,6 +1032,7 @@ msgstr "Périphérique AMF"
 msgid "Amount"
 msgstr "Quantité"
 
+#. placeholder {0}: error.message
 #: src/components/guide/TvGuide.tsx
 msgid "An error occurred: {0}"
 msgstr "Une erreur s’est produite : {0}"
@@ -1008,6 +1062,8 @@ msgstr "Appliqué"
 msgid "Apply"
 msgstr "Appliquer"
 
+#. placeholder {0}: selectedChannelIds.length
+#. placeholder {0}: selectedChannelIds.size
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Apply to {0, plural, one {# channel} other {# channels}}"
@@ -1021,6 +1077,7 @@ msgstr "Appliquer aux types de programme (vide = tous)"
 msgid "Archive Format"
 msgstr "Format d’archive"
 
+#. placeholder {0}: pendingDelete?.name
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Are you sure you want to delete Smart Collection \"{0}\"?"
 msgstr "Voulez-vous vraiment supprimer la collection intelligente \"{0}\" ?"
@@ -1049,6 +1106,7 @@ msgstr "Attribuer"
 msgid "Assign \"{fillerName}\" to Channels"
 msgstr "Affecter \"{fillerName}\" aux chaînes"
 
+#. placeholder {0}: filler.name
 #: src/components/fillers/FillerListCard.tsx
 msgid "Assign {0} to channels"
 msgstr "Attribuer {0} aux chaînes"
@@ -1057,6 +1115,7 @@ msgstr "Attribuer {0} aux chaînes"
 msgid "Assign fillers"
 msgstr "Attribuer du contenu de remplissage"
 
+#. placeholder {0}: selectedChannelIds.length
 #: src/components/channels/BulkAssignFillersDialog.tsx
 msgid "Assign Fillers to {0, plural, one {# Channel} other {# Channels}}"
 msgstr "Attribuer du contenu de remplissage à {0, plural, one {# chaîne} other {# chaînes}}"
@@ -1208,6 +1267,7 @@ msgstr "Mettre à jour automatiquement le guide"
 msgid "Automatic"
 msgstr "Automatique"
 
+#. placeholder {0}: betterHumanize(dayjs.duration(averageLengthMs))
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "Average program length: {0}"
 msgstr "Durée moyenne des programmes : {0}"
@@ -1488,6 +1548,7 @@ msgstr "Chaîne"
 msgid "Channel (optional)"
 msgstr "Chaîne (facultatif)"
 
+#. placeholder {0}: channel.number
 #: src/pages/channels/ChannelSummaryPage.tsx
 msgid "Channel #{0}"
 msgstr "Chaîne n° {0}"
@@ -1889,6 +1950,8 @@ msgstr "Copier le rapport complet"
 msgid "Copy M3U URL"
 msgstr "Copier l’URL M3U"
 
+#. placeholder {0}: existingProfile.name
+#. placeholder {0}: profile.name
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "Copy of {0}"
@@ -2121,6 +2184,7 @@ msgstr "Débogage"
 msgid "Default"
 msgstr "Par défaut"
 
+#. placeholder {0}: defaultProfile?.name ?? t`Tunarr Default`
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 msgid "Default ({0})"
 msgstr "Par défaut ({0})"
@@ -2183,14 +2247,19 @@ msgstr "Par défaut, les paramètres Volume audio et Normalisation du volume aud
 msgid "Delete"
 msgstr "Supprimer"
 
+#. placeholder {0}: pendingDelete?.name
 #: src/components/smart_collections/SmartCollectionsView.tsx
 msgid "Delete \"{0}\""
 msgstr "Supprimer \"{0}\""
 
+#. placeholder {0}: deleteTarget.title
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Delete \"{0}\"? This will permanently remove the stream and remove it from any channel lineups that reference it."
 msgstr "Supprimer \"{0}\" ? Cela supprimera définitivement le flux et le retirera de toutes les programmations de chaînes qui l’utilisent."
 
+#. placeholder {0}: collection.name
+#. placeholder {0}: filler.name
+#. placeholder {0}: show.name
 #: src/components/custom-shows/CustomShowCard.tsx
 #: src/components/fillers/FillerListCard.tsx
 #: src/components/settings/media_source/MediaSourceCard.tsx
@@ -2202,6 +2271,7 @@ msgstr "Supprimer {0}"
 msgid "Delete Channel"
 msgstr "Supprimer la chaîne"
 
+#. placeholder {0}: channel.name
 #: src/components/channels/ChannelDeleteDialog.tsx
 msgid "Delete Channel \"{0}\"?"
 msgstr "Supprimer la chaîne \"{0}\" ?"
@@ -2210,10 +2280,12 @@ msgstr "Supprimer la chaîne \"{0}\" ?"
 #~ msgid "Delete Custom Show \"{0}\"?"
 #~ msgstr "Supprimer l’émission personnalisée \"{0}\" ?"
 
+#. placeholder {0}: pendingDelete?.name
 #: src/components/fillers/FillerListsView.tsx
 msgid "Delete Filler List \"{0}\"?"
 msgstr "Supprimer la liste de contenus de remplissage \"{0}\" ?"
 
+#. placeholder {0}: pendingDelete?.name
 #: src/components/settings/media_source/MediaSourcesView.tsx
 msgid "Delete Media Source \"{0}\"?"
 msgstr "Supprimer la source multimédia \"{0}\" ?"
@@ -2222,10 +2294,12 @@ msgstr "Supprimer la source multimédia \"{0}\" ?"
 #~ msgid "Delete Media Source?"
 #~ msgstr "Supprimer la source multimédia ?"
 
+#. placeholder {0}: pendingDelete?.name
 #: src/components/custom-shows/CustomShowsView.tsx
 msgid "Delete Playlist \"{0}\"?"
 msgstr "Supprimer la playlist \"{0}\" ?"
 
+#. placeholder {0}: confirmDelete?.name ?? ''
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "Delete Profile \"{0}\"?"
 msgstr "Supprimer le profil \"{0}\" ?"
@@ -2239,6 +2313,7 @@ msgstr "Supprimer le flux distant ?"
 msgid "Delete Slot"
 msgstr "Supprimer le créneau"
 
+#. placeholder {0}: confirmDeleteTranscodeConfig?.name ?? ''
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 msgid "Delete Transcoding Config \"{0}\"?"
 msgstr "Supprimer la configuration de transcodage \"{0}\" ?"
@@ -2519,6 +2594,8 @@ msgstr "Fonctionnalités en avant-première. Elles peuvent changer ou disparaît
 msgid "Edit"
 msgstr "Modifier"
 
+#. placeholder {0}: collection.name
+#. placeholder {0}: source.name
 #: src/components/settings/media_source/MediaSourceCard.tsx
 #: src/components/smart_collections/SmartCollectionCard.tsx
 msgid "Edit {0}"
@@ -2551,6 +2628,7 @@ msgstr "Modifier le temps Flex"
 msgid "Edit Libraries"
 msgstr "Modifier les bibliothèques"
 
+#. placeholder {0}: source.name
 #: src/components/settings/media_source/MediaSourceCard.tsx
 msgid "Edit libraries of {0}"
 msgstr "Modifier les bibliothèques de {0}"
@@ -2587,16 +2665,20 @@ msgstr "Modifier la configuration de transcodage"
 #~ msgid "Edit Transcode Config: \"{0}\""
 #~ msgstr "Modifier la configuration du transcodage : \"{0}\""
 
+#. placeholder {0}: server.name
+#. placeholder {0}: source.name
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
 #: src/components/settings/media_source/LocalMediaEditDialog.tsx
 msgid "Editing \"{0}\""
 msgstr "Modification de \"{0}\""
 
+#. placeholder {0}: server.name
 #: src/components/settings/media_source/PlexServerEditDialog.tsx
 msgid "Editing Plex Server \"{0}\""
 msgstr "Modification du serveur Plex \"{0}\""
 
+#. placeholder {0}: smartCollection.name
 #: src/components/smart_collections/EditSmartCollectionDialog.tsx
 msgid "Editing Smart Collection \"{0}\""
 msgstr "Modification de la collection intelligente \"{0}\""
@@ -2605,6 +2687,7 @@ msgstr "Modification de la collection intelligente \"{0}\""
 msgid "Emby"
 msgstr "Emby"
 
+#. placeholder {0}: ev.detail.deleted
 #: src/hooks/useEmptyTrash.ts
 msgid "Emptied trash. Removed {0} item(s)."
 msgstr "Corbeille vidée. {0} élément(s) supprimé(s)."
@@ -2928,6 +3011,7 @@ msgstr "Erreur lors de l’enregistrement des paramètres. Consultez la console 
 msgid "Error while saving transcode config. See console log for details."
 msgstr "Erreur lors de l’enregistrement de la configuration de transcodage. Consultez le journal de la console pour plus de détails."
 
+#. placeholder {0}: task.id
 #: src/pages/settings/TaskSettingsPage.tsx
 msgid "Error while scheduling {0}. Check server logs for details"
 msgstr "Erreur lors de la planification de {0}. Consultez les journaux du serveur pour plus de détails."
@@ -2944,6 +3028,7 @@ msgstr "Erreur lors de la mise à jour de la source multimédia. Consultez les j
 msgid "Errors"
 msgstr "Erreurs"
 
+#. placeholder {0}: version.etvNext
 #: src/components/ui/patterns/AppShell/HelpMenu.tsx
 msgid "ErsatzTV Next {0}"
 msgstr "ErsatzTV Next {0}"
@@ -3025,6 +3110,7 @@ msgstr "Fondu d’entrée et de sortie"
 msgid "Fade Period (mins)"
 msgstr "Durée du fondu (min)"
 
+#. placeholder {0}: result.testTranscode.exitCode
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Failed ({0})"
 msgstr "Échec ({0})"
@@ -3125,6 +3211,7 @@ msgstr "FFmpeg"
 #~ msgid "FFMPEG"
 #~ msgstr "FFmpeg"
 
+#. placeholder {0}: version.ffmpeg
 #: src/components/ui/patterns/AppShell/HelpMenu.tsx
 msgid "FFmpeg {0}"
 msgstr "FFmpeg {0}"
@@ -3244,6 +3331,7 @@ msgstr "Remplir avec Flex"
 msgid "Filler"
 msgstr "Contenu de remplissage"
 
+#. placeholder {0}: showName ?? ''
 #: src/hooks/slot_scheduler/useSlotName.ts
 msgid "Filler - {0}"
 msgstr "Contenu de remplissage - {0}"
@@ -3294,6 +3382,7 @@ msgstr "Liste de contenus de remplissage"
 msgid "Filler List Cooldown (seconds)"
 msgstr "Délai de réutilisation de la liste de contenus de remplissage (secondes)"
 
+#. placeholder {0}: cs.description
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 msgid "Filler List: {0}"
 msgstr "Liste de contenus de remplissage : {0}"
@@ -3541,7 +3630,7 @@ msgstr "Aller aux sources"
 msgid "Grid"
 msgstr "Grille"
 
-#: src/components/auto-channel/DynamicRoleManager.tsx
+#: src/components/auto-channel/groupLabel.ts
 msgid "Group {num}"
 msgstr "Groupe {num}"
 
@@ -3636,6 +3725,7 @@ msgstr "Aide et liens"
 msgid "Hide Advanced"
 msgstr "Masquer les options avancées"
 
+#. placeholder {0}: line.msg
 #: src/components/system/system-logs/LogEntry.tsx
 msgid "Hide details for {0}"
 msgstr "Masquer les détails de {0}"
@@ -3853,6 +3943,7 @@ msgstr "Intel Quick Sync"
 msgid "Interval (minutes)"
 msgstr "Intervalle (minutes)"
 
+#. placeholder {0}: rule.error
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "Invalid condition: {0}"
 msgstr "Condition non valide : {0}"
@@ -3930,6 +4021,7 @@ msgstr "Dernière vérification"
 msgid "Last run"
 msgstr "Dernière exécution"
 
+#. placeholder {0}: library.lastScannedAt ? dayjs(library.lastScannedAt)?.format() : t`never`
 #: src/components/settings/media_source/EditMediaSourceLibrariesDialog.tsx
 msgid "Last Scanned: {0}"
 msgstr "Dernière analyse : {0}"
@@ -3942,6 +4034,7 @@ msgstr "Dernière exécution planifiée"
 msgid "Last Synced"
 msgstr "Dernière synchronisation"
 
+#. placeholder {0}: dayjs(customShow.lastSyncedAt).fromNow()
 #: src/components/custom-shows/EditCustomShowForm.tsx
 msgid "Last synced {0}"
 msgstr "Dernière synchronisation : {0}"
@@ -4016,6 +4109,7 @@ msgstr "Clip de bibliothèque"
 msgid "Library Clip kept: {title}"
 msgstr "Clip de bibliothèque conservé : {title}"
 
+#. placeholder {0}: library.name
 #: src/routes/media_sources_/$mediaSourceId/libraries_.$libraryId.tsx
 msgid "Library: {0}"
 msgstr "Bibliothèque : {0}"
@@ -4321,6 +4415,8 @@ msgstr "Informations multimédias"
 msgid "Media Source"
 msgstr "Source multimédia"
 
+#. placeholder {0}: library.mediaSource.name
+#. placeholder {0}: mediaSource.name
 #: src/routes/media_sources_/$mediaSourceId/index.tsx
 #: src/routes/media_sources_/$mediaSourceId/libraries_.$libraryId.tsx
 msgid "Media Source: \"{0}\""
@@ -4406,6 +4502,7 @@ msgstr "Mois"
 msgid "More"
 msgstr "Plus"
 
+#. placeholder {0}: channel.name
 #: src/components/channels/ChannelMenuButton.tsx
 msgid "More actions for {0}"
 msgstr "Autres actions pour {0}"
@@ -4453,6 +4550,7 @@ msgstr "Tri des films"
 msgid "Movie Sort Order"
 msgstr "Ordre de tri des films"
 
+#. placeholder {0}: media.year
 #: src/components/channel_config/SelectedProgrammingList.tsx
 msgid "Movie, {0}"
 msgstr "Film, {0}"
@@ -4915,6 +5013,7 @@ msgstr "Opacité"
 msgid "open"
 msgstr "ouvert"
 
+#. placeholder {0}: capitalize(program.sourceType)
 #: src/components/programs/MediaDetailCard.tsx
 msgid "Open in {0}"
 msgstr "Ouvrir dans {0}"
@@ -5040,6 +5139,7 @@ msgstr "Définir le retard maximal de démarrage de ce créneau si le précéden
 msgid "Override how programs within this slot are padded."
 msgstr "Définir le mode de remplissage des programmes de ce créneau."
 
+#. placeholder {0}: hardwareAccelerationMode === 'qsv' ? 'QSV' : 'VA-API'
 #: src/components/settings/ffmpeg/TranscodeConfigVideoSettingsForm.tsx
 msgid "Override the default {0} device path (defaults to <0>/dev/dri/renderD128</0> on Linux and blank otherwise)"
 msgstr "Remplacer le chemin du périphérique {0} par défaut (par défaut : <0>/dev/dri/renderD128</0> sous Linux, et vide ailleurs)"
@@ -5177,6 +5277,8 @@ msgstr "Plateforme"
 msgid "Playlist"
 msgstr "Liste de lecture"
 
+#. placeholder {0}: customShow.name
+#. placeholder {0}: showName ?? ''
 #: src/components/channel_config/SelectedProgrammingList.tsx
 #: src/hooks/slot_scheduler/useSlotName.ts
 msgid "Playlist - {0}"
@@ -5190,6 +5292,7 @@ msgstr "Liste de lecture (ajoutez d’abord des programmes à une liste de lectu
 msgid "Playlist programs are grouped by their playlist"
 msgstr "Les programmes des listes de lecture sont regroupés par liste."
 
+#. placeholder {0}: cs.description
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 msgid "Playlist: {0}"
 msgstr "Liste de lecture : {0}"
@@ -5298,6 +5401,7 @@ msgstr "Vérifier le flux"
 msgid "Probe Stream"
 msgstr "Vérifier le flux"
 
+#. placeholder {0}: parts.join(', ')
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Probe succeeded: {0}"
 msgstr "Vérification réussie : {0}"
@@ -5409,6 +5513,7 @@ msgstr "Programmes"
 msgid "Programs saved!"
 msgstr "Programmes enregistrés !"
 
+#. placeholder {0}: errors?.guideMinimumDuration?.message ?? ''
 #: src/components/channel_config/ChannelEpgConfig.tsx
 msgid ""
 "Programs shorter than this value will be treated the same as Flex time. Meaning that the TV Guide will try to meld them with the previous program or display the block of programs as the \"place holder program\" if they make a large continuous group. Use 0 to disable this feature or use a large value to make the channel report only the placeholder program and not the real programming.\n"
@@ -5523,17 +5628,23 @@ msgstr "Reconstruire toutes les (heures)"
 msgid "Redirect duration"
 msgstr "Durée de la redirection"
 
+#. placeholder {0}: p.name
+#. placeholder {0}: program.channelName
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
 #: src/hooks/useProgramTitleFormatter.ts
 msgid "Redirect to \"{0}\""
 msgstr "Rediriger vers \"{0}\""
 
+#. placeholder {0}: c.channelNumber
+#. placeholder {0}: now.redirectChannel
+#. placeholder {0}: nowPlaying.redirectChannel
 #: src/components/channels/ChannelCard.tsx
 #: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/components/channels/ChannelsView.tsx
 msgid "Redirect to channel {0}"
 msgstr "Rediriger vers la chaîne {0}"
 
+#. placeholder {0}: p.channel
 #: src/components/guide/TvGuide.tsx
 msgid "Redirect to Channel {0}"
 msgstr "Rediriger vers la chaîne {0}"
@@ -5552,6 +5663,7 @@ msgstr "Actualiser"
 msgid "Refresh Libraries"
 msgstr "Actualiser les bibliothèques"
 
+#. placeholder {0}: source.name
 #: src/components/settings/media_source/MediaSourceCard.tsx
 msgid "Refresh libraries of {0}"
 msgstr "Actualiser les bibliothèques de {0}"
@@ -5640,6 +5752,7 @@ msgstr "Outils distants"
 msgid "Remove"
 msgstr "Supprimer"
 
+#. placeholder {0}: import { betterHumanize } from '@/helpers/dayjs'; import { isNonEmptyString } from '@/helpers/util'; import { Autocomplete, Box, Checkbox, Chip, DialogContentText, List, ListItem, ListItemText, TextField, } from '@mui/material'; import Button from '@mui/material/Button'; import Dialog from '@mui/material/Dialog'; import DialogActions from '@mui/material/DialogActions'; import DialogContent from '@mui/material/DialogContent'; import DialogTitle from '@mui/material/DialogTitle'; import { seq } from '@tunarr/shared/util'; import dayjs from 'dayjs'; import { every, identity, includes, isEmpty, map, reduce, some, uniqBy, values, } from 'lodash-es'; import { Trans, useLingui } from '@lingui/react/macro'; import { plural } from '@lingui/core/macro'; import type { HTMLAttributes } from 'react'; import { useMemo, useState } from 'react'; import { match, P } from 'ts-pattern'; import { useCounter } from 'usehooks-ts'; import { extractProgramGrandparent } from '../../helpers/programUtil.ts'; import type { RemoveProgrammingRequest } from '../../hooks/programming_controls/useRemoveProgramming'; import { useRemoveProgramming } from '../../hooks/programming_controls/useRemoveProgramming'; import useStore from '../../store'; import { materializedProgramListSelector } from '../../store/selectors'; type RemoveShowsModalProps = { open: boolean; onClose: () => void; }; interface FilmOptionType { id: string; title: string; firstLetter?: string; } const RemoveShowsModalContent = ({ onClose, }: Omit<RemoveShowsModalProps, 'open'>) => { const { t } = useLingui(); const { count, increment, decrement } = useCounter(0); const removeProgramming = useRemoveProgramming(); const [removeRequest, setRemoveRequest] = useState<RemoveProgrammingRequest>( {}, ); const programs = useStore(materializedProgramListSelector); const hasMovies = useMemo(() => { return some( programs, (p) => p.type === 'content' && p.program.type === 'movie', ); }, [programs]); const numAndDurationById = useMemo(() => { return reduce( programs, (acc, curr) => { const key = match(curr) .with( { type: 'content', program: { type: P.select(P.union('movie', 'music_video', 'other_video')), }, }, identity, ) .with( { type: 'content', program: { type: 'episode' } }, ({ program }) => program.show?.uuid ?? program.season?.show?.uuid, ) .with( { type: 'content', program: { type: 'track' } }, ({ program }) => program.artist?.uuid ?? program.album?.artist?.uuid, ) .with({ type: P._ }, () => undefined) .exhaustive(); if (key) { acc[key] ??= { totalDuration: 0, totalPrograms: 0 }; acc[key].totalDuration += curr.duration; acc[key].totalPrograms++; } return acc; }, {} as Record<string, { totalPrograms: number; totalDuration: number }>, ); }, [programs]); // Get the total number of movies from the memoized object const movieCount = numAndDurationById['movie']?.totalPrograms ?? 0; const showList = useMemo(() => { return map( uniqBy( seq.collect(programs, (program) => { if ( program.type === 'content' && program.program.type === 'episode' && isNonEmptyString( program.program.show?.uuid ?? program.program.season?.show?.uuid, ) ) { return program; } return; }), ({ program }) => extractProgramGrandparent(program)?.uuid, ), ({ program }) => ({ // Verified safe above // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain id: extractProgramGrandparent(program)?.uuid!, title: extractProgramGrandparent(program)?.title ?? program.title, }), ); }, [programs]); const artistList = useMemo(() => { return map( uniqBy( seq.collect(programs, (program) => { if ( program.type === 'content' && program.program.type === 'track' && isNonEmptyString(extractProgramGrandparent(program.program)?.uuid) ) { return program; } return; }), ({ program }) => extractProgramGrandparent(program)?.uuid, ), ({ program }) => ({ // Verified safe above // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain id: extractProgramGrandparent(program)?.uuid!, title: extractProgramGrandparent(program)?.title ?? program.title, }), ); }, [programs]); const mapListToGroupedOptions = ( list: Array<{ id: string; title: string }>, ) => { return list.map((option) => { // Get the first letter, use a placeholder if title is empty. const firstLetter = (option.title?.[0] ?? '-').toUpperCase(); return { // Group numbers/digits under '0-9', otherwise use the first letter. firstLetter: /[0-9]/.test(firstLetter) ? '0-9' : firstLetter, ...option, }; }); }; const showOptions = useMemo( () => mapListToGroupedOptions(showList), [showList], ); const artistOptions = useMemo( () => mapListToGroupedOptions(artistList), [artistList], ); const isEmptyRemoveRequest = useMemo(() => { return ( isEmpty(removeRequest) ?? every(values(removeRequest), (value) => { // If it's a boolean (movies: true/false), only check if it's the 'empty' state (false). // We do this because lodash treats booleans as empty regardless of value if (typeof value === 'boolean') { return value === false; } // Otherwise, check if the value is empty. return isEmpty(value); }) ); }, [removeRequest]); const removeShowsProgramming = () => { removeProgramming(removeRequest); onClose(); }; const getProgramCounts = (id: string, type?: string) => { const details = numAndDurationById[id]; if (!details) { return null; } const count = details.totalPrograms; const programLabel = type === 'episode' ? plural(count, { one: 'episode', other: 'episodes' }) : type === 'track' ? plural(count, { one: 'track', other: 'tracks' }) : plural(count, { one: 'program', other: 'programs' }); return t`${count} ${programLabel}, ${betterHumanize( dayjs.duration(details.totalDuration), { style: 'short', }, )}`; }; const getArtistIds = (options: FilmOptionType[]) => map(options, 'id'); return ( <> <DialogTitle> <Trans>Remove Programming</Trans> </DialogTitle> <DialogContent> <DialogContentText> <Trans>Pick specific programming to remove from the channel.</Trans> </DialogContentText> <Autocomplete options={[...showOptions].sort( (a, b) => -b.firstLetter.localeCompare(a.firstLetter), )} groupBy={(option: FilmOptionType) => option.firstLetter ?? '-'} getOptionLabel={(option: FilmOptionType) => option.title} openOnFocus sx={{ my: 2, flex: 1 }} autoComplete includeInputInList multiple={true} getOptionDisabled={(option) => { const selectedIds = removeRequest.showIds ?? []; return includes(selectedIds, option.id); }} onChange={(_, newOptions) => { // Extract the IDs from the selected options const newShowIds = map(newOptions, 'id'); setRemoveRequest((prev) => ({ ...prev, showIds: newShowIds, })); // Update the program counter based on the number of selected shows const countDifference = newShowIds.length - (removeRequest.showIds?.length ?? 0); if (countDifference > 0) { for (let i = 0; i < countDifference; i++) increment(); } else if (countDifference < 0) { for (let i = 0; i < Math.abs(countDifference); i++) decrement(); } }} value={ removeRequest.showIds ? showList.filter((show) => (removeRequest.showIds ?? []).includes(show.id), ) : [] } renderInput={(params) => ( <TextField {...params} label={t`Select Shows to Remove`} /> )} renderOption={( props: HTMLAttributes<HTMLLIElement>, option: FilmOptionType, ) => { const { ...optionProps } = props; return ( <Box key={option.id} component="li" sx={{ width: '100%', flexDirection: ['column', 'row'], }} {...optionProps} > <div style={{ textAlign: 'left', width: '100%', }} > {option.title} </div> <Chip label={getProgramCounts(option.id, 'episode')} size="small" sx={{ width: '100%' }} /> </Box> ); }} /> {artistList.length > 0 && ( <Autocomplete options={[...artistOptions].sort( (a, b) => -b.firstLetter.localeCompare(a.firstLetter), )} groupBy={(option: FilmOptionType) => option.firstLetter ?? '-'} getOptionLabel={(option: FilmOptionType) => option.title} openOnFocus sx={{ my: 2, flex: 1 }} autoComplete includeInputInList multiple={true} getOptionDisabled={(option) => { const selectedIds = removeRequest.artistIds ?? []; return includes(selectedIds, option.id); }} value={ removeRequest.artistIds ? artistList.filter((artist) => (removeRequest.artistIds ?? []).includes(artist.id), ) : [] } onChange={(_, newOptions) => { const newArtistIds = getArtistIds(newOptions); const previousArtistIds = removeRequest.artistIds ?? []; setRemoveRequest((prev) => ({ ...prev, artistIds: newArtistIds, })); // Update the program counter based on the number of selected shows const countDifference = newArtistIds.length - previousArtistIds.length; if (countDifference > 0) { for (let i = 0; i < countDifference; i++) increment(); } else if (countDifference < 0) { for (let i = 0; i < Math.abs(countDifference); i++) decrement(); } }} renderInput={(params) => ( <TextField {...params} label={t`Select Artists to Remove`} /> )} renderOption={( props: HTMLAttributes<HTMLLIElement>, option: FilmOptionType, ) => { const { ...optionProps } = props; return ( <Box key={option.id} component="li" sx={{ width: '100%', flexDirection: ['column', 'row'], }} {...optionProps} > <div style={{ textAlign: 'left', width: '100%', }} > {option.title} </div> <Chip label={getProgramCounts(option.id, 'track')} size="small" sx={{ width: '100%' }} /> </Box> ); }} /> )} <Box key="dynamic-list-container"> <List dense> {hasMovies && ( <ListItem secondaryAction={ <Checkbox edge="end" onChange={(e) => { const isChecked = e.target.checked; setRemoveRequest((prev) => { const newState = { ...prev, movies: isChecked, }; return newState; }); const countDelta = isChecked ? movieCount : -movieCount; for (let i = 0; i < Math.abs(countDelta); i++) { if (countDelta > 0) increment(); else decrement(); } }} checked={!!removeRequest.movies} /> } > <ListItemText primary={t`Remove All ${movieCount} ${plural(movieCount, { one: 'Movie', other: 'Movies' })}`} secondary={getProgramCounts('movies')} /> </ListItem> )} </List> </Box> </DialogContent> <DialogActions> <Button onClick={() => onClose()}> <Trans>Cancel</Trans> </Button> <Button variant="contained" onClick={() => removeShowsProgramming()} disabled={isEmptyRemoveRequest} > <Trans> Remove {count}{' '} {plural(count, { one: 'program', other: 'programs' })} </Trans> </Button> </DialogActions> </> ); }; // The content mounts only while the dialog is open, so it does no work when closed. export const RemoveShowsModal = ({ open, ...props }: RemoveShowsModalProps) => ( <Dialog open={open} scroll={'paper'}> <RemoveShowsModalContent {...props} /> </Dialog> ); 
 #: src/components/programming_controls/RemoveShowsModal.tsx
 msgid "Remove {count} {0}"
 msgstr "Supprimer {count} {0}"
@@ -5920,6 +6033,8 @@ msgstr "Racine"
 msgid "Rows per page"
 msgstr "Lignes par page"
 
+#. placeholder {0}: idx + 1
+#. placeholder {0}: index + 1
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Rule {0}"
@@ -5939,6 +6054,7 @@ msgstr "Les règles sont évaluées dans l’ordre. La première règle dont la 
 msgid "Run"
 msgstr "Exécuter"
 
+#. placeholder {0}: task.name
 #: src/components/system/tasks/TaskCard.tsx
 msgid "Run {0}"
 msgstr "Exécuter {0}"
@@ -6044,6 +6160,7 @@ msgstr "Enregistrement…"
 msgid "Scan"
 msgstr "Analyser"
 
+#. placeholder {0}: t(ProgramTypeLabels[programType])
 #: src/components/programs/ProgramOperationsMenu.tsx
 msgid "Scan {0}"
 msgstr "Analyser {0}"
@@ -6162,6 +6279,7 @@ msgstr "La recherche est actuellement limitée à cette bibliothèque de source 
 msgid "Search is currently scoped to this Media Source."
 msgstr "La recherche est actuellement limitée à cette source multimédia."
 
+#. placeholder {0}: query.trim()
 #: src/components/ui/patterns/AppShell/CommandPalette.tsx
 msgid "Search library for “{0}”"
 msgstr "Rechercher \"{0}\" dans la bibliothèque"
@@ -6368,6 +6486,7 @@ msgstr "Afficher les options avancées"
 msgid "Show all channels"
 msgstr "Afficher toutes les chaînes"
 
+#. placeholder {0}: line.msg
 #: src/components/system/system-logs/LogEntry.tsx
 msgid "Show details for {0}"
 msgstr "Afficher les détails de {0}"
@@ -6401,6 +6520,7 @@ msgstr "Afficher le titre"
 msgid "Show:"
 msgstr "Série :"
 
+#. placeholder {0}: show.title
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 msgid "Show: {0}"
 msgstr "Série : {0}"
@@ -6543,10 +6663,12 @@ msgstr "Collection intelligente"
 msgid "Smart Collection"
 msgstr "Collection intelligente"
 
+#. placeholder {0}: collectionName ?? ''
 #: src/hooks/slot_scheduler/useSlotName.ts
 msgid "Smart Collection - {0}"
 msgstr "Collection intelligente - {0}"
 
+#. placeholder {0}: smartCollection.name
 #: src/routes/library/smart_collections/$id.tsx
 msgid "Smart Collection: {0}"
 msgstr "Collection intelligente : {0}"
@@ -6878,6 +7000,7 @@ msgstr "L’utilitaire de réparation du système {fixerId} a été exécuté av
 msgid "Successfully saved config!"
 msgstr "Configuration enregistrée avec succès !"
 
+#. placeholder {0}: task.id
 #: src/pages/settings/TaskSettingsPage.tsx
 msgid "Successfully scheduled {0} (running in background)."
 msgstr "{0} planifié avec succès (exécution en arrière-plan)."
@@ -7059,6 +7182,7 @@ msgstr "Les règles, le programme ou la chaîne ont changé depuis l’exécutio
 #~ msgid "The selected languages will be considered in order they are selected."
 #~ msgstr "Les langues sélectionnées seront prises en compte dans l’ordre de leur sélection."
 
+#. placeholder {0}: selectedConfig.hardwareAccelerationMode
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "The selected transcode config uses <0>{0}</0> hardware acceleration, which is only supported by the ErsatzTV next backend. This channel will fall back to software transcoding unless it streams through ErsatzTV next."
 msgstr "La configuration de transcodage sélectionnée utilise l’accélération matérielle <0>{0}</0>, uniquement prise en charge par le moteur ErsatzTV next. Cette chaîne utilisera le transcodage logiciel, sauf si elle est diffusée via ErsatzTV next."
@@ -7251,6 +7375,7 @@ msgstr "Cette liste de lecture a été supprimée. Choisissez-en une autre."
 msgid "This profile is built into Tunarr and cannot be changed. Duplicate it to make a version you can edit."
 msgstr "Ce profil est intégré à Tunarr et ne peut pas être modifié. Dupliquez-le pour créer une version modifiable."
 
+#. placeholder {0}: selectedChannelIds.length
 #: src/components/channels/BulkAssignFillersDialog.tsx
 msgid "This removes every filler list currently assigned to {0, plural, one {# channel} other {# channels}} and assigns only the selected lists."
 msgstr "Cela retire toutes les listes de contenus de remplissage actuellement attribuées à {0, plural, one {# chaîne} other {# chaînes}} et attribue uniquement les listes sélectionnées."
@@ -7264,6 +7389,8 @@ msgstr "Réinitialise chaque créneau au début et choisit une nouvelle valeur a
 msgid "This show is marked as missing in the database."
 msgstr "Cette série est indiquée comme manquante dans la base de données."
 
+#. placeholder {0}: groupPeers.length
+#. placeholder {1}: groupPeers.length
 #: src/components/slot_scheduler/SlotLinkingControl.tsx
 msgid "This slot is linked with {0} other {1, plural, one {slot} other {slots}}. Content fields are shared across the group."
 msgstr "Ce créneau est lié à {0} autre(s) {1, plural, one {créneau} other {créneaux}}. Les champs de contenu sont partagés au sein du groupe."
@@ -7476,6 +7603,7 @@ msgstr "total"
 msgid "Total duration of the video in seconds."
 msgstr "Durée totale de la vidéo en secondes."
 
+#. placeholder {0}: isNonEmptyString(query.query) && totalHits >= 1000 ? '>1000' : totalHits
 #: src/components/library/LibraryProgramGrid.tsx
 msgid "Total hits: {0}"
 msgstr "Nombre total de résultats : {0}"
@@ -7553,6 +7681,7 @@ msgstr "Le dépannage n’affiche un sous-titre texte intégré qu’une fois ce
 msgid "Try these rules against a program, including unsaved changes."
 msgstr "Testez ces règles pour un programme, y compris les modifications non enregistrées."
 
+#. placeholder {0}: version.tunarr
 #: src/components/ui/patterns/AppShell/HelpMenu.tsx
 msgid "Tunarr {0}"
 msgstr "Tunarr {0}"
@@ -7582,6 +7711,7 @@ msgstr "Accueil Tunarr"
 msgid "Tunarr is currently configured to use the AC3 audio encoder. This audio format is not supported by browsers. The resultant stream will likely not have audio or will not play at all."
 msgstr "Tunarr est actuellement configuré pour utiliser l’encodeur audio AC3. Ce format audio n’est pas pris en charge par les navigateurs. Le flux obtenu risque de ne pas contenir de son ou de ne pas être lu du tout."
 
+#. placeholder {0}: mediaSource.name
 #: src/components/settings/media_source/EditMediaSourceLibrariesDialog.tsx
 msgid "Tunarr only syncs content from enabled libraries. Choose the libraries from {0} that you want to use in your channels."
 msgstr "Tunarr synchronise uniquement le contenu des bibliothèques activées. Choisissez parmi {0} les bibliothèques à utiliser dans vos chaînes."
@@ -7886,6 +8016,8 @@ msgstr "Afficher la collection"
 msgid "View Full Details"
 msgstr "Afficher tous les détails"
 
+#. placeholder {0}: capitalize(program.program.sourceType)
+#. placeholder {0}: capitalize(program.sourceType)
 #: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/components/ProgramMetadataDialogContent.tsx
 msgid "View in {0}"
@@ -7936,6 +8068,7 @@ msgstr "Filigrane"
 msgid "Watermark Image URL"
 msgstr "URL de l’image du filigrane"
 
+#. placeholder {0}: transcodeConfig.name
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 msgid "Watermarks are disabled in this channel's selected transcode config (<0>{0}</0>). Watermarks will not appear on stream until \"Disable Watermarks\" is turned off in that config."
 msgstr "Les filigranes sont désactivés dans la configuration de transcodage sélectionnée pour cette chaîne (<0>{0}</0>). Ils n’apparaîtront pas dans le flux tant que \"Désactiver les filigranes\" ne sera pas désactivé dans cette configuration."
@@ -7944,6 +8077,8 @@ msgstr "Les filigranes sont désactivés dans la configuration de transcodage s�
 #~ msgid "Web Settings"
 #~ msgstr "Paramètres Web"
 
+#. placeholder {0}: trimStart(__TUNARR_VERSION__, 'v')
+#. placeholder {1}: trimStart(query.data?.tunarr, 'v')
 #: src/hooks/useVersion.tsx
 msgid "Web version = {0}, Server version = {1}"
 msgstr "Version Web = {0}, version du serveur = {1}"
@@ -8115,6 +8250,7 @@ msgstr "Vous devez créer au moins une <0>liste de contenus de remplissage</0> a
 #~ msgid "You're All Set!"
 #~ msgstr "Tout est prêt !"
 
+#. placeholder {0}: field.value
 #: src/components/programming_controls/AddReplicateModal.tsx
 msgid "Your list will be replicated {0} times"
 msgstr "Votre liste sera reproduite {0} fois"
