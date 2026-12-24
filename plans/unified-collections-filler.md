@@ -1,6 +1,6 @@
 # Unified Collections and Lifted Filler Assignments
 
-> **Status (12/16/2026):** In progress — Phase 1 (schema, migration, `CollectionDB`, `SmartCollectionMaterializer`, and `CollectionSnapshotSyncService`) underway in branch `feat/1750-collections-phase-1`. Supersedes `plans/obsolete/filler-smart-collection-backing.md`.
+> **Status (12/24/2026):** In progress — Phase 1 (schema, migration, `CollectionDB`, `SmartCollectionMaterializer`, and `CollectionSnapshotSyncService`) is in review as #2696, and Phase 2 is #2698. Supersedes `plans/obsolete/filler-smart-collection-backing.md`.
 
 Issue: [#1750](https://github.com/chrisbenincasa/tunarr/issues/1750)
 
@@ -51,7 +51,7 @@ Tunarr's library exposes two program-container families (three conceptual kinds)
    - Support an option to exclude `state === 'missing'` programs (used by snapshot sync) while preserving `SlotSchedulerHelper`'s exact behavior for slot scheduling.
 4. **Snapshot sync (`CollectionSnapshotSyncService`):**
    - `syncCollection(collectionId)` and `syncAllSmartCollections()`: wait for `MeilisearchService.waitForPendingIndexTasks()`, materialize, filter missing/`mediaSourceId`, dedupe by program UUID, rewrite `collection_content` in one transaction, and update `lastSyncedAt`.
-   - Wire debounced (30 s) `scanEnd` listener to enqueue a sync task on the background task queue; add a startup task to backfill any smart collection with `lastSyncedAt IS NULL`.
+   - Wire debounced (30 s) `scanEnd` listener to enqueue a sync task on the background task queue; after Meilisearch starts, `StartupService` queues a backfill of any smart collection with `lastSyncedAt IS NULL`.
 5. **Unit tests:** Materializer, snapshot sync (dedupe, missing exclusion, empty result, failure preserves snapshot), migration integrity, debounced `scanEnd` trigger, and existing slot scheduler & filler DB regressions.
 
 ### Phase 2 — Lifted Filler Assignments & `/api/collections` API (PR 2)

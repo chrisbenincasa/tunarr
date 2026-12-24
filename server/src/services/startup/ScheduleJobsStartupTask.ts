@@ -141,7 +141,6 @@ export class ScheduleJobsStartupTask extends SimpleStartupTask {
     collectionSnapshotSyncService.startScanListener(() => {
       GlobalScheduler.runTask(snapshotTaskFactory(), {});
     });
-    GlobalScheduler.runTask(snapshotTaskFactory(), { onlyUnsynced: true });
 
     forEach(
       filter(
