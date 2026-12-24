@@ -1,5 +1,5 @@
 import type { MediaSourceId } from '@tunarr/shared';
-import { isNonEmptyString, seq } from '@tunarr/shared/util';
+import { isNonEmptyString } from '@tunarr/shared/util';
 import {
   type Collection,
   isGroupingItemType,
@@ -64,6 +64,27 @@ type SearchUpdate = {
   id: string;
   collectionName: string;
   opType: 'add' | 'del';
+};
+
+type GroupingRef = {
+  uuid: string;
+  type: ProgramGroupingType;
+};
+
+type CollectionMembershipDiff = {
+  collectionId: string;
+  title: string;
+  tag: Tag;
+  addedGroupings: GroupingRef[];
+  addedProgramIds: string[];
+  removedGroupings: GroupingRef[];
+  removedProgramIds: string[];
+};
+
+type PendingTagRemoval = {
+  tagId: string;
+  groupingIds: string[];
+  programIds: string[];
 };
 
 export abstract class ExternalCollectionScanner<
@@ -136,6 +157,7 @@ export abstract class ExternalCollectionScanner<
           },
           existingCollections,
           seenIds,
+          Boolean(req.force),
         ),
       );
       if (result.isFailure()) {
@@ -176,9 +198,7 @@ export abstract class ExternalCollectionScanner<
 
     if (missingCollections.length > 0) {
       await this.searchService.waitForPendingIndexTasks();
-      await this.applySearchUpdates(
-        await this.deleteCollections(missingCollections),
-      );
+      await this.deleteCollections(missingCollections);
     }
   }
 
@@ -229,6 +249,7 @@ export abstract class ExternalCollectionScanner<
       },
       await this.getCollectionsByExternalKey(library.mediaSource.uuid),
       new Set(),
+      Boolean(req.force),
     );
   }
 
@@ -254,6 +275,7 @@ export abstract class ExternalCollectionScanner<
     ctx: Context<ApiClientT>,
     existingCollections: Map<string, ExternalCollection>,
     scannedIds: ReadonlySet<string>,
+    force: boolean,
   ): Promise<Set<string>> {
     await this.searchService.waitForPendingIndexTasks();
     this.logger.debug(
@@ -262,7 +284,7 @@ export abstract class ExternalCollectionScanner<
       ctx.library.name,
     );
     const seenIds = new Set<string>();
-    const searchUpdates: SearchUpdate[] = [];
+    const diffs: CollectionMembershipDiff[] = [];
     for await (const collection of this.getAllLibraryCollections(
       ctx.apiClient,
       ctx.library.externalKey,
@@ -299,64 +321,332 @@ export abstract class ExternalCollectionScanner<
         existingCollections.set(collection.externalId, existingCollection);
       }
 
-      searchUpdates.push(
-        ...(await this.enumerateCollection(
+      diffs.push(
+        await this.enumerateCollection(
           existingCollection,
           collection,
           tag,
           ctx,
-        )),
+          force,
+        ),
       );
     }
 
+    const searchUpdates: SearchUpdate[] = [];
+    const pendingUntags: PendingTagRemoval[] = [];
+
+    for (const diff of diffs) {
+      for (const { uuid } of diff.addedGroupings) {
+        searchUpdates.push({
+          id: uuid,
+          type: 'direct',
+          collectionName: diff.title,
+          opType: 'add',
+        });
+      }
+
+      searchUpdates.push(
+        ...(await this.getDescendantSearchUpdates(
+          diff.addedGroupings,
+          diff.title,
+          'add',
+        )),
+      );
+
+      for (const id of diff.addedProgramIds) {
+        searchUpdates.push({
+          type: 'direct',
+          id,
+          collectionName: diff.title,
+          opType: 'add',
+        });
+      }
+    }
+
+    // Tags are shared by collection title, so only untag an item when no other
+    // collection with the same title still holds it after this scan's changes.
+    for (const [title, titleDiffs] of groupByTyped(diffs, (d) => d.title)) {
+      const firstDiff = titleDiffs[0];
+      if (!firstDiff) {
+        continue;
+      }
+
+      const allRemovedProgramIds = uniq(
+        titleDiffs.flatMap((d) => d.removedProgramIds),
+      );
+      let programsToUntag: string[] = [];
+      if (allRemovedProgramIds.length > 0) {
+        const heldPrograms =
+          await this.externalCollectionsRepo.getProgramCollectionIdsByTitle(
+            title,
+            allRemovedProgramIds,
+          );
+        for (const d of titleDiffs) {
+          for (const id of d.removedProgramIds) {
+            heldPrograms.get(id)?.delete(d.collectionId);
+          }
+          for (const id of d.addedProgramIds) {
+            const set = heldPrograms.get(id) ?? new Set<string>();
+            set.add(d.collectionId);
+            heldPrograms.set(id, set);
+          }
+        }
+        programsToUntag = allRemovedProgramIds.filter(
+          (id) => (heldPrograms.get(id)?.size ?? 0) === 0,
+        );
+        for (const id of programsToUntag) {
+          searchUpdates.push({
+            id,
+            type: 'direct',
+            opType: 'del',
+            collectionName: title,
+          });
+        }
+      }
+
+      const removedGroupingsById = new Map<string, GroupingRef>();
+      for (const d of titleDiffs) {
+        for (const g of d.removedGroupings) {
+          removedGroupingsById.set(g.uuid, g);
+        }
+      }
+      let groupingsToUntag: GroupingRef[] = [];
+      if (removedGroupingsById.size > 0) {
+        const heldGroupings =
+          await this.externalCollectionsRepo.getGroupingCollectionIdsByTitle(
+            title,
+            [...removedGroupingsById.keys()],
+          );
+        for (const d of titleDiffs) {
+          for (const g of d.removedGroupings) {
+            heldGroupings.get(g.uuid)?.delete(d.collectionId);
+          }
+          for (const g of d.addedGroupings) {
+            const set = heldGroupings.get(g.uuid) ?? new Set<string>();
+            set.add(d.collectionId);
+            heldGroupings.set(g.uuid, set);
+          }
+        }
+        groupingsToUntag = [...removedGroupingsById.values()].filter(
+          (g) => (heldGroupings.get(g.uuid)?.size ?? 0) === 0,
+        );
+        for (const g of groupingsToUntag) {
+          searchUpdates.push({
+            id: g.uuid,
+            type: 'direct',
+            opType: 'del',
+            collectionName: title,
+          });
+        }
+        searchUpdates.push(
+          ...(await this.getDescendantSearchUpdates(
+            groupingsToUntag,
+            title,
+            'del',
+          )),
+        );
+      }
+
+      if (programsToUntag.length > 0 || groupingsToUntag.length > 0) {
+        pendingUntags.push({
+          tagId: firstDiff.tag.uuid,
+          groupingIds: groupingsToUntag.map((g) => g.uuid),
+          programIds: programsToUntag,
+        });
+      }
+    }
+
+    // Apply search updates before committing membership and tag rows, so a
+    // failed library or search update leaves membership untouched for retry.
     await this.applySearchUpdates(searchUpdates);
+
+    for (const diff of diffs) {
+      if (diff.addedGroupings.length > 0) {
+        const addedGroupingIds = diff.addedGroupings.map((g) => g.uuid);
+        for (const idChunk of chunk(addedGroupingIds, 100)) {
+          await this.tagRepo.tagProgramGroupings(diff.tag.uuid, idChunk);
+        }
+        await this.externalCollectionsRepo.addProgramGroupings(
+          diff.collectionId,
+          addedGroupingIds,
+        );
+      }
+
+      if (diff.addedProgramIds.length > 0) {
+        for (const idChunk of chunk(diff.addedProgramIds, 100)) {
+          await this.tagRepo.tagPrograms(diff.tag.uuid, idChunk);
+        }
+        await this.externalCollectionsRepo.addPrograms(
+          diff.collectionId,
+          diff.addedProgramIds,
+        );
+      }
+
+      if (diff.removedGroupings.length > 0) {
+        await this.externalCollectionsRepo.removeProgramGroupings(
+          diff.collectionId,
+          diff.removedGroupings.map((g) => g.uuid),
+        );
+      }
+
+      if (diff.removedProgramIds.length > 0) {
+        await this.externalCollectionsRepo.removePrograms(
+          diff.collectionId,
+          diff.removedProgramIds,
+        );
+      }
+    }
+
+    for (const untag of pendingUntags) {
+      for (const idChunk of chunk(untag.groupingIds, 100)) {
+        await this.tagRepo.untagProgramGroupings(untag.tagId, idChunk);
+      }
+      for (const idChunk of chunk(untag.programIds, 100)) {
+        await this.tagRepo.untagPrograms(untag.tagId, idChunk);
+      }
+    }
 
     return seenIds;
   }
 
   private async deleteCollections(
     missingCollections: ExternalCollection[],
-  ): Promise<SearchUpdate[]> {
+  ): Promise<void> {
+    const loadedCollections = compact(
+      await Promise.all(
+        missingCollections.map((c) =>
+          this.externalCollectionsRepo.getById(c.uuid),
+        ),
+      ),
+    );
+    if (loadedCollections.length === 0) {
+      return;
+    }
+
+    const deletingIds = new Set(loadedCollections.map((c) => c.uuid));
     const searchUpdates: SearchUpdate[] = [];
-    for (const missingCollection of missingCollections) {
-      const collection = await this.externalCollectionsRepo.getById(
-        missingCollection.uuid,
-      );
-      if (!collection) {
-        continue;
+    const pendingUntags: Array<{
+      title: string;
+      groupingIds: string[];
+      programIds: string[];
+    }> = [];
+
+    for (const [title, collectionsForTitle] of groupByTyped(
+      loadedCollections,
+      (c) => c.title,
+    )) {
+      const relatedGroupingsById = new Map<string, GroupingRef>();
+      const relatedProgramIdsSet = new Set<string>();
+
+      for (const collection of collectionsForTitle) {
+        for (const g of collection.groupings) {
+          if (g.grouping?.uuid) {
+            relatedGroupingsById.set(g.grouping.uuid, {
+              uuid: g.grouping.uuid,
+              type: g.grouping.type,
+            });
+          }
+        }
+        for (const p of collection.programs) {
+          if (p.program?.uuid) {
+            relatedProgramIdsSet.add(p.program.uuid);
+          }
+        }
       }
 
-      const relatedGroupings = seq.collect(collection.groupings, (g) =>
-        g.grouping?.uuid ? ([g.grouping.uuid, g.grouping.type] as const) : null,
-      );
-      const allRelatedIds = relatedGroupings
-        .map(([id]) => id)
-        .concat(seq.collect(collection.programs, (p) => p.program?.uuid));
-      const relatedDescendants = await this.getAllDescendents(
-        relatedGroupings.map(([id, type]) => ({ uuid: id, type })),
-      );
+      const relatedProgramIds = [...relatedProgramIdsSet];
+      let programsToUntag: string[] = [];
+      if (relatedProgramIds.length > 0) {
+        const heldPrograms =
+          await this.externalCollectionsRepo.getProgramCollectionIdsByTitle(
+            title,
+            relatedProgramIds,
+          );
+        for (const id of relatedProgramIds) {
+          const set = heldPrograms.get(id);
+          if (set) {
+            for (const deletingId of deletingIds) {
+              set.delete(deletingId);
+            }
+          }
+        }
+        programsToUntag = relatedProgramIds.filter(
+          (id) => (heldPrograms.get(id)?.size ?? 0) === 0,
+        );
+      }
 
-      for (const id of allRelatedIds) {
+      let groupingsToUntag: GroupingRef[] = [];
+      if (relatedGroupingsById.size > 0) {
+        const heldGroupings =
+          await this.externalCollectionsRepo.getGroupingCollectionIdsByTitle(
+            title,
+            [...relatedGroupingsById.keys()],
+          );
+        for (const id of relatedGroupingsById.keys()) {
+          const set = heldGroupings.get(id);
+          if (set) {
+            for (const deletingId of deletingIds) {
+              set.delete(deletingId);
+            }
+          }
+        }
+        groupingsToUntag = [...relatedGroupingsById.values()].filter(
+          (g) => (heldGroupings.get(g.uuid)?.size ?? 0) === 0,
+        );
+      }
+
+      for (const id of programsToUntag) {
         searchUpdates.push({
           type: 'direct',
-          collectionName: collection.title,
+          collectionName: title,
           id,
           opType: 'del',
         });
       }
 
-      for (const [id, type] of relatedDescendants) {
+      for (const g of groupingsToUntag) {
         searchUpdates.push({
-          type: isGroupingItemType(type) ? 'parent' : 'grandparent',
-          collectionName: collection.title,
-          id,
+          type: 'direct',
+          collectionName: title,
+          id: g.uuid,
           opType: 'del',
         });
       }
 
+      searchUpdates.push(
+        ...(await this.getDescendantSearchUpdates(
+          groupingsToUntag,
+          title,
+          'del',
+        )),
+      );
+
+      if (programsToUntag.length > 0 || groupingsToUntag.length > 0) {
+        pendingUntags.push({
+          title,
+          groupingIds: groupingsToUntag.map((g) => g.uuid),
+          programIds: programsToUntag,
+        });
+      }
+    }
+
+    await this.applySearchUpdates(searchUpdates);
+
+    for (const untag of pendingUntags) {
+      const tag = await this.tagRepo.getTagByName(untag.title);
+      if (tag) {
+        for (const idChunk of chunk(untag.groupingIds, 100)) {
+          await this.tagRepo.untagProgramGroupings(tag.uuid, idChunk);
+        }
+        for (const idChunk of chunk(untag.programIds, 100)) {
+          await this.tagRepo.untagPrograms(tag.uuid, idChunk);
+        }
+      }
+    }
+
+    for (const collection of loadedCollections) {
       await this.externalCollectionsRepo.deleteCollection(collection.uuid);
     }
-    return searchUpdates;
   }
 
   private async applySearchUpdates(searchUpdates: SearchUpdate[]) {
@@ -461,7 +751,8 @@ export abstract class ExternalCollectionScanner<
     collection: Collection,
     tag: Tag,
     context: Context<ApiClientT>,
-  ): Promise<SearchUpdate[]> {
+    force: boolean,
+  ): Promise<CollectionMembershipDiff> {
     this.logger.debug('Scanning collection "%s"', collection.title);
     const it = this.getCollectionItems(
       context.apiClient,
@@ -504,12 +795,16 @@ export abstract class ExternalCollectionScanner<
       }
     }
 
-    const newGroupingKeys = seenGroupingIds.difference(
-      new Set(Object.keys(existingGroupingsByExternalId)),
-    );
-    const newProgramKeys = seenProgramIds.difference(
-      new Set(Object.keys(existingProgramsByExternalId)),
-    );
+    const newGroupingKeys = force
+      ? seenGroupingIds
+      : seenGroupingIds.difference(
+          new Set(Object.keys(existingGroupingsByExternalId)),
+        );
+    const newProgramKeys = force
+      ? seenProgramIds
+      : seenProgramIds.difference(
+          new Set(Object.keys(existingProgramsByExternalId)),
+        );
 
     this.logger.debug(
       'Adding %d grouping and %d program tag associations for collection "%s"',
@@ -518,136 +813,44 @@ export abstract class ExternalCollectionScanner<
       collection.title,
     );
 
-    const searchUpdates: SearchUpdate[] = [];
-
-    // Process new groupings
+    const addedGroupingsById = new Map<string, GroupingRef>();
     for (const newKeyChunk of chunk([...newGroupingKeys], 100)) {
       const groupings = await this.getProgramGroupingsAndSearchDocuments(
         context,
         newKeyChunk,
       );
-      searchUpdates.push(
-        ...groupings.daos.map(
-          ({ uuid }) =>
-            ({
-              id: uuid,
-              type: 'direct',
-              collectionName: collection.title,
-              opType: 'add',
-            }) satisfies SearchUpdate,
-        ),
-      );
-      await this.tagRepo.tagProgramGroupings(
-        tag.uuid,
-        groupings.daos.map((dao) => dao.uuid),
-      );
-      const allDescendentIds = await this.getAllDescendents(groupings.daos);
-
-      for (const [typ, id] of allDescendentIds) {
-        if (typ === 'album' || typ === 'season') {
-          searchUpdates.push({
-            type: 'parent',
-            id,
-            collectionName: collection.title,
-            opType: 'add',
-          });
-        } else if (typ === 'episode' || typ === 'track') {
-          searchUpdates.push({
-            type: 'grandparent',
-            id,
-            collectionName: collection.title,
-            opType: 'add',
-          });
-        }
+      for (const dao of groupings.daos) {
+        addedGroupingsById.set(dao.uuid, dao);
       }
     }
 
-    // Process new programs
+    const addedProgramIds: string[] = [];
     for (const newKeyChunk of chunk([...newProgramKeys], 100)) {
       const programs = await this.getProgramsAndSearchDocuments(
         context,
         newKeyChunk,
       );
-      searchUpdates.push(
-        ...programs.daos.map(
-          ({ uuid }) =>
-            ({
-              type: 'direct',
-              id: uuid,
-              collectionName: collection.title,
-              opType: 'add',
-            }) satisfies SearchUpdate,
-        ),
-      );
-      await this.tagRepo.tagPrograms(
-        tag.uuid,
-        programs.daos.map((dao) => dao.uuid),
-      );
+      addedProgramIds.push(...programs.daos.map((dao) => dao.uuid));
     }
 
-    // Process removed groupings
     const removedGroupingKeys = new Set(
       Object.keys(existingGroupingsByExternalId),
     ).difference(seenGroupingIds);
 
-    const groupingIds = uniq(
-      [...removedGroupingKeys].flatMap((key) =>
-        (existingGroupingsByExternalId[key] ?? []).map(
-          (x) => [x.uuid, x.type] as const,
-        ),
-      ),
-    );
-
-    await this.tagRepo.untagProgramGroupings(tag.uuid, [
-      ...groupingIds.map(([id]) => id),
-    ]);
-
-    searchUpdates.push(
-      ...groupingIds.map(
-        ([id]) =>
-          ({
-            id,
-            type: 'direct',
-            opType: 'del',
-            collectionName: collection.title,
-          }) satisfies SearchUpdate,
-      ),
-    );
-
-    const groupingDescendantIds = await this.getAllDescendents(
-      groupingIds.map(([id, type]) => ({ uuid: id, type })),
-    );
-    for (const [typ, id] of groupingDescendantIds) {
-      searchUpdates.push({
-        collectionName: collection.title,
-        id,
-        type: isGroupingItemType(typ) ? 'parent' : 'grandparent',
-        opType: 'del',
-      });
+    const removedGroupingsById = new Map<string, GroupingRef>();
+    for (const key of removedGroupingKeys) {
+      for (const x of existingGroupingsByExternalId[key] ?? []) {
+        removedGroupingsById.set(x.uuid, { uuid: x.uuid, type: x.type });
+      }
     }
 
-    // Process removed programs
     const removedProgramKeys = new Set(
       Object.keys(existingProgramsByExternalId),
     ).difference(seenProgramIds);
 
-    const programIds = uniq(
+    const removedProgramIds = uniq(
       [...removedProgramKeys].flatMap((key) =>
         (existingProgramsByExternalId[key] ?? []).map((x) => x.uuid),
-      ),
-    );
-
-    await this.tagRepo.untagPrograms(tag.uuid, programIds);
-
-    searchUpdates.push(
-      ...programIds.map(
-        (id) =>
-          ({
-            id,
-            type: 'direct',
-            opType: 'del',
-            collectionName: collection.title,
-          }) satisfies SearchUpdate,
       ),
     );
 
@@ -658,7 +861,59 @@ export abstract class ExternalCollectionScanner<
       collection.title,
     );
 
-    return searchUpdates;
+    return {
+      collectionId: collectionDao.uuid,
+      title: collection.title,
+      tag,
+      addedGroupings: [...addedGroupingsById.values()],
+      addedProgramIds: uniq(addedProgramIds),
+      removedGroupings: [...removedGroupingsById.values()],
+      removedProgramIds,
+    };
+  }
+
+  /**
+   * Search updates that mirror a grouping's collection onto its descendants.
+   * A descendant's `parent` is its season or album and its `grandparent` is
+   * its show or artist, so the field to update depends on the member's type,
+   * not only the descendant's. When a season leaves a collection while its
+   * show stays, its episodes lose the season's name from `parent.tags` and
+   * keep the show's in `grandparent.tags`.
+   */
+  private async getDescendantSearchUpdates(
+    groupings: GroupingRef[],
+    collectionName: string,
+    opType: SearchUpdate['opType'],
+  ): Promise<SearchUpdate[]> {
+    if (groupings.length === 0) {
+      return [];
+    }
+
+    const [topLevel, midLevel] = partition(
+      groupings,
+      (g) => g.type === 'show' || g.type === 'artist',
+    );
+    const updates: SearchUpdate[] = [];
+
+    // Seasons and albums are children of a show or artist; episodes and
+    // tracks are its grandchildren.
+    for (const [typ, id] of await this.getAllDescendents(topLevel)) {
+      updates.push({
+        id,
+        collectionName,
+        opType,
+        type: isGroupingItemType(typ) ? 'parent' : 'grandparent',
+      });
+    }
+
+    // Episodes and tracks are children of a season or album.
+    for (const [typ, id] of await this.getAllDescendents(midLevel)) {
+      if (!isGroupingItemType(typ)) {
+        updates.push({ id, collectionName, opType, type: 'parent' });
+      }
+    }
+
+    return updates;
   }
 
   private async getAllDescendents(
@@ -700,7 +955,8 @@ export abstract class ExternalCollectionScanner<
       ),
     );
 
-    const programs = await this.programDB.lookupByExternalIds(externalIds);
+    const programs =
+      await this.programDB.lookupProgramIdsByExternalIds(externalIds);
     const foundIds = programs
       .flatMap((program) => program.externalIds)
       .filter((eid) => eid.sourceType === this.sourceType)
@@ -751,7 +1007,7 @@ export abstract class ExternalCollectionScanner<
     );
 
     const groups =
-      await this.programDB.getProgramGroupingsByExternalIds(externalIds);
+      await this.programDB.lookupProgramGroupingIdsByExternalIds(externalIds);
     const foundIds = groups
       .flatMap((group) => group.externalIds)
       .filter((eid) => eid.sourceType === this.sourceType)

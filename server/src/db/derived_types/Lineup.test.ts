@@ -255,3 +255,60 @@ describe('LineupSchema / sanitizeLineup whole-millisecond normalization', () => 
     expect(data.startTimeOffsets).toEqual([0, 1_478_125, 1_488_125]);
   });
 });
+
+describe('ContentLineupItemSchema customShowIndex backwards compatibility', () => {
+  const customShowId = '11111111-1111-4111-8111-111111111111';
+
+  it('accepts legacy custom-show items without customShowIndex and preserves explicit indices', () => {
+    const parsed = LineupSchema.parse(
+      baseLineup({
+        items: [
+          {
+            type: 'content',
+            id: 'p1',
+            customShowId,
+            durationMs: 60_000,
+          },
+          {
+            type: 'content',
+            id: 'p1',
+            customShowId,
+            customShowIndex: 0,
+            durationMs: 60_000,
+          },
+          {
+            type: 'content',
+            id: 'p1',
+            customShowId,
+            customShowIndex: 208,
+            durationMs: 60_000,
+          },
+        ],
+        startTimeOffsets: [0, 60_000, 120_000, 180_000],
+      }),
+    );
+
+    expect(parsed.items).toEqual([
+      {
+        type: 'content',
+        id: 'p1',
+        customShowId,
+        durationMs: 60_000,
+      },
+      {
+        type: 'content',
+        id: 'p1',
+        customShowId,
+        customShowIndex: 0,
+        durationMs: 60_000,
+      },
+      {
+        type: 'content',
+        id: 'p1',
+        customShowId,
+        customShowIndex: 208,
+        durationMs: 60_000,
+      },
+    ]);
+  });
+});

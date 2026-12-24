@@ -1,5 +1,7 @@
 import type {
   IProgramDB,
+  MinimalProgramGroupingLookup,
+  MinimalProgramLookup,
   ProgramCanonicalIdLookupResult,
   ProgramGroupingCanonicalIdLookupResult,
   ProgramGroupingChildCounts,
@@ -154,6 +156,18 @@ export class ProgramDB implements IProgramDB {
     return this.progGrouping.getProgramGroupingsByExternalIds(eids, chunkSize);
   }
 
+  lookupProgramGroupingIdsByExternalIds(
+    eids:
+      | Set<[RemoteSourceType, MediaSourceId, string]>
+      | Set<readonly [RemoteSourceType, MediaSourceId, string]>,
+    chunkSize?: number,
+  ): Promise<MinimalProgramGroupingLookup[]> {
+    return this.progGrouping.lookupProgramGroupingIdsByExternalIds(
+      eids,
+      chunkSize,
+    );
+  }
+
   getChildren(
     parentId: string,
     parentType: 'season' | 'album',
@@ -206,6 +220,15 @@ export class ProgramDB implements IProgramDB {
     chunkSize?: number,
   ): Promise<ProgramOrmWithExternalIds[]> {
     return this.externalIdRepo.lookupByExternalIds(ids, chunkSize);
+  }
+
+  lookupProgramIdsByExternalIds(
+    ids:
+      | Set<[RemoteSourceType, MediaSourceId, string]>
+      | Set<readonly [RemoteSourceType, MediaSourceId, string]>,
+    chunkSize?: number,
+  ): Promise<MinimalProgramLookup[]> {
+    return this.externalIdRepo.lookupProgramIdsByExternalIds(ids, chunkSize);
   }
 
   programIdsByExternalIds(

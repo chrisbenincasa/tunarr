@@ -416,7 +416,7 @@ function AudioByTitleFields({ index }: { index: number }) {
           }
           error={!!error}
           size="small"
-          placeholder="Commentary"
+          placeholder={t`Commentary`}
         />
       )}
     />

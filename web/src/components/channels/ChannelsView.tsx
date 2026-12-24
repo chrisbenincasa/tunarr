@@ -380,6 +380,7 @@ export const ChannelsView = ({
               }}
               options={[
                 { value: 'all', label: t`All` },
+                { value: 'visible', label: t`Visible` },
                 { value: 'streaming', label: t`Streaming` },
                 { value: 'stealth', label: t`Stealth` },
               ]}

@@ -1,0 +1,2 @@
+CREATE INDEX `program_external_id_lookup_index` ON `program_external_id` (`external_key`,`source_type`,`media_source_id`);--> statement-breakpoint
+CREATE INDEX `program_grouping_external_id_lookup_index` ON `program_grouping_external_id` (`external_key`,`source_type`,`media_source_id`);

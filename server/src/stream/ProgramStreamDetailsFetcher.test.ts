@@ -10,6 +10,7 @@ import type {
   ArtworkService,
 } from '../services/ArtworkService.ts';
 import { fileExists } from '../util/fsUtil.ts';
+import { outboundRequestGuard } from '../util/outboundRequests.ts';
 import { ProgramStreamDetailsFetcher } from './ProgramStreamDetailsFetcher.ts';
 import { FileStreamSource, HttpStreamSource } from './types.ts';
 
@@ -504,6 +505,28 @@ describe('ProgramStreamDetailsFetcher', () => {
           'http://plex:32400/library/metadata/1/thumb',
           headers,
         ),
+      );
+    });
+
+    // A scan can store an artwork URL on any host. The probe must go through
+    // the guard so it cannot reach a cloud metadata address.
+    it('probes remote artwork through the outbound request guard', async () => {
+      vi.mocked(axios.head).mockResolvedValueOnce({ status: 200 });
+
+      await getStreamDetails(
+        makeArtworkService({
+          kind: 'url',
+          url: 'http://plex:32400/library/metadata/1/thumb',
+        }),
+      );
+
+      expect(axios.head).toHaveBeenCalledWith(
+        'http://plex:32400/library/metadata/1/thumb',
+        expect.objectContaining({
+          httpAgent: outboundRequestGuard.httpAgent,
+          httpsAgent: outboundRequestGuard.httpsAgent,
+          beforeRedirect: outboundRequestGuard.beforeRedirect,
+        }),
       );
     });
 

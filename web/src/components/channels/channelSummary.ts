@@ -193,7 +193,7 @@ export const channelStatus = (
 export const streamModeLabel = (mode: Channel['streamMode']) =>
   mode.replaceAll('_', ' ').toUpperCase();
 
-export type ChannelStatusFilter = 'all' | 'streaming' | 'stealth';
+export type ChannelStatusFilter = 'all' | 'visible' | 'streaming' | 'stealth';
 
 // "Streaming" means someone is watching, the same rule as the page's
 // streaming count.
@@ -204,6 +204,8 @@ export const matchesStatusFilter = (
   switch (filter) {
     case 'all':
       return true;
+    case 'visible':
+      return !channel.stealth;
     case 'streaming':
       return channelStatus(channel.sessions).status === 'live';
     case 'stealth':

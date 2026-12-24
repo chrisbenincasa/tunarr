@@ -38,7 +38,6 @@ export const DefaultChannel: MarkOptional<
   },
   programCount: 0,
   streamMode: 'hls',
-  subtitlesEnabled: false,
   useEtvNext: false,
   streamSelectionProfileId: null,
 } as const;

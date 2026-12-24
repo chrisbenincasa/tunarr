@@ -7,7 +7,9 @@ import { orderBy } from 'lodash-es';
 import { IndexBasedProgramIterator } from './ProgramIterator.ts';
 import type { ProgramIteratorSnapshot } from './slotIteratorState.ts';
 import {
-  createIndexByIdMap,
+  customShowProgramKey,
+  expandCustomShowPrograms,
+  type CustomShowSlotProgram,
   type SlotSchedulerProgram,
 } from './slotSchedulerUtil.ts';
 
@@ -19,14 +21,16 @@ import {
 
 abstract class ProgramOrdereredIterator<
   ProgramT extends CondensedChannelProgram,
-> extends IndexBasedProgramIterator<ProgramT> {
+  EntryT extends SlotSchedulerProgram = SlotSchedulerProgram,
+> extends IndexBasedProgramIterator<ProgramT, EntryT> {
   constructor(
-    programs: SlotSchedulerProgram[],
-    orderer: (program: SlotSchedulerProgram) => string | number,
+    programs: EntryT[],
+    orderer: (program: EntryT) => string | number,
     asc: boolean = true,
     resume?: ProgramIteratorSnapshot,
+    getProgramKey?: (program: EntryT) => string,
   ) {
-    super(orderBy(programs, orderer, [asc ? 'asc' : 'desc']));
+    super(orderBy(programs, orderer, [asc ? 'asc' : 'desc']), getProgramKey);
     if (resume?.type === 'ordered') {
       this.resumeAfter(resume.lastProgramId);
     }
@@ -43,25 +47,32 @@ export class ContentProgramOrderedIterator extends ProgramOrdereredIterator<Cond
   }
 }
 
-export class CustomProgramOrderedIterator extends ProgramOrdereredIterator<CondensedCustomProgram> {
-  private indexById: Record<string, number> = {};
+export class CustomProgramOrderedIterator extends ProgramOrdereredIterator<
+  CondensedCustomProgram,
+  CustomShowSlotProgram
+> {
   constructor(
     private customShowId: string,
     programs: SlotSchedulerProgram[],
     asc: boolean = true,
     resume?: ProgramIteratorSnapshot,
   ) {
-    const indexById = createIndexByIdMap(programs, customShowId);
-    super(programs, (program) => indexById[program.uuid] ?? -1, asc, resume);
-    this.indexById = indexById;
+    const expanded = expandCustomShowPrograms(programs, customShowId);
+    super(
+      expanded,
+      (program) => program.customShowIndex,
+      asc,
+      resume,
+      customShowProgramKey,
+    );
   }
 
-  protected mint(program: SlotSchedulerProgram): CondensedCustomProgram {
+  protected mint(program: CustomShowSlotProgram): CondensedCustomProgram {
     return {
       customShowId: this.customShowId,
       duration: program.duration,
       id: program.uuid,
-      index: this.indexById[program.uuid]!,
+      index: program.customShowIndex,
       type: 'custom',
     };
   }

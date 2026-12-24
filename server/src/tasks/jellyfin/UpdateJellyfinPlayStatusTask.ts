@@ -140,7 +140,7 @@ export class UpdateJellyfinPlayStatusScheduledTask extends ScheduledTask<
 }
 
 @injectable()
-class UpdateJellyfinPlayStatusTask extends Task2<
+export class UpdateJellyfinPlayStatusTask extends Task2<
   typeof UpdateJellyfinPlayStatusTaskInvocation,
   boolean
 > {
@@ -181,6 +181,7 @@ class UpdateJellyfinPlayStatusTask extends Task2<
           request.itemId,
           request.elapsedMs,
           deviceName,
+          true,
         );
       }
 

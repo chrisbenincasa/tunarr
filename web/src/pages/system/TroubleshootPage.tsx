@@ -1016,14 +1016,14 @@ export const TroubleshootPage = ({
                     <Trans>Test Transcode</Trans>
                     {result.testTranscode.success ? (
                       <Chip
-                        label="Success"
+                        label={t`Success`}
                         color="success"
                         size="small"
                         sx={{ ml: 1 }}
                       />
                     ) : (
                       <Chip
-                        label={`Failed (${result.testTranscode.exitCode})`}
+                        label={t`Failed (${result.testTranscode.exitCode})`}
                         color="error"
                         size="small"
                         sx={{ ml: 1 }}
@@ -1035,7 +1035,7 @@ export const TroubleshootPage = ({
                   {result.testTranscode.stderrOutput && (
                     <Box>
                       <Typography variant="subtitle2" gutterBottom>
-                        FFmpeg stderr
+                        <Trans>FFmpeg stderr</Trans>
                       </Typography>
                       <CodeBlock text={result.testTranscode.stderrOutput} />
                     </Box>

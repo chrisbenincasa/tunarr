@@ -1,9 +1,10 @@
 import { EverySchedule } from '@tunarr/types/schemas';
 import parser from 'cron-parser';
 import { range } from 'lodash-es';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import dayjs from './dayjs.ts';
 import {
+  getServerTimeZone,
   isValidCronExpression,
   legacyRescanIntervalToSchedule,
   libraryScanScheduleToCron,
@@ -157,6 +158,26 @@ describe('isValidCronExpression', () => {
     'rejects %j',
     (expression) => {
       expect(isValidCronExpression(expression)).toBe(false);
+    },
+  );
+});
+
+describe('getServerTimeZone', () => {
+  const originalTz = process.env.TZ;
+
+  afterEach(() => {
+    if (originalTz === undefined) {
+      delete process.env.TZ;
+    } else {
+      process.env.TZ = originalTz;
+    }
+  });
+
+  test.each(['America/New_York', 'Europe/Berlin', 'UTC'])(
+    'reports the TZ the process runs in (%s)',
+    (zone) => {
+      process.env.TZ = zone;
+      expect(getServerTimeZone()).toBe(zone);
     },
   );
 });

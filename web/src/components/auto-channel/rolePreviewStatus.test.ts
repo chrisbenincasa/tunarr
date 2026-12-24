@@ -1,5 +1,6 @@
 import type { RolePreview } from '@/hooks/useAutoChannel.ts';
-import { describe, expect, test } from 'vitest';
+import { loadCatalog } from '@/i18n.ts';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { canCreateChannel, rolePreviewStatus } from './rolePreviewStatus.ts';
 
 function preview(overrides: Partial<RolePreview>): RolePreview {
@@ -78,6 +79,29 @@ describe('rolePreviewStatus', () => {
       status: 'live',
       label: '1 program',
     });
+  });
+});
+
+describe('rolePreviewStatus in Italian', () => {
+  beforeEach(async () => {
+    await loadCatalog('it');
+  });
+
+  afterEach(async () => {
+    await loadCatalog('en');
+  });
+
+  test('translates every label', () => {
+    expect(rolePreviewStatus(undefined, 1).label).toBe('Serve una selezione');
+    expect(
+      rolePreviewStatus(preview({ error: new Error('boom') }), 1).label,
+    ).toBe('Anteprima non riuscita');
+    expect(rolePreviewStatus(preview({ isLoading: true }), 1).label).toBe(
+      'Conteggio in corso',
+    );
+    expect(rolePreviewStatus(withTotal(0), 1).label).toBe('Nessun risultato');
+    expect(rolePreviewStatus(withTotal(1), 1).label).toBe('1 programma');
+    expect(rolePreviewStatus(withTotal(12), 1).label).toBe('12 programmi');
   });
 });
 

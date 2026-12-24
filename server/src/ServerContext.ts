@@ -18,6 +18,7 @@ import type { DB } from './db/schema/db.ts';
 import type { DrizzleDBAccess } from './db/schema/index.ts';
 import { MediaSourceApiFactory } from './external/MediaSourceApiFactory.ts';
 import type { IWorkerPool } from './interfaces/IWorkerPool.ts';
+import { ChannelAssetResolver } from './services/ChannelAssetResolver.ts';
 import { CustomShowSyncService } from './services/CustomShowSyncService.ts';
 import { EventService } from './services/EventService.ts';
 import { FeatureFlagService } from './services/FeatureFlagService.ts';
@@ -99,6 +100,9 @@ export class ServerContext {
 
   @inject(FeatureFlagService)
   public readonly featureFlagService!: FeatureFlagService;
+
+  @inject(ChannelAssetResolver)
+  public readonly channelAssetResolver!: ChannelAssetResolver;
 }
 
 export class ServerRequestContext {

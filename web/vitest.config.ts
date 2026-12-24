@@ -45,6 +45,12 @@ export default defineConfig({
         plugins: [
           storybookTest({ configDir: path.join(__dirname, '.storybook') }),
         ],
+
+        // Vite finds these only when a story imports them, then reloads the
+        // browser mid-run and fails that file's stories. Optimize them up front.
+        optimizeDeps: {
+          include: ['dayjs/plugin/timezone', 'dayjs/plugin/utc'],
+        },
         test: {
           name: 'storybook',
           browser: {

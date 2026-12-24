@@ -19,6 +19,7 @@ import { simpleTaskDef } from './TaskRegistry.ts';
 export class SyncCollectionsTask extends SimpleTask {
   static KEY = Symbol.for(SyncCollectionsTask.name);
   static ID = SyncCollectionsTask.name;
+  private static isRunning = false;
   public ID = SyncCollectionsTask.ID as Tag<
     typeof SyncCollectionsTask.name,
     TaskMetadata
@@ -37,42 +38,55 @@ export class SyncCollectionsTask extends SimpleTask {
   }
 
   protected async runInternal(): Promise<void> {
-    const allSources = await this.mediaSourceDB.getAll();
-
-    for (const source of allSources) {
-      if (source.type === 'local') {
-        continue;
-      }
-
-      const scanner = this.collectionScannerFactory(source.type);
-      if (!scanner) {
-        this.logger.warn(
-          'No collection scanner available for media source type %s',
-          source.type,
-        );
-        continue;
-      }
-
+    if (SyncCollectionsTask.isRunning) {
       this.logger.info(
-        'Scanning collections for %s media source %s (ID = %s)',
-        source.type,
-        source.name,
-        source.uuid,
+        'Skipping %s because a previous run is still in progress',
+        SyncCollectionsTask.ID,
       );
+      return;
+    }
 
-      try {
-        await scanner.scan({
-          mediaSourceId: source.uuid,
-        });
-      } catch (e) {
-        this.logger.error(
-          e,
-          'Error scanning collections for %s media source %s (ID = %s)',
+    SyncCollectionsTask.isRunning = true;
+    try {
+      const allSources = await this.mediaSourceDB.getAll();
+
+      for (const source of allSources) {
+        if (source.type === 'local') {
+          continue;
+        }
+
+        const scanner = this.collectionScannerFactory(source.type);
+        if (!scanner) {
+          this.logger.warn(
+            'No collection scanner available for media source type %s',
+            source.type,
+          );
+          continue;
+        }
+
+        this.logger.info(
+          'Scanning collections for %s media source %s (ID = %s)',
           source.type,
           source.name,
           source.uuid,
         );
+
+        try {
+          await scanner.scan({
+            mediaSourceId: source.uuid,
+          });
+        } catch (e) {
+          this.logger.error(
+            e,
+            'Error scanning collections for %s media source %s (ID = %s)',
+            source.type,
+            source.name,
+            source.uuid,
+          );
+        }
       }
+    } finally {
+      SyncCollectionsTask.isRunning = false;
     }
   }
 }

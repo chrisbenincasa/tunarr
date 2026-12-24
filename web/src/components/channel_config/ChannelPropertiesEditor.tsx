@@ -281,7 +281,7 @@ export function ChannelPropertiesEditor({ isNew }: Props) {
                 {(imagePath || useDefaultIconFallback !== false) && (
                   <Tooltip title={t`Remove icon`}>
                     <IconButton
-                      aria-label="Remove channel icon"
+                      aria-label={t`Remove channel icon`}
                       onClick={() => {
                         setValue('icon.path', '', { shouldDirty: true });
                         setValue('icon.useDefaultIconFallback', false, {
@@ -297,7 +297,7 @@ export function ChannelPropertiesEditor({ isNew }: Props) {
                 {!imagePath && useDefaultIconFallback === false && (
                   <Tooltip title={t`Restore default logo`}>
                     <IconButton
-                      aria-label="Restore default channel logo"
+                      aria-label={t`Restore default channel logo`}
                       onClick={() =>
                         setValue('icon.useDefaultIconFallback', true, {
                           shouldDirty: true,

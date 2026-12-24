@@ -44,6 +44,7 @@ import { EntityMutex } from '../services/EntityMutex.ts';
 import { MediaSourceLibraryRefresher } from '../services/MediaSourceLibraryRefresher.ts';
 import { MediaSourceProgressService } from '../services/scanner/MediaSourceProgressService.ts';
 import type { MediaSourceScanCoordinator } from '../services/scanner/MediaSourceScanCoordinator.ts';
+import { findBadRequestError } from '../types/errors.ts';
 import {
   LibraryProgramsPagingParams,
   TruthyQueryParam,
@@ -831,6 +832,7 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
         body: UpdateMediaSourceRequestSchema,
         response: {
           200: z.void(),
+          400: z.object({ message: z.string() }),
           500: z.void(),
         },
       },
@@ -898,6 +900,10 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
 
         return res.status(200).send();
       } catch (err) {
+        const badRequest = findBadRequestError(err);
+        if (badRequest) {
+          return res.status(400).send({ message: badRequest.message });
+        }
         logger.error(err, 'Could not update media source.');
         req.serverCtx.eventService.push({
           type: 'settings-update',
