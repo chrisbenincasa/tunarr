@@ -298,12 +298,6 @@ export class TroubleshootService {
 
     // Stage 4: Stream Selection Trace (diagnostic only — the real stream
     // session will perform its own selection through the same code path)
-    const subtitleMode: SubtitleMode = this.featureFlagService.get(
-      'webvttSidecarEnabled',
-    )
-      ? 'convert'
-      : 'burn';
-
     await this.traceStreamSelection({
       channel,
       lineup,
@@ -311,7 +305,6 @@ export class TroubleshootService {
       streamDetails,
       result,
       errors,
-      etvNextSubtitleMode: subtitleMode,
     });
 
     // Stage 5 & 6: Create stream session using the real pipeline and run
