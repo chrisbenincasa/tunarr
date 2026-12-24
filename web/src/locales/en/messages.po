@@ -3275,8 +3275,12 @@ msgid "FFmpeg not found at this path"
 msgstr "FFmpeg not found at this path"
 
 #: src/App.tsx
-msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
-msgstr "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
+#~ msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
+#~ msgstr "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
+
+#: src/App.tsx
+msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or updating your FFmpeg executable path in settings."
+msgstr "FFmpeg not found. For all features to work, we recommend installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or updating your FFmpeg executable path in settings."
 
 #: src/hooks/useRouteName.ts
 msgid "FFmpeg Settings"
@@ -7793,6 +7797,10 @@ msgstr "Tunarr only syncs content from enabled libraries. Click to choose librar
 msgid "Tunarr only syncs content from enabled libraries. Turn on a library's switch to sync it, or manage sources in <0>Media Source Settings.</0>"
 msgstr "Tunarr only syncs content from enabled libraries. Turn on a library's switch to sync it, or manage sources in <0>Media Source Settings.</0>"
 
+#: src/pages/welcome/WelcomePage.tsx
+msgid "Tunarr recommends FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build) to transcode streams."
+msgstr "Tunarr recommends FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build) to transcode streams."
+
 #: src/components/system/tasks/TasksView.tsx
 msgid "Tunarr registers its background tasks when the server starts. Check the server logs if this list stays empty."
 msgstr "Tunarr registers its background tasks when the server starts. Check the server logs if this list stays empty."
@@ -7806,8 +7814,8 @@ msgid "Tunarr scans enabled libraries in the background. Channels can only use p
 msgstr "Tunarr scans enabled libraries in the background. Channels can only use programs that have been scanned by Tunarr."
 
 #: src/pages/welcome/WelcomePage.tsx
-msgid "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
-msgstr "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
+#~ msgid "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
+#~ msgstr "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Tunarr uses FFmpeg to transcode streams. Your container image includes it, but Tunarr could not use it."
@@ -8005,12 +8013,17 @@ msgid "Value"
 msgstr "Value"
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-msgid "Version 6.0 or newer works best."
-msgstr "Version 6.0 or newer works best."
+#~ msgid "Version 6.0 or newer works best."
+#~ msgstr "Version 6.0 or newer works best."
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-msgid "Version 7.1 or newer works best."
-msgstr "Version 7.1 or newer works best."
+#~ msgid "Version 7.1 or newer works best."
+#~ msgstr "Version 7.1 or newer works best."
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Version 9.1 or newer works best, such as the ErsatzTV-ffmpeg build."
+msgstr "Version 9.1 or newer works best, such as the ErsatzTV-ffmpeg build."
 
 #: src/hooks/useVersion.tsx
 msgid "Version Mismatch!"
