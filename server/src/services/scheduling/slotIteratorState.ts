@@ -34,6 +34,39 @@ export type ProgramIteratorSnapshot = z.infer<
   typeof ProgramIteratorSnapshotSchema
 >;
 
+// Weighted filler iterators store decay ratios (`currentWeight / originalWeight`)
+// instead of raw normalized weights so list membership changes do not skew
+// weights of surviving items.
+export const WeightedFillerSnapshotSchema = z.object({
+  type: z.literal('weighted'),
+  decayRatiosById: z.record(z.string(), z.number().nonnegative()),
+  lastSeenAtById: z.record(z.string(), z.number()),
+});
+
+export type WeightedFillerSnapshot = z.infer<
+  typeof WeightedFillerSnapshotSchema
+>;
+
+export const FillerIteratorSnapshotSchema = z.discriminatedUnion('type', [
+  WeightedFillerSnapshotSchema,
+  z.object({
+    type: z.literal('shuffle'),
+    playedIds: z.string().array(),
+    seed: z.number().int().nonnegative().optional(),
+    pass: z.number().int().nonnegative().optional(),
+  }),
+]);
+
+export type FillerIteratorSnapshot = z.infer<
+  typeof FillerIteratorSnapshotSchema
+>;
+
+export const InfiniteFillerStateSchema = z.object({
+  iterators: z.record(z.string(), FillerIteratorSnapshotSchema),
+});
+
+export type InfiniteFillerState = z.infer<typeof InfiniteFillerStateSchema>;
+
 export const PeriodPlaysSchema = z.object({
   programIds: z.string().array().nonempty(),
   replayCursors: z.number().int().nonnegative().array(),

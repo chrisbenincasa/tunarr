@@ -373,7 +373,7 @@ function programOrdererNext(program: SlotSchedulerProgram) {
       // Hacky thing from original code...
       const seasonNumber = program.season?.index ?? program.seasonNumber ?? 1;
       const episodeNumber = program.episode ?? 1;
-      return seasonNumber * (1e5 + episodeNumber);
+      return seasonNumber * 1e5 + episodeNumber;
     }
     case 'track':
       // A-z for now
