@@ -30,18 +30,24 @@ export class JellyfinEmbyHierarchyTraversal {
    * library Tunarr does not know.
    */
   async resolveLibraries(items: TerminalProgram[]): Promise<void> {
-    const itemsByRoot = Object.entries(groupBy(items, getLibraryLookupId));
+    const itemGroups = Object.values(groupBy(items, getGroupId));
 
     const unresolvedCounts = await unfurlPool(
       asyncPool(
-        itemsByRoot,
-        async ([rootId, rootItems]) => {
-          const libraryId = await this.findLibraryId(rootId);
+        itemGroups,
+        async (group) => {
+          // Look up an item, not its album or artist. Those can exist only by
+          // name, with no library above them. On Emby they always do.
+
+          const [first] = group;
+          const libraryId = first
+            ? await this.findLibraryId(first.externalId)
+            : undefined;
           if (!libraryId) {
-            return rootItems.length;
+            return group.length;
           }
 
-          for (const item of rootItems) {
+          for (const item of group) {
             item.libraryId = libraryId;
           }
           return 0;
@@ -76,17 +82,14 @@ export class JellyfinEmbyHierarchyTraversal {
   }
 }
 
-// Items that share a parent share a library, so one lookup covers all of them.
-function getLibraryLookupId(item: TerminalProgram): string {
+// Items in the same show or album share a library, so one lookup covers them.
+function getGroupId(item: TerminalProgram): string {
   switch (item.type) {
     case 'episode': {
       const showId = item.show?.externalId;
       return isNonEmptyString(showId) ? showId : item.externalId;
     }
     case 'track': {
-      // Use the album, not the artist. An artist can span libraries, and many
-      // exist only by name, with no library above them.
-
       const albumId = item.album?.externalId;
       return isNonEmptyString(albumId) ? albumId : item.externalId;
     }

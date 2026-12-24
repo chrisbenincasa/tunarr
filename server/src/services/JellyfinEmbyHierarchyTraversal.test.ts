@@ -62,10 +62,12 @@ describe('JellyfinEmbyHierarchyTraversal', () => {
     expect(fakeLogger.warn).not.toHaveBeenCalled();
   });
 
-  it('looks up each show and album once', async () => {
+  it('makes one lookup per show and album, through one of its items', async () => {
     const client = makeClient({
-      show1: ['shows-key'],
-      album1: ['artist-folder', 'music-key'],
+      e1: ['season', 'show1', 'shows-key'],
+      t1: ['album-folder', 'music-key'],
+      // Emby reports no ancestors for albums.
+      album1: [],
     });
     const items = [
       item({
@@ -101,10 +103,10 @@ describe('JellyfinEmbyHierarchyTraversal', () => {
       'shows-uuid',
       'music-uuid',
     ]);
-    expect(client.getItemAncestors.mock.calls).toEqual([['show1'], ['album1']]);
+    expect(client.getItemAncestors.mock.calls).toEqual([['e1'], ['t1']]);
   });
 
-  it('looks up a track without an album by its own ID, not by its artist', async () => {
+  it('resolves a track that has no album', async () => {
     const client = makeClient({ t1: ['music-key'], artist1: [] });
     const track = item({
       type: 'track',

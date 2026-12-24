@@ -297,6 +297,23 @@ describe('EmbyApiClient playlists', () => {
     ]);
   });
 
+  // With a user, Emby returns nothing for an artist or album ID unless the
+  // request names the type.
+  it('names the item type when it looks up an artist or album', async () => {
+    const client = makeMinimalEmbyClient();
+    const requests = mockPages(client, []);
+
+    await client.getMusicArtist('artist-1');
+    await client.getMusicAlbum('album-1');
+
+    expect(
+      requests.map(({ params }) => [params['ids'], params['includeItemTypes']]),
+    ).toEqual([
+      ['artist-1', 'MusicArtist'],
+      ['album-1', 'MusicAlbum'],
+    ]);
+  });
+
   it('joins the album and the album artist to a track', async () => {
     const client = makeMinimalEmbyClient();
     vi.spyOn(client, 'getItem').mockResolvedValue(
