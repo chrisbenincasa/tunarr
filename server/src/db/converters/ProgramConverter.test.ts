@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { tag } from '@tunarr/types';
-import { RemoteStream } from '@tunarr/types/schemas';
+import { OtherVideoMetadata, RemoteStream } from '@tunarr/types/schemas';
 import dayjs from 'dayjs';
 import { eq } from 'drizzle-orm';
 import type { Kysely } from 'kysely';
@@ -158,6 +158,62 @@ describe('ProgramConverter.programDaoToTerminalProgram', () => {
         { id: 'yt-123', type: 'imdb', sourceId: 'youtube' },
       ]);
       expect(parsed.artwork).toEqual([{ id: artworkId, type: 'thumbnail' }]);
+    },
+  );
+
+  baseTest(
+    'passes summary, plot, and tagline through for other_video programs',
+    () => {
+      const row = makeRemoteProgramRow({
+        type: ProgramType.OtherVideo,
+        sourceType: ProgramSourceType.Local,
+        externalSourceId: 'Local Videos' as MediaSourceName,
+        mediaSourceId: tag<MediaSourceId>('media-source-1'),
+        libraryId: 'library-1',
+        externalKey: '/media/filler.mkv',
+        externalIds: [],
+        title: 'Filler Clip',
+        summary: 'A local NFO plot',
+        plot: 'A detailed plot',
+        tagline: 'A catchy tagline',
+      });
+
+      const result = converter.programDaoToTerminalProgram(row);
+      expect(result).not.toBeNull();
+
+      const parsed = OtherVideoMetadata.parse(result);
+      expect(parsed.type).toBe('other_video');
+      expect(parsed.summary).toBe('A local NFO plot');
+      expect(parsed.plot).toBe('A detailed plot');
+      expect(parsed.tagline).toBe('A catchy tagline');
+    },
+  );
+
+  baseTest(
+    'preserves null summary, plot, and tagline for other_video programs',
+    () => {
+      const row = makeRemoteProgramRow({
+        type: ProgramType.OtherVideo,
+        sourceType: ProgramSourceType.Local,
+        externalSourceId: 'Local Videos' as MediaSourceName,
+        mediaSourceId: tag<MediaSourceId>('media-source-1'),
+        libraryId: 'library-1',
+        externalKey: '/media/filler.mkv',
+        externalIds: [],
+        title: 'Filler Clip',
+        summary: null,
+        plot: null,
+        tagline: null,
+      });
+
+      const result = converter.programDaoToTerminalProgram(row);
+      expect(result).not.toBeNull();
+
+      const parsed = OtherVideoMetadata.parse(result);
+      expect(parsed.type).toBe('other_video');
+      expect(parsed.summary).toBeNull();
+      expect(parsed.plot).toBeNull();
+      expect(parsed.tagline).toBeNull();
     },
   );
 });

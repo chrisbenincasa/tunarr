@@ -1,11 +1,13 @@
+import { tag } from '@tunarr/types';
 import { RemoteStream } from '@tunarr/types/schemas';
 import { v4 } from 'uuid';
 import { describe, expect, test } from 'vitest';
-import type { MediaSourceName } from '../db/schema/base.ts';
+import type { MediaSourceId, MediaSourceName } from '../db/schema/base.ts';
 import { ProgramSourceType } from '../db/schema/base.ts';
 import type { ProgramWithRelationsOrm } from '../db/schema/derivedTypes.ts';
 import { ProgramType } from '../db/schema/Program.ts';
 import type { TerminalProgramSearchDocument } from '../services/MeilisearchService.ts';
+import { createFakeProgramOrm } from '../testing/fakes/entityCreators.ts';
 import { ApiProgramConverters } from './ApiProgramConverters.ts';
 
 function makeRemoteProgramRow(
@@ -190,6 +192,31 @@ describe('ApiProgramConverters.convertProgram', () => {
       type: 'movie',
       audienceRating: null,
       criticRating: null,
+    });
+  });
+});
+
+describe('ApiProgramConverters.convertProgram with other_video', () => {
+  test('includes summary, plot, and tagline from the program row', () => {
+    const program = createFakeProgramOrm({
+      type: 'other_video',
+      sourceType: 'local',
+      externalKey: '/media/filler.mkv',
+      mediaSourceId: tag<MediaSourceId>('media-source-1'),
+      libraryId: 'library-1',
+      canonicalId: 'canonical-1',
+      summary: 'A local NFO plot',
+      plot: 'A movie-style plot',
+      tagline: 'A tagline',
+    });
+
+    const result = ApiProgramConverters.convertProgram(program, undefined);
+
+    expect(result).toMatchObject({
+      type: 'other_video',
+      summary: 'A local NFO plot',
+      plot: 'A movie-style plot',
+      tagline: 'A tagline',
     });
   });
 });
