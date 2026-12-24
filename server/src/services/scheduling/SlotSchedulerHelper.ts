@@ -1,4 +1,4 @@
-import { isNonEmptyString, seq } from '@tunarr/shared/util';
+import { seq } from '@tunarr/shared/util';
 import type { BaseSlot } from '@tunarr/types/api';
 import { inject, injectable } from 'inversify';
 import {
@@ -6,7 +6,6 @@ import {
   isError,
   isNil,
   isNumber,
-  partition,
   reduce,
   uniq,
   values,
@@ -22,11 +21,8 @@ import { zipWithIndex } from '../../util/index.ts';
 import { ScheduleValidationError } from '../../types/errors.ts';
 import { InjectLogger } from '../../util/inject.ts';
 import type { Logger } from '../../util/logging/LoggerFactory.ts';
-import {
-  isProgramGroupingDocument,
-  isTerminalProgramDocument,
-} from '../../util/search.ts';
-import { filterValues, flipMap } from '../../util/seq.ts';
+import { flipMap } from '../../util/seq.ts';
+import { SmartCollectionMaterializer } from '../SmartCollectionMaterializer.ts';
 import type { SlotScheduleServiceRequest } from './RandomSlotSchedulerService.ts';
 import type {
   CustomShowContext,
@@ -45,6 +41,8 @@ export class SlotSchedulerHelper {
     @inject(KEYS.ProgramDB) private programDB: ProgramDB,
     @inject(SmartCollectionsDB) private smartCollectionsDB: SmartCollectionsDB,
     @inject(KEYS.ChannelDB) private channelDB: IChannelDB,
+    @inject(SmartCollectionMaterializer)
+    private smartCollectionMaterializer: SmartCollectionMaterializer,
   ) {}
 
   async collectSlotProgramming(
@@ -396,102 +394,7 @@ export class SlotSchedulerHelper {
       }),
     );
 
-    if (collectionIds.length === 0) {
-      return {};
-    }
-
-    const resultsBySmartCollection = Object.fromEntries(
-      await Promise.all(
-        collectionIds.map((id) =>
-          this.smartCollectionsDB
-            .materializeSmartCollection(id, false)
-            .then((results) => [id, results] as const),
-        ),
-      ),
-    );
-
-    const terminalProgramsToSmartCollection = flipMap(
-      filterValues(resultsBySmartCollection, isTerminalProgramDocument),
-      (v) => v.id,
-    );
-    const groupingsToSmartCollection = flipMap(
-      filterValues(resultsBySmartCollection, isProgramGroupingDocument),
-      (v) => v.id,
-    );
-
-    const [groups, programs] = partition(
-      flatten(values(resultsBySmartCollection)),
-      (doc) => isProgramGroupingDocument(doc),
-    );
-
-    const descendantsByGroupingId = Object.fromEntries(
-      await Promise.all(
-        groups.map((grouping) =>
-          this.programDB
-            .getProgramGroupingDescendants(grouping.id, grouping.type)
-            .then((descendants) => [grouping.id, descendants] as const),
-        ),
-      ),
-    );
-
-    const materializedPrograms = new Set(
-      flatten(values(descendantsByGroupingId)).map((program) => program.uuid),
-    );
-
-    const needsMaterialization = programs.filter(
-      (program) => !materializedPrograms.has(program.id),
-    );
-
-    const dbPrograms = seq.collect(
-      await this.programDB.getProgramsByIds(
-        needsMaterialization.map((program) => program.id),
-      ),
-      (programOrError) => {
-        if (isError(programOrError)) {
-          this.logger.warn(programOrError, 'Error loading program');
-          return;
-        }
-        return programOrError;
-      },
-    );
-
-    const programsBySmartCollectionId = {} as Record<
-      string,
-      ProgramWithRelationsOrm[]
-    >;
-    for (const [groupingId, descendants] of Object.entries(
-      descendantsByGroupingId,
-    )) {
-      const smartCollectionIds = groupingsToSmartCollection[groupingId];
-      if (!smartCollectionIds) {
-        continue;
-      }
-
-      for (const smartCollection of smartCollectionIds) {
-        programsBySmartCollectionId[smartCollection] ??= [];
-        programsBySmartCollectionId[smartCollection].push(
-          ...descendants.filter((program) =>
-            isNonEmptyString(program.mediaSourceId),
-          ),
-        );
-      }
-    }
-
-    for (const program of dbPrograms) {
-      if (!program.mediaSourceId) {
-        continue;
-      }
-
-      const smartCollectionIds =
-        terminalProgramsToSmartCollection[program.uuid] ?? [];
-
-      for (const id of smartCollectionIds) {
-        programsBySmartCollectionId[id] ??= [];
-        programsBySmartCollectionId[id].push(program);
-      }
-    }
-
-    return programsBySmartCollectionId;
+    return this.smartCollectionMaterializer.materialize(collectionIds);
   }
 
   async getPrograms(channelId: string | number) {

@@ -1,6 +1,6 @@
 # Smart Collections as Filler List Backing
 
-> **Status (10/08/2026):** Proposed. Design settled (snapshot sync, `set null` on delete). No code yet. Next step: build phase 1.
+> **Status (12/16/2026):** Obsolete. Superseded by `plans/unified-collections-filler.md` (unified `collection` entity + lifted filler assignments for Collections and Playlists).
 
 Issue: [#1750](https://github.com/chrisbenincasa/tunarr/issues/1750)
 
