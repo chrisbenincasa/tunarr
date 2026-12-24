@@ -16550,6 +16550,10 @@ export type GetApiVersionResponses = {
     200: {
         tunarr: string;
         ffmpeg: string;
+        ffmpegError?: {
+            reason: 'not_found' | 'failed_to_run';
+            message: string;
+        };
         etvNext?: string;
         timeZone: string;
     };
