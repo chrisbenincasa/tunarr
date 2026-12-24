@@ -18,6 +18,7 @@ import {
 } from '@/ffmpeg/StreamSelectionEvaluator.js';
 import {
   defaultHlsOptions,
+  HlsDirectOutputFormat,
   HlsOutputFormat,
   OutputFormatTypes,
 } from '@/ffmpeg/builder/constants.js';
@@ -337,7 +338,7 @@ export class TroubleshootService {
         streamDuration: testDurationMs,
       };
 
-      const hlsOutputFormat = HlsOutputFormat({
+      const hlsOptions = {
         ...defaultHlsOptions,
         hlsTime: 4,
         hlsListSize: 0,
@@ -349,7 +350,11 @@ export class TroubleshootService {
         subtitleStreamNameFormat: 'subs.m3u8',
         deleteThreshold: null,
         appendSegments: true,
-      });
+      };
+      const outputFormat =
+        channel.streamMode === 'hls_direct_v2'
+          ? HlsDirectOutputFormat(hlsOptions)
+          : HlsOutputFormat(hlsOptions);
 
       const programStream = this.programStreamFactory(
         new PlayerContext(lineupItem, channel, channel, transcodeConfig, {
@@ -357,13 +362,13 @@ export class TroubleshootService {
           realtime: false,
           streamMode: channel.streamMode,
         }),
-        hlsOutputFormat,
+        outputFormat,
         {
           startTime: dayjs.duration(startTimeMs),
           duration: dayjs.duration(testDurationMs),
           watermark,
           realtime: false,
-          outputFormat: hlsOutputFormat,
+          outputFormat,
           streamMode: channel.streamMode,
           isFirstTranscode: true,
           emitEndList: true,

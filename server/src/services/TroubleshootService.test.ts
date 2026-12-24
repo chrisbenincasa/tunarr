@@ -1,9 +1,12 @@
+import fs from 'node:fs/promises';
+import { Result } from '@/types/result.js';
 import type { TroubleshootStreamSelectionTrace } from '@tunarr/types';
 import type {
   ChannelStreamMode,
   StreamSelectionProfile,
 } from '@tunarr/types/schemas';
 import { describe, expect, it, vi } from 'vitest';
+import { OutputFormatTypes } from '../ffmpeg/builder/constants.ts';
 import type { SubtitleMode } from '../stream/etv/generated/channelConfig.ts';
 import type {
   AudioStreamDetails,
@@ -309,5 +312,227 @@ describe('TroubleshootService stream selection trace', () => {
     expect(selection.pipelinePath).toBe('transcode');
     expect(selection.selectedAudioStream).toBeUndefined();
     expect(selection.selectedSubtitleStream?.index).toBe(11);
+  });
+});
+
+describe('TroubleshootService.runTroubleshoot call sites', () => {
+  async function runWith({
+    streamMode,
+    audioDetails,
+    subtitleDetails,
+    useEtvNext = false,
+    webvttSidecarEnabled = false,
+  }: {
+    streamMode: ChannelStreamMode;
+    audioDetails?: AudioStreamDetails[];
+    subtitleDetails: SubtitleStreamDetails[];
+    useEtvNext?: boolean;
+    webvttSidecarEnabled?: boolean;
+  }) {
+    const program = {
+      uuid: PROGRAM_ID,
+      title: 'Movie',
+      type: 'movie' as const,
+      duration: 1000,
+      mediaSourceId: 'media-source-1',
+      externalKey: 'key',
+      sourceType: 'jellyfin' as const,
+    };
+    const channel = {
+      uuid: CHANNEL_ID,
+      name: 'Channel',
+      number: 1,
+      streamMode,
+      useEtvNext,
+      transcodeConfigId: 'tc-1',
+      transcodeConfig: { uuid: 'tc-1' },
+      fillerShows: [],
+      icon: {
+        path: '',
+        width: 0,
+        position: 'bottom-right' as const,
+        duration: 0,
+      },
+      guideMinimumDuration: 0,
+      groupTitle: '',
+      startTime: 0,
+      offline: { mode: 'pic' as const },
+      duration: 0,
+    };
+    const lineup = {
+      items: [
+        {
+          type: 'content' as const,
+          id: PROGRAM_ID,
+          durationMs: 1000,
+          customShowId: CUSTOM_SHOW_ID,
+        },
+      ],
+    };
+
+    const programStreamFactory = vi.fn(() => ({
+      setup: vi.fn(() => Promise.resolve(Result.failure(new Error('stop')))),
+    }));
+    const etvNextRunner = {
+      run: vi.fn(() =>
+        Promise.resolve({
+          outputDirectory: '/tmp/unused-etv-next-test',
+          notes: [],
+          ffmpegCommand: '',
+          exitCode: 0,
+          signal: null,
+          success: true,
+          stderr: '',
+          report: '',
+        }),
+      ),
+    };
+    const featureFlagService = {
+      get: vi.fn((flag: string) =>
+        flag === 'webvttSidecarEnabled' ? webvttSidecarEnabled : false,
+      ),
+    };
+
+    const service = new TroubleshootService(
+      ...([
+        {
+          getVersion: () => Promise.resolve({ versionString: '7.0' }),
+          getHwAccels: () => Promise.resolve([]),
+        },
+        {
+          getStream: () =>
+            Promise.resolve(
+              Result.success({
+                streamSource: { type: 'http', path: 'http://example/video' },
+                streamDetails: { audioDetails, subtitleDetails },
+              }),
+            ),
+        },
+        {
+          resolveChain: () =>
+            Promise.resolve([
+              {
+                level: 'custom_show' as const,
+                sourceId: CUSTOM_SHOW_ID,
+                profile: selectGermanSubtitles,
+              },
+            ]),
+        },
+        new CelEvaluationService(),
+        { getProgramById: () => Promise.resolve(program) },
+        {
+          getById: () =>
+            Promise.resolve({ uuid: 'media-source-1', type: 'jellyfin' }),
+        },
+        {
+          getChannelOrm: () => Promise.resolve(channel),
+          loadLineup: () => Promise.resolve(lineup),
+        },
+        {},
+        programStreamFactory,
+        { ffmpegSettings: () => ({}) },
+        featureFlagService,
+        etvNextRunner,
+        {
+          load: (ref: StreamSelectionProgramRef) =>
+            Promise.resolve({
+              title: ref.title,
+              type: ref.type,
+              showTitle: '',
+              genres: [],
+              libraryId: '',
+            }),
+        },
+      ] as unknown as ConstructorParameters<typeof TroubleshootService>),
+    );
+
+    const createdTempDirs: string[] = [];
+    vi.spyOn(
+      service as unknown as {
+        scheduleSessionCleanup: (sessionId: string, tempDir: string) => void;
+      },
+      'scheduleSessionCleanup',
+    ).mockImplementation((_sessionId, tempDir) => {
+      createdTempDirs.push(tempDir);
+    });
+
+    try {
+      const result = await service.runTroubleshoot({
+        programId: PROGRAM_ID,
+        channelId: CHANNEL_ID,
+        testDurationSeconds: 1,
+      });
+      return { result, programStreamFactory, etvNextRunner };
+    } finally {
+      await Promise.all(
+        createdTempDirs.map((dir) =>
+          fs.rm(dir, { recursive: true, force: true }).catch(() => {}),
+        ),
+      );
+    }
+  }
+
+  it('uses HlsDirectOutputFormat and built-in passthrough policy for hls_direct_v2', async () => {
+    const { result, programStreamFactory } = await runWith({
+      streamMode: 'hls_direct_v2',
+      audioDetails: [{ index: 1, codec: 'aac', channels: 2 }],
+      subtitleDetails: [subtitle({ type: 'embedded', index: 5 })],
+      webvttSidecarEnabled: false,
+    });
+
+    expect(result.streamSelection?.pipelinePath).toBe('passthrough');
+    expect(result.streamSelection?.selectedSubtitleStream?.index).toBe(5);
+    expect(programStreamFactory).toHaveBeenCalledOnce();
+    const call = programStreamFactory.mock.calls[0] as unknown as [
+      unknown,
+      { type: string },
+      { outputFormat: { type: string } },
+    ];
+    expect(call[1].type).toBe(OutputFormatTypes.HlsDirectV2);
+    expect(call[2].outputFormat.type).toBe(OutputFormatTypes.HlsDirectV2);
+  });
+
+  it('keeps built-in hls transcode free of etv_next subtitle policy when no audio exists', async () => {
+    const { result, programStreamFactory } = await runWith({
+      streamMode: 'hls',
+      audioDetails: [],
+      subtitleDetails: [
+        subtitle({ type: 'external', index: 4, path: '/subs/de.srt' }),
+      ],
+      webvttSidecarEnabled: false,
+    });
+
+    expect(result.streamSelection?.pipelinePath).toBe('transcode');
+    expect(result.streamSelection?.selectedSubtitleStream).toBeUndefined();
+    expect(result.streamSelection?.subtitleReason).toBe(
+      'No audio streams available',
+    );
+    expect(programStreamFactory).toHaveBeenCalledOnce();
+    const call = programStreamFactory.mock.calls[0] as unknown as [
+      unknown,
+      { type: string },
+    ];
+    expect(call[1].type).toBe(OutputFormatTypes.Hls);
+  });
+
+  it('applies etv_next burn-mode omission only when routed to ErsatzTV-next', async () => {
+    const { result, etvNextRunner, programStreamFactory } = await runWith({
+      streamMode: 'hls_direct_v2',
+      audioDetails: [{ index: 1, codec: 'aac', channels: 2 }],
+      subtitleDetails: [subtitle({ type: 'embedded', index: 8 })],
+      useEtvNext: true,
+      webvttSidecarEnabled: false,
+    });
+
+    expect(programStreamFactory).not.toHaveBeenCalled();
+    expect(etvNextRunner.run).toHaveBeenCalledOnce();
+    expect(etvNextRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({ subtitleMode: 'burn' }),
+    );
+    expect(result.streamSelection?.pipelinePath).toBe('passthrough');
+    expect(result.streamSelection?.selectedSubtitleStream).toBeNull();
+    expect(result.streamSelection?.subtitleReason).toBe(
+      'Subtitles are omitted in HLS Direct v2 burn mode',
+    );
   });
 });
