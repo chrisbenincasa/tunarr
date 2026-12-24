@@ -767,7 +767,7 @@ describe('CustomShowSyncService', () => {
           item({ ...track, externalId: 't2' }),
           item({ type: 'movie', externalId: 'm1' }),
         ],
-        { show1: 'shows-key', album1: 'music-key', m1: 'movies-key' },
+        { e2: 'shows-key', t1: 'music-key', m1: 'movies-key' },
       );
 
       await service.syncShow('custom-show');

@@ -370,14 +370,19 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
     } satisfies Library;
   }
 
+  /**
+   * Pass `itemType` when it is known. Emby leaves artists and albums out of an
+   * ID lookup made for a user unless the request names their type.
+   */
   async getItem(
     itemId: string,
     extraFields: EmbyItemField[] = [],
+    itemType?: EmbyItemKind,
   ): Promise<QueryResult<Maybe<ApiEmbyItem>>> {
     const result = await this.getRawItems(
       null,
       null,
-      null,
+      itemType ? [itemType] : null,
       ['MediaStreams', ...extraFields],
       { offset: 0, limit: 1 },
       {
@@ -1104,7 +1109,7 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
     converter: (item: SpecificEmbyType<ItemTypeT>) => Nullable<OutType>,
     extraFields: EmbyItemField[] = [],
   ): Promise<QueryResult<OutType>> {
-    return this.getItem(itemId, extraFields).then((result) => {
+    return this.getItem(itemId, extraFields, itemType).then((result) => {
       return result.flatMap((item) => {
         if (!item) {
           return this.makeErrorResult(
