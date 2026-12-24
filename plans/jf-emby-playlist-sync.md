@@ -1,6 +1,13 @@
 # Jellyfin & Emby playlist sync for custom shows
 
-> **Status (11/22/2026):** Not started. Custom show sync still accepts only Plex (`CustomShowSyncMediaSourceTypeSchema` in `types/src/schemas/customShowsSchema.ts`). Issue #1879 is open.
+> **Status (12/24/2026):** Implemented on `feat/1879-jellyfin-emby-playlist-sync`, not merged. See "Changes from the plan". Next step is review.
+
+## Changes from the plan
+
+- **Track libraries resolve through the album, not the artist.** `AlbumArtists` and `ArtistItems` can name a Jellyfin artist that exists only by name and has no library above it. The track's own ID is used when it has no album. The artist ID is still what `scanSingle` receives.
+- **Playlist calls need a user ID.** Jellyfin leaves the library folder out of `/Ancestors` without one, and its playlist items endpoint needs one. Media sources with no user get an error that says to reconnect.
+- **No shared order-restoring helper.** `resolveLibraries` updates items in place, so playlist order and repeated items survive without a sort.
+- **Paging lives in one helper**, `server/src/external/collectPlaylistItems.ts`, which both clients call.
 
 ## Context
 
