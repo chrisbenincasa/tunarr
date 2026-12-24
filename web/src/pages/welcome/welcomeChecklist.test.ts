@@ -74,6 +74,12 @@ describe('showFfmpegStep', () => {
     expect(showFfmpegStep(true, failing)).toBe(true);
   });
 
+  test('shows in a container when the check reports info', () => {
+    expect(showFfmpegStep(true, { type: 'info', context: 'unknown' })).toBe(
+      true,
+    );
+  });
+
   test('shows in a container when the check warns', () => {
     expect(showFfmpegStep(true, { type: 'warning', context: 'unknown' })).toBe(
       true,
