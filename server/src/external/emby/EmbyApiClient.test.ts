@@ -23,7 +23,7 @@ vi.mock('@/util/version.js', () => ({
   getTunarrVersion: () => '1.0.0-test',
 }));
 
-function makeMinimalEmbyClient() {
+function makeMinimalEmbyClient(userId: string | null = 'user-1') {
   const canonicalizer = {
     getCanonicalId: (item: { Id: string }) => `emby://item/${item.Id}`,
   };
@@ -35,7 +35,7 @@ function makeMinimalEmbyClient() {
       type: 'emby',
       uri: 'http://localhost:8096',
       accessToken: 'test-token',
-      userId: 'user-1',
+      userId,
       libraries: [],
     } as never,
   });
@@ -160,5 +160,215 @@ describe('EmbyApiClient whole-millisecond duration flooring', () => {
     const ovResult = await client.getVideo('ov-1');
     expect(ovResult.isSuccess()).toBe(true);
     expect(ovResult.get().duration).toBe(expectedMs);
+  });
+});
+
+describe('EmbyApiClient playlists', () => {
+  const audio = (id: string, extra: Record<string, unknown> = {}) => ({
+    Id: id,
+    Name: `Song ${id}`,
+    Type: 'Audio',
+    MediaType: 'Audio',
+    RunTimeTicks: 10_000_000,
+    MediaSources: [
+      {
+        Id: 'source-1',
+        Path: '/media/song.flac',
+        RunTimeTicks: 10_000_000,
+        MediaStreams: [
+          { Type: 'Audio', Index: 0, Codec: 'flac', IsExternal: false },
+        ],
+      },
+    ],
+    ...extra,
+  });
+
+  type Request = { path: string; params: Record<string, unknown> };
+
+  // Serves `items` in pages, and fails the request that starts at `failAt`.
+  // Replaces only the HTTP call, so responses still go through the schema.
+  function mockPages(client: EmbyApiClient, items: unknown[], failAt?: number) {
+    const requests: Request[] = [];
+    vi.spyOn(client, 'doRequest' as never).mockImplementation(((config: {
+      url: string;
+      params: Record<string, unknown>;
+    }) => {
+      requests.push({ path: config.url, params: config.params });
+      const start = (config.params['startIndex'] as number | undefined) ?? 0;
+      const limit =
+        (config.params['limit'] as number | undefined) ?? items.length;
+      if (start === failAt) {
+        return Promise.reject(new Error('boom'));
+      }
+      return Promise.resolve({
+        Items: items.slice(start, start + limit),
+        TotalRecordCount: items.length,
+      });
+    }) as never);
+    return requests;
+  }
+
+  it('lists playlists without photo and book playlists', async () => {
+    const client = makeMinimalEmbyClient();
+    const requests = mockPages(client, [
+      {
+        Id: 'p1',
+        Name: 'Movies',
+        Type: 'Playlist',
+        MediaType: 'Video',
+        ChildCount: 3,
+      },
+      { Id: 'p2', Name: 'Photos', Type: 'Playlist', MediaType: 'Photo' },
+      { Id: 'p3', Name: 'Books', Type: 'Playlist', MediaType: 'Book' },
+      { Id: 'p4', Name: 'Songs', Type: 'Playlist', MediaType: 'Audio' },
+    ]);
+
+    const playlists = (await client.getPlaylists()).get().result;
+
+    expect(playlists.map((p) => [p.externalId, p.title, p.childCount])).toEqual(
+      [
+        ['p1', 'Movies', 3],
+        ['p4', 'Songs', undefined],
+      ],
+    );
+    expect(requests[0]?.params).toMatchObject({
+      userId: 'user-1',
+      includeItemTypes: 'Playlist',
+    });
+  });
+
+  it('reads every page of a playlist in order and keeps repeated items', async () => {
+    const client = makeMinimalEmbyClient();
+    const ids = [...Array(120).keys()].map((i) => `t${i}`).concat('t0');
+    const requests = mockPages(
+      client,
+      ids.map((id) => audio(id)),
+    );
+
+    const items = (await client.getPlaylistItems('p1')).get();
+
+    expect(items.map((i) => i.externalId)).toEqual(ids);
+    expect(requests.map((r) => [r.path, r.params['startIndex']])).toEqual([
+      ['/Playlists/p1/Items', 0],
+      ['/Playlists/p1/Items', 50],
+      ['/Playlists/p1/Items', 100],
+    ]);
+  });
+
+  it('fails the whole read when a later page fails', async () => {
+    const client = makeMinimalEmbyClient();
+    mockPages(
+      client,
+      [...Array(120).keys()].map((i) => audio(`t${i}`)),
+      50,
+    );
+
+    expect((await client.getPlaylistItems('p1')).isFailure()).toBe(true);
+  });
+
+  it('fails when a response does not match the schema', async () => {
+    const client = makeMinimalEmbyClient();
+    mockPages(client, [{ Name: 'No ID', Type: 'Audio', MediaType: 'Audio' }]);
+
+    for (const result of [
+      await client.getPlaylists(),
+      await client.getPlaylistItems('p1'),
+    ]) {
+      expect(result.isFailure() && result.error).toMatchObject({
+        type: 'parse_error',
+      });
+    }
+  });
+
+  it('drops items that are not playable programs', async () => {
+    const client = makeMinimalEmbyClient();
+    mockPages(client, [
+      { Id: 'series-1', Name: 'A Show', Type: 'Series', MediaType: 'Unknown' },
+      { Id: 'photo-1', Name: 'A Photo', Type: 'Photo', MediaType: 'Photo' },
+      audio('t1'),
+    ]);
+
+    const items = (await client.getPlaylistItems('p1')).get();
+
+    expect(items.map((i) => i.externalId)).toEqual(['t1']);
+  });
+
+  it('fails without a request when the media source has no user', async () => {
+    const client = makeMinimalEmbyClient(null);
+    const requests = mockPages(client, []);
+
+    expect((await client.getPlaylists()).isFailure()).toBe(true);
+    expect((await client.getPlaylistItems('p1')).isFailure()).toBe(true);
+    expect(requests).toEqual([]);
+  });
+
+  it('sends the user when it reads ancestors', async () => {
+    const client = makeMinimalEmbyClient();
+    const requests = mockPages(client, []);
+
+    await client.getItemAncestors('t1');
+
+    expect(requests).toEqual([
+      { path: '/Items/t1/Ancestors', params: { userId: 'user-1' } },
+    ]);
+  });
+
+  // With a user, Emby returns nothing for an artist or album ID unless the
+  // request names the type.
+  it('names the item type when it looks up an artist or album', async () => {
+    const client = makeMinimalEmbyClient();
+    const requests = mockPages(client, []);
+
+    await client.getMusicArtist('artist-1');
+    await client.getMusicAlbum('album-1');
+
+    expect(
+      requests.map(({ params }) => [params['ids'], params['includeItemTypes']]),
+    ).toEqual([
+      ['artist-1', 'MusicArtist'],
+      ['album-1', 'MusicAlbum'],
+    ]);
+  });
+
+  it('joins the album and the album artist to a track', async () => {
+    const client = makeMinimalEmbyClient();
+    vi.spyOn(client, 'getItem').mockResolvedValue(
+      Result.success(
+        audio('t1', {
+          Album: 'An Album',
+          AlbumId: 'album-1',
+          AlbumArtists: [{ Id: 'album-artist', Name: 'Band' }],
+          ArtistItems: [{ Id: 'guest', Name: 'Guest' }],
+        }) as never,
+      ),
+    );
+
+    const track = (await client.getMusicTrack('t1')).get();
+
+    expect(track.artist).toMatchObject({
+      externalId: 'album-artist',
+      title: 'Band',
+    });
+    expect(track.album).toMatchObject({
+      externalId: 'album-1',
+      title: 'An Album',
+    });
+  });
+
+  it('uses the track artist when there is no album artist', async () => {
+    const client = makeMinimalEmbyClient();
+    vi.spyOn(client, 'getItem').mockResolvedValue(
+      Result.success(
+        audio('t1', {
+          AlbumArtists: [],
+          ArtistItems: [{ Id: 'solo', Name: 'Solo' }],
+        }) as never,
+      ),
+    );
+
+    const track = (await client.getMusicTrack('t1')).get();
+
+    expect(track.artist?.externalId).toBe('solo');
+    expect(track.album).toBeUndefined();
   });
 });

@@ -24,16 +24,20 @@ A playlist can be linked to a playlist on a connected media source. When synced,
 
 ### Supported Sources
 
-| Source | Playlist Type |
-|--------|--------------|
-| Plex   | Playlists    |
+| Source   | Playlist Type             | Not Listed               |
+|----------|---------------------------|--------------------------|
+| Plex     | Video and audio playlists | Photo playlists          |
+| Jellyfin | Video and audio playlists | Photo and book playlists |
+| Emby     | Video and audio playlists | Photo and book playlists |
+
+Jellyfin and Emby playlists belong to a user, so Tunarr sees the playlists of the user it is connected as. A Jellyfin media source that was added with only an API key has no user and cannot sync playlists. Reconnect it with a username and password.
 
 ### Setting Up Sync
 
 When creating or editing a playlist:
 
 1. Enable the **Sync with external playlist** toggle.
-2. Select a **Media Source** (currently Plex only).
+2. Select a Plex, Jellyfin, or Emby **Media Source**.
 3. Select the **Playlist** from that media source to sync with.
 4. Save the playlist.
 
@@ -48,5 +52,6 @@ On an existing synced playlist, click **Sync Now** to trigger an immediate sync.
 - While a playlist is linked to an upstream playlist, its content is **read-only** — the "Add Media" button and drag-to-reorder controls are hidden.
 - To manage content manually, disable the sync toggle and save.
 - If the upstream playlist is empty at sync time, Tunarr empties the playlist to match and logs a warning. Slots that use the playlist then show an empty-playlist warning.
+- Items must belong to a library that Tunarr has for the media source. Tunarr skips items from any other library, and logs a warning for Jellyfin and Emby.
 - Saving a synced playlist from the editor does not change its content. Only a sync does.
 - Deleting the linked media source from Tunarr sets the sync reference to `null`; the playlist keeps its last-synced content.

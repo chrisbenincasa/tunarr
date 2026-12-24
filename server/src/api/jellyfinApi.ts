@@ -16,7 +16,11 @@ import {
   JellyfinItemSortBy,
   JellyfinLibraryItemsResponse,
 } from '@tunarr/types/jellyfin';
-import { ItemOrFolder, Library as LibrarySchema } from '@tunarr/types/schemas';
+import {
+  ItemOrFolder,
+  Library as LibrarySchema,
+  Playlist,
+} from '@tunarr/types/schemas';
 import type { FastifyReply } from 'fastify/types/reply.js';
 import { isEmpty, isNil, uniq } from 'lodash-es';
 import { z } from 'zod/v4';
@@ -273,6 +277,43 @@ export const jellyfinApiRouter: RouterPluginCallback = (fastify, _, done) => {
         } satisfies PagedResult<ProgramOrFolder[]>;
 
         return res.send(result);
+      }),
+  );
+
+  fastify.get(
+    '/jellyfin/:mediaSourceId/playlists',
+    {
+      schema: {
+        params: mediaSourceParams,
+        querystring: z.object({
+          offset: z.coerce.number().nonnegative().optional(),
+          limit: z.coerce.number().positive().optional(),
+        }),
+        response: {
+          200: PagedResult(Playlist.array()),
+        },
+        operationId: 'getJellyfinPlaylists',
+      },
+    },
+    (req, res) =>
+      withJellyfinMediaSource(req, res, async (mediaSource) => {
+        const api =
+          await req.serverCtx.mediaSourceApiFactory.getJellyfinApiClientForMediaSource(
+            mediaSource,
+          );
+
+        const pageParams =
+          isDefined(req.query.offset) && isDefined(req.query.limit)
+            ? { offset: req.query.offset, limit: req.query.limit }
+            : null;
+
+        const result = await api.getPlaylists(pageParams);
+
+        if (result.isFailure()) {
+          throw result.error;
+        }
+
+        return res.send(result.get());
       }),
   );
 

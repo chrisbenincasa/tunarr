@@ -23,7 +23,9 @@ import type {
   Library,
   MediaArtwork,
   MediaChapter,
+  Playlist,
   ProgramOrFolder,
+  TerminalProgram,
   Writer,
 } from '@tunarr/types';
 import type { MediaSourceStatus, PagedResult } from '@tunarr/types/api';
@@ -66,6 +68,7 @@ import {
 import type { NonEmptyArray } from 'ts-essentials';
 import { match, P } from 'ts-pattern';
 import { v4 } from 'uuid';
+import { z } from 'zod/v4';
 import type { ArtworkType } from '../../db/schema/Artwork.ts';
 import { MediaSourceType } from '../../db/schema/base.ts';
 import type { ProgramType } from '../../db/schema/Program.ts';
@@ -108,6 +111,7 @@ import {
   type ApiClientOptions,
   type QueryResult,
 } from '../BaseApiClient.js';
+import { collectPlaylistItems } from '../collectPlaylistItems.ts';
 import { MediaSourceApiClient } from '../MediaSourceApiClient.ts';
 
 const RequiredLibraryFields = [
@@ -817,6 +821,93 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
     )) {
       if (item) yield item;
     }
+  }
+
+  async getPlaylists(
+    pageParams: Nilable<{ offset: number; limit: number }> = null,
+  ): Promise<QueryResult<PagedResult<Playlist[]>>> {
+    if (!isNonEmptyString(this.options.mediaSource.userId)) {
+      return this.missingPlaylistUserResult();
+    }
+
+    const result = await this.getRawItems(
+      null,
+      ['Playlist'],
+      ['ChildCount'],
+      pageParams,
+    );
+
+    return result.mapPure((data) => {
+      const playlists = data.Items.filter(
+        ({ MediaType }) => MediaType !== 'Photo' && MediaType !== 'Book',
+      ).map(
+        (playlist) =>
+          ({
+            type: 'playlist',
+            externalId: playlist.Id,
+            title: playlist.Name ?? '',
+            childCount: playlist.ChildCount ?? undefined,
+            sourceType: 'jellyfin',
+            mediaSourceId: this.options.mediaSource.uuid,
+            libraryId: '',
+            uuid: v4(),
+          }) satisfies Playlist,
+      );
+
+      return {
+        total: data.TotalRecordCount,
+        result: playlists,
+        size: playlists.length,
+        offset: pageParams?.offset,
+      };
+    });
+  }
+
+  async getPlaylistItems(
+    playlistId: string,
+  ): Promise<QueryResult<TerminalProgram[]>> {
+    const userId = this.options.mediaSource.userId;
+    if (!isNonEmptyString(userId)) {
+      return this.missingPlaylistUserResult();
+    }
+
+    return collectPlaylistItems<ApiJellyfinItem>({
+      playlistId,
+      logger: this.logger,
+      fetchPage: ({ offset, limit }) =>
+        this.doTypeCheckedGet(
+          `/Playlists/${playlistId}/Items`,
+          JellyfinLibraryItemsResponse,
+          {
+            params: {
+              userId,
+              startIndex: offset,
+              limit,
+              fields: RequiredLibraryFields.join(','),
+            },
+          },
+        ),
+      convert: (item) => this.jelllyfinApiItemInjection(item),
+    });
+  }
+
+  // Jellyfin only includes the library folder when the request names a user.
+  async getItemAncestors(
+    itemId: string,
+  ): Promise<QueryResult<{ Id: string }[]>> {
+    return this.doTypeCheckedGet(
+      `/Items/${itemId}/Ancestors`,
+      z.array(z.object({ Id: z.string() })),
+      { params: { userId: this.options.mediaSource.userId } },
+    );
+  }
+
+  // Playlists belong to users, so an API key alone cannot read their items.
+  private missingPlaylistUserResult<T>(): QueryResult<T> {
+    return this.makeErrorResult(
+      'generic_request_error',
+      'Jellyfin playlists require a user. Reconnect the Jellyfin media source with a username and password.',
+    );
   }
 
   async *getCollectionItems(
@@ -1724,6 +1815,69 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
 
     const parsedReleaseDate = parseReleaseDate(track.PremiereDate);
 
+    const artistRef = [
+      ...(track.AlbumArtists ?? []),
+      ...(track.ArtistItems ?? []),
+    ].find(({ Id }) => isNonEmptyString(Id));
+    const artistId = artistRef?.Id;
+    const artistJoin = isNonEmptyString(artistId)
+      ? ({
+          type: 'artist',
+          sourceType: 'jellyfin',
+          uuid: v4(),
+          canonicalId: '???',
+          externalId: artistId,
+          identifiers: [
+            {
+              type: 'jellyfin',
+              id: artistId,
+              sourceId: this.options.mediaSource.uuid,
+            },
+          ],
+          title: artistRef?.Name ?? '',
+          sortTitle: titleToSortTitle(artistRef?.Name ?? ''),
+          mediaSourceId: this.options.mediaSource.uuid,
+          libraryId: '',
+          artwork: [],
+          genres: [],
+          plot: null,
+          summary: null,
+          tagline: null,
+          tags: [],
+        } satisfies JellyfinMusicArtist)
+      : undefined;
+    const albumJoin = isNonEmptyString(track.AlbumId)
+      ? ({
+          type: 'album',
+          sourceType: 'jellyfin',
+          uuid: v4(),
+          canonicalId: '???',
+          externalId: track.AlbumId,
+          identifiers: [
+            {
+              type: 'jellyfin',
+              id: track.AlbumId,
+              sourceId: this.options.mediaSource.uuid,
+            },
+          ],
+          title: track.Album ?? '',
+          sortTitle: titleToSortTitle(track.Album ?? ''),
+          mediaSourceId: this.options.mediaSource.uuid,
+          libraryId: '',
+          artwork: [],
+          genres: [],
+          studios: [],
+          year: null,
+          releaseDate: null,
+          releaseDateString: null,
+          plot: null,
+          summary: null,
+          tagline: null,
+          tags: [],
+          artist: artistJoin,
+        } satisfies JellyfinMusicAlbum)
+      : undefined;
+
     return {
       uuid: v4(),
       canonicalId: this.canonicalizer.getCanonicalId(track),
@@ -1765,6 +1919,8 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
         this.jellyfinArtworkProjection('thumbnail', track, 'Thumb'),
       ]),
       state: 'ok',
+      album: albumJoin,
+      artist: artistJoin,
     } satisfies JellyfinMusicTrack;
   }
 

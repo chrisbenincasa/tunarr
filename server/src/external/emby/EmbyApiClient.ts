@@ -21,10 +21,12 @@ import type {
   Folder,
   Library,
   MediaArtwork,
+  Playlist,
   ProgramOrFolder,
+  TerminalProgram,
   Writer,
 } from '@tunarr/types';
-import type { MediaSourceStatus } from '@tunarr/types/api';
+import type { MediaSourceStatus, PagedResult } from '@tunarr/types/api';
 import type {
   EmbyCollectionType,
   EmbyLibrary,
@@ -108,6 +110,7 @@ import {
   type ApiClientOptions,
   type QueryResult,
 } from '../BaseApiClient.ts';
+import { collectPlaylistItems } from '../collectPlaylistItems.ts';
 import { MediaSourceApiClient } from '../MediaSourceApiClient.ts';
 
 const RequiredLibraryFields = [
@@ -367,14 +370,19 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
     } satisfies Library;
   }
 
+  /**
+   * Pass `itemType` when it is known. Emby leaves artists and albums out of an
+   * ID lookup made for a user unless the request names their type.
+   */
   async getItem(
     itemId: string,
     extraFields: EmbyItemField[] = [],
+    itemType?: EmbyItemKind,
   ): Promise<QueryResult<Maybe<ApiEmbyItem>>> {
     const result = await this.getRawItems(
       null,
       null,
-      null,
+      itemType ? [itemType] : null,
       ['MediaStreams', ...extraFields],
       { offset: 0, limit: 1 },
       {
@@ -445,7 +453,6 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
     extraParams: EmbyGetItemsQuery = {},
     sortBy: NonEmptyArray<EmbyItemSortBy> = ['SortName', 'ProductionYear'],
   ) {
-    console.log('getting items', libraryId, itemTypes);
     return (
       await this.getRawItems(
         userId,
@@ -937,6 +944,95 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
     }
   }
 
+  async getPlaylists(
+    pageParams: Nilable<{ offset: number; limit: number }> = null,
+  ): Promise<QueryResult<PagedResult<Playlist[]>>> {
+    if (!isNonEmptyString(this.options.mediaSource.userId)) {
+      return this.missingPlaylistUserResult();
+    }
+
+    const result = await this.getRawItems(
+      null,
+      null,
+      ['Playlist'],
+      ['ChildCount'],
+      pageParams,
+    );
+
+    return result.mapPure((data) => {
+      const playlists = data.Items.filter(
+        ({ MediaType }) => MediaType !== 'Photo' && MediaType !== 'Book',
+      ).map(
+        (playlist) =>
+          ({
+            type: 'playlist',
+            externalId: playlist.Id,
+            title: playlist.Name ?? '',
+            childCount: playlist.ChildCount ?? undefined,
+            sourceType: 'emby',
+            mediaSourceId: this.options.mediaSource.uuid,
+            libraryId: '',
+            uuid: v4(),
+          }) satisfies Playlist,
+      );
+
+      return {
+        total: data.TotalRecordCount,
+        result: playlists,
+        size: playlists.length,
+        offset: pageParams?.offset,
+      };
+    });
+  }
+
+  async getPlaylistItems(
+    playlistId: string,
+  ): Promise<QueryResult<TerminalProgram[]>> {
+    const userId = this.options.mediaSource.userId;
+    if (!isNonEmptyString(userId)) {
+      return this.missingPlaylistUserResult();
+    }
+
+    return collectPlaylistItems<ApiEmbyItem>({
+      playlistId,
+      logger: this.logger,
+      fetchPage: ({ offset, limit }) =>
+        this.doTypeCheckedGet(
+          `/Playlists/${playlistId}/Items`,
+          EmbyLibraryItemsResponse,
+          {
+            params: {
+              userId,
+              startIndex: offset,
+              limit,
+              fields: RequiredLibraryFields.join(','),
+            },
+          },
+        ),
+      convert: (item) => this.embyApiItemInjection(item),
+    });
+  }
+
+  // Names the user to match the Jellyfin client, where the library folder is
+  // missing from the response without one.
+  async getItemAncestors(
+    itemId: string,
+  ): Promise<QueryResult<{ Id: string }[]>> {
+    return this.doTypeCheckedGet(
+      `/Items/${itemId}/Ancestors`,
+      z.array(z.object({ Id: z.string() })),
+      { params: { userId: this.options.mediaSource.userId } },
+    );
+  }
+
+  // Playlists belong to users, so an API key alone cannot read their items.
+  private missingPlaylistUserResult<T>(): QueryResult<T> {
+    return this.makeErrorResult(
+      'generic_request_error',
+      'Emby playlists require a user. Reconnect the Emby media source with a username and password.',
+    );
+  }
+
   async *getCollectionItems(
     collectionId: string,
     pageSize: number = 50,
@@ -1013,7 +1109,7 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
     converter: (item: SpecificEmbyType<ItemTypeT>) => Nullable<OutType>,
     extraFields: EmbyItemField[] = [],
   ): Promise<QueryResult<OutType>> {
-    return this.getItem(itemId, extraFields).then((result) => {
+    return this.getItem(itemId, extraFields, itemType).then((result) => {
       return result.flatMap((item) => {
         if (!item) {
           return this.makeErrorResult(
@@ -1722,6 +1818,69 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
 
     const parsedReleaseDate = parseReleaseDate(track.PremiereDate);
 
+    const artistRef = [
+      ...(track.AlbumArtists ?? []),
+      ...(track.ArtistItems ?? []),
+    ].find(({ Id }) => !isNil(Id) && isNonEmptyString(Id.toString()));
+    const artistId = artistRef?.Id?.toString();
+    const artistJoin = isNonEmptyString(artistId)
+      ? ({
+          type: 'artist',
+          sourceType: 'emby',
+          uuid: v4(),
+          canonicalId: '???',
+          externalId: artistId,
+          identifiers: [
+            {
+              type: 'emby',
+              id: artistId,
+              sourceId: this.options.mediaSource.uuid,
+            },
+          ],
+          title: artistRef?.Name ?? '',
+          sortTitle: titleToSortTitle(artistRef?.Name ?? ''),
+          mediaSourceId: this.options.mediaSource.uuid,
+          libraryId: '',
+          artwork: [],
+          genres: [],
+          plot: null,
+          summary: null,
+          tagline: null,
+          tags: [],
+        } satisfies EmbyMusicArtist)
+      : undefined;
+    const albumJoin = isNonEmptyString(track.AlbumId)
+      ? ({
+          type: 'album',
+          sourceType: 'emby',
+          uuid: v4(),
+          canonicalId: '???',
+          externalId: track.AlbumId,
+          identifiers: [
+            {
+              type: 'emby',
+              id: track.AlbumId,
+              sourceId: this.options.mediaSource.uuid,
+            },
+          ],
+          title: track.Album ?? '',
+          sortTitle: titleToSortTitle(track.Album ?? ''),
+          mediaSourceId: this.options.mediaSource.uuid,
+          libraryId: '',
+          artwork: [],
+          genres: [],
+          studios: [],
+          year: null,
+          releaseDate: null,
+          releaseDateString: null,
+          plot: null,
+          summary: null,
+          tagline: null,
+          tags: [],
+          artist: artistJoin,
+        } satisfies EmbyMusicAlbum)
+      : undefined;
+
     return {
       uuid: v4(),
       canonicalId: this.canonicalizer.getCanonicalId(track),
@@ -1765,6 +1924,8 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
         this.embyArtworkProjection('thumbnail', track, 'Thumb'),
       ]),
       state: 'ok',
+      album: albumJoin,
+      artist: artistJoin,
     } satisfies EmbyMusicTrack;
   }
 

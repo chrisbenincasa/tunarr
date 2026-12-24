@@ -679,4 +679,151 @@ describe('CustomShowSyncService', () => {
       );
     });
   });
+
+  describe.each(['jellyfin', 'emby'] as const)('%s playlists', (sourceType) => {
+    const libraries = [
+      { uuid: 'movies-uuid', externalKey: 'movies-key' },
+      { uuid: 'shows-uuid', externalKey: 'shows-key' },
+      { uuid: 'music-uuid', externalKey: 'music-key' },
+    ];
+
+    function setup(
+      items: TerminalProgram[],
+      ancestors: Record<string, string>,
+    ) {
+      const mocks = makeMocks();
+      const { customShowDB, mediaSourceDB, programDB, mediaSourceId } = mocks;
+
+      vi.mocked(customShowDB.getShow).mockResolvedValue({
+        uuid: 'custom-show',
+        name: 'Synced',
+        syncMediaSourceId: mediaSourceId,
+        syncMediaSourceType: sourceType,
+        syncExternalPlaylistId: 'playlist-1',
+        content: [],
+      } as never);
+      vi.mocked(mediaSourceDB.getById).mockResolvedValue({
+        uuid: mediaSourceId,
+        type: sourceType,
+        libraries,
+      } as never);
+
+      for (const item of items) {
+        item.mediaSourceId = mediaSourceId;
+      }
+
+      const client = {
+        getPlaylistItems: vi.fn().mockResolvedValue(Result.success(items)),
+        getItemAncestors: vi.fn((id: string) =>
+          Promise.resolve(Result.success([{ Id: ancestors[id] ?? 'unknown' }])),
+        ),
+      };
+      Object.assign(mocks.mediaSourceApiFactory, {
+        [sourceType === 'jellyfin'
+          ? 'getJellyfinApiClientForMediaSource'
+          : 'getEmbyApiClientForMediaSource']: vi
+          .fn()
+          .mockResolvedValue(client),
+      });
+
+      vi.mocked(programDB.lookupByExternalIds).mockImplementation(((
+        ids: Set<readonly [string, string, string]>,
+      ) =>
+        Promise.resolve(
+          [...ids].map(([type, sourceId, externalKey]) => ({
+            uuid: `db-${externalKey}`,
+            sourceType: type,
+            mediaSourceId: sourceId,
+            externalKey,
+          })),
+        )) as never);
+
+      return { ...mocks, client };
+    }
+
+    function item(fields: Record<string, unknown>) {
+      return {
+        uuid: faker.string.uuid(),
+        sourceType,
+        libraryId: '',
+        duration: 1_000,
+        ...fields,
+      } as unknown as TerminalProgram;
+    }
+
+    it('keeps playlist order and scans once per show and artist', async () => {
+      const show = { externalId: 'show1' };
+      const track = {
+        type: 'track',
+        artist: { externalId: 'artist1' },
+        album: { externalId: 'album1' },
+      };
+      const { service, customShowDB, mockScanner, scannerFactory } = setup(
+        [
+          item({ type: 'episode', externalId: 'e2', show }),
+          item({ ...track, externalId: 't1' }),
+          item({ type: 'movie', externalId: 'm1' }),
+          item({ type: 'episode', externalId: 'e1', show }),
+          item({ ...track, externalId: 't2' }),
+          item({ type: 'movie', externalId: 'm1' }),
+        ],
+        { e2: 'shows-key', t1: 'music-key', m1: 'movies-key' },
+      );
+
+      await service.syncShow('custom-show');
+
+      const scanned = mockScanner.scanSingle.mock.calls.map(([req]) => [
+        (req as { library: { uuid: string } }).library.uuid,
+        (req as { externalId: string }).externalId,
+      ]);
+      expect(scanned.filter(([library]) => library !== 'movies-uuid')).toEqual([
+        ['shows-uuid', 'show1'],
+        ['music-uuid', 'artist1'],
+      ]);
+      expect(scanned).toContainEqual(['movies-uuid', 'm1']);
+      expect(scannerFactory).toHaveBeenCalledWith(sourceType, 'tracks');
+
+      const [, content] =
+        vi.mocked(customShowDB.upsertCustomShowContent).mock.calls[0] ?? [];
+      expect(content?.map(({ id }) => id)).toEqual([
+        'db-e2',
+        'db-t1',
+        'db-m1',
+        'db-e1',
+        'db-t2',
+        'db-m1',
+      ]);
+    });
+
+    it('does not scan items from a library Tunarr does not know', async () => {
+      const { service, mockScanner } = setup(
+        [
+          item({ type: 'movie', externalId: 'm1' }),
+          item({ type: 'movie', externalId: 'm2' }),
+        ],
+        { m2: 'movies-key' },
+      );
+
+      await service.syncShow('custom-show');
+
+      expect(mockScanner.scanSingle).toHaveBeenCalledTimes(1);
+      expect(mockScanner.scanSingle).toHaveBeenCalledWith(
+        expect.objectContaining({ externalId: 'm2' }),
+      );
+    });
+
+    it('leaves the show alone when the playlist cannot be read', async () => {
+      const { service, customShowDB, client } = setup([], {});
+      client.getPlaylistItems.mockResolvedValue(
+        Result.failure(new Error('server went away')),
+      );
+
+      await expect(service.syncShow('custom-show')).rejects.toThrow(
+        'server went away',
+      );
+
+      expect(customShowDB.upsertCustomShowContent).not.toHaveBeenCalled();
+      expect(customShowDB.updateLastSyncedAt).not.toHaveBeenCalled();
+    });
+  });
 });

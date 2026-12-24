@@ -1,6 +1,22 @@
 # Jellyfin & Emby playlist sync for custom shows
 
-> **Status (11/22/2026):** Not started. Custom show sync still accepts only Plex (`CustomShowSyncMediaSourceTypeSchema` in `types/src/schemas/customShowsSchema.ts`). Issue #1879 is open.
+> **Status (12/24/2026):** Implemented on `feat/1879-jellyfin-emby-playlist-sync`, not merged. See "Changes from the plan". Next step is review.
+
+## Changes from the plan
+
+- **Libraries resolve through an item, not its show, album, or artist.** Emby albums and artists, and Jellyfin artists without a folder, have no ancestors, so looking them up finds no library. Items are grouped by show or album, and one item per group is looked up. The artist ID is still what `scanSingle` receives.
+- **Playlist calls need a user ID.** Jellyfin leaves the library folder out of `/Ancestors` without one, and its playlist items endpoint needs one. Media sources with no user get an error that says to reconnect.
+- **No shared order-restoring helper.** `resolveLibraries` updates items in place, so playlist order and repeated items survive without a sort.
+- **Emby artist and album lookups now send the item type.** With a user, Emby returns nothing for those IDs otherwise, so every Emby music scan of a single artist failed.
+- **`POST /custom-shows/:id/sync` now returns `isSyncing`.** It answered 500 after a successful sync, for Plex as well.
+- **Paging lives in one helper**, `server/src/external/collectPlaylistItems.ts`, which both clients call.
+
+## Verified against real servers (12/24/2026)
+
+- Servers were Jellyfin 10.11.5, Jellyfin 12.2, and Emby 4.10.1.0 in throwaway containers with synthetic clips, and an isolated Tunarr server driven through its API.
+- A mixed playlist of movies, episodes, and tracks synced in server order on all three. Removing one entry and moving another carried over on the next sync.
+- An item in a library Tunarr had not imported was skipped with a warning.
+- A Jellyfin source that has only an API key returned the "require a user" error.
 
 ## Context
 

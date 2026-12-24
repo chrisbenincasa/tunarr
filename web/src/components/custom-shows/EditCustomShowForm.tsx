@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@/helpers/util.ts';
 import { customShowQuery } from '@/hooks/useCustomShows.ts';
+import { useMediaSourcePlaylists } from '@/hooks/media-sources/useMediaSourcePlaylists.ts';
 import useStore from '@/store';
 import {
   clearCurrentCustomShow,
@@ -47,7 +48,6 @@ import {
 import {
   createCustomShow,
   getApiMediaSources,
-  getApiPlexByMediaSourceIdPlaylists,
   putApiCustomShowsById,
   syncCustomShow,
 } from '../../generated/sdk.gen.ts';
@@ -132,21 +132,17 @@ export function EditCustomShowsForm({
     },
   });
 
-  // Filter to only Plex sources for now
-  const plexSources = (mediaSources ?? []).filter((s) => s.type === 'plex');
+  const remoteSources = (mediaSources ?? []).filter((s) => s.type !== 'local');
+  const selectedSource = remoteSources.find(
+    (s) => s.id === selectedMediaSourceId,
+  );
 
   // Fetch playlists for selected media source
-  const { data: playlists, isLoading: playlistsLoading } = useQuery({
-    queryKey: ['plex', selectedMediaSourceId, 'playlists'],
-    queryFn: async () => {
-      const result = await getApiPlexByMediaSourceIdPlaylists({
-        path: { mediaSourceId: selectedMediaSourceId },
-        throwOnError: true,
-      });
-      return result.data;
-    },
-    enabled: syncEnabled && !!selectedMediaSourceId,
-  });
+  const {
+    data: playlists,
+    isLoading: playlistsLoading,
+    isError: playlistsFailed,
+  } = useMediaSourcePlaylists(syncEnabled ? selectedSource : undefined);
 
   const playlistItems: Playlist[] = playlists?.result ?? [];
 
@@ -167,7 +163,9 @@ export function EditCustomShowsForm({
         isNonEmptyString(data.syncExternalPlaylistId)
           ? {
               syncMediaSourceId: data.syncMediaSourceId,
-              syncMediaSourceType: 'plex' as const,
+              // The saved type covers a save made before the source list loads.
+              syncMediaSourceType:
+                selectedSource?.type ?? customShow.syncMediaSourceType ?? null,
               syncExternalPlaylistId: data.syncExternalPlaylistId,
             }
           : {
@@ -330,9 +328,11 @@ export function EditCustomShowsForm({
               }}
               render={({ field }) => (
                 <Autocomplete
-                  options={plexSources}
+                  options={remoteSources}
                   getOptionLabel={(opt) => opt.name}
-                  value={plexSources.find((s) => s.id === field.value) ?? null}
+                  value={
+                    remoteSources.find((s) => s.id === field.value) ?? null
+                  }
                   onChange={(_, newVal) => {
                     field.onChange(newVal?.id ?? undefined);
                     setValue('syncExternalPlaylistId', '');
@@ -368,6 +368,12 @@ export function EditCustomShowsForm({
                       <TextField
                         {...params}
                         label={t`Playlist`}
+                        error={playlistsFailed}
+                        helperText={
+                          playlistsFailed
+                            ? t`Could not load playlists from this media source. Check the server logs for details.`
+                            : undefined
+                        }
                         slotProps={{
                           input: {
                             ...params.InputProps,
