@@ -175,8 +175,8 @@ importers:
         specifier: ^0.0.7
         version: 0.0.7
       better-sqlite3:
-        specifier: 11.8.1
-        version: 11.8.1
+        specifier: 13.2.0
+        version: 13.2.0
       blurhash:
         specifier: ^2.0.5
         version: 2.0.5
@@ -191,7 +191,7 @@ importers:
         version: 1.11.20
       drizzle-orm:
         specifier: ^0.39.3
-        version: 0.39.3(@types/better-sqlite3@7.6.13)(better-sqlite3@11.8.1)(bun-types@1.2.1)(kysely@0.27.6(patch_hash=fb5a7c1d135f745c6c1b2b02bbc9510933d542d938da31ef0b7f11bf7222f813))
+        version: 0.39.3(@types/better-sqlite3@7.6.13)(better-sqlite3@13.2.0)(bun-types@1.2.1)(kysely@0.27.6(patch_hash=fb5a7c1d135f745c6c1b2b02bbc9510933d542d938da31ef0b7f11bf7222f813))
       fast-xml-parser:
         specifier: ^4.5.7
         version: 4.5.7
@@ -316,9 +316,6 @@ importers:
       '@types/node':
         specifier: 22.20.8
         version: 22.20.8
-      '@types/node-abi':
-        specifier: ^3.0.3
-        version: 3.0.3
       '@types/node-schedule':
         specifier: ^2.1.8
         version: 2.1.8
@@ -379,9 +376,6 @@ importers:
       memfs:
         specifier: ^4.51.0
         version: 4.51.0
-      node-abi:
-        specifier: ^3.75.0
-        version: 3.78.0
       prettier:
         specifier: ^3.6.2
         version: 3.6.2
@@ -4048,9 +4042,6 @@ packages:
   '@types/minimist@1.2.5':
     resolution: {integrity: sha512-hov8bUuiLiyFPGyFPE1lwWhmzYbirOXQNNo40+y3zow8aFVTeyn3VWL0VFFfdNddA8S4Vf0Tc062rzyNr7Paag==}
 
-  '@types/node-abi@3.0.3':
-    resolution: {integrity: sha512-5oos6sivyXcDEuVC5oX3+wLwfgrGZu4NIOn826PGAjPCHsqp2zSPTGU7H1Tv+GZBOiDUY3nBXY1MdaofSEt4fw==}
-
   '@types/node-schedule@2.1.8':
     resolution: {integrity: sha512-k00g6Yj/oUg/CDC+MeLHUzu0+OFxWbIqrFfDiLi6OPKxTujvpv29mHGM8GtKr7B+9Vv92FcK/8mRqi1DK5f3hA==}
 
@@ -4605,8 +4596,9 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  better-sqlite3@11.8.1:
-    resolution: {integrity: sha512-9BxNaBkblMjhJW8sMRZxnxVTRgbRmssZW0Oxc1MPBTfiR+WW21e2Mk4qu8CzrcZb1LwPCnFsfDEzq+SNcBU8eg==}
+  better-sqlite3@13.2.0:
+    resolution: {integrity: sha512-Z8Q/9x/uNyKxA1v4FNodyItRVRw1TeKBrmj32JhxhR0ceNcBY+wMobt/Bv7M7TzwPAXjnZRtNaEsATnUZSKWZQ==}
+    engines: {node: '>=22'}
 
   bidi-js@1.0.3:
     resolution: {integrity: sha512-RKshQI1R3YQ+n9YJz2QQ147P66ELpa1FQEg20Dk8oW9t2KgLbpDLLp9aGZ7y8WHSshDknG0bknqGw5/tyCs5tw==}
@@ -4614,9 +4606,6 @@ packages:
   binary-extensions@2.2.0:
     resolution: {integrity: sha512-jDctJ/IVQbZoJykoeHbhXpOlNBqGNcwXJKJog42E5HDPUwQTSdjCHdihjj0DlnheQ7blbT6dHOafNAiS8ooQKA==}
     engines: {node: '>=8'}
-
-  bindings@1.5.0:
-    resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
 
   bl@4.1.0:
     resolution: {integrity: sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w==}
@@ -5580,9 +5569,6 @@ packages:
   file-type@21.3.4:
     resolution: {integrity: sha512-Ievi/yy8DS3ygGvT47PjSfdFoX+2isQueoYP1cntFW1JLYAuS4GD7NUPGg4zv2iZfV52uDyk5w5Z0TdpRS6Q1g==}
     engines: {node: '>=20'}
-
-  file-uri-to-path@1.0.0:
-    resolution: {integrity: sha512-0Zt+s3L7Vf1biwWZ29aARiVYLx7iMGnEUl9x33fbB/j3jR81u/O2LbqK+Bm1CDSNDKVtJ/YjwY7TUd5SkeLQLw==}
 
   fill-range@7.0.1:
     resolution: {integrity: sha512-qOo9F+dMUmC2Lcb4BbVvnKJxTPjCm+RRpe4gDuGrzkL7mEVl/djYSu2OdQ2Pa302N4oqkSg9ir6jaLWJ2USVpQ==}
@@ -6609,6 +6595,10 @@ packages:
   node-abi@3.78.0:
     resolution: {integrity: sha512-E2wEyrgX/CqvicaQYU3Ze1PFGjc4QYPGsjUrlYkqAE0WjHEZwgOsGMPMzkMse4LjJbDmaEuDX3CM036j5K2DSQ==}
     engines: {node: '>=10'}
+
+  node-addon-api@8.9.2:
+    resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
+    engines: {node: ^18 || ^20 || >= 21}
 
   node-cache@5.1.2:
     resolution: {integrity: sha512-t1QzWwnk4sjLWaQAS8CHgOJ+RAfmHpxFWmc36IWTiWHQfs0w5JDMBS1b1ZxQteo0vVVuWJvIUKHDkkeK7vIGCg==}
@@ -11290,8 +11280,6 @@ snapshots:
 
   '@types/minimist@1.2.5': {}
 
-  '@types/node-abi@3.0.3': {}
-
   '@types/node-schedule@2.1.8':
     dependencies:
       '@types/node': 22.20.8
@@ -11867,20 +11855,15 @@ snapshots:
 
   baseline-browser-mapping@2.10.22: {}
 
-  better-sqlite3@11.8.1:
+  better-sqlite3@13.2.0:
     dependencies:
-      bindings: 1.5.0
-      prebuild-install: 7.1.3
+      node-addon-api: 8.9.2
 
   bidi-js@1.0.3:
     dependencies:
       require-from-string: 2.0.2
 
   binary-extensions@2.2.0: {}
-
-  bindings@1.5.0:
-    dependencies:
-      file-uri-to-path: 1.0.0
 
   bl@4.1.0:
     dependencies:
@@ -12483,10 +12466,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.39.3(@types/better-sqlite3@7.6.13)(better-sqlite3@11.8.1)(bun-types@1.2.1)(kysely@0.27.6(patch_hash=fb5a7c1d135f745c6c1b2b02bbc9510933d542d938da31ef0b7f11bf7222f813)):
+  drizzle-orm@0.39.3(@types/better-sqlite3@7.6.13)(better-sqlite3@13.2.0)(bun-types@1.2.1)(kysely@0.27.6(patch_hash=fb5a7c1d135f745c6c1b2b02bbc9510933d542d938da31ef0b7f11bf7222f813)):
     optionalDependencies:
       '@types/better-sqlite3': 7.6.13
-      better-sqlite3: 11.8.1
+      better-sqlite3: 13.2.0
       bun-types: 1.2.1
       kysely: 0.27.6(patch_hash=fb5a7c1d135f745c6c1b2b02bbc9510933d542d938da31ef0b7f11bf7222f813)
 
@@ -12899,8 +12882,6 @@ snapshots:
       uint8array-extras: 1.5.0
     transitivePeerDependencies:
       - supports-color
-
-  file-uri-to-path@1.0.0: {}
 
   fill-range@7.0.1:
     dependencies:
@@ -13966,6 +13947,8 @@ snapshots:
   node-abi@3.78.0:
     dependencies:
       semver: 7.7.3
+
+  node-addon-api@8.9.2: {}
 
   node-cache@5.1.2:
     dependencies:

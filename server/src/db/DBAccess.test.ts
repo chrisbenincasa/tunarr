@@ -7,6 +7,7 @@ import { setGlobalOptionsUnchecked } from '../globals.ts';
 import { DatabaseSchemaTooNewError } from '../migration/DatabaseSchemaTooNewError.ts';
 import { copyPreMigratedDb } from '../testing/testDbFactory.ts';
 import { DBAccess } from './DBAccess.ts';
+import { resolveBundledSqliteBinding } from './sqliteBinding.ts';
 
 type Fixture = {
   dbDir: string;
@@ -152,5 +153,25 @@ describe('init - connection reuse', () => {
     // the map entry, abandoning the previous sqlite handle without closing it.
     expect(reinitialized).toBe(live);
     expect(DBAccess.instance.getConnection(dbPath)).toBe(live);
+  });
+});
+
+describe('resolveBundledSqliteBinding', () => {
+  baseTest(
+    'returns the bundled addon path when present beside the bundle',
+    () => {
+      const moduleDir = '/snapshot/app/dist';
+      const expected = path.join(moduleDir, 'build', 'better_sqlite3.node');
+
+      expect(
+        resolveBundledSqliteBinding(moduleDir, (p) => p === expected),
+      ).toBe(expected);
+    },
+  );
+
+  baseTest('returns undefined when no bundled addon exists', () => {
+    expect(resolveBundledSqliteBinding('/opt/tunarr/src/db', () => false)).toBe(
+      undefined,
+    );
   });
 });

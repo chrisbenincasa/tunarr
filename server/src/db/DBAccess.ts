@@ -17,6 +17,7 @@ import {
 } from 'kysely';
 import { findIndex, isError, last, map, replace, slice } from 'lodash-es';
 import { SqliteDatabaseBackup } from './backup/SqliteDatabaseBackup.ts';
+import { resolveBundledSqliteBinding } from './sqliteBinding.ts';
 import { FloorWholeMsPlugin } from './floorWholeMsPlugin.ts';
 import {
   resolveSlowQueryThresholdMs,
@@ -52,9 +53,11 @@ class Connection {
       className: Connection.name,
       dbName: name,
     });
+    const nativeBinding = resolveBundledSqliteBinding();
     this.sqlite = this.withSlowQueryLog(
       new Sqlite(name, {
         timeout: 5000,
+        ...(nativeBinding ? { nativeBinding } : {}),
       }),
     );
 
