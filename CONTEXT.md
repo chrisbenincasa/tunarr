@@ -43,8 +43,12 @@ The ordered list of programs being edited for a channel, **Playlist**, or filler
 _Avoid_: playlist (a **Playlist** is a library entity), schedule (when you mean this editable ordered structure)
 
 **Playlist**:
-An ordered library list of programs that scheduling tools treat as one show. Code, the API, and the database still call it a custom show (`CustomShow`, `/api/custom-shows`, `custom_show`). A playlist can sync from a Plex playlist.
+An ordered library list of programs that scheduling tools treat as one show. Code, the API, and the database still call it a custom show (`CustomShow`, `/api/custom-shows`, `custom_show`). A playlist can sync from a Plex playlist and can also be assigned as filler.
 _Avoid_: custom show (in user-facing text)
+
+**Collection**:
+A named, deduplicated set of programs in the library — either **manual** (user-curated) or **smart** (backed by a search query whose resolved terminal programs are snapshotted into SQLite). A collection can be assigned as channel filler, slot filler, or slot content. Replaces the separate Filler List and Smart Collection entities.
+_Avoid_: filler list (when referring to the unified library container)
 
 **LineupSchedule**:
 A scheduling rule — time slots or random slots — that the server evaluates to produce a channel's programming. Distinct from a **Lineup**: the schedule is a rule, the lineup is the resulting editable program list.

@@ -2,17 +2,14 @@ import type {
   TranscodeConfig,
   TranscodeConfigOrm,
 } from '@/db/schema/TranscodeConfig.js';
-import type { MarkNonNullable, Nullable } from '@/types/util.js';
+import type { Nullable } from '@/types/util.js';
+import type { FillerSourceType } from '@tunarr/types';
 import type { DeepNullable, MarkRequired, StrictOmit } from 'ts-essentials';
 import type { Artwork, NewArtwork } from './Artwork.ts';
 import type { ProgramSourceType } from './base.ts';
 import type { Channel, ChannelOrm } from './Channel.ts';
-import type {
-  ChannelFillerShow,
-  ChannelFillerShowOrm,
-} from './ChannelFillerShow.ts';
+import type { CollectionOrm } from './Collection.ts';
 import type { Credit, NewCredit } from './Credit.ts';
-import type { FillerShowOrm } from './FillerShow.ts';
 import type { Genre, GenreEntity, NewGenre } from './Genre.ts';
 import type {
   LocalMediaSourcePath,
@@ -164,17 +161,25 @@ export type EpisodeProgramWithRelations = EpisodeProgram & {
   tvSeason: ProgramGroupingWithExternalIds;
 };
 
+export type ChannelFillerShowCompat = {
+  channelUuid: string;
+  fillerShowUuid: string;
+  sourceType: FillerSourceType;
+  cooldown: number;
+  weight: number;
+};
+
 export type ChannelWithRelations = Channel & {
   programs?: ProgramWithRelations[];
   fillerContent?: ProgramWithRelations[];
-  fillerShows?: ChannelFillerShow[];
+  fillerShows?: ChannelFillerShowCompat[];
   transcodeConfig?: TranscodeConfig;
 };
 
 export type ChannelOrmWithRelations = ChannelOrm & {
   programs?: ProgramOrmWithExternalIds[];
   fillerContent?: ProgramWithRelationsOrm[];
-  fillerShows?: ChannelFillerShow[];
+  fillerShows?: ChannelFillerShowCompat[];
   transcodeConfig?: TranscodeConfigOrm;
 };
 
@@ -201,8 +206,8 @@ export type ChannelOrmWithTranscodeConfig = MarkRequired<
   'transcodeConfig'
 >;
 
-export type ChannelFillerShowWithRelations = ChannelFillerShowOrm & {
-  fillerShow: MarkNonNullable<DeepNullable<FillerShowOrm>, 'uuid'>;
+export type ChannelFillerShowWithRelations = ChannelFillerShowCompat & {
+  fillerShow: Pick<CollectionOrm, 'uuid' | 'name'>;
   fillerContent?: ProgramOrmWithExternalIds[];
 };
 

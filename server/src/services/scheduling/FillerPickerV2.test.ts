@@ -73,7 +73,8 @@ describe('FillerPickerV2', () => {
   function createPlayHistory(
     programUuid: string,
     playedAt: Date,
-    fillerListId: string,
+    fillerListId: string | null,
+    fillerCustomShowId: string | null = null,
   ): ProgramPlayHistoryOrm {
     return {
       uuid: v4(),
@@ -83,6 +84,7 @@ describe('FillerPickerV2', () => {
       playedDuration: 30000,
       createdAt: new Date(),
       fillerListId,
+      fillerCustomShowId,
     };
   }
 
@@ -1181,6 +1183,7 @@ describe('FillerPickerV2', () => {
       expect(result).toEqual({
         filler: program,
         fillerListId: fillerUuid,
+        fillerSourceType: 'collection',
         minimumWait: 0,
       });
     });
@@ -1195,6 +1198,125 @@ describe('FillerPickerV2', () => {
 
       // List may be selected but no program to pick
       expect(result.filler).toBeNull();
+    });
+  });
+
+  describe('mixed collection and playlist (custom-show) filler sources', () => {
+    it('tracks per-source cooldowns separately for collection and custom-show fillers', async () => {
+      const now = dayjs('2024-06-15T12:00:00Z').valueOf();
+      const collectionProgram = createProgram({ duration: 30000 });
+      const playlistProgram = createProgram({ duration: 30000 });
+
+      const collectionFiller = createFiller({
+        sourceType: 'collection',
+        cooldown: 600, // 10 min
+        weight: 50,
+        fillerContent: [collectionProgram as never],
+      });
+      const playlistFiller = createFiller({
+        sourceType: 'custom-show',
+        cooldown: 600, // 10 min
+        weight: 50,
+        fillerContent: [playlistProgram as never],
+      });
+
+      // Collection played 2 minutes ago (still on cooldown); playlist never played
+      vi.mocked(mockPlayHistoryDB.getFillerHistory).mockResolvedValue([
+        createPlayHistory(
+          v4(),
+          new Date(now - 2 * 60 * 1000),
+          collectionFiller.fillerShowUuid,
+          null,
+        ),
+      ]);
+      vi.mocked(random.bool).mockReturnValue(true);
+
+      const result = await picker.pickFiller(
+        mockChannel,
+        [collectionFiller, playlistFiller],
+        60000,
+        now,
+      );
+
+      expect(result.filler).toBe(playlistProgram);
+      expect(result.fillerListId).toBe(playlistFiller.fillerShowUuid);
+      expect(result.fillerSourceType).toBe('custom-show');
+    });
+
+    it('enforces cooldown on custom-show filler via fillerCustomShowId play history', async () => {
+      const now = dayjs('2024-06-15T12:00:00Z').valueOf();
+      const collectionProgram = createProgram({ duration: 30000 });
+      const playlistProgram = createProgram({ duration: 30000 });
+
+      const collectionFiller = createFiller({
+        sourceType: 'collection',
+        cooldown: 600,
+        weight: 50,
+        fillerContent: [collectionProgram as never],
+      });
+      const playlistFiller = createFiller({
+        sourceType: 'custom-show',
+        cooldown: 600,
+        weight: 50,
+        fillerContent: [playlistProgram as never],
+      });
+
+      // Playlist played 2 minutes ago (still on cooldown); collection never played
+      vi.mocked(mockPlayHistoryDB.getFillerHistory).mockResolvedValue([
+        createPlayHistory(
+          v4(),
+          new Date(now - 2 * 60 * 1000),
+          null,
+          playlistFiller.fillerShowUuid,
+        ),
+      ]);
+      vi.mocked(random.bool).mockReturnValue(true);
+
+      const result = await picker.pickFiller(
+        mockChannel,
+        [collectionFiller, playlistFiller],
+        60000,
+        now,
+      );
+
+      expect(result.filler).toBe(collectionProgram);
+      expect(result.fillerListId).toBe(collectionFiller.fillerShowUuid);
+      expect(result.fillerSourceType).toBe('collection');
+    });
+
+    it('shares program-level repeat cooldown across collection and custom-show filler sources', async () => {
+      const now = dayjs('2024-06-15T12:00:00Z').valueOf();
+      const sharedProgram = createProgram({ duration: 30000 });
+      const freshProgram = createProgram({ duration: 30000 });
+
+      const playlistFiller = createFiller({
+        sourceType: 'custom-show',
+        cooldown: 0,
+        weight: 100,
+        fillerContent: [sharedProgram as never, freshProgram as never],
+      });
+
+      // sharedProgram was played 5 minutes ago from a collection filler
+      vi.mocked(mockPlayHistoryDB.getFillerHistory).mockResolvedValue([
+        createPlayHistory(
+          sharedProgram.uuid,
+          new Date(now - 5 * 60 * 1000),
+          v4(),
+          null,
+        ),
+      ]);
+      vi.mocked(random.bool).mockReturnValue(true);
+
+      const result = await picker.pickFiller(
+        mockChannel,
+        [playlistFiller],
+        60000,
+        now,
+      );
+
+      expect(result.filler).toBe(freshProgram);
+      expect(result.fillerListId).toBe(playlistFiller.fillerShowUuid);
+      expect(result.fillerSourceType).toBe('custom-show');
     });
   });
 });

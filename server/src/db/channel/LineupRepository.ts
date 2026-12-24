@@ -1329,6 +1329,9 @@ export class LineupRepository {
           type: 'filler',
           fillerListId: item.fillerListId,
           fillerType: item.fillerType,
+          ...(item.fillerSourceType
+            ? { fillerSourceType: item.fillerSourceType }
+            : {}),
           duration: item.durationMs,
         } satisfies CondensedFillerProgram;
       } else {

@@ -1,4 +1,4 @@
-import type { FillerProgram } from '@tunarr/types';
+import type { FillerProgram, FillerSourceType } from '@tunarr/types';
 import type { FillerProgrammingSlot, SlotFillerTypes } from '@tunarr/types/api';
 import { isNil, last, maxBy, sortBy, sum } from 'lodash-es';
 import type { Random } from 'random-js';
@@ -27,6 +27,7 @@ export class WeightedFillerProgramIterator
     private fillerType: Maybe<SlotFillerTypes> = undefined,
     private decayFactor: number = slotDef.decayFactor,
     private resetRate: number = slotDef.recoveryFactor,
+    private fillerSourceType: Maybe<FillerSourceType> = undefined,
   ) {
     this.maxDuration = maxBy(programs, (p) => p.duration)!.duration;
     const rawWeights = match([
@@ -86,6 +87,7 @@ export class WeightedFillerProgramIterator
     fillerType: Maybe<SlotFillerTypes>,
     decayFactor: number,
     resetRate: number,
+    fillerSourceType: Maybe<FillerSourceType> = undefined,
   ): WeightedFillerProgramIterator {
     const instance = Object.create(
       WeightedFillerProgramIterator.prototype,
@@ -98,6 +100,7 @@ export class WeightedFillerProgramIterator
     instance.fillerType = fillerType;
     instance.decayFactor = decayFactor;
     instance.resetRate = resetRate;
+    instance.fillerSourceType = fillerSourceType;
     return instance;
   }
 
@@ -119,6 +122,7 @@ export class WeightedFillerProgramIterator
       this.fillerType,
       this.decayFactor,
       this.resetRate,
+      this.fillerSourceType,
     );
   }
 
@@ -165,6 +169,9 @@ export class WeightedFillerProgramIterator
           fillerListId: this.slotDef.fillerListId,
           id: program.program.uuid,
           fillerType: this.fillerType,
+          ...(this.fillerSourceType
+            ? { fillerSourceType: this.fillerSourceType }
+            : {}),
         };
       }
     }
@@ -180,6 +187,9 @@ export class WeightedFillerProgramIterator
       fillerListId: this.slotDef.fillerListId,
       id: p.uuid,
       fillerType: this.fillerType,
+      ...(this.fillerSourceType
+        ? { fillerSourceType: this.fillerSourceType }
+        : {}),
     };
   }
 

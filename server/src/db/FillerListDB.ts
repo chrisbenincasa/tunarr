@@ -1,6 +1,7 @@
 import { GenericBadRequestError } from '@/types/errors.js';
 import { KEYS } from '@/types/inject.js';
 import { seq } from '@tunarr/shared/util';
+import type { FillerSourceType } from '@tunarr/types';
 import type {
   BulkAssignFillersRequest,
   BulkAssignFillersResponse,
@@ -8,7 +9,7 @@ import type {
   UpdateFillerListRequest,
 } from '@tunarr/types/api';
 import dayjs from 'dayjs';
-import { and, count, eq, inArray, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
 import type { Kysely } from 'kysely';
 import { jsonArrayFrom } from 'kysely/helpers/sqlite';
@@ -28,6 +29,7 @@ import {
   round,
   tail,
   uniq,
+  uniqBy,
   values,
 } from 'lodash-es';
 import { v4 } from 'uuid';
@@ -39,19 +41,107 @@ import type {
 } from './interfaces/IFillerListDB.ts';
 import { createPendingProgramIndexMap } from './programHelpers.ts';
 import { Channel } from './schema/Channel.ts';
-import { ChannelFillerShow } from './schema/ChannelFillerShow.ts';
-import type { NewFillerShow } from './schema/FillerShow.ts';
-import { FillerShow } from './schema/FillerShow.ts';
+import type { ChannelFillerOrm } from './schema/ChannelFiller.ts';
+import { ChannelFiller } from './schema/ChannelFiller.ts';
+import type { CollectionOrm, NewCollectionDao } from './schema/Collection.ts';
+import { Collection } from './schema/Collection.ts';
 import {
-  FillerShowContent,
-  type NewFillerShowContent,
-} from './schema/FillerShowContent.ts';
+  CollectionContent,
+  type NewCollectionContentDao,
+} from './schema/CollectionContent.ts';
+import { CustomShow } from './schema/CustomShow.ts';
 import type { DB } from './schema/db.ts';
 import type {
   ChannelFillerShowWithContent,
   ProgramOrmWithExternalIds,
 } from './schema/derivedTypes.ts';
 import type { DrizzleDBAccess } from './schema/index.ts';
+
+type DrizzleTx = Parameters<Parameters<DrizzleDBAccess['transaction']>[0]>[0];
+
+export function rebalanceChannelFillersOnSourceDelete(
+  tx: DrizzleTx,
+  sourceType: FillerSourceType,
+  sourceId: string,
+): void {
+  const matchSource =
+    sourceType === 'collection'
+      ? eq(ChannelFiller.collectionUuid, sourceId)
+      : eq(ChannelFiller.customShowUuid, sourceId);
+
+  const isDeletedRow = (cf: ChannelFillerOrm) =>
+    sourceType === 'collection'
+      ? cf.collectionUuid === sourceId
+      : cf.customShowUuid === sourceId;
+
+  const relevantChannelFillers = tx
+    .select()
+    .from(ChannelFiller)
+    .where(matchSource)
+    .all();
+
+  const affectedChannelIds = uniq(
+    map(relevantChannelFillers, (cf) => cf.channelUuid),
+  );
+  if (affectedChannelIds.length === 0) {
+    return;
+  }
+
+  const allRelevantChannelFillers = tx
+    .select()
+    .from(ChannelFiller)
+    .where(inArray(ChannelFiller.channelUuid, affectedChannelIds))
+    .all();
+
+  const fillersByChannel = groupBy(
+    allRelevantChannelFillers,
+    (cf) => cf.channelUuid,
+  );
+
+  forEach(values(fillersByChannel), (cfs) => {
+    const removedWeight = find(cfs, isDeletedRow)?.weight;
+    if (isUndefined(removedWeight)) {
+      return;
+    }
+    const remainingFillers = reject(cfs, isDeletedRow);
+    const distributeWeight =
+      remainingFillers.length > 0
+        ? round(removedWeight / remainingFillers.length, 2)
+        : 0;
+    forEach(remainingFillers, (filler) => {
+      filler.weight += distributeWeight;
+    });
+  });
+
+  tx.delete(ChannelFiller).where(matchSource).run();
+
+  const remainingChannelFillers = omitBy<ChannelFillerOrm[]>(
+    mapValues(fillersByChannel, (cfs) => reject(cfs, isDeletedRow)),
+    isEmpty,
+  );
+
+  const allRemainingFillers = Object.values(remainingChannelFillers).flat();
+  if (!isEmpty(fillersByChannel) && !isEmpty(allRemainingFillers)) {
+    const firstFiller = head(allRemainingFillers)!;
+    const rest = tail(allRemainingFillers);
+    const baseCase = caseWhen(
+      eq(ChannelFiller.uuid, firstFiller.uuid),
+      sql`${firstFiller.weight}`,
+    );
+    const cases = rest
+      .reduce(
+        (caseBuilder, channelFiller) =>
+          caseBuilder.when(
+            eq(ChannelFiller.uuid, channelFiller.uuid),
+            sql`${channelFiller.weight}`,
+          ),
+        baseCase,
+      )
+      .else(ChannelFiller.weight);
+
+    tx.update(ChannelFiller).set({ weight: cases }).run();
+  }
+}
 
 @injectable()
 export class FillerDB implements IFillerListDB {
@@ -61,10 +151,10 @@ export class FillerDB implements IFillerListDB {
   ) {}
 
   async getFiller(id: string): Promise<Maybe<FillerShowWithContent>> {
-    const result = await this.drizzle.query.fillerShows.findFirst({
+    const result = await this.drizzle.query.collection.findFirst({
       where: (fields, { eq }) => eq(fields.uuid, id),
       with: {
-        fillerShowContent: {
+        collectionContent: {
           with: {
             program: true,
           },
@@ -79,7 +169,7 @@ export class FillerDB implements IFillerListDB {
       // Skip content rows that no longer point at a program -- they would
       // otherwise show up as empty entries in the list editor.
       fillerContent: seq
-        .collect(result.fillerShowContent, (content) => content.program)
+        .collect(result.collectionContent, (content) => content.program)
         .map((program, idx) => ({
           ...program,
           index: idx,
@@ -89,22 +179,22 @@ export class FillerDB implements IFillerListDB {
 
   async getFillerListsByIds(
     ids: string[],
-  ): Promise<(FillerShow & { contentCount: number })[]> {
+  ): Promise<(CollectionOrm & { contentCount: number })[]> {
     if (ids.length === 0) {
       return [];
     }
 
-    return this.drizzle.query.fillerShows
+    return this.drizzle.query.collection
       .findMany({
         where: (fields, { inArray }) => inArray(fields.uuid, ids),
         with: {
-          fillerShowContent: true,
+          collectionContent: true,
         },
       })
       .then((result) =>
         result.map((r) => ({
           ...r,
-          contentCount: r.fillerShowContent.length,
+          contentCount: r.collectionContent.length,
         })),
       );
   }
@@ -124,30 +214,30 @@ export class FillerDB implements IFillerListDB {
         updateRequest.programs,
       );
 
-      const persistedFillerShowContent = map(
+      const persistedCollectionContent = map(
         updateRequest.programs,
         (p) =>
           ({
-            fillerShowUuid: filler.uuid,
+            collectionUuid: filler.uuid,
             programUuid: p.id,
             index: programIndexById[p.id]!,
-          }) satisfies NewFillerShowContent,
+          }) satisfies NewCollectionContentDao,
       );
 
       this.drizzle.transaction((tx) => {
-        tx.delete(FillerShowContent)
-          .where(eq(FillerShowContent.fillerShowUuid, filler.uuid))
+        tx.delete(CollectionContent)
+          .where(eq(CollectionContent.collectionUuid, filler.uuid))
           .run();
 
-        for (const fsc of chunk(persistedFillerShowContent, 1_000)) {
-          tx.insert(FillerShowContent).values(fsc).run();
+        for (const fsc of chunk(persistedCollectionContent, 1_000)) {
+          tx.insert(CollectionContent).values(fsc).run();
         }
       });
     }
 
     if (updateRequest.name) {
       await this.db
-        .updateTable('fillerShow')
+        .updateTable('collection')
         .where('uuid', '=', filler.uuid)
         .set({ name: updateRequest.name })
         .execute();
@@ -155,7 +245,7 @@ export class FillerDB implements IFillerListDB {
 
     if (updateRequest.streamSelectionProfileId !== undefined) {
       await this.db
-        .updateTable('fillerShow')
+        .updateTable('collection')
         .where('uuid', '=', filler.uuid)
         .set({
           streamSelectionProfileId: updateRequest.streamSelectionProfileId,
@@ -173,28 +263,29 @@ export class FillerDB implements IFillerListDB {
       updatedAt: now,
       createdAt: now,
       name: createRequest.name,
+      kind: 'manual',
       streamSelectionProfileId: createRequest.streamSelectionProfileId ?? null,
-    } satisfies NewFillerShow;
+    } satisfies NewCollectionDao;
 
     const programIndexById = createPendingProgramIndexMap(
       createRequest.programs,
     );
 
-    await this.db.insertInto('fillerShow').values(filler).execute();
+    await this.db.insertInto('collection').values(filler).execute();
 
-    const persistedFillerShowContent = map(
+    const persistedCollectionContent = map(
       createRequest.programs,
       (p) =>
         ({
-          fillerShowUuid: filler.uuid,
+          collectionUuid: filler.uuid,
           programUuid: p.id,
           index: programIndexById[p.id]!,
-        }) satisfies NewFillerShowContent,
+        }) satisfies NewCollectionContentDao,
     );
 
     await Promise.all(
-      chunk(persistedFillerShowContent, 1_000).map((fsc) =>
-        this.db.insertInto('fillerShowContent').values(fsc).execute(),
+      chunk(persistedCollectionContent, 1_000).map((fsc) =>
+        this.db.insertInto('collectionContent').values(fsc).execute(),
       ),
     );
 
@@ -206,98 +297,17 @@ export class FillerDB implements IFillerListDB {
     id: string,
   ): Promise<Array<{ number: number; name: string }>> {
     return this.db
-      .selectFrom('channelFillerShow')
-      .where('channelFillerShow.fillerShowUuid', '=', id)
-      .innerJoin('channel', 'channel.uuid', 'channelFillerShow.channelUuid')
+      .selectFrom('channelFiller')
+      .where('channelFiller.collectionUuid', '=', id)
+      .innerJoin('channel', 'channel.uuid', 'channelFiller.channelUuid')
       .select(['channel.name', 'channel.number'])
       .execute();
   }
 
   deleteFiller(id: string): void {
     this.drizzle.transaction((tx) => {
-      const relevantChannelFillers = tx
-        .select()
-        .from(ChannelFillerShow)
-        .where(eq(ChannelFillerShow.fillerShowUuid, id))
-        .all();
-
-      const allRelevantChannelFillers = tx
-        .select()
-        .from(ChannelFillerShow)
-        .where(
-          inArray(
-            ChannelFillerShow.channelUuid,
-            uniq(map(relevantChannelFillers, (cf) => cf.channelUuid)),
-          ),
-        )
-        .all();
-
-      const fillersByChannel = groupBy(
-        allRelevantChannelFillers,
-        (cf) => cf.channelUuid,
-      );
-
-      forEach(values(fillersByChannel), (cfs) => {
-        const removedWeight = find(
-          cfs,
-          (cf) => cf.fillerShowUuid === id,
-        )?.weight;
-        if (isUndefined(removedWeight)) {
-          return;
-        }
-        const remainingFillers = reject(cfs, (cf) => cf.fillerShowUuid === id);
-        const distributeWeight =
-          remainingFillers.length > 0
-            ? round(removedWeight / remainingFillers.length, 2)
-            : 0;
-        forEach(remainingFillers, (filler) => {
-          filler.weight += distributeWeight;
-        });
-      });
-
-      tx.delete(ChannelFillerShow)
-        .where(eq(ChannelFillerShow.fillerShowUuid, id))
-        .run();
-
-      const reminaingChannelFillers = omitBy<ChannelFillerShow[]>(
-        mapValues(fillersByChannel, (cfs) =>
-          reject(cfs, (cf) => cf.fillerShowUuid === id),
-        ),
-        isEmpty,
-      );
-
-      const allRemainingFillers = Object.values(reminaingChannelFillers).flat();
-      if (!isEmpty(fillersByChannel) && !isEmpty(allRemainingFillers)) {
-        const firstFiller = head(allRemainingFillers)!;
-        const rest = tail(allRemainingFillers);
-        const baseCase = caseWhen(
-          and(
-            eq(ChannelFillerShow.fillerShowUuid, firstFiller.fillerShowUuid),
-            eq(ChannelFillerShow.channelUuid, firstFiller.channelUuid),
-          )!,
-          sql`${firstFiller.weight}`,
-        );
-        const cases = rest
-          .reduce(
-            (caseBuilder, channelFiller) =>
-              caseBuilder.when(
-                and(
-                  eq(
-                    ChannelFillerShow.fillerShowUuid,
-                    channelFiller.fillerShowUuid,
-                  ),
-                  eq(ChannelFillerShow.channelUuid, channelFiller.channelUuid),
-                )!,
-                sql`${channelFiller.weight}`,
-              ),
-            baseCase,
-          )
-          .else(ChannelFillerShow.weight);
-
-        tx.update(ChannelFillerShow).set({ weight: cases }).run();
-      }
-
-      tx.delete(FillerShow).where(eq(FillerShow.uuid, id)).run();
+      rebalanceChannelFillersOnSourceDelete(tx, 'collection', id);
+      tx.delete(Collection).where(eq(Collection.uuid, id)).run();
     });
 
     return;
@@ -306,7 +316,7 @@ export class FillerDB implements IFillerListDB {
   // Specifically cast these down for now because our TaggedType type is not portable
   async getAllFillerIds(): Promise<string[]> {
     const ids = await this.db
-      .selectFrom('fillerShow')
+      .selectFrom('collection')
       .select(['uuid'])
       .execute();
     return map(ids, 'uuid');
@@ -314,36 +324,37 @@ export class FillerDB implements IFillerListDB {
 
   async getAllFillers() {
     return await this.db
-      .selectFrom('fillerShow')
+      .selectFrom('collection')
+      .where('collection.kind', '=', 'manual')
       .selectAll()
       .select((eb) =>
         jsonArrayFrom(
           eb
-            .selectFrom('fillerShowContent')
+            .selectFrom('collectionContent')
             // Only count content that still resolves to a program, so callers
             // (e.g. the slot editor) don't treat a list as usable when the
             // scheduler would find nothing in it.
             .innerJoin(
               'program',
               'program.uuid',
-              'fillerShowContent.programUuid',
+              'collectionContent.programUuid',
             )
             .whereRef(
-              'fillerShowContent.fillerShowUuid',
+              'collectionContent.collectionUuid',
               '=',
-              'fillerShow.uuid',
+              'collection.uuid',
             )
-            .select('fillerShowContent.programUuid'),
+            .select('collectionContent.programUuid'),
         ).as('content'),
       )
-      .groupBy('fillerShow.uuid')
-      .orderBy('fillerShow.name asc')
+      .groupBy('collection.uuid')
+      .orderBy('collection.name asc')
       .execute();
   }
 
   async getFillerPrograms(id: string): Promise<ProgramOrmWithExternalIds[]> {
-    const content = await this.drizzle.query.fillerShowContent.findMany({
-      where: (fields, { eq }) => eq(fields.fillerShowUuid, id),
+    const content = await this.drizzle.query.collectionContent.findMany({
+      where: (fields, { eq }) => eq(fields.collectionUuid, id),
       with: {
         program: {
           with: {
@@ -382,12 +393,27 @@ export class FillerDB implements IFillerListDB {
   async getFillersFromChannel(
     channelId: string,
   ): Promise<ChannelFillerShowWithContent[]> {
-    const results = await this.drizzle.query.channelFillerShow.findMany({
+    const results = await this.drizzle.query.channelFiller.findMany({
       where: (fields, { eq }) => eq(fields.channelUuid, channelId),
       with: {
-        filler: {
+        collection: {
           with: {
-            fillerShowContent: {
+            collectionContent: {
+              orderBy: (fields, { asc }) => [asc(fields.index)],
+              with: {
+                program: {
+                  with: {
+                    externalIds: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        customShow: {
+          with: {
+            content: {
+              orderBy: (fields, { asc }) => [asc(fields.index)],
               with: {
                 program: {
                   with: {
@@ -401,17 +427,38 @@ export class FillerDB implements IFillerListDB {
       },
     });
 
-    return results.map((result) => {
-      return {
-        channelUuid: channelId,
-        cooldown: result.cooldown,
-        fillerContent: result.filler.fillerShowContent.map(
-          ({ program }) => program,
-        ),
-        fillerShow: result.filler,
-        fillerShowUuid: result.fillerShowUuid,
-        weight: result.weight,
-      } satisfies ChannelFillerShowWithContent;
+    return seq.collect(results, (result) => {
+      if (result.collection && result.collectionUuid) {
+        return {
+          channelUuid: channelId,
+          cooldown: result.cooldown,
+          fillerContent: seq.collect(
+            result.collection.collectionContent,
+            ({ program }) => program,
+          ),
+          fillerShow: result.collection,
+          fillerShowUuid: result.collectionUuid,
+          sourceType: 'collection' as const,
+          weight: result.weight,
+        } satisfies ChannelFillerShowWithContent;
+      }
+
+      if (result.customShow && result.customShowUuid) {
+        return {
+          channelUuid: channelId,
+          cooldown: result.cooldown,
+          fillerContent: uniqBy(
+            seq.collect(result.customShow.content, ({ program }) => program),
+            (program) => program.uuid,
+          ),
+          fillerShow: result.customShow,
+          fillerShowUuid: result.customShowUuid,
+          sourceType: 'custom-show' as const,
+          weight: result.weight,
+        } satisfies ChannelFillerShowWithContent;
+      }
+
+      return;
     });
   }
 
@@ -421,9 +468,17 @@ export class FillerDB implements IFillerListDB {
     request: BulkAssignFillersRequest,
     idChunkSize = 500,
   ): BulkAssignFillersResponse {
-    const fillerIds = request.fillers.map((f) => f.fillerShowId);
+    const collectionFillers = request.fillers.filter(
+      (f) => (f.sourceType ?? 'collection') === 'collection',
+    );
+    const customShowFillers = request.fillers.filter(
+      (f) => f.sourceType === 'custom-show',
+    );
+    const collectionIds = collectionFillers.map((f) => f.fillerShowId);
+    const customShowIds = customShowFillers.map((f) => f.fillerShowId);
     const channelIdChunks = chunk(request.channelIds, idChunkSize);
-    const fillerIdChunks = chunk(fillerIds, idChunkSize);
+    const collectionIdChunks = chunk(collectionIds, idChunkSize);
+    const customShowIdChunks = chunk(customShowIds, idChunkSize);
 
     return this.drizzle.transaction((tx) => {
       const foundChannelIds = new Set(
@@ -436,12 +491,22 @@ export class FillerDB implements IFillerListDB {
             .map((row) => row.uuid),
         ),
       );
-      const foundFillerIds = new Set(
-        fillerIdChunks.flatMap((ids) =>
+      const foundCollectionIds = new Set(
+        collectionIdChunks.flatMap((ids) =>
           tx
-            .select({ uuid: FillerShow.uuid })
-            .from(FillerShow)
-            .where(inArray(FillerShow.uuid, ids))
+            .select({ uuid: Collection.uuid })
+            .from(Collection)
+            .where(inArray(Collection.uuid, ids))
+            .all()
+            .map((row) => row.uuid),
+        ),
+      );
+      const foundCustomShowIds = new Set(
+        customShowIdChunks.flatMap((ids) =>
+          tx
+            .select({ uuid: CustomShow.uuid })
+            .from(CustomShow)
+            .where(inArray(CustomShow.uuid, ids))
             .all()
             .map((row) => row.uuid),
         ),
@@ -449,16 +514,26 @@ export class FillerDB implements IFillerListDB {
       const missingChannelIds = request.channelIds.filter(
         (id) => !foundChannelIds.has(id),
       );
-      const missingFillerIds = fillerIds.filter(
-        (id) => !foundFillerIds.has(id),
+      const missingCollectionIds = collectionIds.filter(
+        (id) => !foundCollectionIds.has(id),
       );
-      if (missingChannelIds.length > 0 || missingFillerIds.length > 0) {
+      const missingCustomShowIds = customShowIds.filter(
+        (id) => !foundCustomShowIds.has(id),
+      );
+      if (
+        missingChannelIds.length > 0 ||
+        missingCollectionIds.length > 0 ||
+        missingCustomShowIds.length > 0
+      ) {
         const problems = [
           missingChannelIds.length > 0
             ? `unknown channel IDs: ${missingChannelIds.join(', ')}`
             : null,
-          missingFillerIds.length > 0
-            ? `unknown filler list IDs: ${missingFillerIds.join(', ')}`
+          missingCollectionIds.length > 0
+            ? `unknown filler list IDs: ${missingCollectionIds.join(', ')}`
+            : null,
+          missingCustomShowIds.length > 0
+            ? `unknown playlist IDs: ${missingCustomShowIds.join(', ')}`
             : null,
         ].filter((p) => p !== null);
         throw new GenericBadRequestError(problems.join('; '));
@@ -467,22 +542,35 @@ export class FillerDB implements IFillerListDB {
       let updated = 0;
       if (request.mode === 'replace') {
         for (const ids of channelIdChunks) {
-          tx.delete(ChannelFillerShow)
-            .where(inArray(ChannelFillerShow.channelUuid, ids))
+          tx.delete(ChannelFiller)
+            .where(inArray(ChannelFiller.channelUuid, ids))
             .run();
         }
       } else {
         // IDs are unique, so no row falls in two chunk pairs.
         for (const channelChunk of channelIdChunks) {
-          for (const fillerChunk of fillerIdChunks) {
+          for (const fillerChunk of collectionIdChunks) {
             updated +=
               tx
                 .select({ count: count() })
-                .from(ChannelFillerShow)
+                .from(ChannelFiller)
                 .where(
                   and(
-                    inArray(ChannelFillerShow.channelUuid, channelChunk),
-                    inArray(ChannelFillerShow.fillerShowUuid, fillerChunk),
+                    inArray(ChannelFiller.channelUuid, channelChunk),
+                    inArray(ChannelFiller.collectionUuid, fillerChunk),
+                  ),
+                )
+                .get()?.count ?? 0;
+          }
+          for (const customShowChunk of customShowIdChunks) {
+            updated +=
+              tx
+                .select({ count: count() })
+                .from(ChannelFiller)
+                .where(
+                  and(
+                    inArray(ChannelFiller.channelUuid, channelChunk),
+                    inArray(ChannelFiller.customShowUuid, customShowChunk),
                   ),
                 )
                 .get()?.count ?? 0;
@@ -490,25 +578,35 @@ export class FillerDB implements IFillerListDB {
         }
       }
 
-      const rows = request.channelIds.flatMap((channelId) =>
-        request.fillers.map((filler) => ({
+      const collectionRows = request.channelIds.flatMap((channelId) =>
+        collectionFillers.map((filler) => ({
+          uuid: v4(),
           channelUuid: channelId,
-          fillerShowUuid: filler.fillerShowId,
+          collectionUuid: filler.fillerShowId,
+          customShowUuid: null,
+          weight: filler.weight,
+          cooldown: filler.cooldownSeconds,
+        })),
+      );
+
+      const customShowRows = request.channelIds.flatMap((channelId) =>
+        customShowFillers.map((filler) => ({
+          uuid: v4(),
+          channelUuid: channelId,
+          collectionUuid: null,
+          customShowUuid: filler.fillerShowId,
           weight: filler.weight,
           cooldown: filler.cooldownSeconds,
         })),
       );
 
       // Add mode overwrites weight and cooldown on pairs the channel already has.
-
-      for (const batch of chunk(rows, 1_000)) {
-        tx.insert(ChannelFillerShow)
+      for (const batch of chunk(collectionRows, 1_000)) {
+        tx.insert(ChannelFiller)
           .values(batch)
           .onConflictDoUpdate({
-            target: [
-              ChannelFillerShow.channelUuid,
-              ChannelFillerShow.fillerShowUuid,
-            ],
+            target: [ChannelFiller.channelUuid, ChannelFiller.collectionUuid],
+            targetWhere: isNotNull(ChannelFiller.collectionUuid),
             set: {
               weight: sql`excluded.weight`,
               cooldown: sql`excluded.cooldown`,
@@ -517,7 +615,22 @@ export class FillerDB implements IFillerListDB {
           .run();
       }
 
-      return { added: rows.length - updated, updated };
+      for (const batch of chunk(customShowRows, 1_000)) {
+        tx.insert(ChannelFiller)
+          .values(batch)
+          .onConflictDoUpdate({
+            target: [ChannelFiller.channelUuid, ChannelFiller.customShowUuid],
+            targetWhere: isNotNull(ChannelFiller.customShowUuid),
+            set: {
+              weight: sql`excluded.weight`,
+              cooldown: sql`excluded.cooldown`,
+            },
+          })
+          .run();
+      }
+
+      const totalRows = collectionRows.length + customShowRows.length;
+      return { added: totalRows - updated, updated };
     });
   }
 }

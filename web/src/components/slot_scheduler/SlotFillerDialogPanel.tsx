@@ -98,6 +98,7 @@ export const SlotFillerDialogPanel = () => {
     fillerFields.append({
       types: ['pre'],
       fillerListId: nextAddableFillerList.id,
+      fillerSourceType: 'collection',
       fillerOrder: 'shuffle_prefer_short',
     });
   }, [fillerFields, nextAddableFillerList]);

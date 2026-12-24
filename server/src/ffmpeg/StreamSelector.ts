@@ -104,12 +104,20 @@ export class StreamSelector {
     channel: ChannelOrm,
     lineupItem: ContentBackedStreamLineupItem,
   ) {
+    if (isCommercialLineupItem(lineupItem)) {
+      const isCustomShowFiller = lineupItem.fillerSourceType === 'custom-show';
+      return {
+        channelId: channel.uuid,
+        programId: lineupItem.program.uuid,
+        fillerListId: isCustomShowFiller ? undefined : lineupItem.fillerListId,
+        customShowId: isCustomShowFiller ? lineupItem.fillerListId : undefined,
+      };
+    }
+
     return {
       channelId: channel.uuid,
       programId: lineupItem.program.uuid,
-      fillerListId: isCommercialLineupItem(lineupItem)
-        ? lineupItem.fillerListId
-        : undefined,
+      fillerListId: undefined,
       customShowId: isProgramLineupItem(lineupItem)
         ? lineupItem.customShowId
         : undefined,

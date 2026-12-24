@@ -48,7 +48,11 @@ function getDefaultFormValues(channel: Channel): DeepRequired<SaveableChannel> {
   return {
     ...channel,
     streamMode: channel.streamMode ?? 'hls',
-    fillerCollections: channel.fillerCollections ?? [],
+    fillerCollections:
+      channel.fillerCollections?.map((fc) => ({
+        ...fc,
+        sourceType: fc.sourceType ?? 'collection',
+      })) ?? [],
     fillerRepeatCooldown:
       (!isNil(channel.fillerRepeatCooldown)
         ? channel.fillerRepeatCooldown

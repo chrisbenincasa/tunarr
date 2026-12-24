@@ -9,6 +9,7 @@ import { RefreshMediaSourceLibraryTask } from '../../tasks/RefreshMediaSourceLib
 import { ScheduledTask } from '../../tasks/ScheduledTask.ts';
 import { SlotCycleBoundaryTask } from '../../tasks/SlotCycleBoundaryTask.ts';
 import { SubtitleExtractorTask } from '../../tasks/SubtitleExtractorTask.ts';
+import { SyncSmartCollectionSnapshotsTask } from '../../tasks/SyncSmartCollectionSnapshotsTask.ts';
 import { UpdateXmlTvTask } from '../../tasks/UpdateXmlTvTask.ts';
 import { autoFactoryKey, KEYS } from '../../types/inject.ts';
 import { InjectLogger } from '../../util/inject.ts';
@@ -20,6 +21,7 @@ import {
   minutesCrontab,
   scheduleBackupJobs,
 } from '../Scheduler.ts';
+import { CollectionSnapshotSyncService } from '../CollectionSnapshotSyncService.ts';
 import { scheduleLibraryScanJobs } from '../libraryScanSchedule.ts';
 import { ChannelLineupMigratorStartupTask } from './ChannelLineupMigratorStartupTask.ts';
 import { SimpleStartupTask } from './IStartupTask.ts';
@@ -128,6 +130,18 @@ export class ScheduleJobsStartupTask extends SimpleStartupTask {
     );
 
     scheduleBackupJobs(this.settingsDB.backup);
+
+    const collectionSnapshotSyncService =
+      container.get<CollectionSnapshotSyncService>(
+        CollectionSnapshotSyncService,
+      );
+    const snapshotTaskFactory = container.get<
+      () => SyncSmartCollectionSnapshotsTask
+    >(SyncSmartCollectionSnapshotsTask.KEY);
+    collectionSnapshotSyncService.startScanListener(() => {
+      GlobalScheduler.runTask(snapshotTaskFactory(), {});
+    });
+    GlobalScheduler.runTask(snapshotTaskFactory(), { onlyUnsynced: true });
 
     forEach(
       filter(
