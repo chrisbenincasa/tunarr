@@ -70,9 +70,11 @@ const ExtractionFilter = z.discriminatedUnion('type', [
   DurationExtractionFilter,
 ]);
 
-const SubtitleExtractorTaskRequest = z.object({
-  filter: ExtractionFilter.optional(),
-});
+const SubtitleExtractorTaskRequest = z
+  .object({
+    filter: ExtractionFilter.optional(),
+  })
+  .default({});
 
 type SubtitleExtractorTaskRequest = z.infer<
   typeof SubtitleExtractorTaskRequest
