@@ -5200,6 +5200,10 @@ msgstr "Transmis à FFmpeg avec <0>-loglevel</0>. <1>Documentation FFmpeg</1>"
 msgid "Passed to yt-dlp -f. Defaults to bv*[height<=1080]+ba/b."
 msgstr "Transmis à yt-dlp avec -f. Valeur par défaut : bv*[height<=1080]+ba/b."
 
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Passthrough"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Passthrough audio unchanged. Other settings will not apply."
 msgstr "Transmettre l’audio tel quel. Les autres paramètres ne s’appliqueront pas."
@@ -7625,6 +7629,10 @@ msgstr "Piste"
 #: src/components/programs/Tracks.tsx
 msgid "Tracks"
 msgstr "Pistes"
+
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Transcode"
+msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
 #: src/pages/system/TroubleshootPage.tsx

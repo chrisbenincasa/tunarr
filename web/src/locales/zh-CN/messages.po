@@ -5236,6 +5236,10 @@ msgstr ""
 msgid "Passed to yt-dlp -f. Defaults to bv*[height<=1080]+ba/b."
 msgstr ""
 
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Passthrough"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Passthrough audio unchanged. Other settings will not apply."
 msgstr "直接透传音频不做处理，其他设置将不生效。"
@@ -7682,6 +7686,10 @@ msgstr ""
 #: src/components/programs/Tracks.tsx
 msgid "Tracks"
 msgstr "音轨"
+
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Transcode"
+msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
 #: src/pages/system/TroubleshootPage.tsx
