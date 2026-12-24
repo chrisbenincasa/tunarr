@@ -86,6 +86,7 @@ const FfmpegSettingsContent = ({ settings }: { settings: FfmpegSettings }) => {
         defaultValues={defaultValues}
         isInContainer={systemState.data.isInContainer}
         ffmpegVersion={versionInfo.data?.ffmpeg}
+        ffmpegError={versionInfo.data?.ffmpegError}
         remoteToolsPanel={<RemoteStreamToolsStatus />}
       />
       <UnsavedNavigationAlert isDirty={status.changes > 0} />

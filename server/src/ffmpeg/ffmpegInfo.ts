@@ -6,9 +6,11 @@ import type { GetStdoutOptions } from '@/util/ChildProcessHelper.js';
 import { ChildProcessHelper } from '@/util/ChildProcessHelper.js';
 import { cacheGetOrSet } from '@/util/cache.js';
 import dayjs from '@/util/dayjs.js';
+import { fileExists } from '@/util/fsUtil.js';
 import { InjectLogger } from '@/util/inject.js';
 import type { Logger } from '@/util/logging/LoggerFactory.js';
 import { seq } from '@tunarr/shared/util';
+import type { FfmpegErrorReason } from '@tunarr/types/api';
 import { inject, injectable } from 'inversify';
 import {
   drop,
@@ -23,7 +25,13 @@ import {
 } from 'lodash-es';
 import NodeCache from 'node-cache';
 import { format } from 'node:util';
-import { attempt, isNonEmptyString, parseIntOrNull } from '../util/index.ts';
+import {
+  attempt,
+  isNodeError,
+  isNonEmptyString,
+  parseIntOrNull,
+} from '../util/index.ts';
+import { sanitizeForExec } from '../util/strings.ts';
 import { FfmpegCapabilities } from './builder/capabilities/FfmpegCapabilities.ts';
 
 const CacheKeys = {
@@ -44,6 +52,7 @@ export type FfmpegVersionResult = {
   versionDetails?: Nullable<string>;
   isUnknown: boolean;
   error?: string;
+  errorReason?: FfmpegErrorReason;
 };
 
 export type FfmpegEncoder = {
@@ -110,11 +119,7 @@ export class FfmpegInfo {
       return this.parseFfmpegVersion(s, 'ffmpeg');
     } catch (err) {
       this.logger.error(err);
-      return {
-        versionString: 'unknown',
-        isUnknown: true,
-        error: isError(err) ? err.message : String(err),
-      };
+      return this.versionFailure(err, this.ffmpegPath);
     }
   }
 
@@ -124,11 +129,35 @@ export class FfmpegInfo {
       return this.parseFfmpegVersion(s, 'ffprobe');
     } catch (err) {
       this.logger.error(err);
-      return {
-        versionString: 'unknown',
-        isUnknown: true,
-        error: isError(err) ? err.message : String(err),
-      };
+      return this.versionFailure(err, this.ffprobePath);
+    }
+  }
+
+  private async versionFailure(
+    err: unknown,
+    executablePath: string,
+  ): Promise<FfmpegVersionResult> {
+    return {
+      versionString: 'unknown',
+      isUnknown: true,
+      error: isError(err) ? err.message : String(err),
+      errorReason: (await this.isMissingExecutable(err, executablePath))
+        ? 'not_found'
+        : 'failed_to_run',
+    };
+  }
+
+  // Linux also reports ENOENT when the file exists but its loader or script
+  // interpreter does not, so the error code alone does not prove it is missing.
+  private async isMissingExecutable(err: unknown, executablePath: string) {
+    if (!isNodeError(err) || err.code !== 'ENOENT') {
+      return false;
+    }
+
+    try {
+      return !(await fileExists(sanitizeForExec(executablePath)));
+    } catch {
+      return false;
     }
   }
 

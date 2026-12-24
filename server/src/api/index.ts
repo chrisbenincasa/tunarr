@@ -127,6 +127,9 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
         return res.send({
           tunarr: getTunarrVersion(),
           ffmpeg: v.versionString,
+          ffmpegError: v.errorReason
+            ? { reason: v.errorReason, message: v.error ?? '' }
+            : undefined,
           etvNext,
           timeZone: getServerTimeZone(),
         });
