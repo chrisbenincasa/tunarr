@@ -157,6 +157,7 @@ export abstract class ExternalCollectionScanner<
           },
           existingCollections,
           seenIds,
+          Boolean(req.force),
         ),
       );
       if (result.isFailure()) {
@@ -248,6 +249,7 @@ export abstract class ExternalCollectionScanner<
       },
       await this.getCollectionsByExternalKey(library.mediaSource.uuid),
       new Set(),
+      Boolean(req.force),
     );
   }
 
@@ -273,6 +275,7 @@ export abstract class ExternalCollectionScanner<
     ctx: Context<ApiClientT>,
     existingCollections: Map<string, ExternalCollection>,
     scannedIds: ReadonlySet<string>,
+    force: boolean,
   ): Promise<Set<string>> {
     await this.searchService.waitForPendingIndexTasks();
     this.logger.debug(
@@ -324,6 +327,7 @@ export abstract class ExternalCollectionScanner<
           collection,
           tag,
           ctx,
+          force,
         ),
       );
     }
@@ -747,6 +751,7 @@ export abstract class ExternalCollectionScanner<
     collection: Collection,
     tag: Tag,
     context: Context<ApiClientT>,
+    force: boolean,
   ): Promise<CollectionMembershipDiff> {
     this.logger.debug('Scanning collection "%s"', collection.title);
     const it = this.getCollectionItems(
@@ -790,12 +795,16 @@ export abstract class ExternalCollectionScanner<
       }
     }
 
-    const newGroupingKeys = seenGroupingIds.difference(
-      new Set(Object.keys(existingGroupingsByExternalId)),
-    );
-    const newProgramKeys = seenProgramIds.difference(
-      new Set(Object.keys(existingProgramsByExternalId)),
-    );
+    const newGroupingKeys = force
+      ? seenGroupingIds
+      : seenGroupingIds.difference(
+          new Set(Object.keys(existingGroupingsByExternalId)),
+        );
+    const newProgramKeys = force
+      ? seenProgramIds
+      : seenProgramIds.difference(
+          new Set(Object.keys(existingProgramsByExternalId)),
+        );
 
     this.logger.debug(
       'Adding %d grouping and %d program tag associations for collection "%s"',

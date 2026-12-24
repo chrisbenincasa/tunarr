@@ -9,7 +9,7 @@ import type {
   TerminalProgram,
   TupleToUnion,
 } from '@tunarr/types';
-import { tag } from '@tunarr/types';
+import { isGroupingItemType, tag } from '@tunarr/types';
 import type {
   ExternalIdType,
   SearchFilter,
@@ -46,11 +46,12 @@ import type { MarkRequired, Paths } from 'ts-essentials';
 import { match, P } from 'ts-pattern';
 import serverPackage from '../../package.json' with { type: 'json' };
 import type { ISettingsDB } from '../db/interfaces/ISettingsDB.ts';
+import { TagRepo } from '../db/TagRepo.ts';
 import type { ProgramState } from '../db/schema/base.ts';
 import type { ProgramType } from '../db/schema/Program.ts';
 import { ProgramGroupingType } from '../db/schema/ProgramGrouping.ts';
 import type { ServerOptions } from '../globals.ts';
-import { KEYS } from '../types/inject.ts';
+import { autoFactoryKey, KEYS } from '../types/inject.ts';
 import type {
   AlbumWithArtist,
   EpisodeWithAncestors2,
@@ -505,6 +506,7 @@ export class MeilisearchService implements ISearchService {
     @inject(ChildProcessHelper) private childProcessHelper: ChildProcessHelper,
     @inject(FileSystemService) private fileSystemService: FileSystemService,
     @inject(SearchParser) private searchParser: SearchParser,
+    @inject(autoFactoryKey(TagRepo)) private tagRepoFactory: () => TagRepo,
   ) {}
 
   getPort() {
@@ -969,10 +971,8 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    await this.writeDocumentsInBatches(
-      ProgramsIndex.name,
+    await this.addProgramDocuments(
       programs.map((p) => this.convertProgramToSearchDocument(p)),
-      'add',
       100,
     );
   }
@@ -1013,10 +1013,8 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    await this.writeDocumentsInBatches(
-      ProgramsIndex.name,
+    await this.addProgramDocuments(
       programs.map((p) => this.convertProgramToSearchDocument(p)),
-      'add',
       100,
     );
   }
@@ -1026,10 +1024,8 @@ export class MeilisearchService implements ISearchService {
       return;
     }
 
-    await this.writeDocumentsInBatches(
-      ProgramsIndex.name,
+    await this.addProgramDocuments(
       programs.map((p) => this.convertProgramToSearchDocument(p)),
-      'add',
       100,
     );
   }
@@ -1071,7 +1067,7 @@ export class MeilisearchService implements ISearchService {
       addedAt: show.createdAt ?? null,
     };
 
-    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
+    await this.addProgramDocuments([document]);
   }
 
   async indexSeason<ShowT extends Show = Show>(
@@ -1143,7 +1139,7 @@ export class MeilisearchService implements ISearchService {
       >,
     };
 
-    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
+    await this.addProgramDocuments([document]);
   }
 
   async indexEpisodes<
@@ -1205,12 +1201,7 @@ export class MeilisearchService implements ISearchService {
       return document;
     });
 
-    await this.writeDocumentsInBatches(
-      ProgramsIndex.name,
-      episodeDocuments,
-      'add',
-      100,
-    );
+    await this.addProgramDocuments(episodeDocuments, 100);
   }
 
   async indexMusicArtist(artist: MusicArtist & HasMediaSourceAndLibraryId) {
@@ -1252,7 +1243,7 @@ export class MeilisearchService implements ISearchService {
       addedAt: artist.createdAt ?? null,
     };
 
-    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
+    await this.addProgramDocuments([document]);
   }
 
   async indexMusicAlbum<ArtistT extends MusicArtist = MusicArtist>(
@@ -1321,7 +1312,7 @@ export class MeilisearchService implements ISearchService {
       >,
     };
 
-    await this.writeDocumentsInBatches(ProgramsIndex.name, [document], 'add');
+    await this.addProgramDocuments([document]);
   }
 
   async indexMusicTracks<
@@ -1381,12 +1372,7 @@ export class MeilisearchService implements ISearchService {
       return document;
     });
 
-    await this.writeDocumentsInBatches(
-      ProgramsIndex.name,
-      episodeDocuments,
-      'add',
-      100,
-    );
+    await this.addProgramDocuments(episodeDocuments, 100);
   }
 
   async indexTerminalPrograms(
@@ -1453,9 +1439,7 @@ export class MeilisearchService implements ISearchService {
         }
         return document;
       });
-      tasks.push(
-        this.writeDocumentsInBatches(ProgramsIndex.name, docs, 'add', 100),
-      );
+      tasks.push(this.addProgramDocuments(docs, 100));
     }
 
     const tracks = programs.filter(
@@ -1514,9 +1498,7 @@ export class MeilisearchService implements ISearchService {
         }
         return document;
       });
-      tasks.push(
-        this.writeDocumentsInBatches(ProgramsIndex.name, docs, 'add', 100),
-      );
+      tasks.push(this.addProgramDocuments(docs, 100));
     }
 
     const others = programs.filter(
@@ -1524,16 +1506,123 @@ export class MeilisearchService implements ISearchService {
     );
     if (others.length > 0) {
       tasks.push(
-        this.writeDocumentsInBatches(
-          ProgramsIndex.name,
+        this.addProgramDocuments(
           others.map((p) => this.convertProgramToSearchDocument(p)),
-          'add',
           100,
         ),
       );
     }
 
     await Promise.all(tasks);
+  }
+
+  private async addProgramDocuments<
+    T extends {
+      id: string;
+      type: ProgramType | ProgramGroupingType;
+      tags: string[];
+      parent?: { id: SingleCaseString; tags: string[] };
+      grandparent?: { id: SingleCaseString; tags: string[] };
+    },
+  >(documents: T[], batchSize = 100): Promise<void> {
+    if (documents.length === 0) {
+      return;
+    }
+
+    const enriched = await this.enrichWithCollectionTags(documents);
+    await this.writeDocumentsInBatches(
+      ProgramsIndex.name,
+      enriched,
+      'add',
+      batchSize,
+    );
+  }
+
+  private async enrichWithCollectionTags<
+    T extends {
+      id: string;
+      type: ProgramType | ProgramGroupingType;
+      tags: string[];
+      parent?: { id: SingleCaseString; tags: string[] };
+      grandparent?: { id: SingleCaseString; tags: string[] };
+    },
+  >(documents: T[]): Promise<T[]> {
+    if (!this.tagRepoFactory || documents.length === 0) {
+      return documents;
+    }
+
+    const programIds: string[] = [];
+    const groupingIds: string[] = [];
+
+    for (const doc of documents) {
+      if (isGroupingItemType(doc.type)) {
+        groupingIds.push(doc.id);
+      } else {
+        programIds.push(doc.id);
+      }
+      if (doc.parent) {
+        groupingIds.push(decodeCaseSensitiveId(doc.parent.id));
+      }
+      if (doc.grandparent) {
+        groupingIds.push(decodeCaseSensitiveId(doc.grandparent.id));
+      }
+    }
+
+    const tagRepo = this.tagRepoFactory();
+    const [programTagsById, groupingTagsById] = await Promise.all([
+      tagRepo.getCollectionTagsByProgramIds(programIds),
+      tagRepo.getCollectionTagsByGroupingIds(groupingIds),
+    ]);
+
+    if (programTagsById.size === 0 && groupingTagsById.size === 0) {
+      return documents;
+    }
+
+    return documents.map((doc) => {
+      const directCollectionTags = isGroupingItemType(doc.type)
+        ? groupingTagsById.get(doc.id)
+        : programTagsById.get(doc.id);
+      const parentCollectionTags = doc.parent
+        ? groupingTagsById.get(decodeCaseSensitiveId(doc.parent.id))
+        : undefined;
+      const grandparentCollectionTags = doc.grandparent
+        ? groupingTagsById.get(decodeCaseSensitiveId(doc.grandparent.id))
+        : undefined;
+
+      if (
+        !directCollectionTags &&
+        !parentCollectionTags &&
+        !grandparentCollectionTags
+      ) {
+        return doc;
+      }
+
+      return {
+        ...doc,
+        tags: directCollectionTags
+          ? uniq([...doc.tags, ...directCollectionTags])
+          : doc.tags,
+        ...(doc.parent && parentCollectionTags
+          ? {
+              parent: {
+                ...doc.parent,
+                tags: uniq([...doc.parent.tags, ...parentCollectionTags]),
+              },
+            }
+          : {}),
+        ...(doc.grandparent && grandparentCollectionTags
+          ? {
+              grandparent: {
+                ...doc.grandparent,
+                tags: uniq([
+                  ...doc.grandparent.tags,
+                  ...grandparentCollectionTags,
+                ]),
+              },
+            }
+          : {}),
+      };
+    });
   }
 
   async writeDocumentsInBatches<T extends { id?: string }>(
