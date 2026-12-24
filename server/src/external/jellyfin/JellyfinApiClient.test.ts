@@ -1,4 +1,3 @@
-import { QueryError } from '@/external/BaseApiClient.js';
 import { Result } from '@/types/result.js';
 import type { JellyfinItem as ApiJellyfinItem } from '@tunarr/types/jellyfin';
 import { describe, expect, it, vi } from 'vitest';
@@ -671,6 +670,7 @@ describe('JellyfinApiClient playlists', () => {
     Id: id,
     Name: `Song ${id}`,
     Type: 'Audio',
+    MediaType: 'Audio',
     RunTimeTicks: 10_000_000,
     MediaSources: [
       {
@@ -688,32 +688,28 @@ describe('JellyfinApiClient playlists', () => {
   type Request = { path: string; params: Record<string, unknown> };
 
   // Serves `items` in pages, and fails the request that starts at `failAt`.
+  // Replaces only the HTTP call, so responses still go through the schema.
   function mockPages(
     client: JellyfinApiClient,
     items: unknown[],
     failAt?: number,
   ) {
     const requests: Request[] = [];
-    vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
-      path: string,
-      _schema: unknown,
-      config: { params: Record<string, unknown> },
-    ) => {
-      requests.push({ path, params: config.params });
+    vi.spyOn(client, 'doRequest' as never).mockImplementation(((config: {
+      url: string;
+      params: Record<string, unknown>;
+    }) => {
+      requests.push({ path: config.url, params: config.params });
       const start = (config.params['startIndex'] as number | undefined) ?? 0;
       const limit =
         (config.params['limit'] as number | undefined) ?? items.length;
       if (start === failAt) {
-        return Promise.resolve(
-          Result.failure(QueryError.create('generic_request_error', 'boom')),
-        );
+        return Promise.reject(new Error('boom'));
       }
-      return Promise.resolve(
-        Result.success({
-          Items: items.slice(start, start + limit),
-          TotalRecordCount: items.length,
-        }),
-      );
+      return Promise.resolve({
+        Items: items.slice(start, start + limit),
+        TotalRecordCount: items.length,
+      });
     }) as never);
     return requests;
   }
@@ -721,10 +717,16 @@ describe('JellyfinApiClient playlists', () => {
   it('lists playlists without photo and book playlists', async () => {
     const client = makeMinimalJellyfinClient('user-1');
     const requests = mockPages(client, [
-      { Id: 'p1', Name: 'Movies', MediaType: 'Video', ChildCount: 3 },
-      { Id: 'p2', Name: 'Photos', MediaType: 'Photo' },
-      { Id: 'p3', Name: 'Books', MediaType: 'Book' },
-      { Id: 'p4', Name: 'Songs', MediaType: 'Audio' },
+      {
+        Id: 'p1',
+        Name: 'Movies',
+        Type: 'Playlist',
+        MediaType: 'Video',
+        ChildCount: 3,
+      },
+      { Id: 'p2', Name: 'Photos', Type: 'Playlist', MediaType: 'Photo' },
+      { Id: 'p3', Name: 'Books', Type: 'Playlist', MediaType: 'Book' },
+      { Id: 'p4', Name: 'Songs', Type: 'Playlist', MediaType: 'Audio' },
     ]);
 
     const playlists = (await client.getPlaylists()).get().result;
@@ -770,11 +772,25 @@ describe('JellyfinApiClient playlists', () => {
     expect((await client.getPlaylistItems('p1')).isFailure()).toBe(true);
   });
 
+  it('fails when a response does not match the schema', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    mockPages(client, [{ Name: 'No ID', Type: 'Audio', MediaType: 'Audio' }]);
+
+    for (const result of [
+      await client.getPlaylists(),
+      await client.getPlaylistItems('p1'),
+    ]) {
+      expect(result.isFailure() && result.error).toMatchObject({
+        type: 'parse_error',
+      });
+    }
+  });
+
   it('drops items that are not playable programs', async () => {
     const client = makeMinimalJellyfinClient('user-1');
     mockPages(client, [
-      { Id: 'series-1', Name: 'A Show', Type: 'Series' },
-      { Id: 'photo-1', Name: 'A Photo', Type: 'Photo' },
+      { Id: 'series-1', Name: 'A Show', Type: 'Series', MediaType: 'Unknown' },
+      { Id: 'photo-1', Name: 'A Photo', Type: 'Photo', MediaType: 'Photo' },
       audio('t1'),
     ]);
 
