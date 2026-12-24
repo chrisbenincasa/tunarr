@@ -4844,6 +4844,10 @@ msgstr ""
 msgid "Passed to yt-dlp -f. Defaults to bv*[height<=1080]+ba/b."
 msgstr "Passato a yt-dlp -f. Predefinito: bv*[height<=1080]+ba/b."
 
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Passthrough"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigAudioSettingsForm.tsx
 msgid "Passthrough audio unchanged. Other settings will not apply."
 msgstr "Copia l'audio senza modifiche. Le altre impostazioni non verranno applicate."
@@ -7141,6 +7145,10 @@ msgstr "Brano"
 #: src/components/programs/Tracks.tsx
 msgid "Tracks"
 msgstr "Brani"
+
+#: src/pages/system/TroubleshootPage.tsx
+msgid "Transcode"
+msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
 #: src/pages/system/TroubleshootPage.tsx
