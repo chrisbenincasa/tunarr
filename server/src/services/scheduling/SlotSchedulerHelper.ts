@@ -27,6 +27,7 @@ import {
   isTerminalProgramDocument,
 } from '../../util/search.ts';
 import { filterValues, flipMap } from '../../util/seq.ts';
+import type { ChapterInfo } from './midRollBreakRules.ts';
 import type { SlotScheduleServiceRequest } from './RandomSlotSchedulerService.ts';
 import type {
   CustomShowContext,
@@ -116,6 +117,24 @@ export class SlotSchedulerHelper {
     }
 
     return slotPrograms;
+  }
+
+  // Most schedules never place breaks at chapters, so they skip the query.
+  async loadMidRollChapters(
+    slots: BaseSlot[],
+    slotPrograms: SlotSchedulerProgram[],
+  ): Promise<Map<string, ChapterInfo[]> | undefined> {
+    const needsChapters = slots.some(
+      (slot) =>
+        'midRoll' in slot && slot.midRoll?.breakRule?.type === 'chapters',
+    );
+    if (!needsChapters) {
+      return;
+    }
+
+    return this.programDB.getChaptersByProgramIds(
+      slotPrograms.map((program) => program.uuid),
+    );
   }
 
   // New requests must not reference a custom show with nothing to schedule.

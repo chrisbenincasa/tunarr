@@ -26,6 +26,7 @@ import type { ProgramUpsertRepository } from './program/ProgramUpsertRepository.
 import type { NewArtwork } from './schema/Artwork.js';
 import type { NewGenre } from './schema/Genre.js';
 import type { ProgramDao, ProgramType } from './schema/Program.js';
+import type { ProgramChapter } from './schema/ProgramChapter.ts';
 import type {
   MinimalProgramExternalId,
   NewProgramExternalId,
@@ -112,6 +113,13 @@ export class ProgramDB implements IProgramDB {
     batchSize?: number,
   ): Promise<ProgramOrmWithExternalIds[]> {
     return this.basicProg.getProgramsByIds(ids, batchSize);
+  }
+
+  getChaptersByProgramIds(
+    ids: string[] | readonly string[],
+    batchSize?: number,
+  ): Promise<Map<string, ProgramChapter[]>> {
+    return this.basicProg.getChaptersByProgramIds(ids, batchSize);
   }
 
   getGuideProgramsByIds(

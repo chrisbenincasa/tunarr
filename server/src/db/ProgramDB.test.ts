@@ -28,6 +28,7 @@ import { ProgramGroupingUpsertRepository } from './program/ProgramGroupingUpsert
 import { ProgramSearchRepository } from './program/ProgramSearchRepository.ts';
 import { ProgramStateRepository } from './program/ProgramStateRepository.ts';
 import { NewArtwork } from './schema/Artwork.ts';
+import { NewProgramChapter } from './schema/ProgramChapter.ts';
 import {
   MediaSourceId,
   MediaSourceType,
@@ -2808,6 +2809,87 @@ describe('ProgramDB', () => {
         uuid: inserted.uuid,
         state: 'ok',
       });
+    });
+
+    test('getChaptersByProgramIds returns chapters in time order', async ({
+      programDb,
+      drizzle,
+    }) => {
+      const library = await createTestMediaSourceLibrary(drizzle);
+      const makeMovie = (chapters: NewProgramChapter[]) => {
+        const program = createBaseProgram('movie', library.uuid, 'local', {
+          mediaSourceId: library.mediaSourceId,
+        });
+        const versionId = v4();
+        return {
+          program,
+          externalIds: [],
+          genres: [],
+          studios: [],
+          artwork: [],
+          credits: [],
+          subtitles: [],
+          tags: [],
+          versions: [
+            {
+              uuid: versionId,
+              createdAt: new Date(),
+              updatedAt: new Date(),
+              duration: program.duration,
+              scanKind: 'unknown',
+              width: 1920,
+              height: 1080,
+              programId: program.uuid,
+              mediaStreams: [],
+              mediaFiles: [],
+              chapters: chapters.map((chapter) => ({
+                ...chapter,
+                programVersionId: versionId,
+              })),
+            },
+          ],
+        } satisfies NewProgramWithRelations;
+      };
+      const chapter = (
+        chapterType: 'chapter' | 'intro',
+        index: number,
+        startTime: number,
+        endTime: number,
+      ): NewProgramChapter => ({
+        uuid: v4(),
+        programVersionId: '',
+        chapterType,
+        index,
+        startTime,
+        endTime,
+      });
+
+      // Plex numbers intro markers from 0, separately from the chapters.
+      const [withChapters, withoutChapters] = await programDb.upsertPrograms([
+        makeMovie([
+          chapter('chapter', 1, 10_000, 20_000),
+          chapter('chapter', 0, 0, 10_000),
+          chapter('intro', 0, 12_000, 15_000),
+        ]),
+        makeMovie([]),
+      ]);
+
+      // One ID per batch, so the results span batches.
+      const result = await programDb.getChaptersByProgramIds(
+        [withChapters!.uuid, withoutChapters!.uuid],
+        1,
+      );
+
+      expect([...result.keys()]).toEqual([withChapters!.uuid]);
+      expect(
+        result
+          .get(withChapters!.uuid)
+          ?.map(({ chapterType, startTime }) => [chapterType, startTime]),
+      ).toEqual([
+        ['chapter', 0],
+        ['chapter', 10_000],
+        ['intro', 12_000],
+      ]);
     });
 
     describe('program tags', () => {
