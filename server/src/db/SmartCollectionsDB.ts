@@ -18,6 +18,7 @@ import { Result } from '../types/result.ts';
 import type { Maybe } from '../types/util.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
+import { sortByName } from '../util/nameSort.ts';
 import { resolveRestrictSearchFields } from '../util/search.ts';
 import type { DrizzleDBAccess } from './schema/index.ts';
 import { SmartCollection } from './schema/SmartCollection.ts';
@@ -60,7 +61,9 @@ export class SmartCollectionsDB {
   async getAll() {
     const collections = await this.db.query.smartCollection.findMany();
     return Promise.all(
-      collections.map((coll) => this.convertSmartCollectionDao(coll)),
+      sortByName(collections).map((coll) =>
+        this.convertSmartCollectionDao(coll),
+      ),
     );
   }
 

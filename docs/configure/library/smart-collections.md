@@ -12,6 +12,8 @@ If you use more than one server, repeat this for each library you want to search
 
 Currently, the only way to utilize Smart Collections is to assign them to slots in either Slot Editor or Time Slot Editor. Smart Collection contents are queried at scheduled generation and are used to fill the slot.
 
+By default, **Library → Smart Collections** and the slot editors list collections by name, ignoring case.
+
 ## Media Server Collections
 
 Tunarr imports collections from Plex, Jellyfin, and Emby, including collections that plugins such as Jellyfin SmartLists maintain. Each collection becomes a tag with the collection's name, applied to every item in it. To schedule a collection, search for that tag and save the search as a Smart Collection.
