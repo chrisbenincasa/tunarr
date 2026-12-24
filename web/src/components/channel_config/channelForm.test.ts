@@ -87,7 +87,7 @@ describe('filler list weight helpers', () => {
 
     const two = addFillerListItem(one, 'b');
     expect(two.map((l) => l.id)).toEqual(['b', 'a']);
-    expect(two[0]!.weight + two[1]!.weight).toBe(100);
+    expect(two.reduce((sum, l) => sum + l.weight, 0)).toBe(100);
   });
 
   test('redistributes removed weight across remaining lists', () => {

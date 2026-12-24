@@ -14,7 +14,7 @@ import type {
   SaveableChannel,
   UpdateChannelRequest,
 } from '@tunarr/types';
-import { isEmpty, isNil, map, range, round, sumBy } from 'lodash-es';
+import { isEmpty, map, range, round, sumBy } from 'lodash-es';
 import type { DeepRequired } from 'ts-essentials';
 
 export type ChannelFormTab = 'general' | 'filler' | 'guide' | 'streaming';
@@ -98,9 +98,9 @@ export function toChannelFormValues(channel: Channel): ChannelFormValues {
       ...fc,
     })),
     fillerRepeatCooldown:
-      (!isNil(channel.fillerRepeatCooldown)
-        ? channel.fillerRepeatCooldown
-        : DefaultChannel.fillerRepeatCooldown!) / 1000,
+      (channel.fillerRepeatCooldown ??
+        DefaultChannel.fillerRepeatCooldown ??
+        30_000) / 1000,
     guideFlexTitle: channel.guideFlexTitle ?? '',
     guideMinimumDuration: channel.guideMinimumDuration / 1000,
     offline: {
