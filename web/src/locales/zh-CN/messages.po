@@ -3278,7 +3278,7 @@ msgstr ""
 #~ msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
 #~ msgstr "未找到 FFmpeg。为使所有功能正常使用，建议安装 FFmpeg 7.1 及以上版本，或在设置中更新 FFmpeg 可执行文件路径。"
 
-#: src/App.tsx
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
 msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or updating your FFmpeg executable path in settings."
 msgstr ""
 
@@ -3501,7 +3501,7 @@ msgstr ""
 #~ msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
 #~ msgstr ""
 
-#: src/App.tsx
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
 msgid "Fix"
 msgstr ""
 
@@ -3592,6 +3592,15 @@ msgstr ""
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Found ffmpeg {ffmpegVersion}"
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg, but could not read its version"
+msgstr ""
+
+#. placeholder {0}: ffmpegError.message
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg, but could not run it: {0}"
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
@@ -7782,6 +7791,11 @@ msgstr ""
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #~ msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour. Files written in the last 10 minutes are never deleted."
 #~ msgstr ""
+
+#. placeholder {0}: error.message
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
+msgid "Tunarr found FFmpeg but could not run it. Check that the file is executable and built for this system. Error: {0}"
+msgstr ""
 
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx

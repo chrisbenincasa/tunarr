@@ -2998,7 +2998,7 @@ msgstr ""
 #~ msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
 #~ msgstr "FFmpeg non trovato. Perché tutte le funzioni siano disponibili, installa FFmpeg 7.1 o successivo, oppure aggiorna nelle impostazioni il percorso dell'eseguibile di FFmpeg."
 
-#: src/App.tsx
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
 msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or updating your FFmpeg executable path in settings."
 msgstr ""
 
@@ -3201,7 +3201,7 @@ msgstr ""
 #~ msgid "Five fields, or six with seconds first. For example, \"0 4 * * 0\" scans at 4:00 AM every Sunday."
 #~ msgstr "Cinque campi, o sei con i secondi per primi. Per esempio, “0 4 * * 0” esegue la scansione alle 4:00 di ogni domenica."
 
-#: src/App.tsx
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
 msgid "Fix"
 msgstr "Correggi"
 
@@ -3288,6 +3288,15 @@ msgstr "Formatta il filtro"
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Found ffmpeg {ffmpegVersion}"
+msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg, but could not read its version"
+msgstr ""
+
+#. placeholder {0}: ffmpegError.message
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg, but could not run it: {0}"
 msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
@@ -7229,6 +7238,11 @@ msgstr ""
 #: src/pages/settings/FfmpegSettingsPage.tsx
 #~ msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method. Error logs are written in every mode. Files written in the last 10 minutes, and reports of ffmpeg processes this Tunarr process started, are never deleted."
 #~ msgstr "Ogni ora Tunarr elimina i rapporti e i log di errore di FFmpeg più vecchi oltre questo numero, qualunque sia la destinazione dei log. I log di errore vengono scritti in ogni modalità. Non vengono mai eliminati i file scritti negli ultimi 10 minuti, né i rapporti dei processi FFmpeg avviati da questo processo di Tunarr."
+
+#. placeholder {0}: error.message
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
+msgid "Tunarr found FFmpeg but could not run it. Check that the file is executable and built for this system. Error: {0}"
+msgstr ""
 
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx

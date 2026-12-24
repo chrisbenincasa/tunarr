@@ -3258,7 +3258,7 @@ msgstr "FFmpeg introuvable à cet emplacement"
 #~ msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
 #~ msgstr "FFmpeg introuvable. Pour que toutes les fonctionnalités fonctionnent, nous vous recommandons d’installer FFmpeg 7.1+ ou de mettre à jour le chemin de l’exécutable FFmpeg dans les paramètres."
 
-#: src/App.tsx
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
 msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or updating your FFmpeg executable path in settings."
 msgstr ""
 
@@ -3473,7 +3473,7 @@ msgstr "Première analyse à"
 msgid "Five fields, or six with seconds first. <0>0 4 * * 0</0> scans at 4:00 AM every Sunday."
 msgstr "Cinq champs, ou six avec les secondes en premier. <0>0 4 * * 0</0> lance l’analyse à 4 h tous les dimanches."
 
-#: src/App.tsx
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
 msgid "Fix"
 msgstr "Corriger"
 
@@ -3565,6 +3565,15 @@ msgstr "Formater le filtre"
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Found ffmpeg {ffmpegVersion}"
 msgstr "FFmpeg {ffmpegVersion} détecté"
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg, but could not read its version"
+msgstr ""
+
+#. placeholder {0}: ffmpegError.message
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Found ffmpeg, but could not run it: {0}"
+msgstr ""
 
 #: src/pages/system/TroubleshootPage.tsx
 msgid "Frame Rate"
@@ -7713,6 +7722,11 @@ msgstr "Par défaut Tunarr"
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 msgid "Tunarr deletes the oldest ffmpeg report and error log files beyond this count every hour, whatever the log method."
 msgstr "Chaque heure, Tunarr supprime les rapports FFmpeg et fichiers journaux d’erreurs les plus anciens au-delà de cette limite, quelle que soit la méthode de journalisation."
+
+#. placeholder {0}: error.message
+#: src/components/settings/ffmpeg/FfmpegErrorAlert.tsx
+msgid "Tunarr found FFmpeg but could not run it. Check that the file is executable and built for this system. Error: {0}"
+msgstr ""
 
 #: src/components/ui/patterns/AppShell/PhoneNav.tsx
 #: src/components/ui/patterns/AppShell/ShellTopBar.tsx
