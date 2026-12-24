@@ -424,6 +424,7 @@ export async function scheduleTimeSlots(
         random,
         +timeCursor + midRollOffset,
         breakBudgetMs,
+        cycle.chaptersByProgramId,
       );
       const breakMs = sumBy(segments, (s) => s.totalDuration) - unsplitDuration;
       breakBudgetMs -= breakMs;

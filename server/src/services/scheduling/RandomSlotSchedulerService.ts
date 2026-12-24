@@ -79,6 +79,12 @@ export class SlotSchedulerService {
     const slotPrograms =
       await this.slotSchedulerHelper.collectSlotProgramming(request);
 
+    const chaptersByProgramId =
+      await this.slotSchedulerHelper.loadMidRollChapters(
+        request.schedule.slots,
+        slotPrograms,
+      );
+
     // Strict saves reject a redirect to a missing channel. Lenient
     // regeneration plays flex in its place.
     let missingRedirectChannelIds: Set<string> | undefined;
@@ -108,6 +114,7 @@ export class SlotSchedulerService {
         checkpoints: request.checkpoints,
         stableShuffle: request.stableShuffle,
         missingRedirectChannelIds,
+        chaptersByProgramId,
       },
     );
   }

@@ -1,5 +1,6 @@
 import type { Dayjs } from 'dayjs';
 import { z } from 'zod/v4';
+import type { ChapterInfo } from './midRollBreakRules.ts';
 
 // Where a program iterator left off at the end of a build. Passing it to the
 // next build makes that build continue instead of starting over.
@@ -85,4 +86,6 @@ export type SlotCycleOptions = {
   // Redirect slots that target one of these channels produce nothing, so the
   // scheduler plays flex in their place.
   missingRedirectChannelIds?: ReadonlySet<string>;
+  // Only set when a slot places mid-roll breaks at chapters.
+  chaptersByProgramId?: ReadonlyMap<string, readonly ChapterInfo[]>;
 };

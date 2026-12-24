@@ -1,7 +1,9 @@
 import { loadCatalog } from '@/i18n.ts';
 import { renderWithProviders, screen } from '@/test/utils';
+import { MidRollConfigSchema } from '@tunarr/types/api';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { FormProvider, useForm, useFormContext } from 'react-hook-form';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { MidRollConfigPanel } from './MidRollConfigPanel.tsx';
 
@@ -58,5 +60,79 @@ describe('MidRollConfigPanel', () => {
     ]) {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     }
+  });
+});
+
+describe('MidRollConfigPanel chapter markers', () => {
+  let values: () => { breakRule?: unknown };
+
+  function CaptureValues() {
+    const { getValues } = useFormContext();
+    values = () => getValues('midRoll');
+    return null;
+  }
+
+  async function pickOption(label: string, option: string) {
+    await userEvent.click(screen.getByLabelText(label));
+    await userEvent.click(await screen.findByRole('option', { name: option }));
+  }
+
+  beforeEach(async () => {
+    await loadCatalog('en');
+    renderWithProviders(
+      <MidRollForm>
+        <MidRollConfigPanel />
+        <CaptureValues />
+      </MidRollForm>,
+    );
+    await pickOption('Break Rule', 'Chapter Markers');
+  });
+
+  test('starts with regular chapters spread evenly and no fallback', () => {
+    expect(values().breakRule).toEqual({
+      type: 'chapters',
+      chapterTypes: ['chapter'],
+      selection: 'spread',
+    });
+  });
+
+  test('keeps at least one chapter type selected', async () => {
+    expect(screen.getByLabelText('Chapters')).toBeDisabled();
+
+    await userEvent.click(screen.getByLabelText('Intro'));
+    await userEvent.click(screen.getByLabelText('Chapters'));
+
+    expect(values().breakRule).toMatchObject({ chapterTypes: ['intro'] });
+    expect(screen.getByLabelText('Intro')).toBeDisabled();
+  });
+
+  test('edits and clears the fallback rule', async () => {
+    await pickOption('Fallback Rule', 'Fixed Interval');
+    expect(
+      screen.getByLabelText('Break Interval (minutes)'),
+    ).toBeInTheDocument();
+    expect(values().breakRule).toMatchObject({
+      type: 'chapters',
+      fallback: { type: 'fixed_interval', intervalMs: 1_800_000 },
+    });
+
+    await pickOption('Fallback Rule', 'Percentage-Based');
+    expect(screen.getByText('50%')).toBeInTheDocument();
+    expect(values().breakRule).toMatchObject({
+      fallback: { type: 'percentage', points: [50] },
+    });
+
+    await pickOption('Fallback Rule', 'None (no breaks)');
+    expect(
+      screen.queryByLabelText('Break Interval (minutes)'),
+    ).not.toBeInTheDocument();
+    expect(
+      MidRollConfigSchema.parse({ ...values(), breakDurationMs: 60_000 })
+        .breakRule,
+    ).toEqual({
+      type: 'chapters',
+      chapterTypes: ['chapter'],
+      selection: 'spread',
+    });
   });
 });

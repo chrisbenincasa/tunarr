@@ -15,7 +15,7 @@ When editing a slot in the Slot Editor or Time Slots editor, add a filler list a
 
 ## Break Positioning
 
-Mid-roll breaks support three positioning rules that control _where_ breaks are inserted within a program.
+Mid-roll breaks support four positioning rules that control _where_ breaks are inserted within a program.
 
 ### Fixed Interval
 
@@ -48,6 +48,23 @@ Combines an initial delay before the first break with a regular interval for sub
 
 A 2-hour movie with a 15-minute initial delay and 30-minute interval gets breaks at 15m, 45m, 75m, and 105m.
 
+### Chapter Markers
+
+Inserts breaks where chapters end, so they land on the program's own scene changes. Tunarr reads chapters from Plex, Jellyfin, and local files when it scans a library. It does not read chapters from Emby yet, so Emby programs use the fallback rule.
+
+| Setting | Description | Default |
+|---------|-------------|---------|
+| **Chapter types** | Which markers count: regular chapters, intros, or credits. Only Plex reports intros and credits separately. | Chapters |
+| **Placement** | Which chapters to use when a program has more than **Max Breaks** or the time slot allows. **Spread evenly** picks the chapters closest to even spacing. **Earliest first** uses them in order from the start. | Spread evenly |
+| **Fallback Rule** | One of the three rules above, used for programs with no usable chapter markers. With no fallback, those programs play without breaks. | None |
+
+The end of the last chapter never gets a break, because the program ends there.
+
+A 2-hour movie with a chapter every 5 minutes and **Max Breaks** set to 3 gets breaks at 30m, 60m, and 90m when spread evenly, or at 5m, 10m, and 15m with earliest first.
+
+!!! tip
+    Movies often have chapters only a few minutes apart. Set **Max Breaks** or **Min Time Between Breaks** to keep breaks from landing on every one.
+
 ## Break Duration
 
 Break duration can be configured in two modes:
@@ -62,6 +79,7 @@ In a time slot, breaks only use the slot's spare time, which is the padding and 
 | Setting | Description | Default |
 |---------|-------------|---------|
 | **Max Breaks** | Maximum number of breaks per program. 0 = unlimited. | 0 |
+| **Min Time Between Breaks** | Skips a break that falls closer than this to the previous break, or to the start of the program. Applies to every positioning rule. | 0 |
 | **Minimum Program Duration** | Programs shorter than this are skipped entirely. | Fitted to the slot |
 | **Tail Buffer** | Minimum amount of content preserved at the end of the program before the credits. No breaks are inserted within this window. | 0 |
 | **Program Types** | Restrict mid-roll to specific content types (Movies, Episodes, Music Tracks, Music Videos, Other Videos). Empty = all types. | All |
