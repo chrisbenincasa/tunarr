@@ -1,6 +1,7 @@
 import { relations } from 'drizzle-orm';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { Insertable, Selectable } from 'kysely';
+import type { RemoteSourceType } from './base.ts';
 import { CustomShowContent } from './CustomShowContent.ts';
 import { type KyselifyBetter } from './KyselifyBetter.ts';
 import { MediaSource } from './MediaSource.ts';
@@ -14,7 +15,7 @@ export const CustomShow = sqliteTable('custom_show', {
   syncMediaSourceId: text().references(() => MediaSource.uuid, {
     onDelete: 'set null',
   }),
-  syncMediaSourceType: text().$type<'plex'>(),
+  syncMediaSourceType: text().$type<RemoteSourceType>(),
   syncExternalPlaylistId: text(),
   lastSyncedAt: integer({ mode: 'timestamp_ms' }),
   streamSelectionProfileId: text().references(

@@ -1,3 +1,4 @@
+import { QueryError } from '@/external/BaseApiClient.js';
 import { Result } from '@/types/result.js';
 import type { JellyfinItem as ApiJellyfinItem } from '@tunarr/types/jellyfin';
 import { describe, expect, it, vi } from 'vitest';
@@ -104,7 +105,7 @@ vi.mock('@/util/version.js', () => ({
 
 const ITEM_ID = '856ca382f09d9481464c88baca4862f0';
 
-function makeMinimalJellyfinClient() {
+function makeMinimalJellyfinClient(userId: string | null = null) {
   const canonicalizer = {
     getCanonicalId: (item: { Id: string }) => `jellyfin://movie/${item.Id}`,
   };
@@ -116,6 +117,7 @@ function makeMinimalJellyfinClient() {
       type: 'jellyfin',
       uri: 'http://localhost:8096',
       accessToken: 'test-token',
+      userId,
       libraries: [],
     } as never,
   });
@@ -661,5 +663,185 @@ describe('JellyfinApiClient search metadata', () => {
       audienceRating: null,
       criticRating: null,
     });
+  });
+});
+
+describe('JellyfinApiClient playlists', () => {
+  const audio = (id: string, extra: Record<string, unknown> = {}) => ({
+    Id: id,
+    Name: `Song ${id}`,
+    Type: 'Audio',
+    RunTimeTicks: 10_000_000,
+    MediaSources: [
+      {
+        Id: 'source-1',
+        Path: '/media/song.flac',
+        RunTimeTicks: 10_000_000,
+        MediaStreams: [
+          { Type: 'Audio', Index: 0, Codec: 'flac', IsExternal: false },
+        ],
+      },
+    ],
+    ...extra,
+  });
+
+  type Request = { path: string; params: Record<string, unknown> };
+
+  // Serves `items` in pages, and fails the request that starts at `failAt`.
+  function mockPages(
+    client: JellyfinApiClient,
+    items: unknown[],
+    failAt?: number,
+  ) {
+    const requests: Request[] = [];
+    vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
+      path: string,
+      _schema: unknown,
+      config: { params: Record<string, unknown> },
+    ) => {
+      requests.push({ path, params: config.params });
+      const start = (config.params['startIndex'] as number | undefined) ?? 0;
+      const limit =
+        (config.params['limit'] as number | undefined) ?? items.length;
+      if (start === failAt) {
+        return Promise.resolve(
+          Result.failure(QueryError.create('generic_request_error', 'boom')),
+        );
+      }
+      return Promise.resolve(
+        Result.success({
+          Items: items.slice(start, start + limit),
+          TotalRecordCount: items.length,
+        }),
+      );
+    }) as never);
+    return requests;
+  }
+
+  it('lists playlists without photo and book playlists', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    const requests = mockPages(client, [
+      { Id: 'p1', Name: 'Movies', MediaType: 'Video', ChildCount: 3 },
+      { Id: 'p2', Name: 'Photos', MediaType: 'Photo' },
+      { Id: 'p3', Name: 'Books', MediaType: 'Book' },
+      { Id: 'p4', Name: 'Songs', MediaType: 'Audio' },
+    ]);
+
+    const playlists = (await client.getPlaylists()).get().result;
+
+    expect(playlists.map((p) => [p.externalId, p.title, p.childCount])).toEqual(
+      [
+        ['p1', 'Movies', 3],
+        ['p4', 'Songs', undefined],
+      ],
+    );
+    expect(requests[0]?.params).toMatchObject({
+      userId: 'user-1',
+      includeItemTypes: 'Playlist',
+    });
+  });
+
+  it('reads every page of a playlist in order and keeps repeated items', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    const ids = [...Array(120).keys()].map((i) => `t${i}`).concat('t0');
+    const requests = mockPages(
+      client,
+      ids.map((id) => audio(id)),
+    );
+
+    const items = (await client.getPlaylistItems('p1')).get();
+
+    expect(items.map((i) => i.externalId)).toEqual(ids);
+    expect(requests.map((r) => [r.path, r.params['startIndex']])).toEqual([
+      ['/Playlists/p1/Items', 0],
+      ['/Playlists/p1/Items', 50],
+      ['/Playlists/p1/Items', 100],
+    ]);
+  });
+
+  it('fails the whole read when a later page fails', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    mockPages(
+      client,
+      [...Array(120).keys()].map((i) => audio(`t${i}`)),
+      50,
+    );
+
+    expect((await client.getPlaylistItems('p1')).isFailure()).toBe(true);
+  });
+
+  it('drops items that are not playable programs', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    mockPages(client, [
+      { Id: 'series-1', Name: 'A Show', Type: 'Series' },
+      { Id: 'photo-1', Name: 'A Photo', Type: 'Photo' },
+      audio('t1'),
+    ]);
+
+    const items = (await client.getPlaylistItems('p1')).get();
+
+    expect(items.map((i) => i.externalId)).toEqual(['t1']);
+  });
+
+  it('fails without a request when the media source has no user', async () => {
+    const client = makeMinimalJellyfinClient();
+    const requests = mockPages(client, []);
+
+    expect((await client.getPlaylists()).isFailure()).toBe(true);
+    expect((await client.getPlaylistItems('p1')).isFailure()).toBe(true);
+    expect(requests).toEqual([]);
+  });
+
+  it('sends the user when it reads ancestors', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    const requests = mockPages(client, []);
+
+    await client.getItemAncestors('t1');
+
+    expect(requests).toEqual([
+      { path: '/Items/t1/Ancestors', params: { userId: 'user-1' } },
+    ]);
+  });
+
+  it('joins the album and the album artist to a track', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success(
+        audio('t1', {
+          Album: 'An Album',
+          AlbumId: 'album-1',
+          AlbumArtists: [{ Id: 'album-artist', Name: 'Band' }],
+          ArtistItems: [{ Id: 'guest', Name: 'Guest' }],
+        }) as never,
+      ),
+    );
+
+    const track = (await client.getMusicTrack('t1')).get();
+
+    expect(track.artist).toMatchObject({
+      externalId: 'album-artist',
+      title: 'Band',
+    });
+    expect(track.album).toMatchObject({
+      externalId: 'album-1',
+      title: 'An Album',
+    });
+  });
+
+  it('uses the track artist when there is no album artist', async () => {
+    const client = makeMinimalJellyfinClient('user-1');
+    vi.spyOn(client, 'getRawItem').mockResolvedValue(
+      Result.success(
+        audio('t1', {
+          AlbumArtists: [],
+          ArtistItems: [{ Id: 'solo', Name: 'Solo' }],
+        }) as never,
+      ),
+    );
+
+    const track = (await client.getMusicTrack('t1')).get();
+
+    expect(track.artist?.externalId).toBe('solo');
+    expect(track.album).toBeUndefined();
   });
 });

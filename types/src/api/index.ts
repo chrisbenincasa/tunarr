@@ -9,6 +9,7 @@ import {
   SystemSettingsSchema,
 } from '../SystemSettings.js';
 import { JellyfinItemFields, JellyfinItemKind } from '../jellyfin/index.js';
+import { CustomShowSyncMediaSourceTypeSchema } from '../schemas/customShowsSchema.js';
 import { TruthyQueryParam } from '../schemas/utilSchemas.js';
 import { SearchRequestSchema } from '../schemas/SearchRequest.js';
 import {
@@ -94,7 +95,7 @@ export const CreateCustomShowRequestSchema = z.object({
   name: z.string(),
   programs: z.array(CondensedContentProgramSchema).default([]),
   syncMediaSourceId: z.string().nullable(),
-  syncMediaSourceType: z.enum(['plex']).nullable(),
+  syncMediaSourceType: CustomShowSyncMediaSourceTypeSchema.nullable(),
   syncExternalPlaylistId: z.string().nullable(),
   // Omitted leaves the assignment unchanged; null clears it.
   streamSelectionProfileId: z.uuid().nullish(),
