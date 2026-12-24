@@ -2,7 +2,7 @@ import { ChannelDB } from '@/db/ChannelDB.js';
 import { ProgramDB } from '@/db/ProgramDB.js';
 import type { IChannelDB } from '@/db/interfaces/IChannelDB.js';
 import type { IProgramDB } from '@/db/interfaces/IProgramDB.js';
-import { KEYS } from '@/types/inject.js';
+import { autoFactoryKey, KEYS } from '@/types/inject.js';
 import type { Factory } from 'inversify';
 import { ContainerModule } from 'inversify';
 import type { Kysely } from 'kysely';
@@ -10,6 +10,7 @@ import { DBAccess } from './DBAccess.ts';
 import { FillerDB } from './FillerListDB.ts';
 import { ProgramPlayHistoryDB } from './ProgramPlayHistoryDB.ts';
 import { RemoteProgramSourceDB } from './RemoteProgramSourceDB.ts';
+import { TagRepo } from './TagRepo.ts';
 import { BasicChannelRepository } from './channel/BasicChannelRepository.ts';
 import { ChannelProgramRepository } from './channel/ChannelProgramRepository.ts';
 import { ChannelReadOpsRepository } from './channel/ChannelReadOpsRepository.ts';
@@ -91,6 +92,10 @@ const DBModule = new ContainerModule(({ bind }) => {
   bind(ProgramDaoMinter).toSelf();
   bind<Factory<ProgramDaoMinter>>(KEYS.ProgramDaoMinterFactory).toFactory(
     (ctx) => () => ctx.get<ProgramDaoMinter>(ProgramDaoMinter),
+  );
+  bind(TagRepo).toSelf();
+  bind<Factory<TagRepo>>(autoFactoryKey(TagRepo)).toFactory(
+    (ctx) => () => ctx.get(TagRepo),
   );
 });
 

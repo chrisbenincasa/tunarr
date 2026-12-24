@@ -3275,7 +3275,11 @@ msgid "FFmpeg not found at this path"
 msgstr ""
 
 #: src/App.tsx
-msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
+#~ msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
+#~ msgstr ""
+
+#: src/App.tsx
+msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or updating your FFmpeg executable path in settings."
 msgstr ""
 
 #: src/hooks/useRouteName.ts
@@ -7791,6 +7795,10 @@ msgstr ""
 msgid "Tunarr only syncs content from enabled libraries. Turn on a library's switch to sync it, or manage sources in <0>Media Source Settings.</0>"
 msgstr ""
 
+#: src/pages/welcome/WelcomePage.tsx
+msgid "Tunarr recommends FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build) to transcode streams."
+msgstr ""
+
 #: src/components/system/tasks/TasksView.tsx
 msgid "Tunarr registers its background tasks when the server starts. Check the server logs if this list stays empty."
 msgstr ""
@@ -7804,8 +7812,8 @@ msgid "Tunarr scans enabled libraries in the background. Channels can only use p
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
-msgid "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
-msgstr ""
+#~ msgid "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
+#~ msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Tunarr uses FFmpeg to transcode streams. Your container image includes it, but Tunarr could not use it."
@@ -8003,11 +8011,16 @@ msgid "Value"
 msgstr ""
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-msgid "Version 6.0 or newer works best."
-msgstr ""
+#~ msgid "Version 6.0 or newer works best."
+#~ msgstr ""
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-msgid "Version 7.1 or newer works best."
+#~ msgid "Version 7.1 or newer works best."
+#~ msgstr ""
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Version 9.1 or newer works best, such as the ErsatzTV-ffmpeg build."
 msgstr ""
 
 #: src/hooks/useVersion.tsx

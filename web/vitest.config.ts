@@ -53,6 +53,11 @@ export default defineConfig({
         },
         test: {
           name: 'storybook',
+          // Run after the jsdom unit project (groupOrder 0) so Chromium does
+          // not compete with Node/jsdom workers in the same pool cycle.
+          sequence: {
+            groupOrder: 1,
+          },
           browser: {
             enabled: true,
             headless: true,

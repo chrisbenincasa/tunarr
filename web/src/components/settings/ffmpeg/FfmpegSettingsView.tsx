@@ -197,7 +197,12 @@ export const FfmpegSettingsView = ({
                     return (
                       <FieldRow
                         label={<Trans>FFmpeg Executable</Trans>}
-                        help={<Trans>Version 7.1 or newer works best.</Trans>}
+                        help={
+                          <Trans>
+                            Version 9.1 or newer works best, such as the
+                            ErsatzTV-ffmpeg build.
+                          </Trans>
+                        }
                         changed={changed}
                       >
                         {(ids) => (
@@ -252,7 +257,12 @@ export const FfmpegSettingsView = ({
                     return (
                       <FieldRow
                         label={<Trans>FFprobe Executable</Trans>}
-                        help={<Trans>Version 6.0 or newer works best.</Trans>}
+                        help={
+                          <Trans>
+                            Version 9.1 or newer works best, such as the
+                            ErsatzTV-ffmpeg build.
+                          </Trans>
+                        }
                         changed={changed}
                       >
                         {(ids) => (

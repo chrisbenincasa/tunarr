@@ -3255,8 +3255,12 @@ msgid "FFmpeg not found at this path"
 msgstr "FFmpeg introuvable à cet emplacement"
 
 #: src/App.tsx
-msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
-msgstr "FFmpeg introuvable. Pour que toutes les fonctionnalités fonctionnent, nous vous recommandons d’installer FFmpeg 7.1+ ou de mettre à jour le chemin de l’exécutable FFmpeg dans les paramètres."
+#~ msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 7.1+ or update your FFmpeg executable path in settings."
+#~ msgstr "FFmpeg introuvable. Pour que toutes les fonctionnalités fonctionnent, nous vous recommandons d’installer FFmpeg 7.1+ ou de mettre à jour le chemin de l’exécutable FFmpeg dans les paramètres."
+
+#: src/App.tsx
+msgid "FFmpeg not found. For all features to work, we recommend installing FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build), or updating your FFmpeg executable path in settings."
+msgstr ""
 
 #: src/hooks/useRouteName.ts
 msgid "FFmpeg Settings"
@@ -7724,6 +7728,10 @@ msgstr "Tunarr synchronise uniquement le contenu des bibliothèques activées. C
 msgid "Tunarr only syncs content from enabled libraries. Turn on a library's switch to sync it, or manage sources in <0>Media Source Settings.</0>"
 msgstr "Tunarr synchronise uniquement le contenu des bibliothèques activées. Activez l’interrupteur d’une bibliothèque pour la synchroniser, ou gérez les sources dans <0>Paramètres des sources multimédias.</0>"
 
+#: src/pages/welcome/WelcomePage.tsx
+msgid "Tunarr recommends FFmpeg 9.1 (such as the ErsatzTV-ffmpeg build) to transcode streams."
+msgstr ""
+
 #: src/components/system/tasks/TasksView.tsx
 msgid "Tunarr registers its background tasks when the server starts. Check the server logs if this list stays empty."
 msgstr "Tunarr enregistre ses tâches en arrière-plan au démarrage du serveur. Consultez les journaux du serveur si cette liste reste vide."
@@ -7737,8 +7745,8 @@ msgid "Tunarr scans enabled libraries in the background. Channels can only use p
 msgstr "Tunarr analyse en arrière-plan les bibliothèques activées. Les chaînes ne peuvent utiliser que les programmes analysés par Tunarr."
 
 #: src/pages/welcome/WelcomePage.tsx
-msgid "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
-msgstr "Tunarr utilise FFmpeg 6.1 ou une version ultérieure pour transcoder les flux."
+#~ msgid "Tunarr uses FFmpeg 6.1 or newer to transcode streams."
+#~ msgstr "Tunarr utilise FFmpeg 6.1 ou une version ultérieure pour transcoder les flux."
 
 #: src/pages/welcome/WelcomePage.tsx
 msgid "Tunarr uses FFmpeg to transcode streams. Your container image includes it, but Tunarr could not use it."
@@ -7936,12 +7944,17 @@ msgid "Value"
 msgstr "Valeur"
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-msgid "Version 6.0 or newer works best."
-msgstr "La version 6.0 ou ultérieure est recommandée."
+#~ msgid "Version 6.0 or newer works best."
+#~ msgstr "La version 6.0 ou ultérieure est recommandée."
 
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
-msgid "Version 7.1 or newer works best."
-msgstr "La version 7.1 ou ultérieure est recommandée."
+#~ msgid "Version 7.1 or newer works best."
+#~ msgstr "La version 7.1 ou ultérieure est recommandée."
+
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+#: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
+msgid "Version 9.1 or newer works best, such as the ErsatzTV-ffmpeg build."
+msgstr ""
 
 #: src/hooks/useVersion.tsx
 msgid "Version Mismatch!"

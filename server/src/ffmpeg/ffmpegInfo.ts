@@ -43,6 +43,7 @@ export type FfmpegVersionResult = {
   patchVersion?: Nullable<number>;
   versionDetails?: Nullable<string>;
   isUnknown: boolean;
+  error?: string;
 };
 
 export type FfmpegEncoder = {
@@ -109,7 +110,11 @@ export class FfmpegInfo {
       return this.parseFfmpegVersion(s, 'ffmpeg');
     } catch (err) {
       this.logger.error(err);
-      return { versionString: 'unknown', isUnknown: true };
+      return {
+        versionString: 'unknown',
+        isUnknown: true,
+        error: isError(err) ? err.message : String(err),
+      };
     }
   }
 
@@ -119,7 +124,11 @@ export class FfmpegInfo {
       return this.parseFfmpegVersion(s, 'ffprobe');
     } catch (err) {
       this.logger.error(err);
-      return { versionString: 'unknown', isUnknown: true };
+      return {
+        versionString: 'unknown',
+        isUnknown: true,
+        error: isError(err) ? err.message : String(err),
+      };
     }
   }
 
