@@ -21,10 +21,10 @@ import dayOfYear from 'dayjs/plugin/dayOfYear';
 import 'dayjs/plugin/duration';
 import 'dayjs/plugin/localeData';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
-import { range } from 'lodash-es';
+import { range, upperFirst } from 'lodash-es';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { P, match } from 'ts-pattern';
 import { getTextContrast } from '../../helpers/colors.ts';
+import { formatMonthSpan } from '../../helpers/dayjs.ts';
 import { programSeasonAndEpisode } from '../../helpers/formatters.ts';
 import { extractProgramGrandparent } from '../../helpers/programUtil.ts';
 import { useGetProgramsForDayFunc } from '../../hooks/calendarHooks.ts';
@@ -61,7 +61,6 @@ export const ProgramWeekCalendarView = ({
 }: Props) => {
   const providedDjs = useDayjs();
   const now = providedDjs();
-  const localeData = useMemo(() => providedDjs().localeData(), [providedDjs]);
   const prevCalendarDate = usePrevious(!!providedCalendarState);
   const isControlled = !!providedCalendarState;
 
@@ -223,24 +222,6 @@ export const ProgramWeekCalendarView = ({
 
   const end = calendarState.add(1, 'week').subtract(1, 'day');
 
-  const getCalendarHeader = () => {
-    const sameMonth = end.month() === calendarState.month();
-    const sameYear = end.year() === calendarState.year();
-
-    return match([sameMonth, sameYear])
-      .with([true, true], () => `${calendarState.format('MMM YYYY')}`)
-      .with(
-        [false, true],
-        () =>
-          `${calendarState.format('MMM')} - ${end.format('MMM')} ${calendarState.format('YYYY')}`,
-      )
-      .with(
-        [P._, false],
-        () => `${calendarState.format('MMM YYYY')} - ${end.format('MMM YYYY')}`,
-      )
-      .exhaustive();
-  };
-
   const renderWeekHeader = (idx: number) => {
     const weekDay = startOfWeek.add(idx, 'days');
     const isToday = isSameDay(weekDay, now);
@@ -250,7 +231,7 @@ export const ProgramWeekCalendarView = ({
         sx={{ textAlign: 'center', width: `${DayWidth}px`, flexGrow: 1 }}
       >
         <Typography component="span">
-          {localeData.weekdaysShort()[idx]}
+          {upperFirst(weekDay.format('ddd'))}
         </Typography>
         <br />
         <Typography
@@ -300,7 +281,7 @@ export const ProgramWeekCalendarView = ({
           flex={1}
           style={{ display: 'flex', alignItems: 'center' }}
         >
-          {getCalendarHeader()}
+          {formatMonthSpan(calendarState, end)}
         </Typography>
         <Box alignSelf={'flex-end'}>
           <IconButton onClick={() => setBlockHeight((prev) => prev - 8)}>

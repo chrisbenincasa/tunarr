@@ -55,7 +55,6 @@ import type {
 } from './ProgramSubtitles.ts';
 import type { NewProgramVersionOrm, ProgramVersion } from './ProgramVersion.ts';
 import type { NewStudio, Studio, StudioEntity } from './Studio.ts';
-import type { ChannelSubtitlePreferences } from './SubtitlePreferences.ts';
 import type { NewTag, Tag, TagRelation } from './Tag.ts';
 
 export type ProgramVersionWithRelations = ProgramVersion & {
@@ -173,7 +172,6 @@ export type ChannelWithRelations = Channel & {
   fillerContent?: ProgramWithRelations[];
   fillerShows?: ChannelFillerShowCompat[];
   transcodeConfig?: TranscodeConfig;
-  subtitlePreferences?: ChannelSubtitlePreferences[];
 };
 
 export type ChannelOrmWithRelations = ChannelOrm & {
@@ -181,7 +179,6 @@ export type ChannelOrmWithRelations = ChannelOrm & {
   fillerContent?: ProgramWithRelationsOrm[];
   fillerShows?: ChannelFillerShowCompat[];
   transcodeConfig?: TranscodeConfigOrm;
-  subtitlePreferences?: ChannelSubtitlePreferences[];
 };
 
 export type ChannelWithTranscodeConfig = MarkRequired<
@@ -215,11 +212,6 @@ export type ChannelFillerShowWithRelations = ChannelFillerShowCompat & {
 export type ChannelFillerShowWithContent = MarkRequired<
   ChannelFillerShowWithRelations,
   'fillerContent'
->;
-
-export type ChannelWithSubtitlePreferences = MarkRequired<
-  ChannelWithRelations,
-  'subtitlePreferences'
 >;
 
 export type ProgramWithExternalIds = ProgramDao & {

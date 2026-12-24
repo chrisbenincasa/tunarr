@@ -18,6 +18,7 @@ export function condensedProgramToLineupItem(
         durationMs: p.duration,
         id: p.id,
         customShowId: p.customShowId,
+        customShowIndex: p.index >= 0 ? p.index : undefined,
         startOffsetMs: p.startOffsetMs,
       };
     case 'filler':

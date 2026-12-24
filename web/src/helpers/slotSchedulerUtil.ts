@@ -14,11 +14,13 @@ import type {
   TimeSlotSchedule,
   UpdateChannelProgrammingRequest,
 } from '@tunarr/types/api';
+import { slotIsLinkable } from '@tunarr/types/api';
 import { msg } from '@lingui/core/macro';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
+import localizedFormat from 'dayjs/plugin/localizedFormat';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { filter, some } from 'lodash-es';
+import { filter, some, upperFirst } from 'lodash-es';
 import type { StrictExclude, StrictExtract } from 'ts-essentials';
 import type {
   DropdownOption,
@@ -27,6 +29,7 @@ import type {
 import { extractProgramGrandparent } from './programUtil.ts';
 
 dayjs.extend(duration);
+dayjs.extend(localizedFormat);
 dayjs.extend(relativeTime);
 
 export type CustomShowProgramOption = DropdownOption<string> & {
@@ -288,6 +291,52 @@ export function withSlotTimeOfDay(
   const dayOfWeek = period === 'week' ? slotDayOfWeek(startTime) : 0;
   const timeOfDay = dayjs.duration({ hours, minutes }).asMilliseconds();
   return timeOfDay + dayOfWeek * OneDayMillis;
+}
+
+/**
+ * A slot's start as a date, for labels and time pickers.
+ *
+ * A slot offset is a wall-clock day and time counted from Sunday 00:00, not
+ * an elapsed duration. Adding it to the start of the current week would shift
+ * the time by an hour in a week with a DST change, and `startOf('week')`
+ * starts on Monday in most locales, which moved every slot to the next day.
+ * So the date falls on a fixed week instead: January 7, 2024 is a Sunday,
+ * and no time zone changes its clocks that week.
+ */
+export function timeSlotStartDate(period: SlotPeriod, startTime: number) {
+  const timeOfDay = dayjs.duration(startTime % OneDayMillis);
+  return dayjs(
+    new Date(
+      2024,
+      0,
+      7 + (period === 'week' ? slotDayOfWeek(startTime) : 0),
+      timeOfDay.hours(),
+      timeOfDay.minutes(),
+    ),
+  );
+}
+
+/**
+ * Labels a time slot by its start: the time for a daily slot, and the weekday
+ * and time for a weekly one, such as "Martedì 08:00" in Italian ("Mar 08:00"
+ * with the short name). `locale` is a dayjs locale name, such as the one
+ * `useDayjs()().locale()` returns, so the 12/24-hour setting applies.
+ */
+export function formatTimeSlotStart(
+  locale: string,
+  period: SlotPeriod,
+  startTime: number,
+  weekday: 'short' | 'long' = 'long',
+): string {
+  const start = timeSlotStartDate(period, startTime).locale(locale);
+  switch (period) {
+    case 'day':
+      return start.format('LT');
+    case 'week':
+      return upperFirst(
+        start.format(weekday === 'short' ? 'ddd LT' : 'dddd LT'),
+      );
+  }
 }
 
 type SlotTypeWithOrdering = StrictExclude<
@@ -571,18 +620,18 @@ export const getSlotIdForProgram = (
 
 /**
  * Counts how many slots in `slots` share an iteration group with `slot`.
- * Unlinked slots (or non-linkable slots like flex/redirect) return 1.
+ * Unlinked slots (or non-linkable slots like filler/flex/redirect) return 1.
  */
 export function linkedSlotCountFor(
   slots: readonly BaseSlot[],
   slot: BaseSlot,
 ): number {
-  const group = 'iterationGroup' in slot ? slot.iterationGroup : undefined;
+  const group = slotIsLinkable(slot) ? slot.iterationGroup : undefined;
   if (!group) {
     return 1;
   }
   return slots.filter(
     (candidate) =>
-      'iterationGroup' in candidate && candidate.iterationGroup === group,
+      slotIsLinkable(candidate) && candidate.iterationGroup === group,
   ).length;
 }

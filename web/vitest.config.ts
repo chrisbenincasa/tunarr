@@ -45,8 +45,19 @@ export default defineConfig({
         plugins: [
           storybookTest({ configDir: path.join(__dirname, '.storybook') }),
         ],
+
+        // Vite finds these only when a story imports them, then reloads the
+        // browser mid-run and fails that file's stories. Optimize them up front.
+        optimizeDeps: {
+          include: ['dayjs/plugin/timezone', 'dayjs/plugin/utc'],
+        },
         test: {
           name: 'storybook',
+          // Run after the jsdom unit project (groupOrder 0) so Chromium does
+          // not compete with Node/jsdom workers in the same pool cycle.
+          sequence: {
+            groupOrder: 1,
+          },
           browser: {
             enabled: true,
             headless: true,

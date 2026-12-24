@@ -230,6 +230,8 @@ export class ApiProgramConverters {
           originalTitle: null,
           plot: program.plot,
           rating: program.rating,
+          audienceRating: program.audienceRating,
+          criticRating: program.criticRating,
           summary: program.summary,
           tagline: program.tagline,
         } satisfies Movie;

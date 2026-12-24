@@ -22,7 +22,8 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["VITEST_MAX_WORKERS"]
     },
     "test:watch": {
       "dependsOn": ["^build"],

@@ -1056,3 +1056,86 @@ describe('watermarks', () => {
     expect(item.watermark).toBeUndefined();
   });
 });
+
+describe('audio-only programs', () => {
+  test('pairs a local placeholder image as video with the seeked audio source', () => {
+    const { item } = map(
+      programItem({ startOffset: 30_000, streamDuration: 180_000 }),
+      {
+        source: new FileStreamSource('/music/track.flac'),
+        details: {
+          duration: dayjs.duration({ minutes: 3 }),
+          audioOnly: true,
+          placeholderImage: new FileStreamSource('/cache/album.jpg'),
+        },
+        selection: {
+          audioStream: {
+            codec: 'flac',
+            index: 0,
+            default: true,
+            forced: false,
+          },
+        },
+      },
+    );
+
+    expect(PlayoutItemSchema.parse(item)).toMatchObject({
+      tracks: {
+        video: {
+          source: {
+            source_type: 'local',
+            path: '/cache/album.jpg',
+          },
+        },
+        audio: {
+          source: {
+            source_type: 'local',
+            path: '/music/track.flac',
+            in_point_ms: 30_000,
+            out_point_ms: 210_000,
+          },
+          stream_index: 0,
+        },
+      },
+    });
+    expect(item.source).toBeUndefined();
+    expect(item.tracks?.video?.source).not.toHaveProperty('in_point_ms');
+  });
+
+  test('keeps auth headers on an http placeholder image without seek bounds', () => {
+    const { item } = map(programItem(), {
+      source: new HttpStreamSource(
+        'http://plex:32400/library/parts/501/file.flac?X-Plex-Token=secret',
+      ),
+      details: {
+        duration: dayjs.duration({ minutes: 3 }),
+        audioOnly: true,
+        placeholderImage: new HttpStreamSource(
+          'http://plex:32400/library/metadata/501/thumb',
+          { 'X-Plex-Token': 'secret' },
+        ),
+      },
+    });
+
+    expect(PlayoutItemSchema.parse(item)).toMatchObject({
+      tracks: {
+        video: {
+          source: {
+            source_type: 'http',
+            uri: 'http://plex:32400/library/metadata/501/thumb',
+            headers: ['X-Plex-Token: secret'],
+          },
+        },
+        audio: {
+          source: {
+            source_type: 'http',
+            uri: 'http://plex:32400/library/parts/501/file.flac?X-Plex-Token=secret',
+            in_point_ms: 0,
+            out_point_ms: 1_800_000,
+          },
+        },
+      },
+    });
+    expect(item.tracks?.video?.source).not.toHaveProperty('in_point_ms');
+  });
+});

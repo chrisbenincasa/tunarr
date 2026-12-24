@@ -23,6 +23,7 @@ export type BrowserSettings = {
 const localeLabels: Record<SupportedLocales, string> = {
   en: 'English',
   es: 'Español',
+  fr: 'Français',
   it: 'Italiano',
   'zh-CN': '简体中文',
   'pseudo-LOCALE': 'pseudo-LOCALE (dev)',

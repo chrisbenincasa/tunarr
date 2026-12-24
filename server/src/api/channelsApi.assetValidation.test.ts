@@ -41,7 +41,6 @@ function makeChannelPayload(overrides: Record<string, unknown> = {}) {
     guideMinimumDuration: 30000,
     disableFillerOverlay: false,
     stealth: false,
-    subtitlesEnabled: false,
     streamMode: 'hls',
     transcodeConfigId,
     streamSelectionProfileId: null,

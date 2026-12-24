@@ -12,6 +12,7 @@ import {
   DynamicRoleManager,
   type WeightedGroup,
 } from '@/components/auto-channel/DynamicRoleManager';
+import { groupLabel } from '@/components/auto-channel/groupLabel';
 import {
   GlobalContentControls,
   type GlobalContentContext,
@@ -198,7 +199,7 @@ export function AutoCreateWizard() {
           { length: blockCount },
           (_, i) => ({
             role: `group_${i + 1}`,
-            label: `Group ${i + 1}`,
+            label: groupLabel(i + 1),
             weight: 1,
           }),
         );

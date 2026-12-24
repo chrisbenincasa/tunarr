@@ -19,6 +19,7 @@ import { useSlotProgramOptionsContext } from '@/hooks/programming_controls/useSl
 import { useScheduledSlotProgramDetails } from '@/hooks/slot_scheduler/useScheduledSlotProgramDetails';
 import { useRandomSlotFormContext } from '@/hooks/useRandomSlotFormContext.ts';
 import {
+  slotCanStartOver,
   slotIsLinkable,
   type RandomSlotTableRowType,
   type SlotWarning,
@@ -317,15 +318,12 @@ export const RandomSlotTable = ({
         enableEditing: true,
         Cell: ({ cell }) => {
           const value = cell.getValue<SlotViewModel>();
-          const group =
-            'iterationGroup' in value ? value.iterationGroup : undefined;
-          const mode =
-            'linkMode' in value
-              ? (value as { linkMode?: string }).linkMode
-              : undefined;
+          const linkable = slotIsLinkable(value) ? value : undefined;
+          const group = linkable?.iterationGroup;
+          const mode = linkable?.linkMode;
           const groupSlotCount = group
             ? currentSlots.filter(
-                (s) => 'iterationGroup' in s && s.iterationGroup === group,
+                (s) => slotIsLinkable(s) && s.iterationGroup === group,
               ).length
             : 0;
           return (
@@ -480,7 +478,7 @@ export const RandomSlotTable = ({
             <Edit />
           </IconButton>
         </Tooltip>
-        {canResetSlots && slotIsLinkable(row.original) && (
+        {canResetSlots && slotCanStartOver(row.original) && (
           <Tooltip title={resetDisabledReason ?? t`Start over`} placement="top">
             <span>
               <IconButton

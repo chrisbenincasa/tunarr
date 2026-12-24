@@ -147,7 +147,6 @@
         "src/components/base/RouterTabLink.tsx",
         "src/components/base/StandaloneToggleButton.tsx",
         "src/components/channel_config/ChannelProgrammingConfig.tsx",
-        "src/components/channel_config/ChannelSubtitlePreferencesTable.tsx",
         "src/components/channel_config/EditChannelForm.tsx",
         "src/components/channel_config/ProgrammingSelector.tsx",
         "src/components/channel_config/SelectedProgrammingList.tsx",

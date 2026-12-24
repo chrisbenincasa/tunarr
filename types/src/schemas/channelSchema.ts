@@ -1,8 +1,6 @@
 import z from 'zod/v4';
 import type { TupleToUnion } from '../util.js';
 import { ResolutionSchema } from './miscSchemas.js';
-import { ProgramSchema } from './programmingSchema.js';
-import { SubtitlePreference } from './subtitleSchema.js';
 import {
   ChannelIconSchema,
   ContentProgramTypeSchema,
@@ -185,7 +183,6 @@ export const ChannelSessionSchema = z.object({
 export const ChannelSchema = z.object({
   disableFillerOverlay: z.boolean(),
   duration: z.number(),
-  fallback: z.array(ProgramSchema).optional(),
   fillerCollections: z.array(FillerCollectionSchema).optional(),
   fillerRepeatCooldown: z.number().optional(),
   groupTitle: z.string(),
@@ -207,9 +204,6 @@ export const ChannelSchema = z.object({
   streamMode: ChannelStreamModeSchema,
   transcodeConfigId: z.uuid(),
   sessions: z.array(ChannelSessionSchema).optional(),
-  // Deprecated: subtitles are chosen by stream selection profiles. These
-  // are retained, unused, until the legacy settings are dropped.
-  subtitlesEnabled: z.boolean(),
 
   /**
    * Routes this channel to the ErsatzTV next backend while the global feature
@@ -221,16 +215,19 @@ export const ChannelSchema = z.object({
    * existed can still save a channel.
    */
   useEtvNext: z.boolean().default(false),
-  subtitlePreferences: z.array(SubtitlePreference).nonempty().optional(),
   // The channel's stream selection profile. null means the default profile.
   streamSelectionProfileId: z.uuid().nullable(),
+
+  // The program that plays during flex when the offline mode is 'clip' and no
+  // filler is eligible. Only single-channel responses carry it. On save,
+  // omitted leaves it unchanged and null clears it.
+  fallbackProgramId: z.uuid().nullable().optional(),
 });
 
 // The write path validates strictly: a bad icon or watermark value is a 400,
 // not a 200 that stored something else. The read path (ChannelSchema, used on
 // channel responses) stays lenient so existing rows still serialize.
 export const SaveableChannelSchema = ChannelSchema.omit({
-  fallback: true, // Figure out how to update this
   programCount: true,
   transcoding: true,
   sessions: true,

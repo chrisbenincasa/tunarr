@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'vitest';
+import { loadCatalog } from '@/i18n.ts';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { programTypeCounts } from './programTypeCounts.ts';
 
 describe('programTypeCounts', () => {
@@ -23,5 +24,23 @@ describe('programTypeCounts', () => {
 
   test('returns nothing for an empty breakdown', () => {
     expect(programTypeCounts({})).toEqual([]);
+  });
+});
+
+describe('programTypeCounts in Italian', () => {
+  beforeEach(async () => {
+    await loadCatalog('it');
+  });
+
+  afterEach(async () => {
+    await loadCatalog('en');
+  });
+
+  test('uses the Italian nouns and plurals', () => {
+    expect(
+      programTypeCounts({ movie: 2, music_video: 1, other_video: 4 }).map(
+        (c) => c.noun,
+      ),
+    ).toEqual(['film', 'video musicale', 'altri video']);
   });
 });
