@@ -21,16 +21,21 @@ import {
   HlsOutputFormat,
   OutputFormatTypes,
 } from '@/ffmpeg/builder/constants.js';
-import type { StreamEncoding } from '@/ffmpeg/types.js';
 import { FfmpegInfo } from '@/ffmpeg/ffmpegInfo.js';
 import { StreamSelectionProgramContextLoader } from '@/services/StreamSelectionProgramContextLoader.js';
 import { ProgramStreamDetailsFetcher } from '@/stream/ProgramStreamDetailsFetcher.js';
 import { routesToEtvNext } from '@/stream/etv/EtvNextRouting.js';
+import {
+  getEtvNextTrackSelectionOptions,
+  isBitmapSubtitle,
+} from '@/stream/etv/EtvNextTrackSelection.js';
+import type { SubtitleMode } from '@/stream/etv/generated/channelConfig.js';
 import type { EtvNextTroubleshootRunner } from '@/stream/etv/EtvNextTroubleshootRunner.js';
 import type {
   AudioStreamDetails,
   ProgramStreamResult,
 } from '@/stream/types.js';
+import { isImageBasedSubtitle } from '@/stream/util.js';
 import { isNonEmptyArray } from '@/util/index.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import { redactMediaServerSecrets } from '@/util/redactSecrets.js';
@@ -293,6 +298,12 @@ export class TroubleshootService {
 
     // Stage 4: Stream Selection Trace (diagnostic only — the real stream
     // session will perform its own selection through the same code path)
+    const subtitleMode: SubtitleMode = this.featureFlagService.get(
+      'webvttSidecarEnabled',
+    )
+      ? 'convert'
+      : 'burn';
+
     await this.traceStreamSelection({
       channel,
       lineup,
@@ -300,6 +311,7 @@ export class TroubleshootService {
       streamDetails,
       result,
       errors,
+      etvNextSubtitleMode: subtitleMode,
     });
 
     // Stage 5 & 6: Create stream session using the real pipeline and run
@@ -494,7 +506,7 @@ export class TroubleshootService {
     streamDetails,
     result,
     errors,
-    encoding,
+    etvNextSubtitleMode,
   }: {
     channel: Pick<
       ChannelOrmWithTranscodeConfig,
@@ -505,7 +517,7 @@ export class TroubleshootService {
     streamDetails: ProgramStreamResult;
     result: TroubleshootResult;
     errors: string[];
-    encoding?: StreamEncoding;
+    etvNextSubtitleMode?: SubtitleMode;
   }): Promise<void> {
     try {
       // The request only names a program, so look for it in the channel's
@@ -535,21 +547,42 @@ export class TroubleshootService {
         channel.streamMode === 'hls_direct_v2'
           ? OutputFormatTypes.HlsDirectV2
           : OutputFormatTypes.Hls;
-      const isPassthrough = isPassthroughSession(
-        { type: outputFormatType },
-        encoding,
-      );
-      const hints: StreamSelectionHints | undefined = isPassthrough
-        ? { preferTextBased: true }
+      const isPassthrough = isPassthroughSession({ type: outputFormatType });
+
+      const etvNextPolicy = etvNextSubtitleMode
+        ? getEtvNextTrackSelectionOptions(
+            channel.streamMode,
+            etvNextSubtitleMode,
+          )
         : undefined;
+      const hints: StreamSelectionHints | undefined = etvNextPolicy
+        ? etvNextPolicy.hints
+        : isPassthrough
+          ? { preferTextBased: true }
+          : undefined;
+      const candidateSubtitles = etvNextPolicy?.sidecarTextOnly
+        ? (subtitleStreams ?? []).filter(
+            (stream) => !isBitmapSubtitle(stream.codec),
+          )
+        : subtitleStreams;
 
       const trace: TroubleshootStreamSelectionTrace = {
         pipelinePath: isPassthrough ? 'passthrough' : 'transcode',
         levels: [],
       };
       const { mediaSourceId } = program;
+      const hasAudio = isNonEmptyArray(audioStreams);
+      const selectsSubtitlesWithoutAudio = etvNextPolicy
+        ? !etvNextPolicy.omitSubtitles
+        : isPassthrough;
 
-      if (mediaSourceId !== null) {
+      if (mediaSourceId === null) {
+        trace.subtitleReason = 'Program has no media source';
+      } else if (!hasAudio && !selectsSubtitlesWithoutAudio) {
+        trace.subtitleReason = etvNextPolicy?.omitSubtitles
+          ? 'Subtitles are omitted in HLS Direct v2 burn mode'
+          : 'No audio streams available';
+      } else {
         const baseItem = {
           program: { ...program, mediaSourceId },
           duration: program.duration,
@@ -563,7 +596,7 @@ export class TroubleshootService {
 
         const celContext = buildCelContext(
           audioStreams ?? [],
-          subtitleStreams,
+          candidateSubtitles,
           { name: channel.name, number: channel.number },
           await this.programContextLoader.load(program),
         );
@@ -571,11 +604,11 @@ export class TroubleshootService {
         let selectedAudio: AudioStreamDetails | undefined;
         let evaluation: SubtitleSelectionChainResult;
 
-        if (isNonEmptyArray(audioStreams)) {
+        if (hasAudio) {
           const fullEvaluation = await evaluateStreamSelectionChain(
             chain,
             audioStreams,
-            subtitleStreams,
+            candidateSubtitles,
             this.celService,
             celContext,
             selectionLineupItem,
@@ -586,7 +619,7 @@ export class TroubleshootService {
         } else {
           evaluation = await evaluateSubtitleSelectionChainWithTrace(
             chain,
-            subtitleStreams,
+            candidateSubtitles,
             this.celService,
             celContext,
             selectionLineupItem,
@@ -634,7 +667,23 @@ export class TroubleshootService {
           };
         }
 
-        const selectedSubtitle = evaluation.subtitleStream;
+        const pickedSubtitle = evaluation.subtitleStream;
+        const droppedByBurnMode =
+          Boolean(etvNextPolicy?.omitSubtitles) && pickedSubtitle !== null;
+        const droppedAsImageBased =
+          !etvNextPolicy &&
+          isPassthrough &&
+          pickedSubtitle !== null &&
+          isImageBasedSubtitle(pickedSubtitle.codec);
+        const droppedAsBitmap =
+          Boolean(etvNextPolicy?.sidecarTextOnly) &&
+          pickedSubtitle !== null &&
+          isBitmapSubtitle(pickedSubtitle.codec);
+        const selectedSubtitle =
+          droppedByBurnMode || droppedAsImageBased || droppedAsBitmap
+            ? null
+            : pickedSubtitle;
+
         if (selectedSubtitle) {
           trace.selectedSubtitleStream = {
             index: selectedSubtitle.index ?? 0,
@@ -650,15 +699,20 @@ export class TroubleshootService {
           };
         } else {
           trace.selectedSubtitleStream = null;
-          const ruleName = evaluation.matchedRule?.label ?? 'unlabeled rule';
-          trace.subtitleReason = !evaluation.matchedRule
-            ? 'No rule matched'
-            : evaluation.matchedRule.subtitleAction.type === 'disable'
-              ? `Disabled by rule "${ruleName}"`
-              : `No subtitle stream satisfied rule "${ruleName}"`;
+          if (droppedByBurnMode) {
+            trace.subtitleReason =
+              'Subtitles are omitted in HLS Direct v2 burn mode';
+          } else if (droppedAsImageBased || droppedAsBitmap) {
+            trace.subtitleReason = `Image-based subtitle (${pickedSubtitle?.codec ?? 'unknown'}) cannot be used in passthrough mode`;
+          } else {
+            const ruleName = evaluation.matchedRule?.label ?? 'unlabeled rule';
+            trace.subtitleReason = !evaluation.matchedRule
+              ? 'No rule matched'
+              : evaluation.matchedRule.subtitleAction.type === 'disable'
+                ? `Disabled by rule "${ruleName}"`
+                : `No subtitle stream satisfied rule "${ruleName}"`;
+          }
         }
-      } else {
-        trace.subtitleReason = 'Program has no media source';
       }
 
       result.streamSelection = trace;
@@ -693,6 +747,12 @@ export class TroubleshootService {
     program: TroubleshootProgram;
     streamDetails: ProgramStreamResult;
   }): Promise<TroubleshootResult> {
+    const subtitleMode: SubtitleMode = this.featureFlagService.get(
+      'webvttSidecarEnabled',
+    )
+      ? 'convert'
+      : 'burn';
+
     await this.traceStreamSelection({
       channel,
       lineup,
@@ -700,6 +760,7 @@ export class TroubleshootService {
       streamDetails,
       result,
       errors,
+      etvNextSubtitleMode: subtitleMode,
     });
 
     const { mediaSourceId } = program;
@@ -739,9 +800,7 @@ export class TroubleshootService {
         baseDirectory: tempDir,
         sessionId,
         timeoutMs: request.testDurationSeconds * 2 * 1000 + 30000,
-        subtitleMode: this.featureFlagService.get('webvttSidecarEnabled')
-          ? 'convert'
-          : 'burn',
+        subtitleMode,
       });
 
       this.activeSessions.set(sessionId, run.outputDirectory);

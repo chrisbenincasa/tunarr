@@ -4,7 +4,7 @@ import type {
   StreamSelectionProfile,
 } from '@tunarr/types/schemas';
 import { describe, expect, it, vi } from 'vitest';
-import type { StreamEncoding } from '../ffmpeg/types.ts';
+import type { SubtitleMode } from '../stream/etv/generated/channelConfig.ts';
 import type {
   AudioStreamDetails,
   StreamDetails,
@@ -65,7 +65,7 @@ function subtitle(
 type TraceOptions = {
   audioDetails?: AudioStreamDetails[];
   streamMode?: ChannelStreamMode;
-  encoding?: StreamEncoding;
+  etvNextSubtitleMode?: SubtitleMode;
 };
 
 async function trace(
@@ -146,7 +146,7 @@ async function trace(
     streamDetails: { streamSource: {}, streamDetails },
     result,
     errors,
-    encoding: options.encoding,
+    etvNextSubtitleMode: options.etvNextSubtitleMode,
   });
 
   expect(errors).toEqual([]);
@@ -193,7 +193,7 @@ describe('TroubleshootService stream selection trace', () => {
     expect(selection.selectedSubtitleStream?.index).toBe(3);
   });
 
-  it('still selects subtitles and keeps rule trace when content has no audio streams', async () => {
+  it('reports no audio streams on a transcode channel without selecting a subtitle', async () => {
     const { selection } = await trace(
       [subtitle({ type: 'external', index: 4, path: '/subs/de.srt' })],
       { audioDetails: [] },
@@ -201,16 +201,18 @@ describe('TroubleshootService stream selection trace', () => {
 
     expect(selection.pipelinePath).toBe('transcode');
     expect(selection.selectedAudioStream).toBeUndefined();
-    expect(selection.selectedSubtitleStream?.index).toBe(4);
-    expect(selection.subtitleReason).toBeUndefined();
-    expect(selection.levels).toHaveLength(1);
-    expect(selection.levels[0]?.matched).toBe(true);
-    expect(selection.levels[0]?.rules[0]?.applied).toBe(true);
+    expect(selection.selectedSubtitleStream).toBeUndefined();
+    expect(selection.subtitleReason).toBe('No audio streams available');
+    expect(selection.levels).toHaveLength(0);
   });
 
-  it('reports subtitleReason from the matched rule when no audio and no matching subtitle', async () => {
-    const { selection } = await trace([], { audioDetails: undefined });
+  it('reports subtitleReason from the matched rule when no audio and no matching subtitle on passthrough', async () => {
+    const { selection } = await trace([], {
+      audioDetails: undefined,
+      streamMode: 'hls_direct_v2',
+    });
 
+    expect(selection.pipelinePath).toBe('passthrough');
     expect(selection.selectedAudioStream).toBeUndefined();
     expect(selection.selectedSubtitleStream).toBeNull();
     expect(selection.subtitleReason).toBe(
@@ -230,17 +232,19 @@ describe('TroubleshootService stream selection trace', () => {
     expect(selection.selectedSubtitleStream?.index).toBe(5);
   });
 
-  it('selects an unextracted embedded text subtitle when encoding mode is remux', async () => {
+  it('drops image-based subtitles on an HLS Direct v2 passthrough channel', async () => {
     const { selection } = await trace(
-      [subtitle({ type: 'embedded', index: 6 })],
+      [subtitle({ type: 'embedded', codec: 'hdmv_pgs_subtitle', index: 6 })],
       {
-        streamMode: 'mpegts',
-        encoding: { mode: 'remux' },
+        streamMode: 'hls_direct_v2',
       },
     );
 
     expect(selection.pipelinePath).toBe('passthrough');
-    expect(selection.selectedSubtitleStream?.index).toBe(6);
+    expect(selection.selectedSubtitleStream).toBeNull();
+    expect(selection.subtitleReason).toBe(
+      'Image-based subtitle (hdmv_pgs_subtitle) cannot be used in passthrough mode',
+    );
   });
 
   it('selects an unextracted embedded text subtitle with no audio on a passthrough channel', async () => {
@@ -255,5 +259,55 @@ describe('TroubleshootService stream selection trace', () => {
     expect(selection.pipelinePath).toBe('passthrough');
     expect(selection.selectedAudioStream).toBeUndefined();
     expect(selection.selectedSubtitleStream?.index).toBe(7);
+    expect(selection.levels).toHaveLength(1);
+    expect(selection.levels[0]?.matched).toBe(true);
+    expect(selection.levels[0]?.rules[0]?.applied).toBe(true);
+  });
+
+  it('omits subtitles for ErsatzTV-next HLS Direct v2 in burn mode', async () => {
+    const { selection } = await trace(
+      [subtitle({ type: 'embedded', index: 8 })],
+      {
+        streamMode: 'hls_direct_v2',
+        etvNextSubtitleMode: 'burn',
+      },
+    );
+
+    expect(selection.pipelinePath).toBe('passthrough');
+    expect(selection.selectedSubtitleStream).toBeNull();
+    expect(selection.subtitleReason).toBe(
+      'Subtitles are omitted in HLS Direct v2 burn mode',
+    );
+  });
+
+  it('filters bitmap subtitles for ErsatzTV-next HLS Direct v2 in convert mode', async () => {
+    const { selection } = await trace(
+      [
+        subtitle({ type: 'embedded', codec: 'dvb_subtitle', index: 9 }),
+        subtitle({ type: 'embedded', codec: 'subrip', index: 10 }),
+      ],
+      {
+        streamMode: 'hls_direct_v2',
+        etvNextSubtitleMode: 'convert',
+      },
+    );
+
+    expect(selection.pipelinePath).toBe('passthrough');
+    expect(selection.selectedSubtitleStream?.index).toBe(10);
+  });
+
+  it('selects subtitles with no audio for ErsatzTV-next HLS in burn mode', async () => {
+    const { selection } = await trace(
+      [subtitle({ type: 'external', index: 11, path: '/subs/de.srt' })],
+      {
+        audioDetails: [],
+        streamMode: 'hls',
+        etvNextSubtitleMode: 'burn',
+      },
+    );
+
+    expect(selection.pipelinePath).toBe('transcode');
+    expect(selection.selectedAudioStream).toBeUndefined();
+    expect(selection.selectedSubtitleStream?.index).toBe(11);
   });
 });

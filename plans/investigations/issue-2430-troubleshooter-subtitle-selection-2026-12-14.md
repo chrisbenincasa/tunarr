@@ -1,6 +1,6 @@
 # Issue #2430: Troubleshooter subtitle selection disagrees with StreamSelector
 
-> **Status (12/14/2026):** Fix implemented on branch `investigate/2430`. Both remaining divergences from the Nov 7 triage brief are fixed and covered by unit tests. Next step: open PR targeting `main`.
+> **Status (12/24/2026):** Fix implemented on branch `fix/2430-troubleshooter-subtitle-selection` (PR #2682) and updated to match playback across transcode, passthrough, and ErsatzTV-next paths.
 
 ## Report
 
