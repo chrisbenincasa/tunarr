@@ -1,9 +1,8 @@
-import { seq } from '@tunarr/shared/util';
 import type { ChannelProgram } from '@tunarr/types';
 import dayjs, { isDayjs } from 'dayjs';
 import { range } from 'lodash-es';
 import { useCallback, useMemo } from 'react';
-import { OneDayMillis } from '../helpers/constants.ts';
+import { findProgramIndexAt } from '../helpers/programCalendarUtil.ts';
 import { materializedProgramListSelector } from '../store/selectors.ts';
 import { useChannelSuspense } from './useChannels.ts';
 import { useSuspendedStore } from './useSuspendedStore.ts';
@@ -79,10 +78,7 @@ export function useGetProgramsForDayFunc(channelId: string) {
       }
       const channelProgress = (+start - channel.startTime) % channel.duration;
 
-      const targetIndex =
-        offsets.length === 1
-          ? 0
-          : seq.binarySearchRange(offsets, channelProgress);
+      const targetIndex = findProgramIndexAt(programList, channelProgress);
 
       if (targetIndex === null) {
         return [];
@@ -94,10 +90,10 @@ export function useGetProgramsForDayFunc(channelId: string) {
 
       const startOfDay = start.startOf('day');
       let t = +start;
-      const end = +startOfDay.add(1, 'day').startOf('day').subtract(1);
+      const endOfDay = +startOfDay.add(1, 'day').startOf('day');
       let idx = targetIndex;
       let isFirst = true;
-      while (t <= end) {
+      while (t < endOfDay) {
         const program = programList[idx];
 
         const howFarIntoDay = t - +startOfDay;
@@ -106,11 +102,7 @@ export function useGetProgramsForDayFunc(channelId: string) {
           isFirst && actualStartTime.isBefore(t)
             ? Math.max(0, t - +actualStartTime)
             : 0;
-        const overflow = Math.max(
-          0,
-          howFarIntoDay + program.duration - OneDayMillis,
-        );
-        const duration = program.duration - overflow - underflow;
+        const duration = Math.min(program.duration - underflow, endOfDay - t);
 
         calendarPrograms.push({
           actualStartTime,

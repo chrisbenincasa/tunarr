@@ -1,7 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { Box, Grid, IconButton, Stack, Typography } from '@mui/material';
-import { seq } from '@tunarr/shared/util';
 import { usePrevious } from '@uidotdev/usehooks';
 import dayjs from 'dayjs';
 import 'dayjs/plugin/duration';
@@ -14,6 +13,7 @@ import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useSuspendedStore } from '../../hooks/useSuspendedStore.ts';
 import type { State } from '../../store/index.ts';
 import { localeWeekdays } from '../../helpers/dayjs.ts';
+import { findProgramIndexAt } from '../../helpers/programCalendarUtil.ts';
 import { materializedProgramListSelector } from '../../store/selectors.ts';
 import type {
   UIChannelProgram,
@@ -117,17 +117,13 @@ export const ProgramCalendarView = ({
 
   const channelStartMs = channel?.startTime ?? 0;
   const thisMonthProgramming = useMemo(() => {
-    const offsets = programList.map((p) => p.startTimeOffset);
     const startOfMonth = dayjs()
       .month(calendarState.month)
       .year(calendarState.year)
       .startOf('month');
     const channelProgress =
       (+startOfMonth - channelStartMs) % (channel?.duration ?? 0);
-    const idx =
-      offsets.length === 1
-        ? 0
-        : seq.binarySearchRange(offsets, channelProgress);
+    const idx = findProgramIndexAt(programList, channelProgress);
     if (idx === null) {
       return [];
     }
