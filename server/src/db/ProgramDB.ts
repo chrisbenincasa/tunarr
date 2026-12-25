@@ -1,3 +1,4 @@
+import type { LocalProgramGroupingMatch } from './interfaces/IProgramDB.ts';
 import type {
   IProgramDB,
   MinimalProgramGroupingLookup,
@@ -145,6 +146,20 @@ export class ProgramDB implements IProgramDB {
     eid: ProgramGroupingExternalIdLookup,
   ): Promise<Maybe<ProgramGroupingOrmWithRelations>> {
     return this.progGrouping.getProgramGroupingByExternalId(eid);
+  }
+
+  getLocalProgramGrouping(
+    mediaSourceId: MediaSourceId,
+    libraryId: string,
+    type: 'show' | 'artist',
+    match: LocalProgramGroupingMatch,
+  ): Promise<Maybe<ProgramGroupingOrmWithRelations>> {
+    return this.progGrouping.getLocalProgramGrouping(
+      mediaSourceId,
+      libraryId,
+      type,
+      match,
+    );
   }
 
   getProgramGroupingsByExternalIds(

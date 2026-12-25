@@ -3,9 +3,13 @@ import { describe, expect, test } from 'vitest';
 import type { FolderAndContents } from './LocalFolderCanonicalizer.ts';
 import { LocalFolderCanonicalizer } from './LocalFolderCanonicalizer.ts';
 
-function entry(name: string, mtimeMs: number) {
+function entry(
+  name: string,
+  mtimeMs: number,
+  parentPath: string = '/library/folder',
+) {
   return {
-    dirent: { name } as Dirent,
+    dirent: { name, parentPath } as Dirent,
     stats: { mtimeMs } as Stats,
   };
 }
@@ -34,5 +38,26 @@ describe('LocalFolderCanonicalizer', () => {
     expect(
       canonicalizer.getCanonicalId(folder([entry('a.mkv', 1)])),
     ).not.toEqual(canonicalizer.getCanonicalId(folder([entry('a.mkv', 2)])));
+  });
+
+  test('ignores the order of equal names in different subfolders', () => {
+    const one = entry('01.mp3', 1, '/library/folder/Disc 1');
+    const two = entry('01.mp3', 2, '/library/folder/Disc 2');
+
+    expect(canonicalizer.getCanonicalId(folder([one, two]))).toEqual(
+      canonicalizer.getCanonicalId(folder([two, one])),
+    );
+  });
+
+  test('changes when a file moves to another subfolder', () => {
+    expect(
+      canonicalizer.getCanonicalId(
+        folder([entry('01.mp3', 1, '/library/folder/Disc 1')]),
+      ),
+    ).not.toEqual(
+      canonicalizer.getCanonicalId(
+        folder([entry('01.mp3', 1, '/library/folder/Disc 2')]),
+      ),
+    );
   });
 });

@@ -329,10 +329,48 @@ export abstract class FileSystemScanner {
     );
   }
 
+  private async listFolderContents(
+    folderPath: string,
+    recursive: boolean,
+  ): Promise<FolderAndContents['contents']> {
+    const entries = await fs.readdir(folderPath, { withFileTypes: true });
+    const contents = await Promise.all(
+      entries
+        .filter((entry) => !entry.name.startsWith('.'))
+        .map(async (entry) => {
+          const fullPath = path.join(entry.parentPath, entry.name);
+          const descend = recursive && entry.isDirectory();
+          if (descend && !(await this.shouldScanDirectory(fullPath))) {
+            return [];
+          }
+          // A broken link or a vanished file must not fail the whole folder.
+          const stats = await fs
+            .stat(fullPath)
+            .catch(() => fs.lstat(fullPath))
+            .catch(() => undefined);
+          if (!stats) {
+            return [];
+          }
+          const self = { dirent: entry, stats };
+          return descend
+            ? [
+                self,
+                // Nor must a subfolder that cannot be read.
+                ...(await this.listFolderContents(fullPath, recursive).catch(
+                  () => [],
+                )),
+              ]
+            : [self];
+        }),
+    );
+    return contents.flat();
+  }
+
   protected async upsertFolder(
     folderPath: string,
     context: LocalScanContext,
     parentFolderPath: string,
+    { recursive = false }: { recursive?: boolean } = {},
   ): Promise<ScannerUpsertFolderResult> {
     const { library } = context;
     const parentFolder = await this.localMediaDB.findFolder(
@@ -343,27 +381,14 @@ export abstract class FileSystemScanner {
     // const fullPath = path.join(showDirent.parentPath, showDirent.name);
     const thisFolder = await this.localMediaDB.findFolder(library, folderPath);
 
-    const allFiles = await fs.readdir(folderPath, { withFileTypes: true });
-
     // Calculate the folder's canonical ID from its contents and update
     // the DB with the paths and ID
-    const canonicalFiles = allFiles.filter(
-      (f) => !basename(f.name).startsWith('.'),
-    );
-    const canonicalFilesAndStats = await Promise.all(
-      canonicalFiles.map(async (file) => {
-        const stat = await fs.stat(path.join(file.parentPath, file.name));
-        return {
-          dirent: file,
-          stats: stat,
-        };
-      }),
-    );
+    const contents = await this.listFolderContents(folderPath, recursive);
 
     const canonicalId = this.localFolderCanonicalizer.getCanonicalId({
       folderName: folderPath,
       folderStats: await fs.stat(folderPath),
-      contents: canonicalFilesAndStats,
+      contents,
     });
 
     let shouldScan = false;
