@@ -170,4 +170,61 @@ describe.each([
     });
     expect(getChaptersByProgramIds).not.toHaveBeenCalled();
   });
+
+  test('scope chapter loading to programs in chapter slots with mid filler', async () => {
+    const { helper, getChaptersByProgramIds } = makeHelper();
+    await schedule(helper, chaptersRule);
+    expect(getChaptersByProgramIds).toHaveBeenCalledWith([movie.uuid]);
+  });
+});
+
+describe('loadMidRollChapters', () => {
+  test('skips loading when a chapter slot has no mid filler', async () => {
+    const { helper, getChaptersByProgramIds } = makeHelper();
+    const slot = { ...customShowSlot(chaptersRule), filler: [] };
+    const result = await helper.loadMidRollChapters(
+      [slot],
+      [
+        {
+          ...movie,
+          parentCustomShows: [{ customShowId, index: 0 }],
+          parentFillerLists: [],
+          parentSmartCollections: [],
+        },
+        {
+          ...commercial,
+          parentCustomShows: [],
+          parentFillerLists: [fillerListId],
+          parentSmartCollections: [],
+        },
+      ],
+    );
+    expect(result).toBeUndefined();
+    expect(getChaptersByProgramIds).not.toHaveBeenCalled();
+  });
+
+  test('respects programTypes when filtering chapter candidates', async () => {
+    const { helper, getChaptersByProgramIds } = makeHelper();
+    const baseSlot = customShowSlot(chaptersRule);
+    const slot = {
+      ...baseSlot,
+      midRoll: {
+        ...baseSlot.midRoll,
+        programTypes: ['episode' as const],
+      },
+    };
+    const result = await helper.loadMidRollChapters(
+      [slot],
+      [
+        {
+          ...movie,
+          parentCustomShows: [{ customShowId, index: 0 }],
+          parentFillerLists: [],
+          parentSmartCollections: [],
+        },
+      ],
+    );
+    expect(result).toBeUndefined();
+    expect(getChaptersByProgramIds).not.toHaveBeenCalled();
+  });
 });

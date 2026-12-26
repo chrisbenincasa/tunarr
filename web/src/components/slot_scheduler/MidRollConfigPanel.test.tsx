@@ -135,4 +135,64 @@ describe('MidRollConfigPanel chapter markers', () => {
       selection: 'spread',
     });
   });
+
+  test('clears unsaved percentage input when switching fallback rules', async () => {
+    await pickOption('Fallback Rule', 'Percentage-Based');
+    const pointInput = screen.getByLabelText('Add point (%)');
+    await userEvent.type(pointInput, '25');
+    expect(pointInput).toHaveValue(25);
+
+    await pickOption('Fallback Rule', 'Fixed Interval');
+    await pickOption('Fallback Rule', 'Percentage-Based');
+    expect(screen.getByLabelText('Add point (%)')).toHaveValue(null);
+  });
+});
+
+describe('MidRollConfigPanel fallback dirty state', () => {
+  test('marks the form dirty when only the fallback rule changes', async () => {
+    await loadCatalog('en');
+
+    function DirtyIndicator() {
+      const {
+        formState: { isDirty },
+      } = useFormContext();
+      return <span data-testid="dirty">{String(isDirty)}</span>;
+    }
+
+    function ChaptersForm({ children }: { children: ReactNode }) {
+      const form = useForm({
+        defaultValues: {
+          midRoll: {
+            breakRule: {
+              type: 'chapters' as const,
+              chapterTypes: ['chapter' as const],
+              selection: 'spread' as const,
+            },
+            maxBreaks: 0,
+            minProgramDurationMs: 0,
+            tailBufferMs: 0,
+            programTypes: [],
+            strategy: 'eager' as const,
+          },
+        },
+      });
+      return <FormProvider {...form}>{children}</FormProvider>;
+    }
+
+    renderWithProviders(
+      <ChaptersForm>
+        <MidRollConfigPanel />
+        <DirtyIndicator />
+      </ChaptersForm>,
+    );
+
+    expect(screen.getByTestId('dirty')).toHaveTextContent('false');
+
+    await userEvent.click(screen.getByLabelText('Fallback Rule'));
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Fixed Interval' }),
+    );
+
+    expect(screen.getByTestId('dirty')).toHaveTextContent('true');
+  });
 });

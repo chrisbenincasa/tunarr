@@ -359,6 +359,7 @@ const ChapterRuleFields = () => {
           setValue(
             'midRoll.breakRule.fallback',
             value === 'none' ? undefined : defaultTimedBreakRule(value),
+            { shouldDirty: true },
           );
         }}
         helperText={t`Used for programs with no usable chapter markers`}
@@ -373,7 +374,10 @@ const ChapterRuleFields = () => {
         ))}
       </TextField>
       {fallbackType && (
-        <TimedBreakRuleFields pathPrefix="midRoll.breakRule.fallback" />
+        <TimedBreakRuleFields
+          key={fallbackType}
+          pathPrefix="midRoll.breakRule.fallback"
+        />
       )}
     </>
   );
