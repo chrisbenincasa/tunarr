@@ -39,7 +39,8 @@ pnpm turbo build                   # Build all packages, dependencies first
 pnpm turbo typecheck
 pnpm turbo test
 cd server && pnpm test path/to/test.ts   # Single test file
-pnpm preflight                     # All CI presubmit checks
+pnpm preflight --quick             # Checks to run before every push (see AGENTS.md)
+pnpm preflight                     # The same, plus the web build and all tests
 pnpm docker-test                   # Run the working tree in Docker (see docker/test/)
 cd server && pnpm tunarr           # CLI commands (see src/cli/commands.ts)
 ```
@@ -73,4 +74,4 @@ The maintainer cannot approve their own PRs on GitHub, so review agents record t
 - A reviewer sets exactly one label, removes the other, and leaves a comment with the findings: `gh pr edit <n> --add-label approved --remove-label "changes requested"` or the reverse.
 - Whoever pushes new commits to an `approved` PR removes the label, because nobody has reviewed the new code.
 - An author who has addressed the findings removes `changes requested`. Outside contributors can't edit labels, so they comment `/ready` and a workflow removes it.
-- Only merge a PR labeled `approved`.
+- Only merge a PR that is labeled `approved` and has passing CI.
