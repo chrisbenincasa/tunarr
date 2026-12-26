@@ -1,5 +1,8 @@
 import { Result } from '@/types/result.js';
-import type { JellyfinItem as ApiJellyfinItem } from '@tunarr/types/jellyfin';
+import {
+  JellyfinItem,
+  type JellyfinItem as ApiJellyfinItem,
+} from '@tunarr/types/jellyfin';
 import { describe, expect, it, vi } from 'vitest';
 import type { MediaStream } from '../../types/Media.ts';
 import movieWithExternalSubtitles from './__fixtures__/movie-with-external-subtitles.json' with { type: 'json' };
@@ -597,6 +600,45 @@ describe('JellyfinApiClient whole-millisecond duration flooring', () => {
     expect(musicVideos[0]?.duration).toBe(expectedMs);
     expect(otherVideos).toHaveLength(1);
     expect(otherVideos[0]?.duration).toBe(expectedMs);
+  });
+});
+
+describe('JellyfinApiClient other video metadata', () => {
+  it('maps Overview to summary', async () => {
+    const client = makeMinimalJellyfinClient();
+    const video = JellyfinItem.parse({
+      ...movieWithExternalSubtitles,
+      Id: 'other-video-1',
+      Name: 'Filler Clip',
+      Type: 'Video',
+      Overview: 'A Jellyfin overview',
+    });
+
+    vi.spyOn(client, 'doTypeCheckedGet' as never).mockImplementation(((
+      _path: string,
+      _schema: unknown,
+      config: { params: Record<string, unknown> },
+    ) => {
+      const startIndex =
+        (config.params['startIndex'] as number | undefined) ?? 0;
+      const limit = (config.params['limit'] as number | undefined) ?? 50;
+      // The count request asks for limit 0; pagination then fetches 0..totalPages.
+      const items = limit > 0 && startIndex === 0 ? [video] : [];
+      return Promise.resolve(
+        Result.success({
+          Items: items,
+          TotalRecordCount: 1,
+          StartIndex: startIndex,
+        }),
+      );
+    }) as never);
+
+    const videos = await collect(
+      client.getOtherVideoLibraryContents('library-1'),
+    );
+
+    expect(videos).toHaveLength(1);
+    expect(videos[0]?.summary).toBe('A Jellyfin overview');
   });
 });
 

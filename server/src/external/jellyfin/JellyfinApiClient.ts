@@ -1915,6 +1915,9 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
         this.jellyfinArtworkProjection('thumbnail', video, 'Thumb'),
       ]),
       state: 'ok',
+      summary: video.Overview ?? null,
+      plot: null,
+      tagline: null,
     };
   }
 

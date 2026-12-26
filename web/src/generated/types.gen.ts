@@ -258,6 +258,9 @@ export type TerminalProgramInput = {
         path?: string | null;
     }>;
     state: 'ok' | 'missing';
+    summary: string | null;
+    plot: string | null;
+    tagline: string | null;
     mediaSourceId: string;
     libraryId: string;
     canonicalId: string;
@@ -1848,6 +1851,9 @@ export type TerminalProgram = {
         path?: string | null;
     }>;
     state: 'ok' | 'missing';
+    summary: string | null;
+    plot: string | null;
+    tagline: string | null;
     mediaSourceId: string;
     libraryId: string;
     canonicalId: string;
@@ -12720,6 +12726,9 @@ export type GetApiPlexByMediaSourceIdSearchResponses = {
                 path?: string | null;
             }>;
             state: 'ok' | 'missing';
+            summary: string | null;
+            plot: string | null;
+            tagline: string | null;
             mediaSourceId: string;
             libraryId: string;
             canonicalId: string;
@@ -17213,6 +17222,10 @@ export type GetApiVersionResponses = {
     200: {
         tunarr: string;
         ffmpeg: string;
+        ffmpegError?: {
+            reason: 'not_found' | 'failed_to_run';
+            message: string;
+        };
         etvNext?: string;
         timeZone: string;
     };

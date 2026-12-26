@@ -254,9 +254,17 @@ export type InsertMediaSourceRequest = z.infer<
   typeof InsertMediaSourceRequestSchema
 >;
 
+export const FfmpegErrorReasonSchema = z.enum(['not_found', 'failed_to_run']);
+
+export type FfmpegErrorReason = z.infer<typeof FfmpegErrorReasonSchema>;
+
 export const VersionApiResponseSchema = z.object({
   tunarr: z.string(),
   ffmpeg: z.string(),
+  // Set when the server could not run the configured ffmpeg.
+  ffmpegError: z
+    .object({ reason: FfmpegErrorReasonSchema, message: z.string() })
+    .optional(),
   etvNext: z.string().optional(),
   // IANA zone the server schedules tasks in, such as "America/New_York".
   timeZone: z.string(),
