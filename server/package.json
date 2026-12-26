@@ -27,6 +27,7 @@
     "kysely": "dotenv -e .env.development -- kysely",
     "lint": "oxlint src/ --report-unused-disable-directives --max-warnings 0",
     "make-bin": "dotenvx run -- tsx scripts/make-bin.ts",
+    "probe-bin": "tsx scripts/probe-bin.ts",
     "predev": "tsx scripts/generateEnvModule.ts && tsx scripts/download-ersatztv-next.ts --optional",
     "preinstall": "npx only-allow pnpm",
     "resolve-migrations": "tsx scripts/resolve-migrations.ts",
