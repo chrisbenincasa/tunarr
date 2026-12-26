@@ -1,11 +1,11 @@
 import { emptyEntityEditor } from '@/store/entityEditor/util.ts';
-import { seq } from '@tunarr/shared/util';
+import { deepMerge, seq } from '@tunarr/shared/util';
 import {
   type ContentProgram,
   type CustomProgram,
   type CustomShow,
 } from '@tunarr/types';
-import { findIndex, forEach, inRange, merge } from 'lodash-es';
+import { findIndex, forEach, inRange } from 'lodash-es';
 import { P, match } from 'ts-pattern';
 import { Imported } from '../../helpers/constants.ts';
 import { zipWithIndex } from '../../helpers/util.ts';
@@ -100,8 +100,7 @@ export const moveProgramInCustomShow = (
 
 export const updateCurrentCustomShow = (show: Partial<CustomShow>) =>
   useStore.setState(({ customShowEditor }) => {
-    customShowEditor.currentEntity = merge(
-      {},
+    customShowEditor.currentEntity = deepMerge(
       customShowEditor.currentEntity,
       show,
     );

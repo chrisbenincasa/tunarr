@@ -79,9 +79,9 @@ export type StdoutOutputLocation = {
   type: 'stdout';
 };
 
-export const StdoutOutputLocation: StdoutOutputLocation = {
+export const StdoutOutputLocation: StdoutOutputLocation = Object.freeze({
   type: 'stdout',
-};
+});
 
 export type FileOutputLocation = {
   type: 'file';
@@ -177,33 +177,33 @@ export type MpegTsOutputFormat = {
   type: typeof OutputFormatTypes.MpegTs;
 };
 
-export const MpegTsOutputFormat = {
+export const MpegTsOutputFormat = Object.freeze({
   type: OutputFormatTypes.MpegTs,
-} as const satisfies MpegTsOutputFormat;
+} as const satisfies MpegTsOutputFormat);
 
 export type MkvOutputFormat = {
   type: typeof OutputFormatTypes.Mkv;
 };
 
-export const MkvOutputFormat = {
+export const MkvOutputFormat = Object.freeze({
   type: OutputFormatTypes.Mkv,
-} as const satisfies MkvOutputFormat;
+} as const satisfies MkvOutputFormat);
 
 export type Mp4OutputFormat = {
   type: typeof OutputFormatTypes.Mp4;
 };
 
-export const Mp4OutputFormat = {
+export const Mp4OutputFormat = Object.freeze({
   type: OutputFormatTypes.Mp4,
-} satisfies Mp4OutputFormat;
+} satisfies Mp4OutputFormat);
 
 export type NutOutputFormat = {
   type: typeof OutputFormatTypes.Nut;
 };
 
-export const NutOutputFormat = {
+export const NutOutputFormat = Object.freeze({
   type: OutputFormatTypes.Nut,
-} as const satisfies NutOutputFormat;
+} as const satisfies NutOutputFormat);
 
 export function HlsOutputFormat(opts: HlsOptions): HlsOutputFormat {
   return {

@@ -1,9 +1,10 @@
 import { t, plural } from '@lingui/core/macro';
+import { deepMerge } from '@tunarr/shared/util';
 import dayjs, { type Dayjs } from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import localeData from 'dayjs/plugin/localeData';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { merge, padStart, range, upperFirst } from 'lodash-es';
+import { padStart, range, upperFirst } from 'lodash-es';
 
 dayjs.extend(duration);
 dayjs.extend(localeData);
@@ -109,7 +110,7 @@ export function betterHumanize(
   dur: duration.Duration,
   options: Partial<Options> = {},
 ) {
-  const mergedOpts = merge({}, defaultOptions, options);
+  const mergedOpts = deepMerge(defaultOptions, options);
   const days = Math.floor(dur.asDays());
   const hrs = Math.floor(dur.asHours() % 24);
   const mins = Math.floor(dur.asMinutes() % 60);

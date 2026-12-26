@@ -13,9 +13,14 @@ import {
   VideoFormats,
   VideoPresets,
   defaultHlsOptions,
+  type OutputFormat,
 } from '@/ffmpeg/builder/constants.ts';
+import { EmptyFfmpegCapabilities } from '@/ffmpeg/builder/capabilities/FfmpegCapabilities.ts';
 import type { PipelineBuilder } from '@/ffmpeg/builder/pipeline/PipelineBuilder.ts';
-import type { PipelineBuilderFactory } from '@/ffmpeg/builder/pipeline/PipelineBuilderFactory.ts';
+import {
+  PipelineBuilderFactory$Builder,
+  type PipelineBuilderFactory,
+} from '@/ffmpeg/builder/pipeline/PipelineBuilderFactory.ts';
 import { FrameState } from '@/ffmpeg/builder/state/FrameState.ts';
 import { FfmpegState } from '@/ffmpeg/builder/state/FfmpegState.ts';
 import type { FfmpegInfo, FfmpegVersionResult } from '@/ffmpeg/ffmpegInfo.ts';
@@ -654,8 +659,8 @@ describe('FfmpegStreamFactory', () => {
 
       const frameState = getCapturedFrameState()!;
       expect(frameState.videoFormat).toBe(VideoFormats.Copy);
-      // videoPreset falls back to DefaultFrameState (null) because lodash
-      // merge skips the undefined value passed in passthrough mode.
+      // videoPreset falls back to DefaultFrameState (null) because
+      // the undefined value passed in passthrough mode is skipped.
       expect(frameState.videoPreset).toBeNull();
       expect(frameState.deinterlace).toBe(false);
       expect(frameState.videoBitrate).toBeNull();
@@ -713,7 +718,7 @@ describe('FfmpegStreamFactory', () => {
       expect(ffmpegState.threadCount).toBe(0);
       expect(ffmpegState.vaapiDevice).toBeNull();
       expect(ffmpegState.vaapiDriver).toBeNull();
-      // lodash merge skips undefined, so FfmpegState class defaults are kept.
+      // Undefined values are skipped, so FfmpegState class defaults are kept.
       expect(ffmpegState.softwareDeinterlaceFilter).toBe('yadif=1');
       expect(ffmpegState.softwareScalingAlgorithm).toBe('fast_bilinear');
     });
@@ -825,8 +830,7 @@ describe('FfmpegStreamFactory', () => {
         options: {
           startTime: dayjs.duration(0),
           duration: dayjs.duration({ seconds: 30 }),
-          // A fresh object, because FfmpegState mutates the shared constant.
-          outputFormat: { type: 'mpegts' as const },
+          outputFormat: MpegTsOutputFormat,
           ptsOffset: 0,
           realtime: true,
           streamMode: 'hls',
@@ -1726,6 +1730,60 @@ function runConcatSession(mode: SessionConcatStreamMode) {
     })
     .then(() => getCalledMethod());
 }
+
+describe('consecutive sessions', () => {
+  test('an MPEG-TS session after an HLS session still outputs MPEG-TS', async () => {
+    const ffmpegSettings = makeFfmpegSettings();
+    const ffmpegInfo = {
+      ...makeMockFfmpegInfo(),
+      getCapabilities: vi.fn().mockResolvedValue(EmptyFfmpegCapabilities),
+    } as unknown as FfmpegInfo;
+    const sut = new FfmpegStreamFactory(
+      ffmpegInfo,
+      makeMockSettingsDB(ffmpegSettings),
+      // The real builder, so the test sees the actual ffmpeg arguments.
+      (config) =>
+        new PipelineBuilderFactory$Builder(
+          ffmpegSettings,
+          ffmpegInfo,
+          config,
+          makeMockFeatureFlagService(),
+        ),
+      makeMockFeatureFlagService(),
+      makeMockStreamSelector(),
+      makeMockChannelAssetResolver(),
+      makeTranscodeConfig(),
+      makeChannel(),
+    );
+
+    const outputMuxers = async (outputFormat: OutputFormat) => {
+      const result = await sut.createStreamSession({
+        stream: {
+          source: new HttpStreamSource('http://example.com/video.ts'),
+          details: makeStreamDetails(),
+        },
+        options: {
+          startTime: dayjs.duration(0),
+          duration: dayjs.duration({ seconds: 30 }),
+          outputFormat,
+          ptsOffset: 0,
+          realtime: true,
+          streamMode: 'hls',
+        },
+        lineupItem: makeLineupItem(),
+      });
+      const args = result!.session.process.args;
+      return args.filter((_, i) => args[i - 1] === '-f');
+    };
+
+    const hls = await outputMuxers(HlsOutputFormat(defaultHlsOptions));
+    const mpegTs = await outputMuxers(MpegTsOutputFormat);
+
+    expect(hls).toContain('hls');
+    expect(mpegTs).toContain('mpegts');
+    expect(mpegTs).not.toContain('hls');
+  });
+});
 
 describe('createConcatSession', () => {
   test.each([

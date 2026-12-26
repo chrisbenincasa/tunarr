@@ -4,9 +4,9 @@ import type { DataProps, Maybe, Nullable } from '@/types/util.js';
 import type { TupleToUnion } from '@tunarr/types';
 import type { FfmpegLogLevel } from '@tunarr/types/schemas';
 import type { Duration } from 'dayjs/plugin/duration.js';
-import { merge } from 'lodash-es';
 import path from 'node:path';
 import type { MarkRequired } from 'ts-essentials';
+import { assignDefined } from '../../../util/assignDefined.ts';
 import type { OutputFormat, OutputLocation } from '../constants.ts';
 import {
   MpegTsOutputFormat,
@@ -84,7 +84,6 @@ export class FfmpegState {
   softwareDeinterlaceFilter: string = 'yadif=1';
   vaapiDevice: Nullable<string> = null;
   vaapiDriver: Nullable<string> = null;
-  // The constructor deep-merges into these objects; each state must own them.
   outputFormat: OutputFormat = { ...MpegTsOutputFormat };
   outputLocation: OutputLocation = { ...StdoutOutputLocation };
   ptsOffset?: number;
@@ -166,7 +165,7 @@ export class FfmpegState {
   }
 
   private constructor(fields: FfmpegStateFields) {
-    merge(this, fields);
+    assignDefined<FfmpegState>(this, fields);
   }
 
   static create(fields: FfmpegStateFields) {
