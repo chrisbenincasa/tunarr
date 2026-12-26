@@ -11,6 +11,11 @@ vi.mock('@tanstack/react-router', async () => ({
   ...(await import('@/test/routerMock.tsx')),
   useNavigate: () => navigateMock,
   useParams: () => ({ profileId: 'anime' }),
+  useBlocker: () => ({
+    status: 'idle',
+    proceed: undefined,
+    reset: undefined,
+  }),
 }));
 
 const sdk = vi.hoisted(() => ({

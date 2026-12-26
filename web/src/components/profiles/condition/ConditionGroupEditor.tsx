@@ -1,8 +1,19 @@
-import { Add } from '@mui/icons-material';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { useThemeTokens } from '@/hooks/useTunarrTheme.ts';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
+import { Add, Check, Delete, Edit } from '@mui/icons-material';
+import {
+  Box,
+  Button,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import { useState } from 'react';
 import { Segmented } from '../../ui/Segmented.tsx';
+import { ConditionClauseEditor } from './ConditionClauseEditor.tsx';
+import { describeConditionClause } from './describeClause.ts';
 import type {
   ConditionEntry,
   ConditionGroup,
@@ -13,7 +24,6 @@ import {
   createDefaultGroup,
   isConditionGroup,
 } from './types.ts';
-import { ConditionClauseEditor } from './ConditionClauseEditor.tsx';
 
 interface Props {
   group: ConditionGroup;
@@ -42,8 +52,11 @@ const BORDER_COLORS = [
 ] as const;
 
 export function ConditionGroupEditor({ group, onChange, depth = 0 }: Props) {
+  const { theme, tokens } = useThemeTokens();
   const borderColor = BORDER_COLORS[depth % BORDER_COLORS.length];
   const totalLeaves = countLeaves(group);
+  // "Read, then edit": only one condition opens its dropdowns at a time.
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
   const handleOperatorChange = (newOp: ConditionOperator) => {
     onChange({ ...group, operator: newOp });
@@ -58,13 +71,24 @@ export function ConditionGroupEditor({ group, onChange, depth = 0 }: Props) {
   const removeEntry = (index: number) => {
     const next = group.conditions.filter((_, i) => i !== index);
     onChange({ ...group, conditions: next });
+    setEditingIndex((prev) => {
+      if (prev === null) {
+        return null;
+      }
+      if (prev === index) {
+        return null;
+      }
+      return prev > index ? prev - 1 : prev;
+    });
   };
 
   const addClause = () => {
+    const nextIndex = group.conditions.length;
     onChange({
       ...group,
       conditions: [...group.conditions, createDefaultClause()],
     });
+    setEditingIndex(nextIndex);
   };
 
   const addGroup = () => {
@@ -125,14 +149,88 @@ export function ConditionGroupEditor({ group, onChange, depth = 0 }: Props) {
             );
           }
 
+          if (editingIndex === idx) {
+            return (
+              <Stack
+                key={idx}
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                flexWrap="wrap"
+                useFlexGap
+                sx={{
+                  p: 1,
+                  borderRadius: 1,
+                  border: `1px solid ${theme.palette.divider}`,
+                  backgroundColor: tokens.surfaceRaised,
+                }}
+              >
+                <ConditionClauseEditor
+                  clause={entry}
+                  onChange={(updated) => updateEntry(idx, updated)}
+                  onRemove={() => removeEntry(idx)}
+                  canRemove={totalLeaves > 1}
+                />
+                <Tooltip title={t`Done editing`}>
+                  <Button
+                    size="small"
+                    startIcon={<Check fontSize="small" />}
+                    onClick={() => setEditingIndex(null)}
+                  >
+                    <Trans>Done</Trans>
+                  </Button>
+                </Tooltip>
+              </Stack>
+            );
+          }
+
           return (
-            <ConditionClauseEditor
+            <Stack
               key={idx}
-              clause={entry}
-              onChange={(updated) => updateEntry(idx, updated)}
-              onRemove={() => removeEntry(idx)}
-              canRemove={totalLeaves > 1}
-            />
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              sx={{
+                px: 1.5,
+                py: 0.75,
+                borderRadius: 1,
+                border: `1px solid ${theme.palette.divider}`,
+                backgroundColor: tokens.surface,
+              }}
+            >
+              <Typography
+                onClick={() => setEditingIndex(idx)}
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  cursor: 'pointer',
+                  fontSize: 'inherit',
+                }}
+              >
+                {describeConditionClause(entry)}
+              </Typography>
+              <Tooltip title={t`Edit condition`}>
+                <IconButton
+                  size="small"
+                  aria-label={t`Edit condition`}
+                  onClick={() => setEditingIndex(idx)}
+                >
+                  <Edit fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={t`Remove condition`}>
+                <span>
+                  <IconButton
+                    size="small"
+                    aria-label={t`Remove condition`}
+                    onClick={() => removeEntry(idx)}
+                    disabled={totalLeaves <= 1}
+                  >
+                    <Delete fontSize="small" />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            </Stack>
           );
         })}
 
