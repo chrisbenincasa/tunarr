@@ -70,7 +70,7 @@ test('channel-properties', async () => {
 });
 
 test('flex-filler-content', async () => {
-  await go(page, `/channels/${ids.channelIds.cinema}/edit?tab=flex`);
+  await go(page, `/channels/${ids.channelIds.cinema}/edit?tab=filler`);
   const panel = page.getByRole('tabpanel');
   await shotRegion(page, 'flex-filler-content', {
     container: panel,
@@ -80,10 +80,10 @@ test('flex-filler-content', async () => {
 });
 
 test('channels-flex-filler', async () => {
-  await go(page, `/channels/${ids.channelIds.cinema}/edit?tab=flex`);
+  await go(page, `/channels/${ids.channelIds.cinema}/edit?tab=filler`);
 
   // An open menu sets aria-hidden on the page behind it.
-  const panel = page.locator('#channel-edit-tabpanel-flex');
+  const panel = page.locator('[role="tabpanel"]:not([hidden])');
   await panel
     .getByRole('combobox')
     .filter({ hasText: 'Add a Filler List' })
@@ -101,7 +101,7 @@ test('channels-flex-filler', async () => {
 });
 
 test('watermark_form', async () => {
-  await go(page, `/channels/${ids.channelIds.cinema}/edit?tab=ffmpeg`);
+  await go(page, `/channels/${ids.channelIds.cinema}/edit?tab=streaming`);
   const panel = page.getByRole('tabpanel');
   await panel.getByLabel('Enable Watermark').check();
   await panel.getByLabel('Fade Period (mins)').fill('5');
