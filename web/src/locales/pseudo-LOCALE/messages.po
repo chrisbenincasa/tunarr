@@ -31,13 +31,17 @@ msgstr ""
 msgid "\"{0}\" Sessions"
 msgstr ""
 
+#: src/components/channel_config/ChannelGuideTab.tsx
+msgid "\"Stealth\" channels are hidden from TV guides, spoofed HDHR, and the M3U playlist. They can still be streamed directly, used as a redirect target, or exported from the Channels page."
+msgstr ""
+
 #: src/components/channel_config/ChannelEpgConfig.tsx
 #~ msgid "\"Stealth\" channels are hidden from TV guides, spoofed HDHR, m3u playlist, etc. The channel can still be streamed directly or be used as a redirect target."
 #~ msgstr ""
 
 #: src/components/channel_config/ChannelEpgConfig.tsx
-msgid "\"Stealth\" channels are hidden from TV guides, spoofed HDHR, the m3u playlist, etc. The channel can still be streamed directly, used as a redirect target, or exported from the Channels page."
-msgstr ""
+#~ msgid "\"Stealth\" channels are hidden from TV guides, spoofed HDHR, the m3u playlist, etc. The channel can still be streamed directly, used as a redirect target, or exported from the Channels page."
+#~ msgstr ""
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "\"Use environment settings\" reads the LOG_LEVEL variable, or Info when it isn't set. Debug and Trace log a lot, so use them while you track down a problem."
@@ -326,6 +330,10 @@ msgstr ""
 msgid "{enabled} of {total} enabled"
 msgstr ""
 
+#: src/components/ui/patterns/Form/CreateBar.tsx
+msgid "{errors, plural, one {Fix # error to create.} other {Fix # errors to create.}}"
+msgstr ""
+
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "{errors, plural, one {Fix # error to save.} other {Fix # errors to save.}}"
 msgstr ""
@@ -446,12 +454,12 @@ msgstr ""
 msgid "+{more} more"
 msgstr ""
 
-#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; import { FloatingFormBar } from './FloatingFormBar.tsx'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <FloatingFormBar aria-label={t`Unsaved changes`} phone={phone}> <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }}> {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </FloatingFormBar> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0}"
 msgstr ""
 
-#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { PhoneBottomBarHeight } from '../AppShell/PhoneNav.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme, tokens, dense } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <> {/* Keeps the end of the page clear of the floating bar. */} <Box aria-hidden sx={{ height: phone ? 88 : 96 }} /> <Box sx={{ position: 'fixed', left: 0, right: 0, bottom: phone ? `calc(${PhoneBottomBarHeight + 8}px + env(safe-area-inset-bottom))` : 20, zIndex: theme.zIndex.appBar, display: 'flex', justifyContent: 'center', px: phone ? 1 : 3, pointerEvents: 'none', }} > <Box role="region" aria-label={t`Unsaved changes`} sx={{ pointerEvents: 'auto', width: '100%', maxWidth: 760, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', py: dense ? 1 : 1.5, pr: dense ? 1 : 1.5, pl: dense ? 1.75 : 2.5, border: `1px solid ${tokens.borderStrong}`, borderRadius: `${theme.sizes.radiusCard}px`, backgroundColor: tokens.surfaceRaised, boxShadow: theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 32px rgba(28,25,23,0.16)', '@media (prefers-reduced-motion: no-preference)': { animation: 'tunarr-savebar-rise 160ms ease-out', }, '@keyframes tunarr-savebar-rise': { from: { transform: 'translateY(8px)', opacity: 0.4 }, to: { transform: 'none', opacity: 1 }, }, }} > <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }} > {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </Box> </Box> </> ); }; 
+#. placeholder {0}: import { useThemeTokens } from '@/hooks/useTunarrTheme.ts'; import { plural, t } from '@lingui/core/macro'; import { Trans } from '@lingui/react/macro'; import { Box, Button, Typography, useMediaQuery } from '@mui/material'; import { type ReactNode, useEffect, useRef } from 'react'; import { KeyHint } from '../../KeyHint.tsx'; import { MonoText } from '../../MonoText.tsx'; import { isMacPlatform } from '../AppShell/shellLinks.ts'; import { FloatingFormBar } from './FloatingFormBar.tsx'; export type SaveBarProps = { // Unsaved changes across every tab. The bar shows only when this is above 0. changes: number; // Tabs holding those changes. The bar names the count when it is above 1. changedSections?: number; // Field errors. Any error blocks Save. errors?: number; // Muted lines under the count, such as a restart notice. notes?: ReactNode; saving?: boolean; onSave: () => void; onReset: () => void; // Picks the layout from the viewport when unset. layout?: 'desktop' | 'phone'; }; const saveShortcut = isMacPlatform ? '⌘S' : 'Ctrl S'; // A floating bar at the bottom of the screen that counts unsaved changes and // offers Reset and Save. ⌘S or Ctrl+S saves while it shows. export const SaveBar = ({ changes, changedSections = 0, errors = 0, notes, saving = false, onSave, onReset, layout, }: SaveBarProps) => { const { theme } = useThemeTokens(); const phoneViewport = useMediaQuery(theme.breakpoints.down('sm')); const phone = layout === undefined ? phoneViewport : layout === 'phone'; const visible = changes > 0; const canSave = errors === 0 && !saving; // Read inside the key handler, so it always sees the latest props without // re-binding the listener on every render. const saveRef = useRef(() => {}); saveRef.current = () => { if (canSave) { onSave(); } }; useEffect(() => { if (!visible) { return; } const onKeyDown = (e: KeyboardEvent) => { if ( e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey ) { e.preventDefault(); saveRef.current(); } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [visible]); if (!visible) { return null; } const countLine = changedSections > 1 ? ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })}{' '} on <MonoText>{changedSections}</MonoText> tabs </Trans> ) : ( <Trans> <MonoText>{changes}</MonoText>{' '} {plural(changes, { one: 'unsaved change', other: 'unsaved changes' })} </Trans> ); return ( <FloatingFormBar aria-label={t`Unsaved changes`} phone={phone}> <Box sx={{ flex: '1 1 180px', minWidth: 0 }}> <Typography role="status" sx={{ fontWeight: 600, fontSize: 'inherit' }}> {countLine} </Typography> {errors > 0 && ( <Typography color="error" sx={{ fontSize: 13 }}> {plural(errors, { one: 'Fix # error to save.', other: 'Fix # errors to save.', })} </Typography> )} {notes && ( <Typography color="text.secondary" sx={{ fontSize: 13 }}> {notes} </Typography> )} </Box> <Button variant="outlined" onClick={onReset} disabled={saving}> <Trans>Reset</Trans> </Button> <Button variant="contained" onClick={onSave} disabled={!canSave} sx={{ gap: 1 }} > {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>} {!phone && ( <KeyHint tone="onAccent" aria-hidden> {saveShortcut} </KeyHint> )} </Button> </FloatingFormBar> ); }; 
 #: src/components/ui/patterns/Form/SaveBar.tsx
 msgid "<0>{changes}</0> {0} on <1>{changedSections}</1> tabs"
 msgstr ""
@@ -646,8 +654,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "A stream selection profile chooses the audio and subtitle streams for programs on this channel. Filler lists and playlists can assign their own profile, which takes precedence."
-msgstr ""
+#~ msgid "A stream selection profile chooses the audio and subtitle streams for programs on this channel. Filler lists and playlists can assign their own profile, which takes precedence."
+#~ msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingSort.tsx
 #: src/components/custom-shows/CustomShowSortToolsMenu.tsx
@@ -704,7 +712,9 @@ msgstr ""
 msgid "Add {0}"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Add a Filler List"
 msgstr ""
 
@@ -750,6 +760,10 @@ msgstr ""
 
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 msgid "Add filler"
+msgstr ""
+
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Add Filler List"
 msgstr ""
 
 #: src/components/channel_config/AddProgrammingButton.tsx
@@ -908,6 +922,10 @@ msgstr ""
 msgid "Advanced Video Options"
 msgstr ""
 
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Affects the underlying transcoding process. Learn more <0>in the docs</0>."
+msgstr ""
+
 #: src/components/programming_controls/AddBreaksModal.tsx
 msgid "After Every"
 msgstr ""
@@ -953,7 +971,9 @@ msgstr ""
 #~ msgid "All linked slots show the same episode, advancing only after all have played."
 #~ msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "All lists are used"
 msgstr ""
 
@@ -1155,7 +1175,7 @@ msgstr ""
 #~ msgid "Audio & Subtitle Options"
 #~ msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Audio & Subtitles"
 msgstr ""
 
@@ -1354,11 +1374,11 @@ msgstr ""
 msgid "Block Shuffle"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Bottom Left"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Bottom Right"
 msgstr ""
 
@@ -1483,6 +1503,7 @@ msgstr ""
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/components/smart_collections/CreateSmartCollectionDialog.tsx
 #: src/components/smart_collections/EditSmartCollectionDialog.tsx
+#: src/components/ui/patterns/Form/CreateBar.tsx
 msgid "Cancel"
 msgstr ""
 
@@ -1501,7 +1522,7 @@ msgstr ""
 msgid "Cannot disable libraries when they are locked"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/channelForm.ts
 msgid "Cannot use a channel number <= 0"
 msgstr ""
 
@@ -1557,30 +1578,32 @@ msgstr ""
 msgid "Channel #{0}"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Channel Fallback"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 msgid "Channel Group"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/channelForm.ts
 msgid "Channel group is required"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
+msgid "Channel Icon"
+msgstr ""
+
+#: src/components/channel_config/ChannelGeneralTab.tsx
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "Channel Name"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/channelForm.ts
 msgid "Channel name is required"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "Channel Number"
 msgstr ""
@@ -1589,17 +1612,19 @@ msgstr ""
 msgid "Channel Redirect"
 msgstr ""
 
-#: src/components/channel_config/ChannelEditActions.tsx
+#: src/components/channel_config/ChannelFormView.tsx
+msgid "Channel sections"
+msgstr ""
+
+#: src/pages/channels/EditChannelPage.tsx
 msgid "Channel settings saved!"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Channel Stream Mode"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Channel Transcode Config"
 msgstr ""
 
@@ -1654,8 +1679,12 @@ msgstr ""
 msgid "Choose a channel style"
 msgstr ""
 
-#: src/components/channel_config/ChannelFallbackClipInput.tsx
+#: src/components/channel_config/channelForm.ts
 msgid "Choose a clip to play during flex time."
+msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Choose a stream selection profile for programs on this channel. Filler lists and playlists can assign their own profile, which takes precedence."
 msgstr ""
 
 #: src/pages/channels/AutoCreateWizard.tsx
@@ -1667,8 +1696,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>Transcode Configs page</0>."
-msgstr ""
+#~ msgid "Choose the transcode configuration to use for this channel. Configure transcode configurations on the <0>Transcode Configs page</0>."
+#~ msgstr ""
 
 #: src/components/custom-shows/EditCustomShowForm.tsx
 #~ msgid "Chooses audio and subtitle streams for programs scheduled from this custom show."
@@ -1806,13 +1835,17 @@ msgstr ""
 #~ msgid "Configure subtitle preferences. Preferences are evaluated in order of priority. The first matching subtitle stream on a program will be used."
 #~ msgstr ""
 
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Configure transcode profiles on the <0>Transcode Configs page</0>."
+msgstr ""
+
 #: src/pages/profiles/TranscodeConfigsPage.tsx
 msgid "Configure transcoding settings for Tunarr's streams. Each channel is assigned one transcode configuration."
 msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
-msgid "Configure what appears on your channel when there is no suitable filler content available. Using channel fallbacks requires ffmpeg transcoding."
-msgstr ""
+#~ msgid "Configure what appears on your channel when there is no suitable filler content available. Using channel fallbacks requires ffmpeg transcoding."
+#~ msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
 #~ msgid "Congrats, you're ready to start building channels! Just click Finish below to start working on your first channel."
@@ -1888,7 +1921,7 @@ msgstr ""
 msgid "Cooldown"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 #: src/components/channels/BulkAssignFillersDialog.tsx
 #: src/components/fillers/AssignFillerToChannelsDialog.tsx
 msgid "Cooldown (s)"
@@ -1897,6 +1930,11 @@ msgstr ""
 #: src/components/channel_config/ChannelFlexConfig.tsx
 #~ msgid "Cooldown (seconds)"
 #~ msgstr ""
+
+#. placeholder {0}: actualList.name
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Cooldown (seconds) for {0}"
+msgstr ""
 
 #: src/components/TopBar.tsx
 #~ msgid "Copied {0} URL to clipboard"
@@ -1998,9 +2036,13 @@ msgstr ""
 msgid "Could not save setup progress. {message}"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
-msgid "Counted from the start of each program. If a stream starts partway through a program, it counts from that point. Set to 0 for no limit."
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Counted from the start of each program (or where the stream starts). Set to 0 for no limit."
 msgstr ""
+
+#: src/components/channel_config/WatermarkTimingFields.tsx
+#~ msgid "Counted from the start of each program. If a stream starts partway through a program, it counts from that point. Set to 0 for no limit."
+#~ msgstr ""
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
 #~ msgid "Counted from the start of each program. Set to 0 for no limit."
@@ -2012,6 +2054,7 @@ msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/components/smart_collections/SmartCollectionsView.tsx
+#: src/components/ui/patterns/Form/CreateBar.tsx
 msgid "Create"
 msgstr ""
 
@@ -2036,6 +2079,10 @@ msgstr ""
 msgid "Create a Playlist"
 msgstr ""
 
+#: src/components/ui/patterns/Form/CreateBar.tsx
+msgid "Create actions"
+msgstr ""
+
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "Create Channel"
 msgstr ""
@@ -2054,6 +2101,10 @@ msgstr ""
 
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "Creating..."
+msgstr ""
+
+#: src/components/ui/patterns/Form/CreateBar.tsx
+msgid "Creating…"
 msgstr ""
 
 #: src/components/settings/scanner/ScannerSettingsView.tsx
@@ -2425,7 +2476,7 @@ msgstr ""
 msgid "Disable Hardware Filters"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Disable Image Scaling"
 msgstr ""
 
@@ -2443,7 +2494,7 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Display Watermark on Leading Edge"
 msgstr ""
 
@@ -2732,7 +2783,7 @@ msgstr ""
 msgid "Enable <0>EBU R 128</0> loudness normalization via the <1>loudnorm</1> FFmpeg filter. May increase CPU usage during streaming."
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Enable Animation"
 msgstr ""
 
@@ -2757,8 +2808,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Enable if the watermark is an animated GIF or PNG. The watermark will loop according to the image's configuration. If this option is enabled and the image is not animated, there will be playback errors."
-msgstr ""
+#~ msgid "Enable if the watermark is an animated GIF or PNG. The watermark will loop according to the image's configuration. If this option is enabled and the image is not animated, there will be playback errors."
+#~ msgstr ""
 
 #: src/components/settings/DarkModeButton.tsx
 #~ msgid "Enable light Mode"
@@ -2766,6 +2817,14 @@ msgstr ""
 
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Enable Log File Rolling"
+msgstr ""
+
+#: src/components/channel_config/ChannelGeneralTab.tsx
+msgid "Enable On-Demand"
+msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Enable only for animated GIF or PNG watermarks. Enabling this for a static image causes playback errors."
 msgstr ""
 
 #: src/components/settings/general/LogRollForm.tsx
@@ -2780,11 +2839,10 @@ msgstr ""
 #~ msgid "Enable Subtitles"
 #~ msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Enable Watermark"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
 #: src/pages/system/StatusPage.tsx
 msgid "Enabled"
 msgstr ""
@@ -2850,8 +2908,23 @@ msgstr ""
 msgid "Enter a name for your Local Media Source"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/channelForm.ts
+msgid "Enter a number between 0 and 525600."
+msgstr ""
+
+#: src/components/channel_config/channelForm.ts
+#: src/components/channel_config/channelForm.ts
 msgid "Enter a number of minutes, 0 or more."
+msgstr ""
+
+#: src/components/channel_config/channelForm.ts
+msgid "Enter a number of seconds, 0 or more."
+msgstr ""
+
+#: src/components/channel_config/channelForm.ts
+#: src/components/channel_config/channelForm.ts
+#: src/components/channel_config/channelForm.ts
+msgid "Enter a percentage between 0 and 100."
 msgstr ""
 
 #: src/components/settings/general/generalSettingsForm.ts
@@ -2886,8 +2959,8 @@ msgid "Enter your Jellyfin password to generate a new access token.<0/><1>NOTE:<
 msgstr ""
 
 #: src/components/channel_config/EditChannelForm.tsx
-msgid "EPG"
-msgstr ""
+#~ msgid "EPG"
+#~ msgstr ""
 
 #: src/pages/settings/XmlTvSettingsPage.tsx
 #: src/pages/settings/XmlTvSettingsPage.tsx
@@ -2933,6 +3006,10 @@ msgstr ""
 
 #: src/hooks/useCopyToClipboard.ts
 msgid "Error copying to clipboard!"
+msgstr ""
+
+#: src/pages/channels/NewChannelPage.tsx
+msgid "Error creating channel. Check browser console for details."
 msgstr ""
 
 #: src/hooks/smartCollectionHooks.ts
@@ -2991,9 +3068,13 @@ msgstr ""
 msgid "Error Screen"
 msgstr ""
 
-#: src/components/channel_config/ChannelEditActions.tsx
-msgid "Error updating channel.<0/>Check browser console for details"
+#: src/pages/channels/EditChannelPage.tsx
+msgid "Error updating channel. Check browser console for details."
 msgstr ""
+
+#: src/components/channel_config/ChannelEditActions.tsx
+#~ msgid "Error updating channel.<0/>Check browser console for details"
+#~ msgstr ""
 
 #: src/components/smart_collections/EditSmartCollectionDialog.tsx
 msgid "Error updating Smart Collection. Check logs for details."
@@ -3047,6 +3128,10 @@ msgstr ""
 #. placeholder {0}: version.etvNext
 #: src/components/ui/patterns/AppShell/HelpMenu.tsx
 msgid "ErsatzTV Next {0}"
+msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "ErsatzTV next does not serve this stream mode. It supports HLS, HLS Direct v2, and MPEG-TS."
 msgstr ""
 
 #: src/components/ui/patterns/AppShell/CommandPalette.tsx
@@ -3118,11 +3203,11 @@ msgstr ""
 msgid "Facet field"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Fade In and Out"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Fade Period (mins)"
 msgstr ""
 
@@ -3200,12 +3285,17 @@ msgstr ""
 msgid "Fallback"
 msgstr ""
 
-#: src/components/channel_config/ChannelFallbackClipInput.tsx
+#: src/components/channel_config/ChannelFallbackClipField.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Fallback Clip"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Fallback Image"
+msgstr ""
+
+#: src/components/channel_config/ChannelFillerTab.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Fallback Mode"
 msgstr ""
 
@@ -3347,6 +3437,7 @@ msgstr ""
 msgid "Fill with Flex"
 msgstr ""
 
+#: src/components/channel_config/ChannelFormView.tsx
 #: src/components/slot_scheduler/EditRandomSlotDialogContent.tsx
 #: src/components/slot_scheduler/EditTimeSlotDialogContent.tsx
 #: src/components/slot_scheduler/FillerListSlotProgrammingForm.tsx
@@ -3373,11 +3464,11 @@ msgstr ""
 msgid "Filler Audio Volume"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Filler Content"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/channelForm.ts
 msgid "Filler cooldown must be a number"
 msgstr ""
 
@@ -3394,15 +3485,13 @@ msgstr ""
 msgid "Filler list"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
-#: src/components/channel_config/ChannelFlexConfig.tsx
 #: src/components/slot_scheduler/SlotFillerDialogPanel.tsx
 #: src/components/slot_scheduler/SlotSchedulerCyclicShuffleDialog.tsx
 #: src/helpers/slotSchedulerUtil.ts
 msgid "Filler List"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Filler List Cooldown (seconds)"
 msgstr ""
 
@@ -3446,7 +3535,7 @@ msgstr ""
 msgid "Filler Max True Peak"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Filler Options"
 msgstr ""
 
@@ -3524,7 +3613,6 @@ msgid "Fixed Interval"
 msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingFlexTools.tsx
-#: src/components/channel_config/EditChannelForm.tsx
 #: src/components/channels/ChannelNowPlayingCard.tsx
 #: src/helpers/slotSchedulerUtil.ts
 #: src/hooks/programming_controls/useSlotProgramOptions.ts
@@ -3612,7 +3700,8 @@ msgstr ""
 msgid "Frequency"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelFormView.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/ffmpeg/FfmpegSettingsView.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
@@ -3683,6 +3772,8 @@ msgstr ""
 msgid "Grouping works as follows:"
 msgstr ""
 
+#: src/components/channel_config/ChannelFormView.tsx
+#: src/components/channel_config/ChannelGuideTab.tsx
 #: src/components/shell/useShellNav.tsx
 #: src/pages/guide/GuidePage.tsx
 msgid "Guide"
@@ -3775,27 +3866,27 @@ msgstr ""
 msgid "Hide details for {label}"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Hide Watermark After (minutes)"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Hide watermark during filler"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Hides the watermark for the rest of each program once the limit is reached. This overrides the fade settings above."
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "HLS (recommended)"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "HLS Alt"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "HLS Direct"
 msgstr ""
 
@@ -3808,7 +3899,7 @@ msgstr ""
 #~ msgid "HLS Direct Output Format"
 #~ msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "HLS Direct v2"
 msgstr ""
 
@@ -3816,7 +3907,7 @@ msgstr ""
 msgid "HLS not supported in this browser!"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Horizontal Margin %"
 msgstr ""
 
@@ -3914,11 +4005,11 @@ msgstr ""
 msgid "If you proceed, all unsaved changes will be lost. Are you sure you want to proceed?"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Image"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Image URL"
 msgstr ""
 
@@ -4019,12 +4110,20 @@ msgstr ""
 msgid "Items a recent scan couldn't find, because the file is missing or the media server no longer returns them. They can't play in channels. Emptying the trash replaces them with flex."
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Items from any filler list will not be chosen more frequently than this cooldown setting."
 msgstr ""
 
 #: src/components/settings/media_source/AddMediaSourceButton.tsx
 msgid "Jellyfin"
+msgstr ""
+
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Kept for switching back to Library Clip mode. Image mode ignores it."
+msgstr ""
+
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Kept Library Clip"
 msgstr ""
 
 #: src/components/search/SearchInput.tsx
@@ -4096,7 +4195,7 @@ msgstr ""
 msgid "Leave blank to auto-generate"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Leave blank to use the channel's icon."
 msgstr ""
 
@@ -4138,7 +4237,7 @@ msgstr ""
 msgid "Library"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Library Clip"
 msgstr ""
 
@@ -4146,7 +4245,7 @@ msgstr ""
 #~ msgid "Library Clip (not yet implemented)"
 #~ msgstr ""
 
-#: src/components/channel_config/ChannelFallbackClipInput.tsx
+#: src/components/channel_config/ChannelFallbackClipField.tsx
 msgid "Library Clip kept: {title}"
 msgstr ""
 
@@ -4521,9 +4620,13 @@ msgstr ""
 msgid "Min Duration (minutes)"
 msgstr ""
 
-#: src/components/channel_config/ChannelEpgConfig.tsx
-msgid "Min. Visible in Guide Duration Program (seconds)"
+#: src/components/channel_config/ChannelGuideTab.tsx
+msgid "Min. Visible in Guide Duration (seconds)"
 msgstr ""
+
+#: src/components/channel_config/ChannelEpgConfig.tsx
+#~ msgid "Min. Visible in Guide Duration Program (seconds)"
+#~ msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Minimum Program Duration (minutes)"
@@ -4607,7 +4710,7 @@ msgstr ""
 msgid "Movies are grouped altogether"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "MPEG-TS (legacy)"
 msgstr ""
 
@@ -4697,6 +4800,10 @@ msgstr ""
 #: src/hooks/useRouteName.ts
 #: src/hooks/useRouteName.ts
 msgid "New"
+msgstr ""
+
+#: src/components/channel_config/ChannelFormView.tsx
+msgid "New channel"
 msgstr ""
 
 #: src/components/channels/ChannelsView.tsx
@@ -4809,6 +4916,10 @@ msgstr ""
 
 #: src/components/fillers/FillerListsView.tsx
 msgid "No filler lists match this filter."
+msgstr ""
+
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "No filler lists yet. Create one on the <0>Filler Lists</0> page."
 msgstr ""
 
 #: src/pages/welcome/WelcomePage.tsx
@@ -4945,7 +5056,7 @@ msgstr ""
 msgid "Normalize Frame Rate"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/channelForm.ts
 msgid "Not a valid number"
 msgstr ""
 
@@ -5023,7 +5134,7 @@ msgstr ""
 #~ msgid "On selected days"
 #~ msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 #: src/components/channels/ChannelCard.tsx
 #: src/components/channels/ChannelsView.tsx
 msgid "On-Demand"
@@ -5034,7 +5145,11 @@ msgid "On-demand channels replay their saved lineup, so they can't rebuild."
 msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
-msgid "On-Demand channels resume from where you left off. Programming is paused when the channel is not streaming.<0/><1>NOTE:</1> While the channel is inactive, the TV Guide for the channel will be empty."
+#~ msgid "On-Demand channels resume from where you left off. Programming is paused when the channel is not streaming.<0/><1>NOTE:</1> While the channel is inactive, the TV Guide for the channel will be empty."
+#~ msgstr ""
+
+#: src/components/channel_config/ChannelGeneralTab.tsx
+msgid "On-Demand channels resume from where you left off. Programming pauses when nobody is watching, and the TV Guide stays empty while inactive."
 msgstr ""
 
 #: src/pages/channels/ChannelsPage.tsx
@@ -5053,7 +5168,7 @@ msgstr ""
 msgid "Oops!"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Opacity"
 msgstr ""
 
@@ -5175,6 +5290,10 @@ msgstr ""
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
 #~ msgid "Override global audio and subtitle settings for this channel."
 #~ msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Override global FFmpeg behavior and choose the transcode config for this channel."
+msgstr ""
 
 #: src/components/slot_scheduler/TimeSlotConfigDialogPanel.tsx
 msgid "Override how far past its boundary this slot's content can extend."
@@ -5310,7 +5429,7 @@ msgstr ""
 msgid "Pixel Format"
 msgstr ""
 
-#: src/components/channel_config/ChannelEpgConfig.tsx
+#: src/components/channel_config/ChannelGuideTab.tsx
 msgid "Placeholder Program Title"
 msgstr ""
 
@@ -5401,8 +5520,7 @@ msgstr ""
 msgid "Plex, Jellyfin and Emby can add Tunarr as a network TV tuner."
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Position"
 msgstr ""
 
@@ -5541,7 +5659,7 @@ msgstr ""
 msgid "Programming Preview"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 #: src/pages/channels/TimeSlotEditorPage.tsx
 msgid "Programming Start"
 msgstr ""
@@ -5566,20 +5684,23 @@ msgstr ""
 msgid "Programs saved!"
 msgstr ""
 
-#. placeholder {0}: errors?.guideMinimumDuration?.message ?? ''
-#: src/components/channel_config/ChannelEpgConfig.tsx
-msgid ""
-"Programs shorter than this value will be treated the same as Flex time. Meaning that the TV Guide will try to meld them with the previous program or display the block of programs as the \"place holder program\" if they make a large continuous group. Use 0 to disable this feature or use a large value to make the channel report only the placeholder program and not the real programming.\n"
-"{0}"
+#: src/components/channel_config/ChannelGuideTab.tsx
+msgid "Programs shorter than this are treated as Flex time and merged with the previous program or shown as the placeholder title. Set to 0 to disable."
 msgstr ""
+
+#: src/components/channel_config/ChannelEpgConfig.tsx
+#~ msgid ""
+#~ "Programs shorter than this value will be treated the same as Flex time. Meaning that the TV Guide will try to meld them with the previous program or display the block of programs as the \"place holder program\" if they make a large continuous group. Use 0 to disable this feature or use a large value to make the channel report only the placeholder program and not the real programming.\n"
+#~ "{0}"
+#~ msgstr ""
 
 #: src/components/slot_scheduler/SlotProgrammingTooLongWarningDetails.tsx
 msgid "Programs Too Long"
 msgstr ""
 
 #: src/components/channel_config/EditChannelForm.tsx
-msgid "Properties"
-msgstr ""
+#~ msgid "Properties"
+#~ msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
@@ -5797,10 +5918,15 @@ msgstr ""
 msgid "Remote tools"
 msgstr ""
 
-#: src/components/channel_config/ChannelFallbackClipInput.tsx
+#: src/components/channel_config/ChannelFallbackClipField.tsx
 #: src/components/library/ProgramListItem.tsx
 #: src/components/remote_sources/RemoteProgramSelector.tsx
 msgid "Remove"
+msgstr ""
+
+#. placeholder {0}: actualList.name
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Remove {0}"
 msgstr ""
 
 #. placeholder {0}: import { betterHumanize } from '@/helpers/dayjs'; import { isNonEmptyString } from '@/helpers/util'; import { Autocomplete, Box, Checkbox, Chip, DialogContentText, List, ListItem, ListItemText, TextField, } from '@mui/material'; import Button from '@mui/material/Button'; import Dialog from '@mui/material/Dialog'; import DialogActions from '@mui/material/DialogActions'; import DialogContent from '@mui/material/DialogContent'; import DialogTitle from '@mui/material/DialogTitle'; import { seq } from '@tunarr/shared/util'; import dayjs from 'dayjs'; import { every, identity, includes, isEmpty, map, reduce, some, uniqBy, values, } from 'lodash-es'; import { Trans, useLingui } from '@lingui/react/macro'; import { plural } from '@lingui/core/macro'; import type { HTMLAttributes } from 'react'; import { useMemo, useState } from 'react'; import { match, P } from 'ts-pattern'; import { useCounter } from 'usehooks-ts'; import { extractProgramGrandparent } from '../../helpers/programUtil.ts'; import type { RemoveProgrammingRequest } from '../../hooks/programming_controls/useRemoveProgramming'; import { useRemoveProgramming } from '../../hooks/programming_controls/useRemoveProgramming'; import useStore from '../../store'; import { materializedProgramListSelector } from '../../store/selectors'; type RemoveShowsModalProps = { open: boolean; onClose: () => void; }; interface FilmOptionType { id: string; title: string; firstLetter?: string; } const RemoveShowsModalContent = ({ onClose, }: Omit<RemoveShowsModalProps, 'open'>) => { const { t } = useLingui(); const { count, increment, decrement } = useCounter(0); const removeProgramming = useRemoveProgramming(); const [removeRequest, setRemoveRequest] = useState<RemoveProgrammingRequest>( {}, ); const programs = useStore(materializedProgramListSelector); const hasMovies = useMemo(() => { return some( programs, (p) => p.type === 'content' && p.program.type === 'movie', ); }, [programs]); const numAndDurationById = useMemo(() => { return reduce( programs, (acc, curr) => { const key = match(curr) .with( { type: 'content', program: { type: P.select(P.union('movie', 'music_video', 'other_video')), }, }, identity, ) .with( { type: 'content', program: { type: 'episode' } }, ({ program }) => program.show?.uuid ?? program.season?.show?.uuid, ) .with( { type: 'content', program: { type: 'track' } }, ({ program }) => program.artist?.uuid ?? program.album?.artist?.uuid, ) .with({ type: P._ }, () => undefined) .exhaustive(); if (key) { acc[key] ??= { totalDuration: 0, totalPrograms: 0 }; acc[key].totalDuration += curr.duration; acc[key].totalPrograms++; } return acc; }, {} as Record<string, { totalPrograms: number; totalDuration: number }>, ); }, [programs]); // Get the total number of movies from the memoized object const movieCount = numAndDurationById['movie']?.totalPrograms ?? 0; const showList = useMemo(() => { return map( uniqBy( seq.collect(programs, (program) => { if ( program.type === 'content' && program.program.type === 'episode' && isNonEmptyString( program.program.show?.uuid ?? program.program.season?.show?.uuid, ) ) { return program; } return; }), ({ program }) => extractProgramGrandparent(program)?.uuid, ), ({ program }) => ({ // Verified safe above // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain id: extractProgramGrandparent(program)?.uuid!, title: extractProgramGrandparent(program)?.title ?? program.title, }), ); }, [programs]); const artistList = useMemo(() => { return map( uniqBy( seq.collect(programs, (program) => { if ( program.type === 'content' && program.program.type === 'track' && isNonEmptyString(extractProgramGrandparent(program.program)?.uuid) ) { return program; } return; }), ({ program }) => extractProgramGrandparent(program)?.uuid, ), ({ program }) => ({ // Verified safe above // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain id: extractProgramGrandparent(program)?.uuid!, title: extractProgramGrandparent(program)?.title ?? program.title, }), ); }, [programs]); const mapListToGroupedOptions = ( list: Array<{ id: string; title: string }>, ) => { return list.map((option) => { // Get the first letter, use a placeholder if title is empty. const firstLetter = (option.title?.[0] ?? '-').toUpperCase(); return { // Group numbers/digits under '0-9', otherwise use the first letter. firstLetter: /[0-9]/.test(firstLetter) ? '0-9' : firstLetter, ...option, }; }); }; const showOptions = useMemo( () => mapListToGroupedOptions(showList), [showList], ); const artistOptions = useMemo( () => mapListToGroupedOptions(artistList), [artistList], ); const isEmptyRemoveRequest = useMemo(() => { return ( isEmpty(removeRequest) ?? every(values(removeRequest), (value) => { // If it's a boolean (movies: true/false), only check if it's the 'empty' state (false). // We do this because lodash treats booleans as empty regardless of value if (typeof value === 'boolean') { return value === false; } // Otherwise, check if the value is empty. return isEmpty(value); }) ); }, [removeRequest]); const removeShowsProgramming = () => { removeProgramming(removeRequest); onClose(); }; const getProgramCounts = (id: string, type?: string) => { const details = numAndDurationById[id]; if (!details) { return null; } const count = details.totalPrograms; const programLabel = type === 'episode' ? plural(count, { one: 'episode', other: 'episodes' }) : type === 'track' ? plural(count, { one: 'track', other: 'tracks' }) : plural(count, { one: 'program', other: 'programs' }); return t`${count} ${programLabel}, ${betterHumanize( dayjs.duration(details.totalDuration), { style: 'short', }, )}`; }; const getArtistIds = (options: FilmOptionType[]) => map(options, 'id'); return ( <> <DialogTitle> <Trans>Remove Programming</Trans> </DialogTitle> <DialogContent> <DialogContentText> <Trans>Pick specific programming to remove from the channel.</Trans> </DialogContentText> <Autocomplete options={[...showOptions].sort( (a, b) => -b.firstLetter.localeCompare(a.firstLetter), )} groupBy={(option: FilmOptionType) => option.firstLetter ?? '-'} getOptionLabel={(option: FilmOptionType) => option.title} openOnFocus sx={{ my: 2, flex: 1 }} autoComplete includeInputInList multiple={true} getOptionDisabled={(option) => { const selectedIds = removeRequest.showIds ?? []; return includes(selectedIds, option.id); }} onChange={(_, newOptions) => { // Extract the IDs from the selected options const newShowIds = map(newOptions, 'id'); setRemoveRequest((prev) => ({ ...prev, showIds: newShowIds, })); // Update the program counter based on the number of selected shows const countDifference = newShowIds.length - (removeRequest.showIds?.length ?? 0); if (countDifference > 0) { for (let i = 0; i < countDifference; i++) increment(); } else if (countDifference < 0) { for (let i = 0; i < Math.abs(countDifference); i++) decrement(); } }} value={ removeRequest.showIds ? showList.filter((show) => (removeRequest.showIds ?? []).includes(show.id), ) : [] } renderInput={(params) => ( <TextField {...params} label={t`Select Shows to Remove`} /> )} renderOption={( props: HTMLAttributes<HTMLLIElement>, option: FilmOptionType, ) => { const { ...optionProps } = props; return ( <Box key={option.id} component="li" sx={{ width: '100%', flexDirection: ['column', 'row'], }} {...optionProps} > <div style={{ textAlign: 'left', width: '100%', }} > {option.title} </div> <Chip label={getProgramCounts(option.id, 'episode')} size="small" sx={{ width: '100%' }} /> </Box> ); }} /> {artistList.length > 0 && ( <Autocomplete options={[...artistOptions].sort( (a, b) => -b.firstLetter.localeCompare(a.firstLetter), )} groupBy={(option: FilmOptionType) => option.firstLetter ?? '-'} getOptionLabel={(option: FilmOptionType) => option.title} openOnFocus sx={{ my: 2, flex: 1 }} autoComplete includeInputInList multiple={true} getOptionDisabled={(option) => { const selectedIds = removeRequest.artistIds ?? []; return includes(selectedIds, option.id); }} value={ removeRequest.artistIds ? artistList.filter((artist) => (removeRequest.artistIds ?? []).includes(artist.id), ) : [] } onChange={(_, newOptions) => { const newArtistIds = getArtistIds(newOptions); const previousArtistIds = removeRequest.artistIds ?? []; setRemoveRequest((prev) => ({ ...prev, artistIds: newArtistIds, })); // Update the program counter based on the number of selected shows const countDifference = newArtistIds.length - previousArtistIds.length; if (countDifference > 0) { for (let i = 0; i < countDifference; i++) increment(); } else if (countDifference < 0) { for (let i = 0; i < Math.abs(countDifference); i++) decrement(); } }} renderInput={(params) => ( <TextField {...params} label={t`Select Artists to Remove`} /> )} renderOption={( props: HTMLAttributes<HTMLLIElement>, option: FilmOptionType, ) => { const { ...optionProps } = props; return ( <Box key={option.id} component="li" sx={{ width: '100%', flexDirection: ['column', 'row'], }} {...optionProps} > <div style={{ textAlign: 'left', width: '100%', }} > {option.title} </div> <Chip label={getProgramCounts(option.id, 'track')} size="small" sx={{ width: '100%' }} /> </Box> ); }} /> )} <Box key="dynamic-list-container"> <List dense> {hasMovies && ( <ListItem secondaryAction={ <Checkbox edge="end" onChange={(e) => { const isChecked = e.target.checked; setRemoveRequest((prev) => { const newState = { ...prev, movies: isChecked, }; return newState; }); const countDelta = isChecked ? movieCount : -movieCount; for (let i = 0; i < Math.abs(countDelta); i++) { if (countDelta > 0) increment(); else decrement(); } }} checked={!!removeRequest.movies} /> } > <ListItemText primary={t`Remove All ${movieCount} ${plural(movieCount, { one: 'Movie', other: 'Movies' })}`} secondary={getProgramCounts('movies')} /> </ListItem> )} </List> </Box> </DialogContent> <DialogActions> <Button onClick={() => onClose()}> <Trans>Cancel</Trans> </Button> <Button variant="contained" onClick={() => removeShowsProgramming()} disabled={isEmptyRemoveRequest} > <Trans> Remove {count}{' '} {plural(count, { one: 'program', other: 'programs' })} </Trans> </Button> </DialogActions> </> ); }; // The content mounts only while the dialog is open, so it does no work when closed. export const RemoveShowsModal = ({ open, ...props }: RemoveShowsModalProps) => ( <Dialog open={open} scroll={'paper'}> <RemoveShowsModalContent {...props} /> </Dialog> ); 
@@ -5826,7 +5952,7 @@ msgstr ""
 msgid "Remove All Flex"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 msgid "Remove channel icon"
 msgstr ""
 
@@ -5842,7 +5968,7 @@ msgstr ""
 msgid "Remove group"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 msgid "Remove icon"
 msgstr ""
 
@@ -5896,10 +6022,18 @@ msgid "Removing overrun programs from the channel."
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Renders a channel icon (also known as bug or Digital On-screen Graphic) on top of the channel's stream."
+#~ msgid "Renders a channel icon (also known as bug or Digital On-screen Graphic) on top of the channel's stream."
+#~ msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Renders a channel icon (bug) on top of the channel's stream."
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Renders the image at its actual size without scaling."
+msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Repeatedly fades the watermark in and out while a program plays."
 msgstr ""
 
@@ -5944,7 +6078,6 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: src/components/channel_config/ChannelEditActions.tsx
 #: src/components/settings/ffmpeg/TranscodeConfigSettingsForm.tsx
 #: src/pages/profiles/StreamSelectionProfilePage.tsx
 msgid "Reset Changes"
@@ -5998,11 +6131,11 @@ msgstr ""
 msgid "Restart Tunarr to use the new port."
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 msgid "Restore default channel logo"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 msgid "Restore default logo"
 msgstr ""
 
@@ -6144,8 +6277,6 @@ msgstr ""
 msgid "Sample rate cannot be changed when copying input audio"
 msgstr ""
 
-#: src/components/channel_config/ChannelEditActions.tsx
-#: src/components/channel_config/ChannelEditActions.tsx
 #: src/components/channel_config/ChannelProgrammingConfig.tsx
 #: src/components/custom-shows/EditCustomShowForm.tsx
 #: src/components/filler/EditFillerListForm.tsx
@@ -6546,6 +6677,10 @@ msgstr ""
 msgid "Show / Artist"
 msgstr ""
 
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Show <0>Safe Title Indicator</0> lines"
+msgstr ""
+
 #: src/pages/profiles/TranscodeConfigPage.tsx
 msgid "Show Advanced"
 msgstr ""
@@ -6618,6 +6753,10 @@ msgstr ""
 
 #: src/components/settings/scanner/ScannerSettingsView.tsx
 msgid "Shown after you save."
+msgstr ""
+
+#: src/components/channel_config/ChannelGuideTab.tsx
+msgid "Shown in the TV guide when there are no programs to display in that time slot, such as during a large Flex block."
 msgstr ""
 
 #: src/components/channels/ChannelPrograms.tsx
@@ -6821,7 +6960,8 @@ msgstr ""
 msgid "Sorts the list by TV Show and the episodes in each TV show by their season/episode number. Movies are moved to the bottom of the schedule."
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Soundtrack"
 msgstr ""
 
@@ -6907,7 +7047,7 @@ msgstr ""
 msgid "Stealth"
 msgstr ""
 
-#: src/components/channel_config/ChannelEpgConfig.tsx
+#: src/components/channel_config/ChannelGuideTab.tsx
 msgid "Stealth Mode"
 msgstr ""
 
@@ -6944,6 +7084,7 @@ msgstr ""
 msgid "Stream Selection"
 msgstr ""
 
+#: src/components/channel_config/ChannelStreamingTab.tsx
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 #: src/components/profiles/StreamSelectionProfileSelect.tsx
 msgid "Stream Selection Profile"
@@ -6966,16 +7107,20 @@ msgstr ""
 msgid "Stream selection profiles control which audio and subtitle streams play. Assign profiles to channels, filler lists, and playlists. Anything without an assigned profile uses the default profile."
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Stream this channel through the experimental ErsatzTV next backend instead of Tunarr's own pipeline. Use this to move channels over one at a time. Turning on the global ErsatzTV next feature flag enrolls every channel and replaces this setting."
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Stream this channel through the experimental ErsatzTV next backend instead of Tunarr's own pipeline."
 msgstr ""
+
+#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#~ msgid "Stream this channel through the experimental ErsatzTV next backend instead of Tunarr's own pipeline. Use this to move channels over one at a time. Turning on the global ErsatzTV next feature flag enrolls every channel and replaces this setting."
+#~ msgstr ""
 
 #: src/components/remote_sources/RemoteSourceForm.tsx
 #: src/pages/library/RemoteSourcesPage.tsx
 msgid "Stream URL"
 msgstr ""
 
-#: src/components/channel_config/EditChannelForm.tsx
+#: src/components/channel_config/ChannelFormView.tsx
 #: src/components/channels/ChannelsView.tsx
 #: src/components/settings/general/LoggingSettingsTab.tsx
 msgid "Streaming"
@@ -7202,7 +7347,7 @@ msgstr ""
 msgid "The channel's regular programming between the specified hours. Flex time will fill up the remaining hours."
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 msgid "The channel's schedule didn't load, so the start time can't be changed. Reload the page to try again."
 msgstr ""
 
@@ -7215,16 +7360,16 @@ msgid "The End."
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "The ErsatzTV next backend does not serve this stream mode. It supports HLS, HLS Direct v2 and MPEG-TS."
-msgstr ""
+#~ msgid "The ErsatzTV next backend does not serve this stream mode. It supports HLS, HLS Direct v2 and MPEG-TS."
+#~ msgstr ""
 
 #: src/components/settings/ffmpeg/EtvNextCompatibilityNotice.tsx
 msgid "The ErsatzTV next backend ignores some of these settings"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "The image will be rendered at its actual size without any scaling applied."
-msgstr ""
+#~ msgid "The image will be rendered at its actual size without any scaling applied."
+#~ msgstr ""
 
 #: src/hooks/useVersion.tsx
 msgid "The loaded version of the Tunarr UI does not match the server. Reload the browser to get the latest. If this message persists, clear your browser cache and reload."
@@ -7251,7 +7396,7 @@ msgstr ""
 #~ msgstr ""
 
 #. placeholder {0}: selectedConfig.hardwareAccelerationMode
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "The selected transcode config uses <0>{0}</0> hardware acceleration, which is only supported by the ErsatzTV next backend. This channel will fall back to software transcoding unless it streams through ErsatzTV next."
 msgstr ""
 
@@ -7260,8 +7405,8 @@ msgid "The server address this browser uses. Leave it empty to use the address t
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "The streaming mode affects the type of underlying transcoding process used to create the channel's video stream.<0/>Learn more about Tunarr's stream modes <1>here</1>!"
-msgstr ""
+#~ msgid "The streaming mode affects the type of underlying transcoding process used to create the channel's video stream.<0/>Learn more about Tunarr's stream modes <1>here</1>!"
+#~ msgstr ""
 
 #: src/components/profiles/StreamSelectionPreviewPanel.tsx
 msgid "The test could not be run."
@@ -7271,7 +7416,7 @@ msgstr ""
 msgid "The type of media in the provided paths"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "The watermark fades in, stays for this many minutes, then hides for the same length. Set to 0 to keep it on screen without fading."
 msgstr ""
 
@@ -7345,11 +7490,11 @@ msgstr ""
 msgid "This channel keeps its current programs but will no longer use its slot schedule. You can then edit the programs by hand on this page."
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/channelForm.ts
 msgid "This channel number has already been used"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 msgid "This channel rebuilds its schedule each cycle, so the schedule moves the start time forward as programs air."
 msgstr ""
 
@@ -7407,12 +7552,12 @@ msgid "This is the default profile. The built-in profile will become the default
 msgstr ""
 
 #: src/components/channel_config/ChannelEpgConfig.tsx
-msgid "This is the name of the fake program that will appear in the TV guide when there are no programs to display in that time slot guide, e.g when a large Flex block is scheduled."
-msgstr ""
+#~ msgid "This is the name of the fake program that will appear in the TV guide when there are no programs to display in that time slot guide, e.g when a large Flex block is scheduled."
+#~ msgstr ""
 
 #: src/components/channel_config/ChannelPropertiesEditor.tsx
-msgid "This is used by iptv clients to categorize the channels. You can leave it as 'tunarr' if you don't need this sort of classification."
-msgstr ""
+#~ msgid "This is used by iptv clients to categorize the channels. You can leave it as 'tunarr' if you don't need this sort of classification."
+#~ msgstr ""
 
 #: src/components/settings/ffmpeg/EtvNextCompatibilityNotice.tsx
 msgid "This machine cannot encode this config in hardware on the ErsatzTV next backend"
@@ -7528,7 +7673,7 @@ msgstr ""
 msgid "Threads"
 msgstr ""
 
-#: src/components/channel_config/ChannelPropertiesEditor.tsx
+#: src/components/channel_config/ChannelGeneralTab.tsx
 #: src/components/remote_sources/RemoteSourceForm.tsx
 msgid "Thumbnail URL"
 msgstr ""
@@ -7560,7 +7705,7 @@ msgstr ""
 msgid "Time Format"
 msgstr ""
 
-#: src/components/channel_config/WatermarkTimingFields.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Time Limit"
 msgstr ""
 
@@ -7631,8 +7776,8 @@ msgid "Today"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Toggle <0>Safe Title Indicator</0> lines in preview"
-msgstr ""
+#~ msgid "Toggle <0>Safe Title Indicator</0> lines in preview"
+#~ msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
@@ -7654,11 +7799,11 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Top Left"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Top Right"
 msgstr ""
 
@@ -7722,14 +7867,18 @@ msgstr ""
 msgid "Transcode Folder"
 msgstr ""
 
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Transcoding"
+msgstr ""
+
 #: src/components/settings/ffmpeg/TranscodeConfigsTable.tsx
 #: src/pages/profiles/TranscodeConfigsPage.tsx
 msgid "Transcoding Configs"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Transcoding Settings"
-msgstr ""
+#~ msgid "Transcoding Settings"
+#~ msgstr ""
 
 #: src/components/library/TrashView.tsx
 #: src/components/shell/useShellNav.tsx
@@ -7941,8 +8090,12 @@ msgstr ""
 msgid "Update Play Status"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Upload an audio file or enter an http(s) URL. It loops for as long as the fallback plays."
+msgstr ""
+
+#: src/components/channel_config/ChannelGeneralTab.tsx
+msgid "Upload an image or paste an http(s) URL for the channel thumbnail."
 msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -7967,7 +8120,7 @@ msgstr ""
 msgid "Use environment settings"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Use ErsatzTV next Backend (Experimental)"
 msgstr ""
 
@@ -7989,11 +8142,15 @@ msgid "Use Show Posters"
 msgstr ""
 
 #: src/components/channel_config/ChannelTranscodingConfig.tsx
-msgid "Use these settings to override global ffmpeg settings for this channel."
-msgstr ""
+#~ msgid "Use these settings to override global ffmpeg settings for this channel."
+#~ msgstr ""
 
 #: src/components/profiles/StreamSelectionProfilesTable.tsx
 msgid "Used By"
+msgstr ""
+
+#: src/components/channel_config/ChannelGeneralTab.tsx
+msgid "Used by IPTV clients to categorize channels. Leave it as 'tunarr' if you don't need grouping."
 msgstr ""
 
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
@@ -8061,7 +8218,7 @@ msgstr ""
 #~ msgid "Version: unknown"
 #~ msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Vertical Margin %"
 msgstr ""
 
@@ -8094,9 +8251,13 @@ msgstr ""
 msgid "Video Streams"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
-msgid "Videos from the filler list will be randomly picked to play unless there are cooldown restrictions to place or if no videos are short enough for the remaining Flex time.<0/>Each filler can be assigned a cooldown, which restricts how frequently the list will be chosen during flex time."
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Videos from filler lists play randomly during flex time when they fit the remaining gap and satisfy their cooldown."
 msgstr ""
+
+#: src/components/channel_config/ChannelFlexConfig.tsx
+#~ msgid "Videos from the filler list will be randomly picked to play unless there are cooldown restrictions to place or if no videos are short enough for the remaining Flex time.<0/>Each filler can be assigned a cooldown, which restricts how frequently the list will be chosen during flex time."
+#~ msgstr ""
 
 #: src/components/settings/ffmpeg/hardwareAccelerationOptions.ts
 msgid "VideoToolbox"
@@ -8166,17 +8327,22 @@ msgstr ""
 msgid "Watch from a client"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Watermark"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Watermark Image URL"
 msgstr ""
 
-#. placeholder {0}: transcodeConfig.name
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#. placeholder {0}: selectedConfig.name
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Watermarks are disabled in this channel's selected transcode config (<0>{0}</0>). Watermarks will not appear on stream until \"Disable Watermarks\" is turned off in that config."
+msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "Watermarks are unavailable in HLS Direct and HLS Direct v2 modes."
 msgstr ""
 
 #: src/components/settings/general/WebSettings.tsx
@@ -8197,7 +8363,7 @@ msgstr ""
 msgid "Weekly"
 msgstr ""
 
-#: src/components/channel_config/ChannelFlexConfig.tsx
+#: src/components/channel_config/ChannelFillerTab.tsx
 #: src/components/slot_scheduler/RandomSlotTable.tsx
 msgid "Weight"
 msgstr ""
@@ -8208,6 +8374,11 @@ msgstr ""
 
 #: src/pages/channels/AutoCreateWizard.tsx
 msgid "weight <0>{weight}</0>"
+msgstr ""
+
+#. placeholder {0}: actualList.name
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "Weight for {0}"
 msgstr ""
 
 #: src/components/channels/BulkAssignFillersDialog.tsx
@@ -8243,12 +8414,20 @@ msgstr ""
 msgid "Welcome to Tunarr!"
 msgstr ""
 
+#: src/components/channel_config/ChannelFillerTab.tsx
+msgid "What plays when no suitable filler content is available. Using channel fallbacks requires ffmpeg transcoding."
+msgstr ""
+
 #: src/pages/system/TroubleshootPage.tsx
 msgid "What the ErsatzTV next worker recorded the last few times this channel failed to play an item. Attach it to a bug report."
 msgstr ""
 
 #: src/components/channel_config/WatermarkTimingFields.tsx
-msgid "When enabled, intermittent watermarks fade in immediately when a stream is initialized. When disabled, the first watermark fade-in occurs after a full period."
+#~ msgid "When enabled, intermittent watermarks fade in immediately when a stream is initialized. When disabled, the first watermark fade-in occurs after a full period."
+#~ msgstr ""
+
+#: src/components/channel_config/ChannelStreamingTab.tsx
+msgid "When enabled, intermittent watermarks fade in immediately when a stream starts. Otherwise the first fade-in occurs after a full period."
 msgstr ""
 
 #: src/components/settings/general/GeneralSettingsForm.tsx
@@ -8271,7 +8450,7 @@ msgstr ""
 msgid "Which subtitle track(s) to select when the condition holds"
 msgstr ""
 
-#: src/components/channel_config/ChannelTranscodingConfig.tsx
+#: src/components/channel_config/ChannelStreamingTab.tsx
 msgid "Width %"
 msgstr ""
 
@@ -8333,8 +8512,8 @@ msgid "You haven't created any channels yet."
 msgstr ""
 
 #: src/components/channel_config/ChannelFlexConfig.tsx
-msgid "You haven't created any filler lists yet! Go to the <0>Filler Lists</0> page to create one."
-msgstr ""
+#~ msgid "You haven't created any filler lists yet! Go to the <0>Filler Lists</0> page to create one."
+#~ msgstr ""
 
 #: src/components/fillers/FillerListsView.tsx
 msgid "You haven't created any filler lists yet."
