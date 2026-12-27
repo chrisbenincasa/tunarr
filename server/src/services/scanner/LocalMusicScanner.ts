@@ -10,7 +10,7 @@ import type {
 import glob from 'fast-glob';
 import { inject, injectable, LazyServiceIdentifier } from 'inversify';
 import { chunk, compact, head, isNil, uniq, uniqBy, uniqWith } from 'lodash-es';
-import type { IAudioMetadata } from 'music-metadata';
+import type { IAudioMetadata, ICommonTagsResult } from 'music-metadata';
 import { parseFile } from 'music-metadata';
 import type { Dirent } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -59,6 +59,32 @@ type TrackParseResult = {
   track: MusicTrackWithHierarchy;
   rawMetadata: IAudioMetadata;
 };
+
+export function releaseInfoFromTags(
+  tags: Pick<
+    ICommonTagsResult,
+    'originalDate' | 'releaseDate' | 'year' | 'genres'
+  >,
+) {
+  const releaseDateString = tags.originalDate ?? tags.releaseDate ?? null;
+  const parsedReleaseDate = isNonEmptyString(releaseDateString)
+    ? dayjs(releaseDateString, 'YYYY-MM-DD', true)
+    : null;
+  const year = parsedReleaseDate?.isValid()
+    ? parsedReleaseDate.year()
+    : isDefined(tags.year) && tags.year > 0
+      ? tags.year
+      : null;
+
+  return {
+    releaseDate: parsedReleaseDate?.isValid()
+      ? parsedReleaseDate.valueOf()
+      : null,
+    releaseDateString,
+    year,
+    genres: uniq(tags.genres?.flatMap((genre) => genre.split(/[;,|]/))),
+  };
+}
 
 @injectable()
 export class LocalMusicScanner extends FileSystemScanner {
@@ -403,7 +429,7 @@ export class LocalMusicScanner extends FileSystemScanner {
     const rawGenres = uniq(
       trackResults.flatMap(
         (track) =>
-          track.rawMetadata.common.genre
+          track.rawMetadata.common.genres
             ?.flatMap((g) => g.split(/[;,|]/))
             .filter(isNonEmptyString) ?? [],
       ),
@@ -569,7 +595,7 @@ export class LocalMusicScanner extends FileSystemScanner {
       return;
     }
 
-    const trackNo = parsedTrackMetadata.common.track?.no;
+    const trackNo = parsedTrackMetadata.common.trackNumber;
     if (isNil(trackNo)) {
       this.logger.warn(
         'Skipping track file %s because metadata did not contain a track number',
@@ -578,25 +604,8 @@ export class LocalMusicScanner extends FileSystemScanner {
       return;
     }
 
-    const releaseDateString =
-      parsedTrackMetadata.common.originaldate ??
-      parsedTrackMetadata.common.releasedate ??
-      null;
-    const parsedReleaseDate = isNonEmptyString(releaseDateString)
-      ? dayjs(releaseDateString, 'YYYY-MM-DD', true)
-      : null;
-    const year = parsedReleaseDate?.isValid()
-      ? parsedReleaseDate.year()
-      : isDefined(parsedTrackMetadata.common.year) &&
-          parsedTrackMetadata.common.year > 0
-        ? parsedTrackMetadata.common.year
-        : null;
-
-    const genres = uniq(
-      parsedTrackMetadata.common.genre?.flatMap((genre) =>
-        genre.split(/[;,|]/),
-      ),
-    );
+    const { releaseDate, releaseDateString, year, genres } =
+      releaseInfoFromTags(parsedTrackMetadata.common);
 
     const trackMetadata: MusicTrackMetadata = {
       artwork: [],
@@ -604,9 +613,7 @@ export class LocalMusicScanner extends FileSystemScanner {
       originalTitle: null,
       title: parsedTrackMetadata.common.title,
       trackNumber: trackNo,
-      releaseDate: parsedReleaseDate?.isValid()
-        ? parsedReleaseDate.valueOf()
-        : null,
+      releaseDate,
       year,
       releaseDateString,
       sortTitle: parsedTrackMetadata.common.title,
