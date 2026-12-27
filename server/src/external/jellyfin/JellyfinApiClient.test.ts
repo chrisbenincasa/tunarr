@@ -643,6 +643,40 @@ describe('JellyfinApiClient other video metadata', () => {
 });
 
 describe('JellyfinApiClient search metadata', () => {
+  it('requests country and rating fields in library scans', async () => {
+    const client = makeMinimalJellyfinClient();
+    const get = mockJellyfinWithCollection(
+      client,
+      [movie('m1', 'Standalone')],
+      [],
+      boxSet,
+    );
+
+    await collect(client.getMovieLibraryContents('library-1'));
+
+    // The scan also sends a limit=0 request that only reads the total count.
+    const itemRequests = (
+      get.mock.calls as unknown as [
+        string,
+        unknown,
+        { params: { limit: number; fields?: string } },
+      ][]
+    )
+      .map(([, , config]) => config.params)
+      .filter(({ limit }) => limit > 0);
+
+    expect(itemRequests).not.toHaveLength(0);
+    for (const { fields } of itemRequests) {
+      expect(fields?.split(',')).toEqual(
+        expect.arrayContaining([
+          'ProductionLocations',
+          'CommunityRating',
+          'CriticRating',
+        ]),
+      );
+    }
+  });
+
   it('maps movie countries and ratings from the real /Items response', async () => {
     const client = makeMinimalJellyfinClient();
     vi.spyOn(client, 'getRawItem').mockResolvedValue(
