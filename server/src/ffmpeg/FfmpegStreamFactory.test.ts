@@ -585,6 +585,30 @@ describe('FfmpegStreamFactory', () => {
       };
     }
 
+    test('carries interlacing metadata through to the video input', async () => {
+      const { sut, getCapturedVideoInput, streamDetails } =
+        createPassthroughSut();
+      const source = streamDetails.videoDetails?.[0];
+      if (!source) throw new Error('Missing test video');
+      source.scanType = 'interlaced';
+      await sut.createStreamSession({
+        stream: {
+          source: new HttpStreamSource('http://example.com/video.ts'),
+          details: streamDetails,
+        },
+        options: {
+          startTime: dayjs.duration(0),
+          duration: dayjs.duration({ seconds: 30 }),
+          outputFormat: hlsDirectV2Format,
+          ptsOffset: 0,
+          realtime: true,
+          streamMode: 'hls_direct_v2',
+        },
+        lineupItem: makeLineupItem(),
+      });
+      expect(getCapturedVideoInput()?.streams[0]?.interlaced).toBe(true);
+    });
+
     test('HlsDirectV2 does not crash (playbackParams is null)', async () => {
       const { sut, getCapturedFrameState, streamDetails } =
         createPassthroughSut();

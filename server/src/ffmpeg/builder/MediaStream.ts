@@ -81,6 +81,7 @@ export class VideoStream implements MediaStream {
   pixelFormat!: Nullable<PixelFormat>;
   frameSize!: FrameSize;
   frameRate?: string;
+  interlaced?: boolean;
   inputKind: VideoInputKind = 'video' as const;
   colorFormat!: Nullable<ColorFormat>;
   providedSampleAspectRatio!: Nullable<string>;
