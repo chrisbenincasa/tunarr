@@ -772,6 +772,7 @@ describe('XmlTvWriter', () => {
             ...(hasArtwork ? ['image'] : []),
           ]);
           expect(xml).toContain('<desc>Test summary &amp; description</desc>');
+          expect(xml).toContain('<date>20200504</date>');
           expect(xml).toContain('<length units="seconds">1800</length>');
           expect(xml).not.toContain('Test Tagline');
 
@@ -819,6 +820,53 @@ describe('XmlTvWriter', () => {
         ]);
       },
     );
+
+    describe('programme <date> formatting', () => {
+      test.each([
+        ['bare ISO date', '1988-07-20', '19880720'],
+        ['negative UTC offset', '1988-07-20T00:00:00-05:00', '19880720'],
+        ['positive UTC offset', '1988-07-20T00:00:00+02:00', '19880720'],
+        ['UTC Z timestamp', '2020-05-04T00:00:00Z', '20200504'],
+      ])(
+        'emits YYYYMMDD for %s without time or timezone',
+        (_label, originalAirDate, expected) => {
+          const { xml } = serializeProgram(
+            makeProgram({
+              type: 'movie',
+              title: 'Die Hard',
+              originalAirDate,
+            }),
+          );
+
+          expect(xml).toContain(`<date>${expected}</date>`);
+          const parsed = parseXmltv(xml);
+          expect(parsed.programmes?.[0]?.date).toEqual(
+            new Date(
+              Date.UTC(
+                Number(expected.slice(0, 4)),
+                Number(expected.slice(4, 6)) - 1,
+                Number(expected.slice(6, 8)),
+              ),
+            ),
+          );
+        },
+      );
+
+      test.each([null, '', 'not a date'])(
+        'omits <date> when originalAirDate is %s',
+        (originalAirDate) => {
+          const { xml } = serializeProgram(
+            makeProgram({
+              type: 'movie',
+              title: 'Unknown Date Movie',
+              originalAirDate,
+            }),
+          );
+
+          expect(xml).not.toContain('<date>');
+        },
+      );
+    });
 
     test('writes an other_video summary as <desc>', () => {
       const { xml, children } = serializeProgram(

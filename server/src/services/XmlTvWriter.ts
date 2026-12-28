@@ -91,6 +91,43 @@ function isDerivableArtworkSource(
 
 const RENAME_FALLBACK_CODES = new Set(['EBUSY', 'EXDEV', 'EPERM', 'EACCES']);
 
+const ISO_DATE_PREFIX = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/;
+
+/**
+ * Formats a program's `originalAirDate` as `YYYYMMDD` for XMLTV `<date>`.
+ *
+ * `originalAirDate` is often stored with the scanning server's local UTC
+ * offset (e.g. `1988-07-20T00:00:00+02:00`). Extracting the leading calendar
+ * date when valid preserves the intended day regardless of timezone, rather
+ * than letting UTC conversion shift positive offsets back by a day.
+ */
+function formatXmlTvAirDate(
+  originalAirDate: string | null | undefined,
+): string | undefined {
+  const airDate = parseAirDate(originalAirDate);
+  if (!airDate) {
+    return undefined;
+  }
+
+  const match = ISO_DATE_PREFIX.exec(originalAirDate!.trim());
+  if (match) {
+    const [, year, month, day] = match;
+    const y = Number(year);
+    const m = Number(month);
+    const d = Number(day);
+    const check = new Date(Date.UTC(y, m - 1, d));
+    if (
+      check.getUTCFullYear() === y &&
+      check.getUTCMonth() + 1 === m &&
+      check.getUTCDate() === d
+    ) {
+      return `${year}${month}${day}`;
+    }
+  }
+
+  return airDate.format('YYYYMMDD');
+}
+
 /**
  * Resolves `outputPath` to the concrete file path to replace. When `outputPath`
  * is a symlink, returns its resolved target so atomic `rename` replaces the
@@ -488,9 +525,13 @@ export class XmlTvWriter {
         });
       }
 
-      const airDate = parseAirDate(program.originalAirDate);
+      const airDate = formatXmlTvAirDate(program.originalAirDate);
       if (airDate) {
-        partial.date ??= airDate.toDate();
+        // @iptv/xmltv types `date` as Date and unconditionally serializes Date
+        // values as `YYYYMMDDHHmmss +0000`, which Plex ignores (even though the
+        // XMLTV DTD allows full timestamps). Passing `{ _value }` uses the
+        // library's element branch to emit `<date>YYYYMMDD</date>` in DTD order.
+        partial.date ??= { _value: airDate } as unknown as Date;
       }
 
       const genres = [
