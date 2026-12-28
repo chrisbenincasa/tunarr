@@ -56,7 +56,7 @@ Inserts breaks where chapters end, so they land on the program's own scene chang
 |---------|-------------|---------|
 | **Chapter types** | Which markers count: regular chapters, intros, or credits. Only Plex reports intros and credits separately. | Chapters |
 | **Placement** | Which chapters to use when a program has more than **Max Breaks** or the time slot allows. **Spread evenly** picks the chapters closest to even spacing. **Earliest first** uses them in order from the start. | Spread evenly |
-| **Fallback Rule** | One of the three rules above, used for programs with no usable chapter markers. With no fallback, those programs play without breaks. | None |
+| **Fallback Rule** | One of the three rules above, used for programs with no usable chapter markers, including when **Tail Buffer** or **Min Time Between Breaks** rules out every one. With no fallback, those programs play without breaks. | None |
 
 The end of the last chapter never gets a break, because the program ends there.
 

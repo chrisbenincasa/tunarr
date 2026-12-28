@@ -132,12 +132,41 @@ describe('chapters rule fallback', () => {
     expect(breakMinutes(40, config(), { chapters })).toBeNull();
   });
 
-  test('does not apply when the limits remove every chapter', () => {
+  test('applies when the tail buffer removes every chapter', () => {
     expect(
       breakMinutes(40, config({ fallback }, { tailBufferMs: 20 * oneMin }), {
         chapters: chaptersEndingAt(30, 40),
       }),
-    ).toBeNull();
+    ).toEqual([15]);
+  });
+
+  test('applies when the minimum interval removes every chapter', () => {
+    expect(
+      breakMinutes(
+        40,
+        config(
+          { chapterTypes: ['intro'], fallback },
+          { minBreakIntervalMs: 10 * oneMin },
+        ),
+        { chapters: [marker('intro', 1, 2)] },
+      ),
+    ).toEqual([15, 30]);
+  });
+
+  test('applies when the credits end just before the program does', () => {
+    expect(
+      breakMinutes(40, config({ chapterTypes: ['outro'], fallback }), {
+        chapters: [marker('outro', 38, 39.9)],
+      }),
+    ).toEqual([15, 30]);
+  });
+
+  test('does not apply when at least one chapter is left', () => {
+    expect(
+      breakMinutes(40, config({ fallback }, { tailBufferMs: 20 * oneMin }), {
+        chapters: chaptersEndingAt(10, 30, 40),
+      }),
+    ).toEqual([10]);
   });
 });
 

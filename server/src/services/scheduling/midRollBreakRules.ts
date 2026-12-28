@@ -133,6 +133,27 @@ function enforceMinInterval(offsets: number[], minIntervalMs: number) {
 }
 
 /**
+ * Drops the offsets that fall too close to the end of the program or to the
+ * previous break.
+ */
+function applyPlacementLimits(
+  offsets: number[],
+  programDurationMs: number,
+  config: MidRollConfig,
+): number[] {
+  // Use max of range for conservative filtering
+  const breakDuration = resolveBreakDuration(config);
+  const tailBuffer = config.tailBufferMs ?? 0;
+
+  return enforceMinInterval(
+    offsets.filter(
+      (offset) => programDurationMs - offset - breakDuration >= tailBuffer,
+    ),
+    config.minBreakIntervalMs ?? 0,
+  );
+}
+
+/**
  * How many breaks to spread over a program. Assumes the longest breaks the
  * config allows, so the slot's break time does not run out partway through.
  */
@@ -202,29 +223,32 @@ export function resolveBreakPoints(
   let offsets: number[];
   let spread = false;
   if (breakRule.type === 'chapters') {
-    offsets = chapterOffsets(
+    offsets = applyPlacementLimits(
+      chapterOffsets(
+        programDurationMs,
+        breakRule.chapterTypes,
+        chapters,
+        baseOffsetMs,
+      ),
       programDurationMs,
-      breakRule.chapterTypes,
-      chapters,
-      baseOffsetMs,
+      config,
     );
     if (offsets.length > 0) {
       spread = breakRule.selection === 'spread';
     } else if (breakRule.fallback) {
-      offsets = timedOffsets(programDurationMs, breakRule.fallback);
+      offsets = applyPlacementLimits(
+        timedOffsets(programDurationMs, breakRule.fallback),
+        programDurationMs,
+        config,
+      );
     }
   } else {
-    offsets = timedOffsets(programDurationMs, breakRule);
+    offsets = applyPlacementLimits(
+      timedOffsets(programDurationMs, breakRule),
+      programDurationMs,
+      config,
+    );
   }
-
-  // Use max of range for conservative filtering
-  const breakDuration = resolveBreakDuration(config);
-  const tailBuffer = config.tailBufferMs ?? 0;
-
-  offsets = offsets.filter(
-    (offset) => programDurationMs - offset - breakDuration >= tailBuffer,
-  );
-  offsets = enforceMinInterval(offsets, config.minBreakIntervalMs ?? 0);
 
   if (spread) {
     offsets = spreadOffsets(
