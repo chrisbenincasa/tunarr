@@ -83,7 +83,14 @@ describe('M3uService.getChannelsM3UFor', () => {
       channel(1, 'One'),
       channel(4, 'Four'),
       channel(7, 'Seven', true),
-    ]).getChannelsM3UFor('http://tunarr.test', [7, 1], true);
+    ]).getChannelsM3UFor(
+      'http://tunarr.test',
+      [
+        { number: 7, subNumber: null },
+        { number: 1, subNumber: null },
+      ],
+      true,
+    );
 
     expect(
       m3u.split('\n').filter((line) => line.startsWith('http://')),
@@ -98,7 +105,14 @@ describe('M3uService.getChannelsM3UFor', () => {
     const m3u = await service([
       channel(1, 'One'),
       channel(7, 'Seven', true),
-    ]).getChannelsM3UFor('http://tunarr.test', [7, 1], false);
+    ]).getChannelsM3UFor(
+      'http://tunarr.test',
+      [
+        { number: 7, subNumber: null },
+        { number: 1, subNumber: null },
+      ],
+      false,
+    );
 
     expect(m3u).toContain('uuid-1');
     expect(m3u).not.toContain('uuid-7');
@@ -107,7 +121,7 @@ describe('M3uService.getChannelsM3UFor', () => {
   test('returns only the header when no number matches', async () => {
     const m3u = await service([channel(1, 'One')]).getChannelsM3UFor(
       'http://tunarr.test',
-      [99],
+      [{ number: 99, subNumber: null }],
       true,
     );
     expect(m3u.trim().split('\n')).toHaveLength(1);
@@ -117,10 +131,23 @@ describe('M3uService.getChannelsM3UFor', () => {
 describe('channels query param', () => {
   test('accepts comma-separated numbers', () => {
     expect(ChannelNumbersParamPattern.test('1,4,17')).toBe(true);
-    expect(parseChannelNumbersParam('1,4,17')).toEqual([1, 4, 17]);
+    expect(parseChannelNumbersParam('1,4,17')).toEqual([
+        { number: 1, subNumber: null },
+        { number: 4, subNumber: null },
+        { number: 17, subNumber: null },
+      ]);
   });
 
-  test.each(['', '1,', ',1', '1,,4', '1.5', '-1', 'a', '1, 4'])(
+  test('accepts dotted subchannel numbers and parses them as pairs', () => {
+    expect(ChannelNumbersParamPattern.test('1,5.1,5.2')).toBe(true);
+    expect(parseChannelNumbersParam('5,5.1,1.10')).toEqual([
+      { number: 5, subNumber: null },
+      { number: 5, subNumber: 1 },
+      { number: 1, subNumber: 10 },
+    ]);
+  });
+
+  test.each(['', '1,', ',1', '1,,4', '5.0', '-1', 'a', '1, 4'])(
     'rejects %j',
     (param) => {
       expect(ChannelNumbersParamPattern.test(param)).toBe(false);

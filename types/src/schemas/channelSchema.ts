@@ -197,7 +197,7 @@ export const ChannelSchema = z.object({
    * subNumber 1. null is a plain channel. 0 is rejected, so "5" and "5.0"
    * cannot both exist and only one plain channel can hold a number.
    */
-  subNumber: z.number().int().min(1).nullable(),
+  subNumber: z.number().int().min(1).nullable().optional(),
   offline: ChannelOfflineSchema,
   startTime: z.number(),
   stealth: z.boolean(),

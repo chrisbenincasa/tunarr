@@ -1,7 +1,7 @@
 import { type IChannelDB } from '@/db/interfaces/IChannelDB.js';
 import type { ChannelOrm } from '@/db/schema/Channel.js';
 import { KEYS } from '@/types/inject.js';
-import { getChannelId } from '@/util/channels.js';
+import { formatChannelNumber, getChannelId } from '@/util/channels.js';
 import { devAssert } from '@/util/debug.js';
 import { attempt, isDefined } from '@/util/index.js';
 import { resolveIconUrl } from '@/util/iconUtil.js';
@@ -42,12 +42,14 @@ export class M3uService {
    */
   async getChannelsM3UFor(
     host: string,
-    numbers: number[],
+    refs: ChannelNumberRef[],
     includeStealth: boolean,
   ): Promise<string> {
-    const wanted = new Set(numbers);
+    const wanted = new Set(
+      refs.map((ref) => `${ref.number}.${ref.subNumber ?? ''}`),
+    );
     const channels = (await this.channelDB.getAllChannels()).filter((c) =>
-      wanted.has(c.number),
+      wanted.has(`${c.number}.${c.subNumber ?? ''}`),
     );
     return this.replaceHostOnM3u(
       host,
@@ -116,10 +118,19 @@ export class M3uService {
 /**
  * Matches the `channels` query param of `/api/channels.m3u`, such as `1,4,7`.
  */
-export const ChannelNumbersParamPattern = /^\d+(,\d+)*$/;
+export const ChannelNumbersParamPattern =
+  /^\d+(\.[1-9]\d*)?(,\d+(\.[1-9]\d*)?)*$/;
 
-export function parseChannelNumbersParam(param: string): number[] {
-  return param.split(',').map(Number);
+export type ChannelNumberRef = { number: number; subNumber: number | null };
+
+export function parseChannelNumbersParam(param: string): ChannelNumberRef[] {
+  return param.split(',').map((value) => {
+    const [number, subNumber] = value.split('.');
+    return {
+      number: Number(number),
+      subNumber: subNumber === undefined ? null : Number(subNumber),
+    };
+  });
 }
 
 type M3UChannel = Pick<
@@ -147,10 +158,10 @@ export function buildChannelsM3U(
     if (channel.stealth && !includeStealth) {
       continue;
     }
-    const channelId = getChannelId(channel.number);
+    const channelId = getChannelId(channel.number, channel.subNumber);
     const logoUrl = resolveIconUrl(channel.icon, '{{host}}/images/tunarr.png');
     const logoAttr = logoUrl != null ? ` tvg-logo="${logoUrl}"` : '';
-    data += `#EXTINF:-1 tvg-id="${channelId}" channel-id="${channelId}" CUID="${channelId}" tvg-chno="${channel.number}" tvg-name="${channel.name}"${logoAttr} group-title="${channel.groupTitle}",${channel.name}\n`;
+    data += `#EXTINF:-1 tvg-id="${channelId}" channel-id="${channelId}" CUID="${channelId}" tvg-chno="${formatChannelNumber(channel)}" tvg-name="${channel.name}"${logoAttr} group-title="${channel.groupTitle}",${channel.name}\n`;
 
     data += `{{host}}/stream/channels/${channel.uuid}?streamMode=${channel.streamMode}\n`;
   }

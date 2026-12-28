@@ -284,7 +284,7 @@ export class XmlTvWriter {
 
     yield header.slice(0, -TvClose.length);
     for (const { channel, programs } of channels) {
-      const xmlChannelId = getChannelId(channel.number);
+      const xmlChannelId = getChannelId(channel.number, channel.subNumber);
       for (const batch of chunk(programs, SerializeBatchSize)) {
         await throttle();
         const body = writeXmltv({
@@ -307,7 +307,7 @@ export class XmlTvWriter {
     const xmlChannelIdById = groupByFunc(
       channels,
       ({ channel }) => channel.uuid,
-      ({ channel }) => getChannelId(channel.number),
+      ({ channel }) => getChannelId(channel.number, channel.subNumber),
     );
     return {
       generatorInfoName: 'tunarr',

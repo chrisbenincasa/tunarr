@@ -1,3 +1,4 @@
+import { formatChannelNumber } from '../../util/channels.ts';
 import type { ChildProcessHelper } from '@/util/ChildProcessHelper.js';
 import { timeoutPromise } from '@/util/index.js';
 import { redactMediaServerSecrets } from '@/util/redactSecrets.js';
@@ -184,7 +185,7 @@ export class EtvNextTroubleshootRunner {
     const exit = await this.spawnAndWait({
       executablePath,
       workspace,
-      channelNumber: channel.number,
+      channelNumber: formatChannelNumber(channel),
       timeoutMs,
     });
 
@@ -212,7 +213,7 @@ export class EtvNextTroubleshootRunner {
   }: {
     executablePath: string;
     workspace: EtvNextWorkspace;
-    channelNumber: number;
+    channelNumber: string;
     timeoutMs: number;
   }): Promise<{ code: number | null; signal: string | null; stderr: string }> {
     const wrapper = await this.childProcessHelper.spawn(
@@ -223,7 +224,7 @@ export class EtvNextTroubleshootRunner {
         '--output-folder',
         workspace.outputDirectory,
         '--number',
-        `${channelNumber}`,
+        channelNumber,
         '--troubleshoot',
       ],
       {

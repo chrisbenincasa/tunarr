@@ -1,3 +1,4 @@
+import { formatChannelNumber } from '../../util/channels.ts';
 import { once } from 'node:events';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -294,7 +295,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
     if (this.#playoutMode === 'dynamic') {
       const token = this.tokenRegistry.issue({
         channelUuid: this.channel.uuid,
-        channelNumber: this.channel.number,
+        channelNumber: formatChannelNumber(this.channel),
         streamMode: this.channel.streamMode,
         subtitleMode: this.#subtitleMode,
       });

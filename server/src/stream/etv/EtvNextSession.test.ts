@@ -832,7 +832,7 @@ describe('the dynamic playout window', () => {
     expect(token).toBeDefined();
     expect(tokenRegistry.resolve(token)).toEqual({
       channelUuid,
-      channelNumber: 7,
+      channelNumber: '7',
       streamMode: 'hls_direct_v2',
       subtitleMode: 'convert',
     });

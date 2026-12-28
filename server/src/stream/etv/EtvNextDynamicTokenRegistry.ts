@@ -9,7 +9,8 @@ import type { SubtitleMode } from './generated/channelConfig.ts';
 /** What a valid token grants access to. */
 type EtvNextTokenGrant = {
   channelUuid: string;
-  channelNumber: number;
+  /** The channel's display number as a string: "5" or "5.1", never a float. */
+  channelNumber: string;
 
   /**
    * The modes the worker's config was written with. Resolved items must

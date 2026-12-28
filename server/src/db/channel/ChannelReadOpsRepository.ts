@@ -2,6 +2,7 @@ import { inject, injectable } from 'inversify';
 import { isNil, isString } from 'lodash-es';
 import type { MarkRequired } from 'ts-essentials';
 import { KEYS } from '../../types/inject.ts';
+import { parseChannelNumber } from '../../util/channels.ts';
 import type { Maybe } from '../../types/util.ts';
 import type { ChannelOrm } from '../schema/Channel.ts';
 import type { ChannelOrmWithRelations } from '../schema/derivedTypes.ts';
@@ -30,9 +31,21 @@ export class ChannelReadOpsRepository {
   > {
     return this.db.query.channels
       .findFirst({
-        where: (channel, { eq }) => {
-          return isString(id) ? eq(channel.uuid, id) : eq(channel.number, id);
-        },
+        where: (channel, { and, eq, isNull }) =>
+          isString(id)
+            ? (() => {
+                const parsed = parseChannelNumber(id);
+                if (!parsed) {
+                  return eq(channel.uuid, id);
+                }
+                return and(
+                  eq(channel.number, parsed.number),
+                  parsed.subNumber === null
+                    ? isNull(channel.subNumber)
+                    : eq(channel.subNumber, parsed.subNumber),
+                );
+              })()
+            : and(eq(channel.number, id), isNull(channel.subNumber)),
         with: {
           transcodeConfig: true,
           channelFillerShow: {
@@ -72,8 +85,21 @@ export class ChannelReadOpsRepository {
     includeFiller: boolean = false,
   ): Promise<Maybe<ChannelOrmWithRelations>> {
     return await this.db.query.channels.findFirst({
-      where: (fields, { eq }) =>
-        isString(id) ? eq(fields.uuid, id) : eq(fields.number, id),
+      where: (fields, { and, eq, isNull }) =>
+        isString(id)
+          ? (() => {
+              const parsed = parseChannelNumber(id);
+              if (!parsed) {
+                return eq(fields.uuid, id);
+              }
+              return and(
+                eq(fields.number, parsed.number),
+                parsed.subNumber === null
+                  ? isNull(fields.subNumber)
+                  : eq(fields.subNumber, parsed.subNumber),
+              );
+            })()
+          : and(eq(fields.number, id), isNull(fields.subNumber)),
       with: {
         channelFillerShow: includeFiller ? true : undefined,
         transcodeConfig: true,
@@ -96,6 +122,16 @@ export class ChannelReadOpsRepository {
           ),
       })
       .execute();
+  }
+
+  async getChannelByDisplayNumber(
+    value: string,
+  ): Promise<Maybe<ChannelOrm>> {
+    const parsed = parseChannelNumber(value);
+    if (!parsed) {
+      return;
+    }
+    return this.getChannelByNumber(parsed.number, parsed.subNumber);
   }
 
   getAllChannels(): Promise<ChannelOrm[]> {

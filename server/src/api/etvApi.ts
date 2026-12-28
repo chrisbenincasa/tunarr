@@ -180,12 +180,11 @@ export class EtvNextApiController implements ApiController {
 
         // The channel comes from the token, never from the header. A worker
         // that names someone else's channel gets its own.
-        const requestedNumber = Number.parseInt(
-          singleHeader(req.headers['x-etv-channel']) ?? '',
-          10,
-        );
+        const requestedNumber = (
+          singleHeader(req.headers['x-etv-channel']) ?? ''
+        ).trim();
         if (
-          !Number.isNaN(requestedNumber) &&
+          isNonEmptyString(requestedNumber) &&
           requestedNumber !== grant.channelNumber
         ) {
           this.logger.warn(

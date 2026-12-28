@@ -41,6 +41,8 @@ export function injectTimestampMap(vttContent: string): string {
   );
 }
 
+const ChannelIdParam = z.uuid().or(z.string().regex(/^\d+(\.\d+)?$/));
+
 export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
   const logger = LoggerFactory.child({
     caller: import.meta,
@@ -80,7 +82,7 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
       schema: {
         tags: ['Streaming'],
         params: z.object({
-          id: z.coerce.number().or(z.uuid()),
+          id: ChannelIdParam,
         }),
         querystring: z.object({
           streamMode: ChannelStreamModeSchema.optional(),
@@ -127,7 +129,7 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
         description:
           'Returns a continuous, direct MPEGTS video stream for the given channel',
         params: z.object({
-          id: z.coerce.number().or(z.uuid()),
+          id: ChannelIdParam,
         }),
         querystring: z.object({
           streamMode: ChannelStreamModeSchema.optional(),
@@ -473,7 +475,7 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
       description:
         'Returns an m3u8 playlist for the given channel, for use in HLS',
       params: z.object({
-        id: z.uuid().or(z.coerce.number()),
+        id: ChannelIdParam,
       }),
       querystring: z.object({
         mode: SessionStreamModeSchema.optional(),

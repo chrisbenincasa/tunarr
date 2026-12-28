@@ -1,4 +1,5 @@
 import type { MediaSourceApiFactory } from '@/external/MediaSourceApiFactory.js';
+import { formatChannelNumber } from '../../util/channels.ts';
 import { GlobalScheduler } from '@/services/Scheduler.js';
 import { ScheduledTask } from '@/tasks/ScheduledTask.js';
 import { Task2 } from '@/tasks/Task.js';
@@ -16,6 +17,8 @@ type UpdateJellyfinPlayStatusScheduleRequest = {
   itemStartPositionMs: number;
   itemDuration: number;
   channelNumber: number;
+  /** The minor half of a dotted channel number; null for a plain channel. */
+  subNumber?: number | null;
 };
 
 // type UpdateJellyfinPlayStatusInvocation =
@@ -33,6 +36,7 @@ const UpdateJellyfinPlayStatusScheduleRequest = z.object({
   itemStartPositionMs: z.number(),
   itemDuration: z.number(),
   channelNumber: z.number(),
+  subNumber: z.number().int().min(1).nullable().optional(),
 });
 
 const UpdateJellyfinPlayStatusTaskInvocation = z.object({
@@ -166,7 +170,10 @@ export class UpdateJellyfinPlayStatusTask extends Task2<
         this.jellyfinServer,
       );
 
-    const deviceName = `tunarr-channel-${request.channelNumber}`;
+    const deviceName = `tunarr-channel-${formatChannelNumber({
+      number: request.channelNumber,
+      subNumber: request.subNumber ?? null,
+    })}`;
     try {
       if (request.first) {
         await jellyfin.recordPlaybackStart(request.itemId, deviceName);

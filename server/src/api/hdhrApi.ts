@@ -1,5 +1,6 @@
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import type { FastifyPluginAsync } from 'fastify';
+import { formatChannelNumber } from '@/util/channels.js';
 import { z } from 'zod/v4';
 
 const HdhrLineupSchema = z.object({
@@ -94,7 +95,7 @@ export class HdhrApiRouter {
           }
 
           lineup.push({
-            GuideNumber: channel.number.toString(),
+            GuideNumber: formatChannelNumber(channel),
             GuideName: channel.name,
             // Do not use query params here, because Plex doesn't handle them well (as they might append
             // query params themselves...)
