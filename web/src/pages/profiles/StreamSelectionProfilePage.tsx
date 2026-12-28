@@ -5,6 +5,15 @@ import {
 } from '@/components/profiles/streamSelectionFormTypes';
 import { StreamSelectionPreviewPanel } from '@/components/profiles/StreamSelectionPreviewPanel';
 import { StreamSelectionRuleEditor } from '@/components/profiles/StreamSelectionRuleEditor';
+import UnsavedNavigationAlert from '@/components/settings/UnsavedNavigationAlert.tsx';
+import { PageHeader } from '@/components/ui/PageHeader.tsx';
+import {
+  CreateBar,
+  FieldRow,
+  FormSection,
+  SaveBar,
+} from '@/components/ui/patterns/Form';
+import { Inspector } from '@/components/ui/patterns/Inspector';
 import {
   getApiStreamSelectionProfilesByIdOptions,
   getApiStreamSelectionProfilesByIdQueryKey,
@@ -14,29 +23,48 @@ import {
 } from '@/generated/@tanstack/react-query.gen';
 import { postApiStreamSelectionProfilesValidateExpression } from '@/generated/sdk.gen';
 import type { GetApiStreamSelectionProfilesByIdResponse } from '@/generated/types.gen';
+import { useThemeTokens } from '@/hooks/useTunarrTheme.ts';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { AddCircle } from '@mui/icons-material';
+import { AddCircle, Science } from '@mui/icons-material';
 import {
   Alert,
   Box,
   Breadcrumbs,
   Button,
-  Paper,
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import { isEqual } from 'lodash-es';
 import { useSnackbar } from 'notistack';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Controller,
   FormProvider,
   useFieldArray,
   useForm,
 } from 'react-hook-form';
+
+const INSPECTOR_STORAGE_KEY = 'tunarr.streamSelection.inspectorOpen';
+
+function readStoredInspectorOpen(fallback: boolean): boolean {
+  try {
+    const raw = window.localStorage.getItem(INSPECTOR_STORAGE_KEY);
+    if (raw === 'true') {
+      return true;
+    }
+    if (raw === 'false') {
+      return false;
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+  return fallback;
+}
 
 function profileToFormValues(
   profile: GetApiStreamSelectionProfilesByIdResponse,
@@ -113,6 +141,9 @@ export function StreamSelectionProfilePage({ isNew }: Props) {
   const navigate = useNavigate();
   const snackbar = useSnackbar();
   const queryClient = useQueryClient();
+  const { theme, tokens } = useThemeTokens();
+  const phone = useMediaQuery(theme.breakpoints.down('sm'));
+  const wide = useMediaQuery('(min-width: 1280px)');
 
   const params = useParams({ strict: false });
   const profileId = (params as Record<string, string | undefined>)['profileId'];
@@ -125,6 +156,7 @@ export function StreamSelectionProfilePage({ isNew }: Props) {
   });
 
   const methods = useForm<StreamSelectionProfileFormValues>({
+    mode: 'onChange',
     defaultValues: isNew
       ? { name: '', rules: [{ ...defaultRule }] }
       : existingProfile
@@ -139,11 +171,37 @@ export function StreamSelectionProfilePage({ isNew }: Props) {
   const {
     control,
     handleSubmit,
-    formState: { isDirty, isValid, isSubmitting },
+    watch,
+    formState: { isDirty, errors, isSubmitting },
     reset,
   } = methods;
 
   const locked = existingProfile?.locked ?? false;
+  const currentRules = watch('rules');
+  const lastTestedRulesRef = useRef<unknown>(null);
+
+  const [inspectorOpen, setInspectorOpen] = useState(() =>
+    readStoredInspectorOpen(wide),
+  );
+  const [rulesChangedSinceTest, setRulesChangedSinceTest] = useState(false);
+
+  useEffect(() => {
+    if (
+      lastTestedRulesRef.current !== null &&
+      !isEqual(currentRules, lastTestedRulesRef.current)
+    ) {
+      setRulesChangedSinceTest(true);
+    }
+  }, [currentRules]);
+
+  const toggleInspector = useCallback((next: boolean) => {
+    setInspectorOpen(next);
+    try {
+      window.localStorage.setItem(INSPECTOR_STORAGE_KEY, String(next));
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, []);
 
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -219,7 +277,6 @@ export function StreamSelectionProfilePage({ isNew }: Props) {
         if (data && 'valid' in data && data.valid) {
           return undefined;
         }
-        // Error response
         const errorData = data as { valid: false; error?: string } | undefined;
         return errorData?.error ?? t`Invalid expression`;
       } catch {
@@ -234,9 +291,18 @@ export function StreamSelectionProfilePage({ isNew }: Props) {
     setExpandedRule(fields.length);
   }, [append, fields.length]);
 
+  const errorCount = Object.keys(errors).length;
+  const pageTitle = isNew ? (
+    <Trans>New Stream Selection Profile</Trans>
+  ) : locked ? (
+    <Trans>View Stream Selection Profile</Trans>
+  ) : (
+    <Trans>Edit Stream Selection Profile</Trans>
+  );
+
   return (
     <Box>
-      <Breadcrumbs sx={{ mb: 2 }}>
+      <Breadcrumbs sx={{ mb: 1.5 }}>
         <Typography
           component={Link}
           to="/profiles/stream-selection"
@@ -253,15 +319,34 @@ export function StreamSelectionProfilePage({ isNew }: Props) {
         </Typography>
       </Breadcrumbs>
 
-      <Typography variant="h4" mb={2}>
-        {isNew ? (
-          <Trans>New Stream Selection Profile</Trans>
-        ) : locked ? (
-          <Trans>View Stream Selection Profile</Trans>
-        ) : (
-          <Trans>Edit Stream Selection Profile</Trans>
-        )}
-      </Typography>
+      {!phone && (
+        <PageHeader
+          title={pageTitle}
+          actions={
+            <Button
+              variant={inspectorOpen ? 'contained' : 'outlined'}
+              startIcon={<Science />}
+              aria-pressed={inspectorOpen}
+              onClick={() => toggleInspector(!inspectorOpen)}
+            >
+              <Trans>Test rules</Trans>
+              {!inspectorOpen && rulesChangedSinceTest && (
+                <Box
+                  component="span"
+                  aria-label={t`rules changed since last run`}
+                  sx={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    backgroundColor: tokens.accent,
+                    ml: 1,
+                  }}
+                />
+              )}
+            </Button>
+          }
+        />
+      )}
 
       {locked && (
         <Alert
@@ -281,126 +366,158 @@ export function StreamSelectionProfilePage({ isNew }: Props) {
       )}
 
       <FormProvider {...methods}>
-        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-          <Paper sx={{ p: [2, 3], mb: 2 }}>
-            <Controller
-              control={control}
-              name="name"
-              rules={{ required: t`Profile name is required` }}
-              render={({ field, fieldState: { error } }) => (
-                <TextField
-                  {...field}
-                  label={t`Profile Name`}
-                  disabled={locked}
-                  error={!!error}
-                  helperText={error?.message}
-                  fullWidth
-                  sx={{ mb: 3 }}
-                />
-              )}
-            />
-
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                mb: 2,
-              }}
-            >
-              <Typography variant="h6">
-                <Trans>Rules</Trans>
-              </Typography>
-              <Button
-                variant="outlined"
-                size="small"
-                startIcon={<AddCircle />}
-                onClick={handleAddRule}
-                sx={{ display: locked ? 'none' : undefined }}
-              >
-                <Trans>Add Rule</Trans>
-              </Button>
-            </Box>
-
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              <Trans>
-                Rules are evaluated in order. The first rule whose condition
-                matches determines the audio and subtitle streams for playback.
-              </Trans>
-            </Typography>
-
-            <Stack spacing={1}>
-              {fields.map((field, index) => (
-                <StreamSelectionRuleEditor
-                  key={field.id}
-                  index={index}
-                  totalRules={fields.length}
-                  expanded={expandedRule === index}
-                  onToggleExpand={() =>
-                    setExpandedRule(expandedRule === index ? null : index)
-                  }
-                  onMoveUp={() => {
-                    move(index, index - 1);
-                    setExpandedRule(index - 1);
-                  }}
-                  onMoveDown={() => {
-                    move(index, index + 1);
-                    setExpandedRule(index + 1);
-                  }}
-                  onRemove={() => {
-                    remove(index);
-                    if (expandedRule === index) {
-                      setExpandedRule(null);
-                    } else if (expandedRule !== null && expandedRule > index) {
-                      setExpandedRule(expandedRule - 1);
-                    }
-                  }}
-                  onValidateCondition={validateCondition}
-                  readOnly={locked}
-                />
-              ))}
-            </Stack>
-          </Paper>
-
-          <Stack
-            direction="row"
-            spacing={2}
-            justifyContent="flex-end"
-            sx={{ mt: 2, display: locked ? 'none' : undefined }}
+        <Stack direction={{ xs: 'column', lg: 'row' }} spacing={2}>
+          <Box
+            component="form"
+            onSubmit={handleSubmit(onSubmit)}
+            sx={{ flex: 1, minWidth: 0 }}
           >
-            {isDirty && (
-              <Button
-                variant="outlined"
-                onClick={() =>
-                  reset(
-                    isNew
-                      ? { name: '', rules: [{ ...defaultRule }] }
-                      : existingProfile
-                        ? profileToFormValues(existingProfile)
-                        : undefined,
-                  )
+            <Stack spacing={2}>
+              <FormSection title={<Trans>General</Trans>}>
+                <Controller
+                  control={control}
+                  name="name"
+                  rules={{ required: t`Profile name is required` }}
+                  render={({ field, fieldState: { error } }) => (
+                    <FieldRow
+                      label={<Trans>Profile Name</Trans>}
+                      error={error?.message}
+                    >
+                      {(ids) => (
+                        <TextField
+                          {...field}
+                          id={ids.controlId}
+                          disabled={locked}
+                          error={!!error}
+                          fullWidth
+                          slotProps={{
+                            htmlInput: {
+                              'aria-describedby': error
+                                ? ids.errorId
+                                : undefined,
+                              'aria-invalid': !!error,
+                            },
+                          }}
+                        />
+                      )}
+                    </FieldRow>
+                  )}
+                />
+              </FormSection>
+
+              <FormSection
+                title={<Trans>Rules</Trans>}
+                description={
+                  <Trans>
+                    Rules are evaluated in order. The first rule whose condition
+                    matches determines the audio and subtitle streams for
+                    playback.
+                  </Trans>
+                }
+                action={
+                  !locked ? (
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      startIcon={<AddCircle />}
+                      onClick={handleAddRule}
+                    >
+                      <Trans>Add Rule</Trans>
+                    </Button>
+                  ) : undefined
                 }
               >
-                <Trans>Reset Changes</Trans>
-              </Button>
-            )}
-            <Button
-              variant="contained"
-              type="submit"
-              disabled={!isDirty || !isValid || isSubmitting}
-            >
-              {isNew ? <Trans>Create Profile</Trans> : <Trans>Save</Trans>}
-            </Button>
-          </Stack>
-        </Box>
+                <Stack spacing={1} sx={{ p: 2 }}>
+                  {fields.map((field, index) => (
+                    <StreamSelectionRuleEditor
+                      key={field.id}
+                      index={index}
+                      totalRules={fields.length}
+                      expanded={expandedRule === index}
+                      onToggleExpand={() =>
+                        setExpandedRule(expandedRule === index ? null : index)
+                      }
+                      onMoveUp={() => {
+                        move(index, index - 1);
+                        setExpandedRule(index - 1);
+                      }}
+                      onMoveDown={() => {
+                        move(index, index + 1);
+                        setExpandedRule(index + 1);
+                      }}
+                      onRemove={() => {
+                        remove(index);
+                        if (expandedRule === index) {
+                          setExpandedRule(null);
+                        } else if (
+                          expandedRule !== null &&
+                          expandedRule > index
+                        ) {
+                          setExpandedRule(expandedRule - 1);
+                        }
+                      }}
+                      onValidateCondition={validateCondition}
+                      readOnly={locked}
+                    />
+                  ))}
+                </Stack>
+              </FormSection>
+            </Stack>
 
-        {/* Outside the form so Enter in the program search cannot submit it */}
-        <Box sx={{ mt: 3 }}>
-          <StreamSelectionPreviewPanel
-            getRules={() => formValuesToBody(methods.getValues()).rules}
-            validateRules={() => methods.trigger('rules')}
-          />
-        </Box>
+            {!locked &&
+              (isNew ? (
+                <CreateBar
+                  layout={phone ? 'phone' : 'desktop'}
+                  title={<Trans>New stream selection profile</Trans>}
+                  createLabel={<Trans>Create Profile</Trans>}
+                  errors={errorCount}
+                  creating={isSubmitting}
+                  onCreate={() => void handleSubmit(onSubmit)()}
+                  onCancel={() => {
+                    navigate({ to: '/profiles/stream-selection' }).catch(
+                      console.warn,
+                    );
+                  }}
+                />
+              ) : (
+                <SaveBar
+                  layout={phone ? 'phone' : 'desktop'}
+                  changes={isDirty ? 1 : 0}
+                  errors={errorCount}
+                  saving={isSubmitting}
+                  onSave={() => void handleSubmit(onSubmit)()}
+                  onReset={() =>
+                    reset(
+                      existingProfile
+                        ? profileToFormValues(existingProfile)
+                        : undefined,
+                    )
+                  }
+                />
+              ))}
+          </Box>
+
+          {/* Outside the form so Enter in the program search cannot submit it */}
+          <Inspector
+            open={inspectorOpen}
+            title={<Trans>Test rules</Trans>}
+            onClose={() => toggleInspector(false)}
+          >
+            <StreamSelectionPreviewPanel
+              embedded
+              getRules={() => {
+                lastTestedRulesRef.current = structuredClone(
+                  methods.getValues('rules'),
+                );
+                setRulesChangedSinceTest(false);
+                return formValuesToBody(methods.getValues()).rules;
+              }}
+              validateRules={() => methods.trigger('rules')}
+            />
+          </Inspector>
+        </Stack>
+
+        {!isNew && !locked && <UnsavedNavigationAlert isDirty={isDirty} />}
       </FormProvider>
     </Box>
   );
