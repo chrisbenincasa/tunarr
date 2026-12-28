@@ -1,8 +1,14 @@
 import { MersenneTwister19937, Random } from 'random-js';
 import { describe, expect, test } from 'vitest';
 import { createFakeProgramOrm } from '../../testing/fakes/entityCreators.ts';
-import { ContentProgramShuffleIterator } from './ShuffleProgramIterator.ts';
-import type { ProgramIteratorSnapshot } from './slotIteratorState.ts';
+import {
+  ContentProgramShuffleIterator,
+  ProgramShuffleIteratorImpl,
+} from './ShuffleProgramIterator.ts';
+import {
+  ProgramIteratorSnapshotSchema,
+  type ProgramIteratorSnapshot,
+} from './slotIteratorState.ts';
 import type { SlotSchedulerProgram } from './slotSchedulerUtil.ts';
 
 function makePrograms(count: number): SlotSchedulerProgram[] {
@@ -165,5 +171,123 @@ describe('stable shuffle', () => {
       snapshot = iterator.snapshot();
     }
     expect(out).toEqual(expected);
+  });
+});
+
+describe('ProgramShuffleIteratorImpl', () => {
+  const minter = (p: SlotSchedulerProgram) => ({
+    type: 'content' as const,
+    duration: p.duration,
+    id: p.uuid,
+  });
+
+  function take(
+    iterator: { current: () => { id: string } | null; next: () => void },
+    count: number,
+  ): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const curr = iterator.current();
+      if (!curr) {
+        throw new Error('expected a program');
+      }
+      out.push(curr.id);
+      iterator.next();
+    }
+    return out;
+  }
+
+  test('fork clones iterator position and order without reshuffling or consuming random', () => {
+    const programs = makePrograms(6);
+    const mt = MersenneTwister19937.seed(123);
+    const random = new Random(mt);
+    const parent = new ProgramShuffleIteratorImpl(
+      programs,
+      random,
+      minter,
+      undefined,
+      { stable: true },
+    );
+
+    // Advance parent mid-pass.
+    const head = take(parent, 2);
+    const useCountBeforeFork = mt.getUseCount();
+    const fork = parent.fork();
+    expect(mt.getUseCount()).toBe(useCountBeforeFork);
+
+    // Fork starts at the exact same remaining items and snapshot.
+    expect(fork.snapshot?.()).toEqual(parent.snapshot());
+    const forkTail = take(fork, 4);
+    const parentTail = take(parent, 4);
+    expect(forkTail).toEqual(parentTail);
+    expect(new Set([...head, ...forkTail]).size).toBe(6);
+
+    // Advancing fork further does not mutate parent.
+    const forkPass2 = take(fork, 6);
+    expect(new Set(forkPass2).size).toBe(6);
+    const parentPass2 = take(parent, 6);
+    expect(parentPass2).toEqual(forkPass2);
+  });
+
+  test('fork during partial pass preserves allPrograms across wrap', () => {
+    const programs = makePrograms(6);
+    const resume: ProgramIteratorSnapshot = {
+      type: 'shuffle',
+      playedIds: ['p0', 'p1', 'p2'],
+    };
+    const parent = new ProgramShuffleIteratorImpl(
+      programs,
+      new Random(MersenneTwister19937.seed(77)),
+      minter,
+      resume,
+    );
+
+    // Consume 1 of the 3 remaining partial-pass items, then fork.
+    const firstPick = take(parent, 1);
+    const fork = parent.fork();
+
+    const forkRemaining = take(fork, 2);
+    expect(new Set([...firstPick, ...forkRemaining])).toEqual(
+      new Set(['p3', 'p4', 'p5']),
+    );
+
+    // After wrapping, the fork must include ALL 6 programs (not just the
+    // unplayed subset from the partial pass).
+    const nextPass = take(fork, 6);
+    expect(new Set(nextPass)).toEqual(
+      new Set(['p0', 'p1', 'p2', 'p3', 'p4', 'p5']),
+    );
+  });
+
+  test('forwards resume and stable shuffle options', () => {
+    const programs = makePrograms(7);
+    const first = new ProgramShuffleIteratorImpl(
+      programs,
+      new Random(MersenneTwister19937.seed(99)),
+      minter,
+      undefined,
+      { stable: true },
+    );
+    const expected = take(first, 14);
+
+    const part1It = new ProgramShuffleIteratorImpl(
+      programs,
+      new Random(MersenneTwister19937.seed(99)),
+      minter,
+      undefined,
+      { stable: true },
+    );
+    const part1 = take(part1It, 4);
+    const snap = ProgramIteratorSnapshotSchema.parse(part1It.snapshot());
+
+    const resumed = new ProgramShuffleIteratorImpl(
+      programs,
+      new Random(MersenneTwister19937.seed(555)),
+      minter,
+      snap,
+      { stable: true },
+    );
+    const part2 = take(resumed, 10);
+    expect([...part1, ...part2]).toEqual(expected);
   });
 });

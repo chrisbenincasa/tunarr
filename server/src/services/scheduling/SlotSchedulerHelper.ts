@@ -35,6 +35,58 @@ import type {
 import { hasSchedulableDuration } from './slotSchedulerUtil.ts';
 import type { TimeSlotScheduleServiceRequest } from './TimeSlotSchedulerService.ts';
 
+export type SlotEntityIds = {
+  customShowIds: Set<string>;
+  fillerIds: Set<string>;
+  showIds: Set<string>;
+  smartCollectionIds: Set<string>;
+};
+
+export function collectSlotEntityIds(
+  slots: readonly BaseSlot[],
+): SlotEntityIds {
+  const customShowIds = new Set<string>();
+  const fillerIds = new Set<string>();
+  const showIds = new Set<string>();
+  const smartCollectionIds = new Set<string>();
+
+  for (const slot of slots) {
+    switch (slot.type) {
+      case 'filler':
+        fillerIds.add(slot.fillerListId);
+        break;
+      case 'show':
+        showIds.add(slot.showId);
+        for (const f of slot.filler ?? []) {
+          fillerIds.add(f.fillerListId);
+        }
+        break;
+      case 'custom-show':
+        customShowIds.add(slot.customShowId);
+        for (const f of slot.filler ?? []) {
+          fillerIds.add(f.fillerListId);
+        }
+        break;
+      case 'smart-collection':
+        smartCollectionIds.add(slot.smartCollectionId);
+        for (const f of slot.filler ?? []) {
+          fillerIds.add(f.fillerListId);
+        }
+        break;
+      case 'flex':
+      case 'redirect':
+        break;
+    }
+  }
+
+  return {
+    customShowIds,
+    fillerIds,
+    showIds,
+    smartCollectionIds,
+  };
+}
+
 @injectable()
 export class SlotSchedulerHelper {
   @InjectLogger() declare private readonly logger: Logger;
@@ -57,16 +109,19 @@ export class SlotSchedulerHelper {
       programs = await this.programDB.getProgramsByIds(request.programIds);
     }
 
+    const { customShowIds, fillerIds, showIds, smartCollectionIds } =
+      collectSlotEntityIds(request.schedule.slots);
+
     const [
       customShowPrograms,
       fillerPrograms,
       showPrograms,
       smartCollectionPrograms,
     ] = await Promise.all([
-      this.materializeCustomShowPrograms(request.schedule.slots),
-      this.materializeFillerLists(request.schedule.slots),
-      this.materializeShows(request.schedule.slots),
-      this.materializeSmartCollections(request.schedule.slots),
+      this.materializeCustomShowPrograms(customShowIds),
+      this.materializeFillerLists(fillerIds),
+      this.materializeShows(showIds),
+      this.materializeSmartCollections(smartCollectionIds),
     ]);
 
     const customShowContexts = reduce(
@@ -134,37 +189,17 @@ export class SlotSchedulerHelper {
       }
     }
 
-    const fillerListIds = uniq(
-      slots.flatMap((slot) => {
-        switch (slot.type) {
-          case 'filler':
-            return [slot.fillerListId];
-          case 'flex':
-          case 'redirect':
-            return [];
-          case 'show':
-          case 'custom-show':
-          case 'smart-collection':
-            return slot.filler?.map(({ fillerListId }) => fillerListId) ?? [];
-        }
-      }),
-    );
-    const showIds = uniq(
-      seq.collect(slots, (slot) =>
-        slot.type === 'show' ? slot.showId : undefined,
-      ),
-    );
-    const smartCollectionIds = uniq(
-      seq.collect(slots, (slot) =>
-        slot.type === 'smart-collection' ? slot.smartCollectionId : undefined,
-      ),
-    );
+    const {
+      fillerIds: fillerListIds,
+      showIds,
+      smartCollectionIds,
+    } = collectSlotEntityIds(slots);
 
     const [fillerLists, shows, smartCollections, missingChannelIds] =
       await Promise.all([
-        this.fillerDB.getFillerListsByIds(fillerListIds),
-        this.programDB.getProgramGroupings(showIds),
-        this.smartCollectionsDB.getByIds(smartCollectionIds),
+        this.fillerDB.getFillerListsByIds([...fillerListIds]),
+        this.programDB.getProgramGroupings([...showIds]),
+        this.smartCollectionsDB.getByIds([...smartCollectionIds]),
         this.findMissingRedirectChannelIds(slots),
       ]);
     const existingFillerListIds = new Set(fillerLists.map((l) => l.uuid));
@@ -241,21 +276,9 @@ export class SlotSchedulerHelper {
     return new Set(channelIds.filter((id) => !existing.has(id)));
   }
 
-  async materializeCustomShowPrograms(slots: BaseSlot[]) {
-    // Here's the big one - find shows that are included in the schedule but
-    // not currently saved to the channel.
-    const slottedCustomShows = reduce(
-      slots,
-      (acc, curr) => {
-        if (curr.type === 'custom-show') {
-          acc.add(curr.customShowId);
-        }
-        return acc;
-      },
-      new Set<string>(),
-    );
-
-    // Query
+  async materializeCustomShowPrograms(
+    slottedCustomShows: ReadonlySet<string>,
+  ): Promise<Record<string, ProgramWithRelationsOrm[]>> {
     return Object.fromEntries(
       await Promise.all(
         [...slottedCustomShows].map((show) =>
@@ -268,41 +291,12 @@ export class SlotSchedulerHelper {
   }
 
   async materializeFillerLists(
-    slots: BaseSlot[],
+    fillerListIds: ReadonlySet<string>,
   ): Promise<Record<string, ProgramWithRelationsOrm[]>> {
-    // Here's the big one - find shows that are included in the schedule but
-    // not currently saved to the channel.
-    const slotFiller = slots.flatMap((slot) => {
-      switch (slot.type) {
-        case 'filler':
-        case 'flex':
-        case 'redirect':
-          return [];
-        case 'show':
-        case 'custom-show':
-        case 'smart-collection':
-          return slot.filler?.map(({ fillerListId }) => fillerListId) ?? [];
-      }
-    });
-
-    const slottedFillerLists = reduce(
-      slots,
-      (acc, curr) => {
-        if (curr.type === 'filler') {
-          acc.add(curr.fillerListId);
-        }
-        return acc;
-      },
-      new Set<string>(),
-    );
-
-    slotFiller.forEach((id) => slottedFillerLists.add(id));
-
-    // Query
     const programsByFillerList: Record<string, ProgramWithRelationsOrm[]> =
       Object.fromEntries(
         await Promise.all(
-          [...slottedFillerLists].map((list) =>
+          [...fillerListIds].map((list) =>
             this.fillerDB
               .getFillerPrograms(list)
               .then((programs) => [list, programs] as const),
@@ -347,20 +341,13 @@ export class SlotSchedulerHelper {
     }
   }
 
-  async materializeShows(slots: BaseSlot[]) {
-    const showIds = uniq(
-      seq.collect(slots, (slot) => {
-        if (slot.type !== 'show') {
-          return;
-        }
-        return slot.showId;
-      }),
-    );
-
+  async materializeShows(
+    showIds: ReadonlySet<string>,
+  ): Promise<ProgramWithRelationsOrm[]> {
     const allDescendants: ProgramWithRelationsOrm[] = [];
 
     const batchResult = await Promise.all(
-      showIds
+      [...showIds]
         .map((id) => [id, 'show'] as const)
         .map(([groupId, type]) =>
           this.programDB
@@ -385,24 +372,15 @@ export class SlotSchedulerHelper {
   }
 
   async materializeSmartCollections(
-    slots: BaseSlot[],
+    collectionIds: ReadonlySet<string>,
   ): Promise<Record<string, ProgramWithRelationsOrm[]>> {
-    const collectionIds = uniq(
-      seq.collect(slots, (slot) => {
-        if (slot.type !== 'smart-collection') {
-          return;
-        }
-        return slot.smartCollectionId;
-      }),
-    );
-
-    if (collectionIds.length === 0) {
+    if (collectionIds.size === 0) {
       return {};
     }
 
     const resultsBySmartCollection = Object.fromEntries(
       await Promise.all(
-        collectionIds.map((id) =>
+        [...collectionIds].map((id) =>
           this.smartCollectionsDB
             .materializeSmartCollection(id, false)
             .then((results) => [id, results] as const),

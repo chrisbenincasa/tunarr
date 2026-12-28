@@ -945,6 +945,36 @@ export function getFillerIteratorsForSlot(
   return out;
 }
 
+export type SeasonFilterOptions = {
+  seasonFilter?: readonly number[];
+  seasonExcludeFilter?: readonly number[];
+};
+
+export function filterProgramsBySeason<
+  T extends Pick<ProgramWithRelationsOrm, 'season' | 'seasonNumber'>,
+>(
+  programs: readonly T[],
+  { seasonFilter = [], seasonExcludeFilter = [] }: SeasonFilterOptions,
+): T[] {
+  let filtered = [...programs];
+
+  if (seasonFilter.length > 0) {
+    filtered = filtered.filter((program) => {
+      const season = program.season?.index ?? program.seasonNumber;
+      return !isNil(season) && seasonFilter.includes(season);
+    });
+  }
+
+  if (seasonExcludeFilter.length > 0) {
+    filtered = filtered.filter((program) => {
+      const season = program.season?.index ?? program.seasonNumber;
+      return isNil(season) || !seasonExcludeFilter.includes(season);
+    });
+  }
+
+  return filtered;
+}
+
 function getShowProgramIterator(
   programBySlotType: ProgramMapping,
   slot: BaseShowProgrammingSlot,
@@ -952,23 +982,13 @@ function getShowProgramIterator(
   resume?: ProgramIteratorSnapshot,
   shuffle?: ShuffleOptions,
 ) {
-  let programs = uniqBy(
-    programBySlotType.content[`show.${slot.showId}`] ?? [],
-    (p) => p.uuid,
+  const programs = filterProgramsBySeason(
+    uniqBy(
+      programBySlotType.content[`show.${slot.showId}`] ?? [],
+      (p) => p.uuid,
+    ),
+    slot,
   );
-
-  if (slot.seasonFilter.length > 0) {
-    programs = programs.filter((program) => {
-      const season = program.season?.index ?? program.seasonNumber;
-      return !isNil(season) && slot.seasonFilter.includes(season);
-    });
-  }
-  if (slot.seasonExcludeFilter?.length > 0) {
-    programs = programs.filter((program) => {
-      const season = program.season?.index ?? program.seasonNumber;
-      return isNil(season) || !slot.seasonExcludeFilter.includes(season);
-    });
-  }
 
   switch (slot.order) {
     case 'next':
