@@ -35,6 +35,7 @@ import type {
 } from './slotIteratorState.ts';
 import type {
   PaddedProgram,
+  ProgramTypesById,
   SlotIteratorResult,
   SlotSchedulerProgram,
 } from './slotSchedulerUtil.js';
@@ -50,6 +51,7 @@ import {
   deduplicateSlotIds,
   distributeFlex,
   getFillerIteratorsForSlot,
+  getProgramTypesById,
   maybeAddPrePostFiller,
   partitionSchedulablePrograms,
   pushOrExtendFlex,
@@ -78,6 +80,7 @@ class ScheduleContext {
   #engine: MersenneTwister19937;
   #unschedulablePrograms: SlotSchedulerProgram[];
   #snapshotIterators: SlotIteratorResult['snapshotIterators'];
+  readonly programTypesById: ProgramTypesById;
 
   constructor(
     schedule: RandomSlotSchedule,
@@ -100,6 +103,7 @@ class ScheduleContext {
     );
     this.#unschedulablePrograms = unschedulable;
     const programMap = createProgramMap(schedulable, missingRedirectChannelIds);
+    this.programTypesById = getProgramTypesById(schedulable);
     const fillerIterators = createFillerIterators(
       schedule.slots,
       programMap,
@@ -402,6 +406,7 @@ export class RandomSlotScheduler {
             pp,
             currSlot,
             currSlot.midRollConfig,
+            context.programTypesById,
             context.random,
             +context.timeCursor + midRollOffset,
             undefined,

@@ -46,6 +46,7 @@ import {
   deduplicateSlotIds,
   distributeFlex,
   getFillerIteratorsForSlot,
+  getProgramTypesById,
   maybeAddPrePostFiller,
 } from './slotSchedulerUtil.js';
 import type { SlotCheckpoint } from './slotCheckpoints.ts';
@@ -135,6 +136,7 @@ export async function scheduleTimeSlots(
     allPrograms,
     cycle.missingRedirectChannelIds,
   );
+  const programTypesById = getProgramTypesById(allPrograms);
   const fillerIterators = createFillerIterators(
     schedule.slots,
     programMap,
@@ -421,6 +423,7 @@ export async function scheduleTimeSlots(
         pp,
         currSlot,
         currSlot.midRollConfig,
+        programTypesById,
         random,
         +timeCursor + midRollOffset,
         breakBudgetMs,
