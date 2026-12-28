@@ -81,10 +81,27 @@ export class ChannelReadOpsRepository {
     });
   }
 
+  getChannelByNumber(
+    number: number,
+    subNumber: number | null = null,
+  ): Promise<Maybe<ChannelOrm>> {
+    return this.db.query.channels
+      .findFirst({
+        where: (fields, { and, eq, isNull }) =>
+          and(
+            eq(fields.number, number),
+            subNumber === null
+              ? isNull(fields.subNumber)
+              : eq(fields.subNumber, subNumber),
+          ),
+      })
+      .execute();
+  }
+
   getAllChannels(): Promise<ChannelOrm[]> {
     return this.db.query.channels
       .findMany({
-        orderBy: (fields, { asc }) => asc(fields.number),
+        orderBy: (fields, { asc }) => [asc(fields.number), asc(fields.subNumber)],
       })
       .execute();
   }

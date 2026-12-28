@@ -192,6 +192,12 @@ export const ChannelSchema = z.object({
   id: z.string(),
   name: z.string(),
   number: z.number(),
+  /**
+   * The minor half of a dotted channel number: "5.1" is number 5 with
+   * subNumber 1. null is a plain channel. 0 is rejected, so "5" and "5.0"
+   * cannot both exist and only one plain channel can hold a number.
+   */
+  subNumber: z.number().int().min(1).nullable(),
   offline: ChannelOfflineSchema,
   startTime: z.number(),
   stealth: z.boolean(),
@@ -236,6 +242,8 @@ export const SaveableChannelSchema = ChannelSchema.omit({
     onDemand: true,
     // Omitted leaves the assignment unchanged; null clears it.
     streamSelectionProfileId: true,
+    // Omitted leaves the subchannel unchanged; null turns the channel plain.
+    subNumber: true,
   })
   .extend({
     icon: StrictChannelIconSchema,

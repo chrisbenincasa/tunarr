@@ -33,6 +33,7 @@ function setupDb() {
       icon TEXT NOT NULL,
       name TEXT NOT NULL,
       number INTEGER NOT NULL UNIQUE,
+      sub_number INTEGER,
       offline TEXT NOT NULL,
       start_time INTEGER NOT NULL,
       stealth INTEGER DEFAULT 0,

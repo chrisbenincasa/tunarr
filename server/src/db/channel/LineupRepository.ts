@@ -242,7 +242,7 @@ export class LineupRepository {
   async removeRedirectReferences(toChannel: string): Promise<void> {
     const allChannels = await this.drizzleDB.query.channels
       .findMany({
-        orderBy: (fields, { asc }) => asc(fields.number),
+        orderBy: (fields, { asc }) => [asc(fields.number), asc(fields.subNumber)],
       })
       .execute();
 
@@ -586,7 +586,7 @@ export class LineupRepository {
     Record<string, { channel: ChannelOrm; lineup: Lineup }>
   > {
     const allChannels = await this.drizzleDB.query.channels
-      .findMany({ orderBy: (fields, { asc }) => asc(fields.number) })
+      .findMany({ orderBy: (fields, { asc }) => [asc(fields.number), asc(fields.subNumber)] })
       .execute();
     return mapReduceAsyncSeq(
       allChannels,
@@ -606,7 +606,7 @@ export class LineupRepository {
     forceRead: boolean = false,
   ): Promise<Record<string, ChannelAndLineup>> {
     const allChannels = await this.drizzleDB.query.channels
-      .findMany({ orderBy: (fields, { asc }) => asc(fields.number) })
+      .findMany({ orderBy: (fields, { asc }) => [asc(fields.number), asc(fields.subNumber)] })
       .execute();
     return asyncMapToRecord(
       allChannels,
@@ -620,7 +620,7 @@ export class LineupRepository {
 
   async loadAllRawLineups(): Promise<Record<string, ChannelAndRawLineup>> {
     const allChannels = await this.drizzleDB.query.channels
-      .findMany({ orderBy: (fields, { asc }) => asc(fields.number) })
+      .findMany({ orderBy: (fields, { asc }) => [asc(fields.number), asc(fields.subNumber)] })
       .execute();
     return asyncMapToRecord(
       allChannels,

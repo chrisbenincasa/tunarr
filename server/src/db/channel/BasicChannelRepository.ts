@@ -3,6 +3,7 @@ import { ChannelNotFoundError } from '@/types/errors.js';
 import { KEYS } from '@/types/inject.js';
 import { Result } from '@/types/result.js';
 import type { Maybe } from '@/types/util.js';
+import { formatChannelNumber } from '@/util/channels.ts';
 import dayjs from '@/util/dayjs.js';
 import { isLocalServerUrl } from '@/util/serverUtil.js';
 import type {
@@ -62,6 +63,7 @@ function updateRequestToChannel(
 
   return {
     number: updateReq.number,
+    subNumber: updateReq.subNumber,
     watermark: sanitizedWatermark ?? undefined,
     icon: updateReq.icon,
     guideMinimumDuration: updateReq.guideMinimumDuration,
@@ -91,6 +93,7 @@ function createRequestToChannel(saveReq: SaveableChannel): NewChannelOrm {
     createdAt: now,
     updatedAt: now,
     number: saveReq.number,
+    subNumber: saveReq.subNumber ?? null,
     watermark: saveReq.watermark ?? null,
     icon: saveReq.icon,
     guideMinimumDuration: saveReq.guideMinimumDuration,
@@ -127,10 +130,16 @@ export class BasicChannelRepository {
   ): Promise<
     ChannelAndLineup<MarkRequired<ChannelOrmWithRelations, 'fillerShows'>>
   > {
-    const existing = await this.channelReadOpsRepo.getChannel(createReq.number);
+    const existing = await this.channelReadOpsRepo.getChannelByNumber(
+      createReq.number,
+      createReq.subNumber ?? null,
+    );
     if (!isNil(existing)) {
       throw new Error(
-        `Channel with number ${createReq.number} already exists: ${existing.name}`,
+        `Channel with number ${formatChannelNumber({
+          number: createReq.number,
+          subNumber: createReq.subNumber ?? null,
+        })} already exists: ${existing.name}`,
       );
     }
 
@@ -365,6 +374,7 @@ export class BasicChannelRepository {
           uuid: newChannelId,
           name: `${channel.name} - Copy`,
           number: maxNumber + 1,
+          subNumber: null,
           icon: channel.icon,
           offline: channel.offline,
           watermark: channel.watermark,

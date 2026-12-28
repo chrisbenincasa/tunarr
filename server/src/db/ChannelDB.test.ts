@@ -29,6 +29,7 @@ import { ChannelProgramRepository } from './channel/ChannelProgramRepository.ts'
 import { LineupRepository } from './channel/LineupRepository.ts';
 import { ChannelReadOpsRepository } from './channel/ChannelReadOpsRepository.ts';
 import { MaterializeLineupCommand } from '../commands/MaterializeLineupCommand.ts';
+import { formatChannelNumber } from '../util/channels.ts';
 
 type Fixture = {
   db: string;
@@ -1450,5 +1451,99 @@ describe('ChannelDB', () => {
       const lineup = await channelDb.loadChannelAndLineup(nonExistentId);
       expect(lineup).toBeNull();
     });
+  });
+});
+
+describe('Channel subchannel numbers', () => {
+  test('a plain number and its subchannels coexist; duplicates are rejected', async ({
+    channelDb,
+    defaultTranscodeConfigId,
+  }) => {
+    await channelDb.saveChannel(
+      createSaveableChannel(defaultTranscodeConfigId, { number: 5 }),
+    );
+    await channelDb.saveChannel(
+      createSaveableChannel(defaultTranscodeConfigId, {
+        number: 5,
+        subNumber: 1,
+      }),
+    );
+    await channelDb.saveChannel(
+      createSaveableChannel(defaultTranscodeConfigId, {
+        number: 5,
+        subNumber: 2,
+      }),
+    );
+
+    await expect(
+      channelDb.saveChannel(
+        createSaveableChannel(defaultTranscodeConfigId, { number: 5 }),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      channelDb.saveChannel(
+        createSaveableChannel(defaultTranscodeConfigId, {
+          number: 5,
+          subNumber: 1,
+        }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  test('subchannel 0 is rejected', async ({
+    channelDb,
+    defaultTranscodeConfigId,
+  }) => {
+    await expect(
+      channelDb.saveChannel(
+        createSaveableChannel(defaultTranscodeConfigId, {
+          number: 7,
+          subNumber: 0,
+        }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  test('channels sort by number, then by subchannel with the plain one first', async ({
+    channelDb,
+    defaultTranscodeConfigId,
+  }) => {
+    const rows: Array<{ number: number; subNumber?: number | null }> = [
+      { number: 2 },
+      { number: 1, subNumber: 10 },
+      { number: 1 },
+      { number: 1, subNumber: 2 },
+      { number: 1, subNumber: 1 },
+    ];
+    for (const row of rows) {
+      await channelDb.saveChannel(
+        createSaveableChannel(defaultTranscodeConfigId, row),
+      );
+    }
+
+    const all = await channelDb.getAllChannels();
+    expect(all.map((channel) => formatChannelNumber(channel))).toEqual([
+      '1',
+      '1.1',
+      '1.2',
+      '1.10',
+      '2',
+    ]);
+  });
+
+  test('copying a subchannel produces the next plain number', async ({
+    channelDb,
+    defaultTranscodeConfigId,
+  }) => {
+    const original = await channelDb.saveChannel(
+      createSaveableChannel(defaultTranscodeConfigId, {
+        number: 5,
+        subNumber: 1,
+      }),
+    );
+
+    const copy = await channelDb.copyChannel(original.channel.uuid);
+    expect(copy.channel.number).toBe(6);
+    expect(copy.channel.subNumber).toBeNull();
   });
 });

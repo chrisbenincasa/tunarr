@@ -72,7 +72,7 @@ export class ChannelProgramRepository {
           },
         },
       },
-      orderBy: (fields, { asc }) => asc(fields.number),
+      orderBy: (fields, { asc }) => [asc(fields.number), asc(fields.subNumber)],
     });
 
     if (channelsAndPrograms) {

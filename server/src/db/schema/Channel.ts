@@ -1,5 +1,5 @@
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm';
-import { inArray, relations } from 'drizzle-orm';
+import { inArray, relations, sql } from 'drizzle-orm';
 import {
   check,
   getTableConfig,
@@ -39,7 +39,8 @@ export const Channel = sqliteTable(
     guideMinimumDuration: integer().notNull(),
     icon: text({ mode: 'json' }).$type<ChannelIcon>().notNull(),
     name: text().notNull(),
-    number: integer().notNull().unique(),
+    number: integer().notNull(),
+    subNumber: integer(),
     offline: text({ mode: 'json' }).$type<ChannelOfflineSettings>().notNull(),
     startTime: wholeMs().notNull(),
     stealth: integer({ mode: 'boolean' }).default(false),
@@ -54,7 +55,16 @@ export const Channel = sqliteTable(
     ),
   },
   (table) => [
-    uniqueIndex('channel_number_unique').on(table.number),
+    uniqueIndex('channel_number_plain_unique')
+      .on(table.number)
+      .where(sql`${table.subNumber} IS NULL`),
+    uniqueIndex('channel_number_sub_unique')
+      .on(table.number, table.subNumber)
+      .where(sql`${table.subNumber} IS NOT NULL`),
+    check(
+      'channel_sub_number_check',
+      sql`${table.subNumber} IS NULL OR ${table.subNumber} >= 1`,
+    ),
     check(
       'channel_stream_mode_check',
       inArray(table.streamMode, table.streamMode.enumValues).inlineParams(),
