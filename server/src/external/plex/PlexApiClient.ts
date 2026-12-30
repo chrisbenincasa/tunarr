@@ -1133,8 +1133,7 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
 
       return this.makeSuccessResult(subtitlesResult);
     } catch (e) {
-      const err = caughtErrorToError(e);
-      return this.makeErrorResult('generic_request_error', err.message);
+      return this.requestErrorResult(e);
     }
   }
 

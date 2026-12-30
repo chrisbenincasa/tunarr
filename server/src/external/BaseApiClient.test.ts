@@ -78,6 +78,12 @@ describe('doTypeCheckedGet', () => {
 
     expect(result.isFailure()).toBe(true);
     expect(result.error.type).toBe(expected);
+    expect(result.error.name).toBe('QueryError');
+    expect(result.error.constructor.name).toBe('QueryError');
+    expect(result.error.httpStatus).toBe(status);
+    expect(result.error.method).toBe('GET');
+    expect(result.error.url).toContain(`/status/${status}`);
+    expect(result.error.responseData).toEqual({ ok: true });
   });
 
   test('reports a schema mismatch as a parse error', async () => {

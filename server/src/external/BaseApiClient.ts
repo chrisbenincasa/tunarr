@@ -54,8 +54,33 @@ const QueryErrorCodes = [
 ] as const;
 type QueryErrorCode = TupleToUnion<typeof QueryErrorCodes>;
 
-export abstract class QueryError extends WrappedError {
-  readonly type!: QueryErrorCode;
+export type QueryErrorDetails = {
+  httpStatus?: number;
+  method?: string;
+  url?: string;
+  responseData?: unknown;
+};
+
+export class QueryError extends WrappedError {
+  readonly type: QueryErrorCode;
+  readonly httpStatus?: number;
+  readonly method?: string;
+  readonly url?: string;
+  readonly responseData?: unknown;
+
+  constructor(
+    type: QueryErrorCode,
+    message?: string,
+    details?: QueryErrorDetails,
+  ) {
+    super(message);
+    this.name = 'QueryError';
+    this.type = type;
+    this.httpStatus = details?.httpStatus;
+    this.method = details?.method;
+    this.url = details?.url;
+    this.responseData = details?.responseData;
+  }
 
   static isQueryError(e: unknown): e is QueryError {
     return (
@@ -65,14 +90,19 @@ export abstract class QueryError extends WrappedError {
     );
   }
 
-  static genericQueryError(message?: string): QueryError {
-    return this.create('generic_request_error', message);
+  static genericQueryError(
+    message?: string,
+    details?: QueryErrorDetails,
+  ): QueryError {
+    return this.create('generic_request_error', message, details);
   }
 
-  static create(type: QueryErrorCode, message?: string): QueryError {
-    return new (class extends QueryError {
-      type = type;
-    })(message);
+  static create(
+    type: QueryErrorCode,
+    message?: string,
+    details?: QueryErrorDetails,
+  ): QueryError {
+    return new QueryError(type, message, details);
   }
 }
 
@@ -161,20 +191,46 @@ export abstract class BaseApiClient<
   // `doRequest` throws on any transport or status error, so every failure the
   // declared QueryResult can carry is classified here.
   protected requestErrorResult<T>(error: unknown): QueryResult<T> {
+    const details = this.getErrorDetails(error);
     if (isAxiosError(error)) {
       const status = error.response?.status ?? error.status;
       if (status === 404) {
-        return this.makeErrorResult('not_found', error.message);
+        return this.makeErrorResult('not_found', error.message, details);
       }
       if (status === 401 || status === 403) {
-        return this.makeErrorResult('auth_error', error.message);
+        return this.makeErrorResult('auth_error', error.message, details);
       }
     }
 
     return this.makeErrorResult(
       'generic_request_error',
       isError(error) ? error.message : String(error),
+      details,
     );
+  }
+
+  protected getErrorDetails(error: unknown): QueryErrorDetails | undefined {
+    if (!isAxiosError(error)) {
+      return undefined;
+    }
+
+    const method = error.config?.method?.toUpperCase();
+    const url = error.config
+      ? this.axiosInstance.getUri(error.config)
+      : undefined;
+    const httpStatus = error.response?.status ?? error.status;
+    const rawData: unknown = error.response?.data;
+    const responseData =
+      isString(rawData) && rawData.length > 500
+        ? `${rawData.slice(0, 500)}...`
+        : rawData;
+
+    return {
+      httpStatus,
+      method,
+      url,
+      responseData,
+    };
   }
 
   protected preRequestValidate<T>(
@@ -186,9 +242,10 @@ export abstract class BaseApiClient<
   protected makeErrorResult<T>(
     type: QueryErrorCode,
     message?: string,
+    details?: QueryErrorDetails,
   ): QueryResult<T> {
     return Result.failure<T, QueryError>(
-      QueryError.create(type, message ?? 'Unknown Error'),
+      QueryError.create(type, message ?? 'Unknown Error', details),
     );
   }
 
@@ -237,16 +294,29 @@ export abstract class BaseApiClient<
           );
         }
         if (isDefined(error.response)) {
-          const { status, headers } = error.response;
+          const { status, statusText, headers } = error.response;
+          const method = error.config?.method?.toUpperCase() ?? 'UNKNOWN';
+          const resolvedUrl = error.config
+            ? this.axiosInstance.getUri(error.config)
+            : (req.url ?? '');
           // The request was made and the server responded with a status code
           // that falls out of the range of 2xx
           this.logger.warn(
-            'API client response error: path: %s, status %d, params: %O, data: %O, headers: %O',
-            error.config?.url ?? '',
+            {
+              method,
+              url: resolvedUrl,
+              path: error.config?.url ?? '',
+              status,
+              statusText,
+              params: (error.config?.params as unknown) ?? {},
+              data: error.response.data as unknown,
+              headers,
+            },
+            'API client response error: %s %s -> %d%s',
+            method,
+            resolvedUrl,
             status,
-            (error.config?.params as unknown) ?? {},
-            error.response.data as unknown as object,
-            headers,
+            statusText ? ` ${statusText}` : '',
           );
         } else if (error.request) {
           this.logger.error(

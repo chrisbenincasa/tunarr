@@ -334,6 +334,8 @@ export class SubtitleExtractorTask extends Task2<
             externalSourceId: mediaSource.uuid,
             sourceType: dbProgram.sourceType,
             uuid: dbProgram.uuid,
+            title: dbProgram.title,
+            mediaSourceName: mediaSource.name,
           },
           {
             streamIndex: subtitle.streamIndex ?? undefined,
@@ -341,6 +343,9 @@ export class SubtitleExtractorTask extends Task2<
             // External subtitles have no stream index, so the source-relative
             // location is what keeps their cache entries distinct.
             key: subtitleKey,
+            subtitleId: subtitle.uuid,
+            sourcePath: subtitle.sourcePath ?? undefined,
+            language: subtitle.language,
           },
           () => this.fetchExternalSubtitle(mediaSource, subtitleKey),
         ),
