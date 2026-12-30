@@ -2,17 +2,46 @@ import { tag } from '@tunarr/types';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { v4 } from 'uuid';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod/v4';
 import type { MediaSourceName } from '../db/schema/base.ts';
 import { BaseApiClient } from './BaseApiClient.ts';
 
-class TestApiClient extends BaseApiClient {}
+class TestApiClient extends BaseApiClient {
+  get testLogger() {
+    return this.logger;
+  }
+
+  get testAxios() {
+    return this.axiosInstance;
+  }
+}
 
 const ResponseSchema = z.object({ ok: z.boolean() });
 
 let server: http.Server;
+let baseUri: string;
 let client: TestApiClient;
+
+function makeClient(uri: string) {
+  return new TestApiClient({
+    mediaSource: {
+      uri,
+      accessToken: 'token',
+      name: tag<MediaSourceName>('test'),
+      uuid: tag(v4()),
+      userId: null,
+      username: null,
+      type: 'jellyfin',
+      mediaType: null,
+      libraries: [],
+      paths: [],
+      replacePaths: [],
+      sendPlayStatusUpdates: false,
+      consecutiveAuthFailures: 0,
+    },
+  });
+}
 
 // `/status/<code>` echoes that status; `/ok` and `/wrong-shape` return 200.
 beforeAll(async () => {
@@ -31,23 +60,8 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 
   const { port } = server.address() as AddressInfo;
-  client = new TestApiClient({
-    mediaSource: {
-      uri: `http://127.0.0.1:${port}`,
-      accessToken: 'token',
-      name: tag<MediaSourceName>('test'),
-      uuid: tag(v4()),
-      userId: null,
-      username: null,
-      type: 'jellyfin',
-      mediaType: null,
-      libraries: [],
-      paths: [],
-      replacePaths: [],
-      sendPlayStatusUpdates: false,
-      consecutiveAuthFailures: 0,
-    },
-  });
+  baseUri = `http://127.0.0.1:${port}`;
+  client = makeClient(baseUri);
 });
 
 afterAll(() => {
@@ -90,5 +104,120 @@ describe('doTypeCheckedGet', () => {
     expect(result.error.type).toBe('parse_error');
     expect(result.error.message).toContain('expected boolean, received string');
     expect(result.error.message).toContain('at ok');
+  });
+});
+
+describe('doRequest logging', () => {
+  test('logs a single warning for 404 responses', async () => {
+    const warnSpy = vi.spyOn(client.testLogger, 'warn');
+    try {
+      await expect(client.doGet({ url: '/status/404' })).rejects.toThrow();
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          method: 'GET',
+          url: `${baseUri}/status/404`,
+          status: 404,
+        }),
+        'Not found: %s %s',
+        'GET',
+        `${baseUri}/status/404`,
+      );
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  test('includes method, url, baseURL, and error code on transport errors', async () => {
+    // Bind and immediately close an ephemeral server to obtain a refused port.
+    const closedServer = http.createServer();
+    await new Promise<void>((resolve) =>
+      closedServer.listen(0, '127.0.0.1', resolve),
+    );
+    const { port } = closedServer.address() as AddressInfo;
+    await new Promise<void>((resolve) => closedServer.close(() => resolve()));
+
+    const unreachableUri = `http://127.0.0.1:${port}`;
+    const unreachableClient = makeClient(unreachableUri);
+    const errorSpy = vi.spyOn(unreachableClient.testLogger, 'error');
+
+    try {
+      await expect(
+        unreachableClient.doGet({ url: '/items/123' }),
+      ).rejects.toThrow();
+
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          method: 'GET',
+          url: `${unreachableUri}/items/123`,
+          baseURL: unreachableUri,
+          code: 'ECONNREFUSED',
+        }),
+        'API client request error (%s %s): %s',
+        'GET',
+        `${unreachableUri}/items/123`,
+        expect.any(String),
+      );
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('includes request context when a non-Axios Error is thrown', async () => {
+    const requestSpy = vi
+      .spyOn(client.testAxios, 'request')
+      .mockRejectedValueOnce(new Error('unexpected failure'));
+    const errorSpy = vi.spyOn(client.testLogger, 'error');
+
+    try {
+      await expect(client.doPost({ url: '/submit' })).rejects.toThrow(
+        'unexpected failure',
+      );
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          method: 'POST',
+          url: `${baseUri}/submit`,
+        }),
+        'API client error (%s %s): %s',
+        'POST',
+        `${baseUri}/submit`,
+        'unexpected failure',
+      );
+    } finally {
+      requestSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  test('includes request context and value when an unknown non-Error is thrown', async () => {
+    const unknownVal = { weird: 42 };
+    const requestSpy = vi
+      .spyOn(client.testAxios, 'request')
+      .mockRejectedValueOnce(unknownVal);
+    const errorSpy = vi.spyOn(client.testLogger, 'error');
+
+    try {
+      await expect(client.doGet({ url: '/weird' })).rejects.toThrow(
+        'Unknown error',
+      );
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          err: unknownVal,
+          method: 'GET',
+          url: `${baseUri}/weird`,
+        }),
+        'Unknown error type thrown (%s %s): %O',
+        'GET',
+        `${baseUri}/weird`,
+        unknownVal,
+      );
+    } finally {
+      requestSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
   });
 });

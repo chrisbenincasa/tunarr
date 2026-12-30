@@ -4,18 +4,25 @@ import { isNodeError } from '../util/index.ts';
 const WrappedErrorTag = Symbol('wrappedError');
 
 // Extend Error but allow different hierarchies of typed errors
-export abstract class WrappedError extends Error {
+export class WrappedError extends Error {
   [WrappedErrorTag] = true;
-  cause?: Error;
+  declare cause?: Error;
+
+  constructor(message?: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = this.constructor.name;
+  }
 
   static fromError(e: Error): WrappedError {
-    return new (class extends WrappedError {
-      cause?: Error | undefined = e;
-    })();
+    const err = new WrappedError(e.message, { cause: e });
+    if (e.stack) {
+      err.stack = e.stack;
+    }
+    return err;
   }
 
   static forMessage(msg: string, cause?: Error): WrappedError {
-    return this.fromError(new Error(msg, cause));
+    return new WrappedError(msg, cause ? { cause } : undefined);
   }
 
   nodeErrorCode(): NodeJS.ErrnoException['code'] {
@@ -116,8 +123,8 @@ export function findBadRequestError(e: unknown): BadRequestError | undefined {
   return;
 }
 
-// Result.attempt* hides the thrown error inside an anonymous, message-less
-// WrappedError. Returns the error that was actually thrown.
+// Result.attempt* wraps the thrown error inside a WrappedError.
+// Returns the error that was actually thrown.
 export function unwrapError(e: Error): Error {
   let current = e;
   while (
