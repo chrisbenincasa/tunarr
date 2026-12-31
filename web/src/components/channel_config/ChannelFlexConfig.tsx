@@ -20,22 +20,10 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import {
-  find,
-  isNumber,
-  isUndefined,
-  map,
-  pullAt,
-  range,
-  reject,
-  round,
-  some,
-  sumBy,
-} from 'lodash-es';
+import { find, isNumber, isUndefined, map, reject, some } from 'lodash-es';
 import { useCallback } from 'react';
-import { useStateFromSource } from '../../hooks/useStateFromSource.ts';
 import { Controller, useFieldArray } from 'react-hook-form';
-import { useDebounceCallback } from 'usehooks-ts';
+import { useStateFromSource } from '../../hooks/useStateFromSource.ts';
 import { typedProperty } from '../../helpers/util.ts';
 import { useChannelFormContext } from '../../hooks/useChannelFormContext.ts';
 import { useFillerLists } from '../../hooks/useFillerLists.ts';
@@ -49,13 +37,19 @@ import {
   ChannelFallbackClipInput,
   KeptFallbackClip,
 } from './ChannelFallbackClipInput.tsx';
+import {
+  addFillerWeight,
+  adjustFillerWeights,
+  normalizeFillerWeights,
+  removeFillerWeight,
+} from './fillerWeights.ts';
 
 export function ChannelFlexConfig() {
   const { t } = useLingui();
   const { backendUri } = useSettings();
   const channel = useStore((s) => s.channelEditor.currentEntity);
   const { data: fillerLists, isPending: fillerListsLoading } = useFillerLists();
-  const { control, watch } = useChannelFormContext();
+  const { control, getValues, watch } = useChannelFormContext();
   const collectionControls = useFieldArray({
     control,
     name: 'fillerCollections',
@@ -72,19 +66,12 @@ export function ChannelFlexConfig() {
 
   const [weights, setWeights] = useStateFromSource(
     channelFillerLists,
-    (lists): number[] => map(lists, 'weight'),
+    (lists): number[] => normalizeFillerWeights(map(lists, 'weight')),
   );
 
-  const updateFormWeights = useDebounceCallback(
-    useCallback(() => {
-      collectionControls.replace(
-        map(channelFillerLists, (cfl, idx) => ({
-          ...cfl,
-          weight: weights[idx],
-        })),
-      );
-    }, [channelFillerLists, collectionControls, weights]),
-    100,
+  const getCurrentFillerLists = useCallback(
+    () => getValues('fillerCollections') ?? channelFillerLists,
+    [channelFillerLists, getValues],
   );
 
   const addFillerList = useCallback(
@@ -92,92 +79,90 @@ export function ChannelFlexConfig() {
       if (id === '_unused') {
         return;
       }
-      const oldLists = channelFillerLists ? [...channelFillerLists] : [];
-
-      const newWeight = round(100 / (oldLists.length + 1), 2);
-      const distributeWeight = round(newWeight / oldLists.length, 2);
+      const oldLists = getCurrentFillerLists();
+      const newWeights = addFillerWeight(map(oldLists, 'weight'));
+      const [newWeight, ...existingWeights] = newWeights;
       const newLists = [
         {
           id,
           cooldownSeconds: 30,
           weight: newWeight,
         },
-        ...map(oldLists, (list) => ({
+        ...map(oldLists, (list, idx) => ({
           ...list,
-          weight: list.weight - distributeWeight,
+          weight: existingWeights[idx],
         })),
       ];
 
-      setWeights(map(newLists, 'weight'));
+      setWeights(newWeights);
       collectionControls.replace(newLists);
     },
-    [channelFillerLists, collectionControls, setWeights],
+    [collectionControls, getCurrentFillerLists, setWeights],
   );
 
   const removeSelectedFillerList = useCallback(
     (idx: number) => {
-      if (!channelFillerLists) {
+      const currentLists = getCurrentFillerLists();
+      if (currentLists.length === 0) {
         return;
       }
 
-      const removed = pullAt(channelFillerLists, idx);
-      const removedWeight = sumBy(removed, 'weight');
-      const distributeWeight =
-        channelFillerLists.length > 0
-          ? round(removedWeight / channelFillerLists.length, 2)
-          : 0;
-      const newLists = map(channelFillerLists, (list) => ({
+      const remainingLists = currentLists.filter((_, i) => i !== idx);
+      const newWeights = removeFillerWeight(map(currentLists, 'weight'), idx);
+      const newLists = map(remainingLists, (list, i) => ({
         ...list,
-        weight: list.weight + distributeWeight,
+        weight: newWeights[i],
       }));
 
-      setWeights(map(newLists, 'weight'));
+      setWeights(newWeights);
       collectionControls.replace(newLists);
     },
-    [channelFillerLists, collectionControls, setWeights],
+    [collectionControls, getCurrentFillerLists, setWeights],
   );
 
-  const adjustWeights = useCallback(
-    (idx: number, value: string | number, upscaleAmt: number) => {
-      if (!channelFillerLists) {
-        return;
+  const computeAdjustedWeights = useCallback(
+    (idx: number, value: number | number[], upscaleAmt: number) => {
+      const rawValue = Array.isArray(value) ? value[0] : value;
+      if (!isNumber(rawValue) || Number.isNaN(rawValue)) {
+        return null;
       }
-
-      let newWeight = isNumber(value) ? value : parseInt(value);
-      if (isNaN(newWeight)) {
-        return;
-      }
-      newWeight /= upscaleAmt;
-      const oldWeight = weights[idx];
-      const scale = round((newWeight - oldWeight) / oldWeight, 2);
-      if (scale === 0) {
-        return;
-      }
-      const newRemainingWeight = 100 - newWeight;
-      const oldRemainingWeight = 100 - oldWeight;
-
-      const newWeights = map(range(channelFillerLists.length), (i) => {
-        if (idx === i) {
-          return newWeight;
-        } else if (weights[i] === 0) {
-          // If the adjusted slot is coming down from 100% weight
-          // just distribute the remaining weight among the other slots
-          return round(newRemainingWeight / (channelFillerLists.length - 1), 2);
-        } else {
-          // Take the percentage portion of the old weight
-          // from the newRemainingWeight. This scales the weights
-          // relative to their existing proportion.
-          const prevWeight = weights[i];
-          const prevPortion = round(prevWeight / oldRemainingWeight, 4);
-          return round(newRemainingWeight * prevPortion, 2);
-        }
-      });
-
-      setWeights(newWeights);
-
-      updateFormWeights();
+      return adjustFillerWeights(weights, idx, rawValue / upscaleAmt);
     },
-    [channelFillerLists, setWeights, updateFormWeights, weights],
+    [weights],
+  );
+
+  const handleWeightChange = useCallback(
+    (idx: number, value: number | number[], upscaleAmt: number) => {
+      const newWeights = computeAdjustedWeights(idx, value, upscaleAmt);
+      if (!newWeights) {
+        return;
+      }
+      setWeights(newWeights);
+    },
+    [computeAdjustedWeights, setWeights],
+  );
+
+  const handleWeightCommit = useCallback(
+    (idx: number, value: number | number[], upscaleAmt: number) => {
+      const newWeights = computeAdjustedWeights(idx, value, upscaleAmt);
+      if (!newWeights) {
+        return;
+      }
+      const currentLists = getCurrentFillerLists();
+      setWeights(newWeights);
+      collectionControls.replace(
+        map(currentLists, (cfl, i) => ({
+          ...cfl,
+          weight: newWeights[i],
+        })),
+      );
+    },
+    [
+      collectionControls,
+      computeAdjustedWeights,
+      getCurrentFillerLists,
+      setWeights,
+    ],
   );
 
   const renderFillerLists = () => {
@@ -262,9 +247,11 @@ export function ChannelFlexConfig() {
                     min={0}
                     max={1000}
                     value={weights[index] * 10}
-                    onChange={(_, value) => adjustWeights(index, value, 10)}
+                    onChange={(_, value) =>
+                      handleWeightChange(index, value, 10)
+                    }
                     onChangeCommitted={(_, value) =>
-                      adjustWeights(index, value, 10)
+                      handleWeightCommit(index, value, 10)
                     }
                   />
                   <Typography
