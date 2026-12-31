@@ -18,10 +18,13 @@ describe('SlotFillerDialogPanel', () => {
   test('resets fillerSourceType to collection when picking a collection over a playlist filler', async () => {
     let slotForm: UseFormReturn<BaseSlot> | undefined;
     const defaultSlot: BaseSlot = {
+      id: 'slot-1',
       type: 'show',
       showId: 'show-1',
       order: 'next',
       direction: 'asc',
+      seasonFilter: [],
+      seasonExcludeFilter: [],
       filler: [
         {
           types: ['pre'],
