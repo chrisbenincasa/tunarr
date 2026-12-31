@@ -74,23 +74,6 @@ export const ProgramCalendarView = ({
 
   const calendarState = providedCalendarState ?? internalCalendarState;
 
-  const addMonths = useCallback(
-    (num: number = 1) => {
-      handleCalendarStateChange({
-        ...calendarState,
-        month: calendarState.month + num,
-      });
-    },
-    [calendarState, handleCalendarStateChange],
-  );
-
-  const subtractMonths = useCallback(
-    (num: number = 1) => {
-      addMonths(-num);
-    },
-    [addMonths],
-  );
-
   const monthStart = useMemo(
     () =>
       providedDjs()
@@ -98,6 +81,21 @@ export const ProgramCalendarView = ({
         .year(calendarState.year)
         .startOf('month'),
     [calendarState.month, calendarState.year, providedDjs],
+  );
+
+  const addMonths = useCallback(
+    (num: number = 1) => {
+      const next = monthStart.add(num, 'month');
+      handleCalendarStateChange({ month: next.month(), year: next.year() });
+    },
+    [monthStart, handleCalendarStateChange],
+  );
+
+  const subtractMonths = useCallback(
+    (num: number = 1) => {
+      addMonths(-num);
+    },
+    [addMonths],
   );
 
   const paddingDays = monthStart.weekday();
