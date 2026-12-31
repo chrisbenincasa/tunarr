@@ -130,6 +130,8 @@ export class ProgramDaoMinter {
       plot: movie.plot,
       tagline: movie.tagline,
       rating: movie.rating,
+      audienceRating: movie.audienceRating ?? null,
+      criticRating: movie.criticRating ?? null,
       summary: movie.summary,
       title: movie.title,
       type: ProgramType.Movie,
@@ -517,6 +519,9 @@ export class ProgramDaoMinter {
       updatedAt: now,
       canonicalId: video.canonicalId,
       state: 'ok',
+      summary: video.summary,
+      plot: video.plot,
+      tagline: video.tagline,
     } satisfies NewOtherVideoProgram;
 
     return {

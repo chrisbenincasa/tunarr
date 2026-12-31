@@ -1408,3 +1408,218 @@ describe('dateValue parser rule', () => {
     expect(searchFilterToString(parsed)).toEqual('season_title = "Season 1"');
   });
 });
+
+describe('summary, rating, country, and collection fields', () => {
+  test.each([
+    [
+      'summary ~ heist',
+      {
+        key: 'summary',
+        name: 'summary',
+        op: 'contains',
+        type: 'string',
+        value: ['heist'],
+      },
+    ],
+    [
+      'summary !~ heist',
+      {
+        key: 'summary',
+        name: 'summary',
+        op: 'not contains',
+        type: 'string',
+        value: ['heist'],
+      },
+    ],
+    [
+      'country = Japan',
+      {
+        key: 'countries.name',
+        name: 'country',
+        op: '=',
+        type: 'faceted_string',
+        value: ['Japan'],
+      },
+    ],
+    [
+      'collection IN [Marvel, "Star Wars"]',
+      {
+        key: 'collections.name',
+        name: 'collection',
+        op: 'in',
+        type: 'faceted_string',
+        value: ['Marvel', 'Star Wars'],
+      },
+    ],
+    [
+      'audience_rating > 7.5',
+      {
+        key: 'audienceRating',
+        name: 'audience_rating',
+        op: '>',
+        type: 'numeric',
+        value: 7.5,
+      },
+    ],
+    [
+      'critic_rating between [60, 90]',
+      {
+        key: 'criticRating',
+        name: 'critic_rating',
+        op: 'to',
+        type: 'numeric',
+        value: [60, 90],
+      },
+    ],
+    [
+      'tagline ~ adventure',
+      {
+        key: 'tagline',
+        name: 'tagline',
+        op: 'contains',
+        type: 'string',
+        value: ['adventure'],
+      },
+    ],
+  ] as const)('parses %s to its index field', (input, fieldSpec) => {
+    const request = parsedSearchToRequest(parseAndCheckExpression(input));
+
+    expect(request).toEqual({ type: 'value', fieldSpec });
+  });
+
+  test.each(['summary', 'tagline'] as const)(
+    'parses and round-trips %s field with contains and not contains',
+    (field) => {
+      const containsInput = `${field} ~ "Christmas"`;
+      const containsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(containsInput),
+      );
+      expect(containsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: field,
+          name: field,
+          op: 'contains',
+          type: 'string',
+          value: ['Christmas'],
+        },
+      } satisfies SearchFilter);
+      expect(searchFilterToString(containsRequest)).toEqual(containsInput);
+
+      const notContainsInput = `${field} !~ "spoiler"`;
+      const notContainsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(notContainsInput),
+      );
+      expect(notContainsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: field,
+          name: field,
+          op: 'not contains',
+          type: 'string',
+          value: ['spoiler'],
+        },
+      } satisfies SearchFilter);
+      expect(searchFilterToString(notContainsRequest)).toEqual(
+        notContainsInput,
+      );
+    },
+  );
+
+  test.each([
+    'summary',
+    'tagline',
+    'audience_rating',
+    'critic_rating',
+    'year',
+  ] as const)(
+    'accepts unquoted %s as a search value without shadowing',
+    (word) => {
+      const containsRequest = parsedSearchToRequest(
+        parseAndCheckExpression(`title ~ ${word}`),
+      );
+      expect(containsRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: 'title',
+          name: 'title',
+          op: 'contains',
+          type: 'string',
+          value: [word],
+        },
+      } satisfies SearchFilter);
+
+      const eqRequest = parsedSearchToRequest(
+        parseAndCheckExpression(`title = ${word}`),
+      );
+      expect(eqRequest).toEqual({
+        type: 'value',
+        fieldSpec: {
+          key: 'title',
+          name: 'title',
+          op: '=',
+          type: 'string',
+          value: [word],
+        },
+      } satisfies SearchFilter);
+    },
+  );
+
+  test('accepts unquoted field names in arrays and alongside implicit-AND clauses', () => {
+    const inRequest = parsedSearchToRequest(
+      parseAndCheckExpression('title in [summary, tagline]'),
+    );
+    expect(inRequest).toEqual({
+      type: 'value',
+      fieldSpec: {
+        key: 'title',
+        name: 'title',
+        op: 'in',
+        type: 'string',
+        value: ['summary', 'tagline'],
+      },
+    } satisfies SearchFilter);
+
+    const implicitAndRequest = parsedSearchToRequest(
+      parseAndCheckExpression('title ~ tagline summary ~ "Christmas"'),
+    );
+    expect(implicitAndRequest).toEqual({
+      type: 'op',
+      op: 'and',
+      children: [
+        {
+          type: 'value',
+          fieldSpec: {
+            key: 'title',
+            name: 'title',
+            op: 'contains',
+            type: 'string',
+            value: ['tagline'],
+          },
+        },
+        {
+          type: 'value',
+          fieldSpec: {
+            key: 'summary',
+            name: 'summary',
+            op: 'contains',
+            type: 'string',
+            value: ['Christmas'],
+          },
+        },
+      ],
+    } satisfies SearchFilter);
+  });
+
+  test.each(['title ~ summary in ["x"]', 'title ~ audience_rating > 7'])(
+    'rejects missing unquoted value before another field clause (%s) instead of producing empty string',
+    (query) => {
+      const lexerResult = tokenizeSearchQuery(query);
+      expect(lexerResult.errors).toHaveLength(0);
+      const parser = new SearchParser();
+      parser.input = lexerResult.tokens;
+      parser.searchExpression();
+      expect(parser.errors.length).toBeGreaterThan(0);
+    },
+  );
+});

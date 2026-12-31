@@ -138,6 +138,7 @@ export class EtvNextTroubleshootRunner {
         playoutFolder: workspace.playoutDirectory,
         reportsFolder: workspace.root,
         subtitleMode,
+        streamMode: channel.streamMode,
       });
       config = mapping.config;
       notes.push(
@@ -160,6 +161,7 @@ export class EtvNextTroubleshootRunner {
         channel,
         lineupItem,
         startMs: Date.now(),
+        subtitleMode,
       });
     } catch (e) {
       if (e instanceof StreamTerminationRequestedError) {

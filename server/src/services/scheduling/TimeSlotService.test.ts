@@ -6,6 +6,7 @@ import { maxBy, minBy, sumBy } from 'lodash-es';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createFakeProgramOrm } from '../../testing/fakes/entityCreators.ts';
 import { groupByUniq } from '../../util/index.ts';
+import type { ProgramIterator } from './ProgramIterator.ts';
 import type { SlotSchedulerProgram } from './slotSchedulerUtil.js';
 import {
   createFillerIterators,
@@ -32,6 +33,75 @@ function inMoviesShow(
         }
       : program,
   );
+}
+
+const hourMs = 60 * 60 * 1000;
+
+function hourLongEpisodes(count: number): SlotSchedulerProgram[] {
+  return Array.from({ length: count }, (_, i) => ({
+    ...createFakeProgramOrm({
+      uuid: `ep${i + 1}`,
+      title: `Episode ${i + 1}`,
+      type: 'episode',
+      duration: hourMs,
+      episode: i + 1,
+      tvShowUuid: 'show1',
+    }),
+    parentFillerLists: [],
+    parentCustomShows: [],
+    parentSmartCollections: [],
+  }));
+}
+
+// One continue slot at midnight, then a rerun slot at each given hour.
+function mixedGroupSlots(
+  reruns: { hour: number; overflow: 'flex' | 'continue' }[],
+) {
+  const shared = {
+    type: 'show' as const,
+    showId: 'show1',
+    order: 'next' as const,
+    direction: 'asc' as const,
+    seasonFilter: [],
+    seasonExcludeFilter: [],
+    iterationGroup: randomUUID(),
+  };
+  return [
+    {
+      ...shared,
+      id: randomUUID(),
+      startTime: 0,
+      linkMode: 'continue' as const,
+    },
+    ...reruns.map(({ hour, overflow }) => ({
+      ...shared,
+      id: randomUUID(),
+      startTime: hour * hourMs,
+      linkMode: 'rerun' as const,
+      rerunOverflow: overflow,
+    })),
+  ];
+}
+
+function createMixedGroupIterators(overflows: ('flex' | 'continue')[]) {
+  const slots = mixedGroupSlots(
+    overflows.map((overflow, i) => ({ hour: i + 1, overflow })),
+  );
+  const { iterators } = createSlotIterators(
+    slots,
+    createProgramMap(hourLongEpisodes(12)),
+    new Random(MersenneTwister19937.seed(42)),
+  );
+  return { iterators, slotIds: slots.map((slot) => slot.id) };
+}
+
+// The IDs of the next `count` programs an iterator airs.
+function take(iterator: ProgramIterator | undefined, count: number) {
+  return Array.from({ length: count }, () => {
+    const program = iterator?.current({ slotDuration: hourMs, timeCursor: 0 });
+    iterator?.next();
+    return program?.type === 'content' ? program.id : undefined;
+  });
 }
 
 describe('createSlotIterators unit', () => {
@@ -654,6 +724,40 @@ describe('createSlotIterators unit', () => {
 
     // Rerun now sees ep3 from fresh buffer
     expect(itRerun.current(state)?.id).toBe('ep3');
+  });
+
+  test('mixed group: rerun(continue) airs each new program once', () => {
+    const { iterators, slotIds } = createMixedGroupIterators(['continue']);
+    const [continueId = '', rerunId = ''] = slotIds;
+
+    expect(take(iterators.get(continueId), 1)).toEqual(['ep1']);
+    expect(take(iterators.get(rerunId), 4)).toEqual([
+      'ep1',
+      'ep2',
+      'ep3',
+      'ep4',
+    ]);
+    expect(take(iterators.get(continueId), 1)).toEqual(['ep5']);
+  });
+
+  test('mixed group: a later rerun replays the overflow of an earlier one', () => {
+    const { iterators, slotIds } = createMixedGroupIterators([
+      'continue',
+      'continue',
+    ]);
+    const [continueId = '', firstRerunId = '', secondRerunId = ''] = slotIds;
+
+    expect(take(iterators.get(continueId), 1)).toEqual(['ep1']);
+    expect(take(iterators.get(firstRerunId), 3)).toEqual(['ep1', 'ep2', 'ep3']);
+    expect(take(iterators.get(secondRerunId), 5)).toEqual([
+      'ep1',
+      'ep2',
+      'ep3',
+      'ep4',
+      'ep5',
+    ]);
+    // The first rerun slot has not aired what the second one added.
+    expect(take(iterators.get(firstRerunId), 3)).toEqual(['ep4', 'ep5', 'ep6']);
   });
 
   test('one filler list at two orders builds an iterator for each', () => {
@@ -2045,6 +2149,84 @@ describe('TimeSlotService', () => {
       );
 
       expect(result1.lineup).toEqual(result2.lineup);
+    });
+  });
+
+  describe('rerun overflow in a mixed link group', () => {
+    const start = dayjs('2025-01-06');
+
+    // What airs in each slot, by day. A slot runs until the next one starts,
+    // and everything from `endHour` to midnight is flex.
+    async function airedByDay(
+      reruns: { hour: number; overflow: 'flex' | 'continue' }[],
+      endHour: number,
+    ) {
+      const slots = mixedGroupSlots(reruns);
+      const schedule: TimeSlotSchedule = {
+        type: 'time',
+        flexPreference: 'end',
+        maxDays: 1,
+        padMs: 1,
+        slots: [...slots, { startTime: endHour * hourMs, type: 'flex' }],
+        period: 'day',
+        latenessMs: 0,
+        overflow: { type: 'duration', maxMs: 0 },
+        timeZoneOffset: 0,
+      };
+      const { lineup } = await scheduleTimeSlots(
+        schedule,
+        hourLongEpisodes(24),
+        [7],
+        0,
+        start,
+        { endTime: start.add(2, 'day') },
+      );
+
+      const days = [0, 1].map(() => slots.map((): string[] => []));
+      let offset = 0;
+      for (const item of lineup) {
+        if (item.type === 'content' && item.id) {
+          const timeOfDay = offset % (24 * hourMs);
+          const slotIndex = slots.findLastIndex(
+            (slot) => slot.startTime <= timeOfDay,
+          );
+          days[Math.floor(offset / (24 * hourMs))]?.[slotIndex]?.push(item.id);
+        }
+        offset += item.duration;
+      }
+      return days;
+    }
+
+    const eps = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => `ep${from + i}`);
+
+    test('new episodes air once each, and the next day carries on', async () => {
+      expect(await airedByDay([{ hour: 2, overflow: 'continue' }], 8)).toEqual([
+        [eps(1, 2), eps(1, 6)],
+        [eps(7, 8), eps(7, 12)],
+      ]);
+    });
+
+    test('two rerun slots share the new episodes', async () => {
+      expect(
+        await airedByDay(
+          [
+            { hour: 2, overflow: 'continue' },
+            { hour: 6, overflow: 'continue' },
+          ],
+          12,
+        ),
+      ).toEqual([
+        [eps(1, 2), eps(1, 4), eps(1, 6)],
+        [eps(7, 8), eps(7, 10), eps(7, 12)],
+      ]);
+    });
+
+    test('flex overflow only replays', async () => {
+      expect(await airedByDay([{ hour: 2, overflow: 'flex' }], 8)).toEqual([
+        [eps(1, 2), eps(1, 2)],
+        [eps(3, 4), eps(3, 4)],
+      ]);
     });
   });
 

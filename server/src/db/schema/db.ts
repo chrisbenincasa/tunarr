@@ -20,22 +20,16 @@ import type { ProgramGroupingExternalIdTable } from './ProgramGroupingExternalId
 import type { ProgramMediaFileTable } from './ProgramMediaFile.ts';
 import type { ProgramMediaStreamTable } from './ProgramMediaStream.ts';
 import type { ProgramVersionTable } from './ProgramVersion.ts';
-import type {
-  ChannelSubtitlePreferencesTable,
-  CustomShowSubtitlePreferencesTable,
-} from './SubtitlePreferences.ts';
 import type { TranscodeConfigTable } from './TranscodeConfig.ts';
 
 export interface DB {
   cachedImage: CachedImageTable;
   channel: ChannelTable;
   channelPrograms: ChannelProgramsTable;
-  channelSubtitlePreferences: ChannelSubtitlePreferencesTable;
   channelFallback: ChannelFallbackTable;
   channelFillerShow: ChannelFillerShowTable;
   customShow: CustomShowTable;
   customShowContent: CustomShowContentTable;
-  customShowSubtitlePreferences: CustomShowSubtitlePreferencesTable;
   fillerShow: FillerShowTable;
   fillerShowContent: FillerShowContentTable;
   localMediaSourcePath: LocalMediaSourcePathTable;

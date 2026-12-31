@@ -26,6 +26,7 @@ import {
   worstBadgeSeverity,
 } from './navModel.ts';
 import { LinkButtonBase, LinkMenuItem, ShellIconButton } from './shellLinks.ts';
+import { PhoneHeaderHeight } from './shellLayout.ts';
 
 export const PhoneBottomBarHeight = 64;
 const MaxBottomItems = 5;
@@ -52,7 +53,7 @@ export const PhoneHeader = ({
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
-        height: 56,
+        height: PhoneHeaderHeight,
         pl: '16px',
         pr: '8px',
       }}

@@ -97,7 +97,11 @@ export const tasksApiRouter: RouterPluginAsyncCallback = async (fastify) => {
           .status(404)
           .send(`Task with ID ${req.params.id} does not exist`);
       }
-      const parsed = taskDef.schema.safeParse(req.body, { reportInput: true });
+      // Fastify 5.12+ passes null for a bodyless request through the z.any()
+      // validator. Normalize to undefined so task schemas see "no body".
+      const parsed = taskDef.schema.safeParse(req.body ?? undefined, {
+        reportInput: true,
+      });
       if (parsed.error) {
         logger.error(parsed.error, z.prettifyError(parsed.error));
         return res.status(400).send();

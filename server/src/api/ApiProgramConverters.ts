@@ -230,6 +230,8 @@ export class ApiProgramConverters {
           originalTitle: null,
           plot: program.plot,
           rating: program.rating,
+          audienceRating: program.audienceRating,
+          criticRating: program.criticRating,
           summary: program.summary,
           tagline: program.tagline,
         } satisfies Movie;
@@ -253,6 +255,9 @@ export class ApiProgramConverters {
           ...base,
           type: 'other_video',
           originalTitle: null,
+          summary: program.summary,
+          plot: program.plot,
+          tagline: program.tagline,
         } satisfies OtherVideo;
       case 'music_video':
         return {

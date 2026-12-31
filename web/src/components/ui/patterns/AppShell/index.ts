@@ -3,6 +3,7 @@ export * from './CommandPalette.tsx';
 export * from './HelpMenu.tsx';
 export * from './navModel.ts';
 export * from './paletteModel.ts';
+export * from './shellLayout.ts';
 export {
   isMacPlatform,
   shortcutLabel,

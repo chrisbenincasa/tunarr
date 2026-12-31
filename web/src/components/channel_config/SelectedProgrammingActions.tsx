@@ -1,3 +1,4 @@
+import { shellHeaderHeightCss } from '@/components/ui/patterns/AppShell';
 import { useAddSelectedItems } from '@/hooks/programming_controls/useAddProgramming.ts';
 import { useCurrentMediaSourceAndView } from '@/store/programmingSelector/selectors.ts';
 import type { SelectedMedia } from '@/store/programmingSelector/store.ts';
@@ -144,7 +145,7 @@ export default function SelectedProgrammingActions({
         justifyContent: 'start',
         alignItems: 'center',
         position: 'sticky',
-        top: '64px',
+        top: (theme) => shellHeaderHeightCss(theme.sizes.shellBarHeight),
         backgroundColor: (theme) =>
           darkMode ? theme.palette.background.paper : theme.palette.grey[400],
         zIndex: 9,

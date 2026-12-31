@@ -29,7 +29,6 @@ import type { UpdateChannelProgrammingRequest } from '@tunarr/types/api';
 import type { ContentProgramType } from '@tunarr/types/schemas';
 import type { MarkOptional, MarkRequired } from 'ts-essentials';
 import type { Json } from '../../types/schemas.ts';
-import type { ChannelSubtitlePreferences } from '../schema/SubtitlePreferences.ts';
 
 // TODO: I hate this type and it will go away ASAP. This is solely for compat between kysely and drizzle types
 export type ChannelAndLineup<ChannelType = ChannelOrm> = {
@@ -211,10 +210,6 @@ export interface IChannelDB {
   ): Promise<ChannelOrm | null>;
 
   updateChannelStartTime(id: string, newTime: number): Promise<void>;
-
-  getChannelSubtitlePreferences(
-    id: string,
-  ): Promise<ChannelSubtitlePreferences[]>;
 
   findChannelsForProgramId(programId: string): Promise<ChannelOrm[]>;
 }

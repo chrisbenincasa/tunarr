@@ -80,7 +80,8 @@ Shows how the audio and subtitle streams were chosen. Tunarr checks [stream sele
 
 - Rules that **matched** show a check mark. The rule that was **applied** is highlighted in green.
 - A profile marked **No rule matched, continuing** had no matching rule, so Tunarr moved on to the next one.
-- The **Selected Audio** and **Selected Subtitle** chips show exactly which streams will be used during transcoding. If no subtitle was selected, the reason is shown instead.
+- The **Passthrough** / **Transcode** chip in the header shows which playback path the trace modeled (HLS Direct v2 uses passthrough; other channel modes use transcode).
+- The **Selected Audio** and **Selected Subtitle** chips show which streams will be used on that playback path. If no subtitle was selected (or it cannot be used on that path), the reason is shown instead.
 
 The troubleshooter finds the program in the selected channel's lineup to decide whether it plays from a filler list or playlist.
 

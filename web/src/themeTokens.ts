@@ -125,7 +125,7 @@ export const sizes: Record<Density, SizeTokens> = {
     shellPaddingX: 24,
     pagePaddingY: 18,
     pagePaddingX: 24,
-    shellBarHeight: 46,
+    shellBarHeight: 48,
   },
 };
 

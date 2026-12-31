@@ -160,7 +160,7 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
     }
 
     // Look for missing movies.
-    return Result.attemptAsync(async () => {
+    const missingResult = await Result.attemptAsync(async () => {
       if (isNonEmptyString(context.pathFilter)) {
         return;
       }
@@ -184,16 +184,49 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
       }
 
       await this.programDB.updateProgramsState(
-        missingMovies.map((movie) => movie.uuid),
+        missingMovies
+          .filter((movie) => movie.state !== 'missing')
+          .map((movie) => movie.uuid),
         'missing',
       );
-      await this.searchService.updatePrograms(
-        missingMovies.map((movie) => ({
-          id: movie.uuid,
-          state: 'missing',
-        })),
-      );
+
+      // Check search separately so a failed index update is retried on rescan.
+      // TODO: Use a conditional Meilisearch Rhai update to skip the read.
+      for (const batch of chunk(missingMovies, 100)) {
+        await wait();
+        const indexedMissing = await this.searchService.getPrograms(
+          batch
+            .filter((movie) => movie.state === 'missing')
+            .map((movie) => movie.uuid),
+          {
+            filter: {
+              type: 'value',
+              fieldSpec: {
+                key: 'state',
+                type: 'faceted_string',
+                op: '=',
+                value: ['missing'],
+              },
+            },
+            idsOnly: true,
+          },
+        );
+        const alreadyMissing = new Set(indexedMissing.map(({ id }) => id));
+        await this.searchService.updatePrograms(
+          batch
+            .filter((movie) => !alreadyMissing.has(movie.uuid))
+            .map((movie) => ({ id: movie.uuid, state: 'missing' })),
+        );
+      }
     });
+    missingResult.ifError((error) =>
+      this.logger.error(
+        error,
+        'Failed to reconcile missing local videos in library %s',
+        context.library.uuid,
+      ),
+    );
+    return missingResult;
   }
 
   private async scanFolder(fullPath: string, context: LocalScanContext) {
@@ -412,7 +445,7 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
     }
 
     return Result.attemptAsync(() =>
-      Promise.resolve(this.nfoToOtherVideo(extractedResult)),
+      Promise.resolve(LocalOtherVideoScanner.nfoToOtherVideo(extractedResult)),
     );
   }
 
@@ -426,7 +459,7 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
     return;
   }
 
-  private nfoToOtherVideo(nfo: OtherVideoNfo): OtherVideoMetadata {
+  public static nfoToOtherVideo(nfo: OtherVideoNfo): OtherVideoMetadata {
     const identifiers: Identifier[] = seq.collect(nfo.uniqueid, (id) => {
       const typ = id['@_type'].toLowerCase().trim();
       switch (typ) {
@@ -483,6 +516,9 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
         })) ?? [],
       artwork: [], // Added later
       state: 'ok',
+      summary: nfo.plot ?? null,
+      plot: null,
+      tagline: null,
     };
   }
 

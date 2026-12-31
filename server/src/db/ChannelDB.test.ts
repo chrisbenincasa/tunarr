@@ -27,7 +27,6 @@ import { IProgramDB } from './interfaces/IProgramDB.ts';
 import { BasicChannelRepository } from './channel/BasicChannelRepository.ts';
 import { ChannelProgramRepository } from './channel/ChannelProgramRepository.ts';
 import { LineupRepository } from './channel/LineupRepository.ts';
-import { ChannelConfigRepository } from './channel/ChannelConfigRepository.ts';
 import { ChannelReadOpsRepository } from './channel/ChannelReadOpsRepository.ts';
 import { MaterializeLineupCommand } from '../commands/MaterializeLineupCommand.ts';
 
@@ -116,13 +115,10 @@ const test = baseTest.extend<Fixture>({
       dbAccess.drizzle!,
     );
 
-    const channelConfigRepo = new ChannelConfigRepository(dbAccess.db!);
-
     const channelDb = new ChannelDB(
       basicChannelRepo,
       channelProgramRepo,
       lineupRepo,
-      channelConfigRepo,
       channelReadOpsRepo,
     );
 
@@ -171,7 +167,6 @@ function createSaveableChannel(
     stealth: false,
     streamMode: 'hls' as const,
     transcodeConfigId,
-    subtitlesEnabled: false,
     ...overrides,
   };
 }

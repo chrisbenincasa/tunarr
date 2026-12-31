@@ -12,6 +12,7 @@ import type {
   StringOperators,
   StringSearchField,
 } from '@tunarr/types/schemas';
+import type { TokenType } from 'chevrotain';
 import { createToken, EmbeddedActionsParser, Lexer } from 'chevrotain';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
@@ -65,6 +66,8 @@ const FactedStringFields = [
   'video_dynamic_range',
   'media_source_name',
   'library_name',
+  'country',
+  'collection',
 ] as const;
 
 const StringFields = [
@@ -74,6 +77,8 @@ const StringFields = [
   'title',
   'show_title',
   'season_title',
+  'summary',
+  'tagline',
 ] as const;
 
 const StringField = createToken({
@@ -101,6 +106,8 @@ const NumericFields = [
   'release_year',
   'year',
   'season',
+  'audience_rating',
+  'critic_rating',
 ] as const;
 
 const NumericField = createToken({
@@ -417,6 +424,10 @@ export const virtualFieldToIndexField: Record<string, string> = {
   media_source_id: 'mediaSourceId',
   library_id: 'libraryId',
   season: 'seasonIndex',
+  country: 'countries.name',
+  collection: 'collections.name',
+  audience_rating: 'audienceRating',
+  critic_rating: 'criticRating',
 };
 
 export const indexFieldToVirtualField = invert(virtualFieldToIndexField, true);
@@ -460,6 +471,27 @@ const dateFieldDenormalizersByField = {
   release_date: (ms) => dayjs(ms).format('YYYY-MM-DD'),
 } satisfies Record<string, Converter<number, string>>;
 
+const stringOperatorTokens = new Set<TokenType>([
+  EqOperator,
+  NeqOperator,
+  LessThanOrEqualOperator,
+  LessThanOperator,
+  NotContainsOperator,
+  ContainsOperator,
+  NotOperator,
+  InOperator,
+]);
+
+const numericOperatorTokens = new Set<TokenType>([
+  EqOperator,
+  NeqOperator,
+  LessThanOrEqualOperator,
+  LessThanOperator,
+  GreaterThanOrEqualOperator,
+  GreaterThanOperator,
+  BetweenOperator,
+]);
+
 export class SearchParser extends EmbeddedActionsParser {
   constructor() {
     super(allTokens, { recoveryEnabled: false });
@@ -487,25 +519,53 @@ export class SearchParser extends EmbeddedActionsParser {
         },
       },
       {
-        // Attempt to consume an unquoted string. Consumes both "integers" and "identifiers"
-        // and joins them with empty string to complete a singular string. This handles things
-        // like dates, e.g. 2025-03-02
+        // Attempt to consume an unquoted string. Consumes "integers", "identifiers",
+        // and string/numeric field tokens (when not starting a new `field <op>` clause)
+        // and joins them with empty string to complete a singular string. This handles
+        // things like dates (e.g. 2025-03-02) and unquoted values that match a field name
+        // (e.g. `title ~ summary`, `title ~ audience_rating`).
         ALT: () => {
-          this.MANY2(() => {
-            this.OR3([
-              {
-                ALT: () =>
-                  valueParts.push(
-                    this.CONSUME4(Identifier, { LABEL: 'query' }).image,
-                  ),
-              },
-              {
-                ALT: () =>
-                  valueParts.push(
-                    this.CONSUME4(Integer, { LABEL: 'query' }).image,
-                  ),
-              },
-            ]);
+          this.AT_LEAST_ONE2({
+            GATE: () => {
+              const next = this.LA(1);
+              if (next.tokenType === StringField) {
+                return !stringOperatorTokens.has(this.LA(2).tokenType);
+              }
+              if (next.tokenType === NumericField) {
+                return !numericOperatorTokens.has(this.LA(2).tokenType);
+              }
+              return (
+                next.tokenType === Identifier || next.tokenType === Integer
+              );
+            },
+            DEF: () => {
+              this.OR3([
+                {
+                  ALT: () =>
+                    valueParts.push(
+                      this.CONSUME4(Identifier, { LABEL: 'query' }).image,
+                    ),
+                },
+                {
+                  ALT: () =>
+                    valueParts.push(
+                      this.CONSUME4(Integer, { LABEL: 'query' }).image,
+                    ),
+                },
+                {
+                  ALT: () =>
+                    valueParts.push(
+                      this.CONSUME4(StringField, { LABEL: 'query' }).image,
+                    ),
+                },
+                {
+                  ALT: () =>
+                    valueParts.push(
+                      this.CONSUME4(NumericField, { LABEL: 'query' }).image,
+                    ),
+                },
+              ]);
+            },
           });
 
           return valueParts.join('');

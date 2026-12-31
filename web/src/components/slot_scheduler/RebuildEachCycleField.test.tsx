@@ -23,7 +23,6 @@ function editChannel(onDemand: boolean) {
     programCount: 0,
     streamMode: 'hls',
     transcodeConfigId: '11111111-1111-4111-8111-111111111111',
-    subtitlesEnabled: false,
     useEtvNext: false,
     streamSelectionProfileId: null,
   };

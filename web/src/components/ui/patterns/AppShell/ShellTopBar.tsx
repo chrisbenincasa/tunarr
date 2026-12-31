@@ -36,6 +36,7 @@ import {
   sectionAriaCurrent,
 } from './navModel.ts';
 import { NavBadge } from './NavBadge.tsx';
+import { ShellLogoHeight } from './shellLayout.ts';
 import {
   LinkButtonBase,
   LinkMenuItem,
@@ -282,8 +283,11 @@ export const ShellTopBar = ({
         aria-label={t`Tunarr home`}
         sx={{ flex: 'none', gap: '10px', borderRadius: 2, color: 'inherit' }}
       >
-        <Box ref={logoRef} sx={{ display: 'flex', width: 40, height: 32 }}>
-          <TunarrLogo style={{ width: 40, height: 32 }} />
+        <Box
+          ref={logoRef}
+          sx={{ display: 'flex', width: 40, height: ShellLogoHeight }}
+        >
+          <TunarrLogo style={{ width: 40, height: ShellLogoHeight }} />
         </Box>
         {layout.wordmark && <Wordmark />}
       </LinkButtonBase>

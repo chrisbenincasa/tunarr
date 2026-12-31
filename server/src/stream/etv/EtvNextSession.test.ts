@@ -103,6 +103,7 @@ async function makeSession({
   spawnFails = false,
   exitsOnKill = true,
   reportsDirectory,
+  channelOverrides,
 }: {
   items?: PlayoutItem[];
   publishesReady?: boolean;
@@ -121,6 +122,8 @@ async function makeSession({
 
   /** Stands in for the folder beside the database that production uses. */
   reportsDirectory?: string;
+
+  channelOverrides?: Partial<ChannelOrmWithTranscodeConfig>;
 } = {}) {
   const transcodeDirectory = await makeTempDir();
   const outputDirectory = path.join(transcodeDirectory, workspaceName, 'out');
@@ -205,7 +208,14 @@ async function makeSession({
   const tokenRegistry = new EtvNextDynamicTokenRegistry();
 
   const session = new EtvNextSession(
-    channel,
+    {
+      ...channel,
+      ...channelOverrides,
+      transcodeConfig: {
+        ...channel.transcodeConfig,
+        ...channelOverrides?.transcodeConfig,
+      },
+    } as ChannelOrmWithTranscodeConfig,
     {
       transcodeDirectory,
       reportsDirectory,
@@ -236,6 +246,7 @@ async function makeSession({
     killed,
     startMs,
     tokenRegistry,
+    featureFlagService,
   };
 }
 
@@ -264,6 +275,37 @@ describe('startup', () => {
     const windows = await fs.readdir(path.join(root, 'playout'));
     expect(windows).toHaveLength(1);
     expect(childProcessHelper.spawn).toHaveBeenCalled();
+  });
+
+  test('writes copy mode and drops loudnorm into channel.json for hls_direct_v2 channels', async () => {
+    const { session, transcodeDirectory } = await makeSession({
+      channelOverrides: {
+        streamMode: 'hls_direct_v2',
+        transcodeConfig: {
+          ...channel.transcodeConfig,
+          audioLoudnormConfig: { i: -16, lra: 11, tp: -1.5 },
+        },
+      },
+    });
+
+    await session.start();
+
+    const root = path.join(transcodeDirectory, workspaceName);
+    const config = JSON.parse(
+      await fs.readFile(path.join(root, 'channel.json'), 'utf-8'),
+    ) as {
+      normalization: {
+        video: { mode?: string };
+        audio: { mode?: string; normalize_loudness?: boolean };
+      };
+    };
+
+    expect(config.normalization.video.mode).toBe('copy');
+    expect(config.normalization.audio.mode).toBe('copy');
+    expect(config.normalization.audio.normalize_loudness).toBeUndefined();
+    expect(session.ignoredSettings).toContain(
+      'audioLoudnormConfig: the backend does not normalize loudness when copying audio streams',
+    );
   });
 
   test('spawns the worker against the workspace it just wrote', async () => {
@@ -338,7 +380,7 @@ describe('staleness', () => {
       {} as never,
       {} as never,
       {} as never,
-      {} as never,
+      { get: () => false } as never,
       {} as never,
     );
 
@@ -642,6 +684,22 @@ describe('the playout window', () => {
     expect(after.items[0]).toEqual(before.items[0]);
   });
 
+  // The worker's config fixes the subtitle mode at startup, so a rebuild
+  // after the WebVTT flag flips must keep using the old one.
+  test('keeps the subtitle mode the worker started with', async () => {
+    const { session, playoutWriter, featureFlagService, startMs } =
+      await makeSession({ windowMs, webvttEnabled: true });
+    await session.start();
+    featureFlagService.get.mockReturnValue(false);
+
+    await refreshAt(session, startMs + windowMs / 4);
+
+    expect(playoutWriter.materializeWindow.mock.calls[1]?.[0]).toMatchObject({
+      subtitleMode: 'convert',
+    });
+    expect(session.getMasterPlaylist()).toContain('live_sub.m3u8');
+  });
+
   test('is topped up on a timer', async () => {
     const { session, playoutWriter } = await makeSession({ windowMs });
     await session.start();
@@ -761,7 +819,11 @@ describe('the dynamic playout window', () => {
   // written to a file the way the rest of the playout is.
   test('hands the worker a token no file carries', async () => {
     const { session, transcodeDirectory, childProcessHelper, tokenRegistry } =
-      await makeSession({ playoutMode: 'dynamic' });
+      await makeSession({
+        playoutMode: 'dynamic',
+        webvttEnabled: true,
+        channelOverrides: { streamMode: 'hls_direct_v2' },
+      });
 
     await session.start();
 
@@ -771,6 +833,8 @@ describe('the dynamic playout window', () => {
     expect(tokenRegistry.resolve(token)).toEqual({
       channelUuid,
       channelNumber: 7,
+      streamMode: 'hls_direct_v2',
+      subtitleMode: 'convert',
     });
 
     const { items } = await readWindow(transcodeDirectory);

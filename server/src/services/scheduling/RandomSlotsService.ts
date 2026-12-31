@@ -404,6 +404,8 @@ export class RandomSlotScheduler {
             currSlot.midRollConfig,
             context.random,
             +context.timeCursor + midRollOffset,
+            undefined,
+            cycle.chaptersByProgramId,
           ),
         );
         midRollOffset += pp.totalDuration;

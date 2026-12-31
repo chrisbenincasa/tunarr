@@ -37,7 +37,6 @@ export const makeStoryChannel = (
   guideMinimumDuration: 30_000,
   offline: { mode: 'pic' },
   startTime: 0,
-  subtitlesEnabled: false,
   useEtvNext: false,
   ...overrides,
 });

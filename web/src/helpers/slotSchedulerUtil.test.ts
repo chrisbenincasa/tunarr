@@ -351,6 +351,22 @@ describe('linkedSlotCountFor', () => {
     expect(linkedSlotCountFor(slots, unlinked)).toBe(1);
     expect(linkedSlotCountFor(slots, flex)).toBe(1);
   });
+
+  test('ignores a link group saved on filler slots', () => {
+    const filler = {
+      id: '00000000-0000-4000-8000-000000000004',
+      type: 'filler' as const,
+      fillerListId: '00000000-0000-4000-8000-000000000005',
+      order: 'shuffle_prefer_short' as const,
+      durationWeighting: 'linear' as const,
+      decayFactor: 0.5,
+      recoveryFactor: 0.05,
+      iterationGroup: 'group-1',
+    };
+    const other = { ...filler, id: '00000000-0000-4000-8000-000000000006' };
+
+    expect(linkedSlotCountFor([filler, other], filler)).toBe(1);
+  });
 });
 
 describe('formatTimeSlotStart', () => {

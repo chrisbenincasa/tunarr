@@ -3,6 +3,7 @@ import {
   MidRollConfigSchema,
   SlotFiller,
   SlotProgrammingFillerOrder,
+  slotIsLinkable as baseSlotIsLinkable,
 } from '@tunarr/types/api';
 import {
   CustomShowSchema,
@@ -125,12 +126,18 @@ export type CommonSlotViewModel = z.infer<typeof CommonSlotViewModel>;
 
 export type LinkableSlotViewModel = Extract<
   CommonSlotViewModel,
-  { type: 'show' | 'custom-show' | 'smart-collection' | 'filler' }
+  { type: 'show' | 'custom-show' | 'smart-collection' }
 >;
 
+// Asks the scheduler's own check, so the editor never offers a link that the
+// scheduler ignores.
 export function slotIsLinkable(
   slot: CommonSlotViewModel,
 ): slot is LinkableSlotViewModel {
+  return baseSlotIsLinkable(slot.type);
+}
+
+export function slotCanStartOver(slot: CommonSlotViewModel): boolean {
   switch (slot.type) {
     case 'custom-show':
     case 'filler':
@@ -175,16 +182,6 @@ export type SlotLinkingContent =
       isMissing: boolean;
       filler?: WithSlotFiller['filler'];
       midRoll?: WithSlotFiller['midRoll'];
-    }
-  | {
-      type: 'filler';
-      fillerListId: string;
-      fillerList: CommonFillerSlotViewModel['fillerList'];
-      order: CommonFillerSlotViewModel['order'];
-      durationWeighting: CommonFillerSlotViewModel['durationWeighting'];
-      decayFactor: number;
-      recoveryFactor: number;
-      isMissing: boolean;
     };
 
 export function copySlotForLinking(
@@ -225,17 +222,6 @@ export function copySlotForLinking(
         isMissing: slot.isMissing,
         filler: slot.filler,
         midRoll: slot.midRoll,
-      };
-    case 'filler':
-      return {
-        type: 'filler',
-        fillerListId: slot.fillerListId,
-        fillerList: slot.fillerList,
-        order: slot.order,
-        durationWeighting: slot.durationWeighting,
-        decayFactor: slot.decayFactor,
-        recoveryFactor: slot.recoveryFactor,
-        isMissing: slot.isMissing,
       };
   }
 }

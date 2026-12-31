@@ -209,28 +209,18 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           return res.status(404).send();
         }
 
-        const [channelFillers, channelSubtitles, fallbackProgram] =
-          await Promise.all([
-            req.serverCtx.fillerDB.getFillersFromChannel(req.params.id),
-            req.serverCtx.channelDB.getChannelSubtitlePreferences(
-              req.params.id,
-            ),
-            req.serverCtx.channelDB.getChannelFallbackPrograms(
-              channelAndLineup.channel.uuid,
-            ),
-          ]);
+        const [channelFillers, fallbackProgram] = await Promise.all([
+          req.serverCtx.fillerDB.getFillersFromChannel(req.params.id),
+          req.serverCtx.channelDB.getChannelFallbackPrograms(
+            channelAndLineup.channel.uuid,
+          ),
+        ]);
 
         const sessions = req.serverCtx.sessionManager.getAllSessionsForChannel(
           channelAndLineup.channel.uuid,
         );
 
-        const apiChannel = dbChannelToApiChannel({
-          ...channelAndLineup,
-          channel: {
-            ...channelAndLineup.channel,
-            subtitlePreferences: channelSubtitles,
-          },
-        });
+        const apiChannel = dbChannelToApiChannel(channelAndLineup);
 
         const channelWithFillers = {
           ...apiChannel,
@@ -451,11 +441,6 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
             return saved;
           });
 
-        const subtitlePreferences =
-          await req.serverCtx.channelDB.getChannelSubtitlePreferences(
-            channel.uuid,
-          );
-
         await req.serverCtx.m3uService.regenerateCache();
 
         const fallbackProgram =
@@ -464,13 +449,7 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           );
 
         const apiChannel = omit(
-          dbChannelToApiChannel({
-            ...updatedChannel,
-            channel: {
-              ...updatedChannel.channel,
-              subtitlePreferences,
-            },
-          }),
+          dbChannelToApiChannel(updatedChannel),
           'programs',
         );
 

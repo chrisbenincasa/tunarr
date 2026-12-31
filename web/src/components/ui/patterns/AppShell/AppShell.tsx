@@ -7,6 +7,11 @@ import {
   PhoneHeader,
 } from './PhoneNav.tsx';
 import { SectionPages } from './SectionPages.tsx';
+import {
+  ShellDividerWidth,
+  ShellHeaderHeightCssVar,
+  shellHeaderHeight,
+} from './shellLayout.ts';
 import type { ShellIconButtonVariant } from './shellLinks.ts';
 import { ShellTopBar } from './ShellTopBar.tsx';
 
@@ -44,9 +49,19 @@ export const AppShell = ({
   const section = [...nav.sections, nav.settings].find(
     (s) => s.id === active.sectionId && s.pages.length > 0,
   );
+  const headerHeight = shellHeaderHeight(theme.sizes, {
+    phone,
+    hasSectionPages: Boolean(section),
+  });
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        bgcolor: 'background.default',
+        [ShellHeaderHeightCssVar]: `${headerHeight}px`,
+      }}
+    >
       <Box
         component="header"
         sx={{
@@ -55,9 +70,10 @@ export const AppShell = ({
           zIndex: theme.zIndex.appBar,
           bgcolor: 'background.default',
 
-          // With a tab row, the divider sits under the tabs instead.
-          borderBottom:
-            section && !phone ? 0 : `1px solid ${theme.palette.divider}`,
+          // With a section nav row, the divider sits under that row instead.
+          borderBottom: section
+            ? 0
+            : `${ShellDividerWidth}px solid ${theme.palette.divider}`,
         }}
       >
         {phone ? (
@@ -78,15 +94,15 @@ export const AppShell = ({
             helpMenu={renderHelpMenu('outlined')}
           />
         )}
-      </Box>
 
-      {section && (
-        <SectionPages
-          section={section}
-          activePageId={active.pageId}
-          variant={phone ? 'chips' : 'tabs'}
-        />
-      )}
+        {section && (
+          <SectionPages
+            section={section}
+            activePageId={active.pageId}
+            variant={phone ? 'chips' : 'tabs'}
+          />
+        )}
+      </Box>
 
       <Box
         component="main"

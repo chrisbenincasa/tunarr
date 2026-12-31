@@ -192,8 +192,10 @@ export class ProgramConverter {
         typed = {
           ...base,
           type: 'movie',
-          plot: program.summary,
-          tagline: null,
+          plot: program.plot ?? program.summary,
+          tagline: program.tagline,
+          audienceRating: program.audienceRating,
+          criticRating: program.criticRating,
           writers:
             program.credits
               ?.filter((c) => c.type === 'writer')
@@ -227,7 +229,13 @@ export class ProgramConverter {
         typed = { ...base, type: 'music_video' };
         break;
       case 'other_video':
-        typed = { ...base, type: 'other_video' };
+        typed = {
+          ...base,
+          type: 'other_video',
+          summary: program.summary,
+          plot: program.plot,
+          tagline: program.tagline,
+        };
         break;
     }
 
