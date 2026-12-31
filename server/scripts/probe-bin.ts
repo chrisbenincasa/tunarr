@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
@@ -6,19 +6,16 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
-
-const ANSI_RE = /\u001b\[[0-9;]*m/g;
-const WORKER_READY_RE = /Worker (\d+) ready in (\d+) ms/;
-const FATAL_PATTERNS = [
-  /Cannot find module/i,
-  /ERR_MODULE_NOT_FOUND/,
-  /Worker \d+ exited with code/,
-  /\bERROR\b.*(?:worker|migration|sqlite|better_sqlite3)/i,
-];
-
-function stripAnsi(text: string): string {
-  return text.replace(ANSI_RE, '');
-}
+import {
+  fetchWithDeadline,
+  fileExists,
+  isFatalLogLine,
+  parseWorkerReadyLine,
+  resolveMeilisearchPath,
+  sleep,
+  stripAnsi,
+  terminateProcessTree,
+} from './probeBinHelpers.ts';
 
 async function getFreePort(): Promise<number> {
   return await new Promise((resolve, reject) => {
@@ -43,50 +40,6 @@ async function getFreePort(): Promise<number> {
   });
 }
 
-async function sleep(ms: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function fileExists(filePath: string): Promise<boolean> {
-  try {
-    await fs.access(filePath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function resolveMeilisearchPath(
-  explicitPath: string | undefined,
-  binaryPath: string,
-): Promise<string> {
-  if (explicitPath) {
-    const resolved = path.resolve(explicitPath);
-    if (!(await fileExists(resolved))) {
-      throw new Error(`Meilisearch binary not found at ${resolved}`);
-    }
-    return resolved;
-  }
-
-  const binDir = path.dirname(binaryPath);
-  const candidates = [
-    path.join(binDir, `meilisearch-${os.platform()}-${os.arch()}`),
-    path.join(binDir, `meilisearch-${os.platform()}-${os.arch()}.exe`),
-    path.join(binDir, 'meilisearch.exe'),
-    path.join(binDir, 'meilisearch'),
-  ];
-
-  for (const candidate of candidates) {
-    if (await fileExists(candidate)) {
-      return candidate;
-    }
-  }
-
-  throw new Error(
-    `Could not locate meilisearch binary. Checked: ${candidates.join(', ')}`,
-  );
-}
-
 async function stageMeilisearch(
   sourcePath: string,
   probeDir: string,
@@ -106,44 +59,6 @@ async function stageMeilisearch(
   }
 
   return stagedPath;
-}
-
-async function terminateProcessTree(
-  child: ReturnType<typeof spawn>,
-): Promise<void> {
-  if (child.exitCode !== null || child.signalCode !== null) {
-    return;
-  }
-
-  if (process.platform === 'win32') {
-    if (child.pid !== undefined) {
-      try {
-        execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], {
-          stdio: 'ignore',
-        });
-      } catch {
-        child.kill();
-      }
-    } else {
-      child.kill();
-    }
-    return;
-  }
-
-  const exited = new Promise<void>((resolve) => {
-    child.once('exit', () => resolve());
-  });
-
-  child.kill('SIGTERM');
-  const graceful = await Promise.race([
-    exited.then(() => true),
-    sleep(5_000).then(() => false),
-  ]);
-
-  if (!graceful) {
-    child.kill('SIGKILL');
-    await Promise.race([exited, sleep(2_000)]);
-  }
 }
 
 async function main() {
@@ -214,6 +129,8 @@ async function main() {
     ],
     {
       cwd: probeDir,
+      // Own process group on POSIX so teardown reaches Meilisearch too.
+      detached: process.platform !== 'win32',
       env: {
         ...process.env,
         TUNARR_BIND_ADDR: '127.0.0.1',
@@ -236,18 +153,13 @@ async function main() {
         const line = stripAnsi(rawLine);
         logs.push(`[${source}] ${line}`);
 
-        const workerMatch = WORKER_READY_RE.exec(line);
-        if (workerMatch) {
-          const workerId = Number.parseInt(workerMatch[1]!, 10);
-          const readyMs = Number.parseInt(workerMatch[2]!, 10);
-          readyWorkers.set(workerId, readyMs);
+        const workerReady = parseWorkerReadyLine(line);
+        if (workerReady) {
+          readyWorkers.set(workerReady.workerId, workerReady.readyMs);
         }
 
-        for (const pattern of FATAL_PATTERNS) {
-          if (pattern.test(line)) {
-            fatalMatches.push(line);
-            break;
-          }
+        if (isFatalLogLine(line)) {
+          fatalMatches.push(line);
         }
       }
     };
@@ -278,7 +190,7 @@ async function main() {
     while (performance.now() < deadline) {
       assertStillRunning();
       try {
-        const res = await fetch(`${baseUrl}/api/version`);
+        const res = await fetchWithDeadline(`${baseUrl}/api/version`, deadline);
         if (res.ok) {
           versionPayload = (await res.json()) as Record<string, unknown>;
           break;
@@ -300,7 +212,10 @@ async function main() {
     );
 
     // 2. Verify /api/channels (exercises SQLite + better-sqlite3 + migrations).
-    const channelsRes = await fetch(`${baseUrl}/api/channels`);
+    const channelsRes = await fetchWithDeadline(
+      `${baseUrl}/api/channels`,
+      deadline,
+    );
     if (channelsRes.status !== 200) {
       throw new Error(`GET /api/channels returned ${channelsRes.status}`);
     }
@@ -314,7 +229,7 @@ async function main() {
 
     // 3. Verify /web/ and SPA fallback /web/channels (exercises @fastify/static from snapshot).
     for (const webPath of ['/web/', '/web/channels']) {
-      const res = await fetch(`${baseUrl}${webPath}`);
+      const res = await fetchWithDeadline(`${baseUrl}${webPath}`, deadline);
       const html = await res.text();
       if (res.status !== 200 || !/<!doctype html/i.test(html)) {
         throw new Error(
