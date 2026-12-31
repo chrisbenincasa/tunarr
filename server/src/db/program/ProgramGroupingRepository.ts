@@ -1,3 +1,4 @@
+import type { LocalProgramGroupingMatch } from '../interfaces/IProgramDB.ts';
 import type {
   ProgramGroupingExternalIdLookup,
   WithChannelIdFilter,
@@ -110,6 +111,47 @@ export class ProgramGroupingRepository {
       }
     }
     return map;
+  }
+
+  // Local groupings have no external ID row for their folder, so they are
+  // looked up on the grouping itself.
+  async getLocalProgramGrouping(
+    mediaSourceId: MediaSourceId,
+    libraryId: string,
+    type: 'show' | 'artist',
+    match: LocalProgramGroupingMatch,
+  ): Promise<Maybe<ProgramGroupingOrmWithRelations>> {
+    return await this.drizzleDB.query.programGrouping.findFirst({
+      where: (fields, { and, eq, isNull }) =>
+        and(
+          eq(fields.mediaSourceId, mediaSourceId),
+          eq(fields.libraryId, libraryId),
+          eq(fields.type, type),
+          'externalKey' in match
+            ? eq(fields.externalKey, match.externalKey)
+            : and(
+                eq(fields.sourceType, 'local'),
+                eq(fields.title, match.title),
+                match.year === null
+                  ? isNull(fields.year)
+                  : eq(fields.year, match.year),
+              ),
+        ),
+      // A title or year change stores a second row under the same folder, and
+      // the old one stays behind as missing. Prefer the live, newest row.
+      orderBy: (fields, { desc, sql }) => [
+        desc(sql`${fields.state} = 'ok'`),
+        desc(fields.updatedAt),
+      ],
+      with: {
+        externalIds: true,
+        artwork: true,
+        credits: { with: { artwork: true } },
+        genres: { with: { genre: true } },
+        studios: { with: { studio: true } },
+        tags: { with: { tag: true } },
+      },
+    });
   }
 
   async getProgramGroupingByExternalId(
