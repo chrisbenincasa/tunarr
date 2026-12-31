@@ -17,16 +17,18 @@ import type { AddressInfo } from 'node:net';
 import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const mockLogger = vi.hoisted(() => ({
+  debug: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  trace: vi.fn(),
+  warn: vi.fn(),
+}));
+
 vi.mock('../container.js', () => ({ container: { get: vi.fn() } }));
 vi.mock('@/util/logging/LoggerFactory.js', () => ({
   LoggerFactory: {
-    child: () => ({
-      debug: vi.fn(),
-      error: vi.fn(),
-      info: vi.fn(),
-      trace: vi.fn(),
-      warn: vi.fn(),
-    }),
+    child: () => mockLogger,
   },
 }));
 vi.mock('@/stream/VideoStream.js', () => ({ VideoStream: class {} }));
@@ -36,6 +38,7 @@ import { streamApi } from './streamApi.js';
 const CHANNEL_ID = 'e8f0f9e4-0000-4c4a-b000-000000000001';
 
 class FakeConcatSession extends EventEmitter {
+  readonly sessionType = 'mpegts_concat';
   readonly rawStream = new Readable({ read() {} });
   readonly removeConnection = vi.fn();
   readonly #timer = setInterval(
@@ -66,7 +69,12 @@ async function buildApp(sessionManager: unknown) {
   app.addHook('onRequest', (req, _res, done) => {
     (req as unknown as { serverCtx: unknown }).serverCtx = {
       channelDB: {
-        getChannel: async () => ({ uuid: CHANNEL_ID, streamMode: 'mpegts' }),
+        getChannel: async () => ({
+          uuid: CHANNEL_ID,
+          number: 5,
+          name: 'Test Channel',
+          streamMode: 'mpegts',
+        }),
         loadLineup: async () => ({}),
       },
       sessionManager,
@@ -131,5 +139,37 @@ describe('streamApi MPEG-TS concat viewers', () => {
 
     await vi.waitFor(() => expect(session.removeConnection).toHaveBeenCalled());
     expect(session.sessionListenerCount()).toBe(0);
+  });
+
+  it('logs session errors under err with channel context', async () => {
+    mockLogger.error.mockClear();
+    const { port } = app.server.address() as AddressInfo;
+    const sessionErr = new Error('ffmpeg crashed');
+
+    await new Promise<void>((resolve, reject) => {
+      const req = http.get(
+        `http://127.0.0.1:${port}/stream/channels/${CHANNEL_ID}.ts`,
+        (res) => {
+          res.once('data', () => {
+            session.emit('error', sessionErr);
+          });
+          res.on('end', () => resolve());
+          res.resume();
+        },
+      );
+      req.on('error', reject);
+    });
+
+    await vi.waitFor(() => expect(mockLogger.error).toHaveBeenCalled());
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: sessionErr,
+        channelId: CHANNEL_ID,
+        channelNumber: 5,
+        channelName: 'Test Channel',
+        sessionType: 'mpegts_concat',
+      }),
+      'Session error - closing response stream',
+    );
   });
 });

@@ -47,6 +47,12 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
     className: 'StreamApi',
   });
 
+  const channelLogCtx = (ch: ChannelOrm) => ({
+    channelId: ch.uuid,
+    channelNumber: ch.number,
+    channelName: ch.name,
+  });
+
   fastify.addHook('onRoute', (routeOpts) => {
     if (!routeOpts.config) {
       routeOpts.config = {};
@@ -55,12 +61,20 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
   });
 
   fastify.addHook('onError', (req, _, error, done) => {
+    const method = isArray(req.routeOptions.method)
+      ? req.routeOptions.method.join(', ')
+      : req.routeOptions.method;
     logger.error(
-      error,
+      {
+        err: error,
+        method,
+        url: req.routeOptions.url,
+        params: req.params,
+        query: req.query,
+        ip: req.ip,
+      },
       '%s %s',
-      isArray(req.routeOptions.method)
-        ? req.routeOptions.method.join(', ')
-        : req.routeOptions.method,
+      method,
       req.routeOptions.url,
     );
     done();
@@ -135,8 +149,18 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
           audioOnly: TruthyQueryParam.optional().default(false),
         }),
       },
-      onError(_req, _res, err, done) {
-        logger.error(err);
+      onError(req, _res, err, done) {
+        logger.error(
+          {
+            err,
+            method: req.method,
+            url: req.url,
+            params: req.params,
+            query: req.query,
+            ip: req.ip,
+          },
+          'Error handling MPEG-TS concat stream request',
+        );
         done();
       },
     },
@@ -178,6 +202,18 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
         );
 
       if (sessionResult.isFailure()) {
+        logger.error(
+          {
+            err: sessionResult.error,
+            errorType: sessionResult.error.type,
+            ...channelLogCtx(channel),
+            mode,
+            audioOnly: req.query.audioOnly,
+            token,
+            ip: req.ip,
+          },
+          'Failed to get or create concat session',
+        );
         switch (sessionResult.error.type) {
           case 'channel_not_found':
             return res.status(404).send('Channel not found.');
@@ -226,7 +262,13 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
 
       const onSessionError = (error: unknown) => {
         logger.error(
-          { token, ip: req.ip, channel: req.params.id, error },
+          {
+            token,
+            ip: req.ip,
+            ...channelLogCtx(channel),
+            sessionType: session.sessionType,
+            err: error,
+          },
           'Session error - closing response stream',
         );
         piped.end();
@@ -385,7 +427,16 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
       ) {
         const playlistResult = await (session as HlsSession).trimPlaylist();
         if (playlistResult.isFailure()) {
-          logger.error(playlistResult.error);
+          logger.error(
+            {
+              err: playlistResult.error,
+              channel: req.params.id,
+              sessionType: req.params.sessionType,
+              file: req.params.file,
+              ip: req.ip,
+            },
+            'Error retrieving HLS variant playlist',
+          );
           return res.status(500).send('Error retrieving variant playlist');
         }
         const playlist = playlistResult.get();
@@ -414,7 +465,16 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
           session as HlsSession
         ).trimSubtitlePlaylist();
         if (playlistResult.isFailure()) {
-          logger.error(playlistResult.error);
+          logger.error(
+            {
+              err: playlistResult.error,
+              channel: req.params.id,
+              sessionType: req.params.sessionType,
+              file: req.params.file,
+              ip: req.ip,
+            },
+            'Error retrieving HLS subtitle playlist',
+          );
           return res.status(500).send('Error retrieving subtitle playlist');
         }
         const playlist = playlistResult.get();
@@ -567,7 +627,16 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
                 const masterResult = await session.getMasterPlaylist();
 
                 if (masterResult.isFailure()) {
-                  logger.error(masterResult.error);
+                  logger.error(
+                    {
+                      err: masterResult.error,
+                      ...channelLogCtx(channel),
+                      sessionType: mode,
+                      masterPlaylistPath: session.masterPlaylistPath,
+                      ip: req.ip,
+                    },
+                    'Error retrieving HLS master playlist for playback',
+                  );
                   throw new Error(
                     'Error retrieving HLS master playlist for playback',
                     { cause: masterResult.error },
@@ -582,7 +651,16 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
                     channelId,
                     session.masterPlaylistPath,
                   );
-                  logger.error(fmtError);
+                  logger.error(
+                    {
+                      ...channelLogCtx(channel),
+                      sessionType: mode,
+                      masterPlaylistPath: session.masterPlaylistPath,
+                      ip: req.ip,
+                    },
+                    '%s',
+                    fmtError,
+                  );
                   throw new Error(fmtError);
                 }
 
@@ -639,7 +717,16 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
       }
 
       if (sessionResult.isFailure()) {
-        logger.error(sessionResult.error);
+        logger.error(
+          {
+            err: sessionResult.error,
+            ...channelLogCtx(channel),
+            mode,
+            variant: req.query.variant,
+            ip: req.ip,
+          },
+          'Error starting or retrieving stream session for playlist request',
+        );
       }
 
       return sessionResult.getOrElse(() => {
@@ -698,7 +785,15 @@ export const streamApi: RouterPluginAsyncCallback = async (fastify) => {
 
       if (rawStreamResult.type === 'error') {
         logger.error(
-          rawStreamResult.error ?? null,
+          {
+            ...(rawStreamResult.error !== undefined
+              ? { err: rawStreamResult.error }
+              : {}),
+            ...channelLogCtx(channel),
+            t: itemStartedAtMs,
+            httpStatus: rawStreamResult.httpStatus,
+            ip: req.ip,
+          },
           'Error starting item stream for channel %s at t=%d: %s',
           req.params.id,
           itemStartedAtMs,

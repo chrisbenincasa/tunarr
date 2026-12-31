@@ -17,17 +17,19 @@ import { StartWaitCapMs } from './BaseHlsSession.js';
 import type { HlsSessionOptions } from './HlsSession.js';
 import { HlsSession, nextProgramPtsOffset } from './HlsSession.js';
 
+const mockLogger = vi.hoisted(() => ({
+  bindings: () => ({}),
+  setBindings: vi.fn(),
+  debug: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  trace: vi.fn(),
+  warn: vi.fn(),
+}));
+
 vi.mock('@/util/logging/LoggerFactory.js', () => ({
   LoggerFactory: {
-    child: () => ({
-      bindings: () => ({}),
-      setBindings: vi.fn(),
-      debug: vi.fn(),
-      error: vi.fn(),
-      info: vi.fn(),
-      trace: vi.fn(),
-      warn: vi.fn(),
-    }),
+    child: () => mockLogger,
   },
 }));
 
@@ -311,6 +313,7 @@ describe('HlsSession', () => {
     });
 
     test('uses no lead when the probe reports a failure', async () => {
+      mockLogger.warn.mockClear();
       vi.spyOn(MeasureAudioEncoderLeadTask.prototype, 'run').mockResolvedValue(
         Result.failure('unknown encoder'),
       );
@@ -319,6 +322,15 @@ describe('HlsSession', () => {
       await expect(
         (session as unknown as PrefetchInternals).getAudioEncoderLead(),
       ).resolves.toBe(0);
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          err: expect.anything(),
+          encoder: 'aac',
+          sampleRateKhz: 48,
+          channels: 2,
+        }),
+        'Could not measure the audio encoder lead. Audio may overlap at program boundaries.',
+      );
     });
 
     // The session prefetches without awaiting, so a rejected cached promise
@@ -361,6 +373,30 @@ describe('HlsSession', () => {
       );
       // Audio end plus the lead, one tick past.
       expect(offset).toBe(1085282);
+    });
+
+    test('logs lastSegment context and falls back to 0 when probing segment ends fails', async () => {
+      mockLogger.error.mockClear();
+      vi.spyOn(GetSegmentStreamEndsTask.prototype, 'run').mockResolvedValue(
+        Result.failure('ffprobe failed'),
+      );
+      const session = makeSession(dir.name, { settingsDB, transcodeConfig });
+      await fs.mkdir(session.workingDirectory, { recursive: true });
+      const lastSegment = path.join(session.workingDirectory, 'data000002.ts');
+      await fs.writeFile(lastSegment, '');
+
+      const offset = await (
+        session as unknown as PrefetchInternals
+      ).getPtsOffset();
+
+      expect(offset).toBe(0);
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          err: expect.anything(),
+          lastSegment,
+        }),
+        'Failed to probe stream ends of last HLS segment; falling back to PTS offset 0',
+      );
     });
   });
 

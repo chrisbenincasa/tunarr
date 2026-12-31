@@ -1,3 +1,4 @@
+import { isContentBackedLineupItem } from '@/db/derived_types/StreamLineup.js';
 import { type IChannelDB } from '@/db/interfaces/IChannelDB.js';
 import type { ISettingsDB } from '@/db/interfaces/ISettingsDB.js';
 import type { OutputFormat } from '@/ffmpeg/builder/constants.js';
@@ -92,12 +93,37 @@ export class VideoStream {
       };
     }
 
+    const logCtx = (context?: PlayerContext) => {
+      const lineupItem = context?.lineupItem;
+      const program =
+        lineupItem && isContentBackedLineupItem(lineupItem)
+          ? lineupItem.program
+          : undefined;
+      return {
+        channelId: channel.uuid,
+        channelNumber: channel.number,
+        channelName: channel.name,
+        streamMode,
+        audioOnly,
+        ...(context
+          ? {
+              encoding: context.encoding,
+              lineupItemType: lineupItem?.type,
+              programId: program?.uuid,
+              programTitle: program?.title,
+            }
+          : {}),
+      };
+    };
+
     const ffmpegSettings = this.settingsDB.ffmpegSettings();
 
     // Check if ffmpeg path is valid
     if (!(await fileExists(ffmpegSettings.ffmpegExecutablePath))) {
       this.logger.error(
-        `FFMPEG path (${ffmpegSettings.ffmpegExecutablePath}) is invalid. The file (executable) doesn't exist.`,
+        { ...logCtx(), ffmpegPath: ffmpegSettings.ffmpegExecutablePath },
+        'FFMPEG path (%s) is invalid. The file (executable) does not exist.',
+        ffmpegSettings.ffmpegExecutablePath,
       );
 
       return {
@@ -115,7 +141,7 @@ export class VideoStream {
         );
         if (!hlsSession) {
           throw new Error(
-            'No HLS session found for channel when one was expected.',
+            `No HLS slower session found for channel ${channel.uuid} (number ${channel.number}) when one was expected.`,
           );
         }
         programStreamResult = await hlsSession.getNextItemStream({
@@ -169,7 +195,8 @@ export class VideoStream {
 
           programStream.on('error', () => {
             this.logger.error(
-              `Unrecoverable error in underlying FFMPEG process`,
+              { ...logCtx(playerContext), outputFormat: outputFormat.type },
+              'Unrecoverable error in underlying FFMPEG process',
             );
           });
           return programStream;
@@ -191,6 +218,7 @@ export class VideoStream {
         type: 'error',
         message: programStreamResult.error.message,
         httpStatus: code,
+        error: programStreamResult.error,
       };
     }
 
@@ -204,7 +232,10 @@ export class VideoStream {
     try {
       await programStream.start(outStream);
     } catch (err) {
-      this.logger.error(err, 'Error when attempting to play video');
+      this.logger.error(
+        { err, ...logCtx(programStream.context) },
+        'Error when attempting to play video',
+      );
       stop();
       return {
         type: 'error',

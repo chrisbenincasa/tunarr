@@ -1,5 +1,21 @@
 import events from 'node:events';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mockLogger = vi.hoisted(() => ({
+  debug: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  trace: vi.fn(),
+  warn: vi.fn(),
+}));
+
+vi.mock('@/util/logging/LoggerFactory.js', () => ({
+  LoggerFactory: {
+    isInitialized: true,
+    root: mockLogger,
+    child: () => mockLogger,
+  },
+}));
 import { REMOTE_MEDIA_SOURCE_ID } from '../db/derived_types/StreamLineup.ts';
 import { ProgramSourceType } from '../db/schema/base.ts';
 import type { ISettingsDB } from '../db/interfaces/ISettingsDB.ts';
@@ -27,6 +43,10 @@ class ThrowingProgramStream extends ProgramStream {
 }
 
 describe('ProgramStream', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('turns a setup throw into a failed result', async () => {
     const stream = new ThrowingProgramStream(
       {} as ISettingsDB,
@@ -151,5 +171,103 @@ describe('ProgramStream', () => {
       expect.objectContaining({ kind: 'error', title: 'Error' }),
     );
     expect(mediaSourceDB.getById).not.toHaveBeenCalled();
+  });
+
+  it('logs channel, program, exit code, and command on transcode errors', async () => {
+    const fakeSession = Object.assign(new events.EventEmitter(), {
+      kill: vi.fn(),
+      streamEndTime: new Date(Date.now() + 60_000),
+    });
+    const fallbackError = new Error('placeholder failed');
+    const createPlaceholderSession = vi.fn(() => Promise.reject(fallbackError));
+    const ffmpegFactory = vi.fn(() => ({
+      createPlaceholderSession,
+    })) as unknown as FFmpegAssistedFactory;
+
+    const context = {
+      lineupItem: {
+        type: 'program',
+        duration: 60_000,
+        streamDuration: 60_000,
+        programBeginMs: 1_700_000_000_000,
+        startOffset: 0,
+        infiniteLoop: false,
+        program: {
+          uuid: 'prog-123',
+          title: 'Test Show',
+          mediaSourceId: 'ms-1',
+        },
+      },
+      targetChannel: {
+        uuid: 'chan-1',
+        number: 7,
+        name: 'Movies',
+      },
+      sourceChannel: {
+        uuid: 'chan-1',
+        number: 7,
+        name: 'Movies',
+      },
+      transcodeConfig: {},
+      streamMode: 'hls',
+      encoding: { mode: 'transcode' },
+    } as unknown as PlayerContext;
+
+    const stream = new ProgramStream(
+      {} as ISettingsDB,
+      {} as WatermarkResolver,
+      ffmpegFactory,
+      {} as MediaSourceDB,
+      {} as ProgramStreamDetailsFetcher,
+      [],
+      context,
+      HlsOutputFormat(defaultHlsOptions),
+    );
+    stream.transcodeSession = fakeSession as unknown as FfmpegTranscodeSession;
+
+    fakeSession.emit('error', { code: 1, cmd: 'ffmpeg -i bad.mkv' });
+
+    expect(mockLogger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channelId: 'chan-1',
+        channelNumber: 7,
+        channelName: 'Movies',
+        streamMode: 'hls',
+        outputFormat: 'hls',
+        lineupItemType: 'program',
+        programId: 'prog-123',
+        programTitle: 'Test Show',
+        mediaSourceId: 'ms-1',
+        exitCode: 1,
+        cmd: 'ffmpeg -i bad.mkv',
+      }),
+      'Program stream transcode failed; attempting fallback error stream',
+    );
+
+    await vi.waitFor(() => {
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          err: fallbackError,
+          channelId: 'chan-1',
+          programId: 'prog-123',
+        }),
+        'Error while setting up fallback error stream',
+      );
+    });
+
+    const onError = vi.fn();
+    stream.on('error', onError);
+    fakeSession.emit('error', { code: 2, cmd: 'ffmpeg -i error-stream' });
+
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channelId: 'chan-1',
+        programId: 'prog-123',
+        exitCode: 2,
+        cmd: 'ffmpeg -i error-stream',
+      }),
+      'Error stream transcode failed; shutting down program stream',
+    );
   });
 });
