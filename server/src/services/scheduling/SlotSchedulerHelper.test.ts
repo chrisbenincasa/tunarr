@@ -85,4 +85,37 @@ describe('SlotSchedulerHelper.materializeSmartCollections', () => {
       }),
     ).toEqual({ both: ['ep-1', 'ep-2'] });
   });
+
+  test('logs structured collection and channel context when loading a program fails', async () => {
+    const boom = new Error('db read failed');
+    const helper = new SlotSchedulerHelper(
+      {} as unknown as CustomShowDB,
+      {} as unknown as FillerDB,
+      {
+        getProgramGroupingDescendants: vi.fn().mockResolvedValue([]),
+        getProgramsByIds: vi.fn().mockResolvedValue([boom]),
+      } as unknown as ProgramDB,
+      {
+        materializeSmartCollection: vi
+          .fn()
+          .mockResolvedValue([doc('movie-1', 'movie')]),
+      } as unknown as SmartCollectionsDB,
+      {} as unknown as IChannelDB,
+    );
+    const loggerWarn = vi.spyOn(
+      (helper as unknown as { logger: { warn: (...args: unknown[]) => void } })
+        .logger,
+      'warn',
+    );
+
+    await helper.materializeSmartCollections(
+      [smartCollectionSlot('col-1')],
+      'channel-7',
+    );
+
+    expect(loggerWarn).toHaveBeenCalledWith(
+      { err: boom, collectionIds: ['col-1'], channelId: 'channel-7' },
+      'Error loading program for smart collection',
+    );
+  });
 });

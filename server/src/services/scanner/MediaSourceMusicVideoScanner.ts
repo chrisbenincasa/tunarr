@@ -172,13 +172,18 @@ export abstract class MediaSourceMusicVideoScanner<
     existingVideo: Maybe<ProgramCanonicalIdLookupResult>,
   ) {
     const { force, library, mediaSource } = context;
+    const logCtx = {
+      mediaSourceId: mediaSource.uuid,
+      libraryId: library.uuid,
+      videoId: video.externalId,
+      title: video.title,
+    };
     const fullMetadataResult = await this.scanVideo(context, video);
 
     if (fullMetadataResult.isFailure()) {
       this.logger.warn(
-        fullMetadataResult.error,
-        'Failed to request full metadata for video %s',
-        video.externalId,
+        { err: fullMetadataResult.error, ...logCtx },
+        'Failed to request full metadata for music video',
       );
       return;
     }
@@ -218,9 +223,8 @@ export abstract class MediaSourceMusicVideoScanner<
 
     if (upsertResult.isFailure()) {
       this.logger.warn(
-        upsertResult.error,
-        'Error while processing video (%O)',
-        video,
+        { err: upsertResult.error, ...logCtx },
+        'Failed to upsert music video',
       );
 
       return;
@@ -243,7 +247,7 @@ export abstract class MediaSourceMusicVideoScanner<
         },
       ]);
     } else {
-      this.logger.warn('No upserted video');
+      this.logger.warn(logCtx, 'No upserted music video returned from DB');
     }
   }
 

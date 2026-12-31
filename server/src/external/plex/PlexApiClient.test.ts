@@ -799,4 +799,47 @@ describe('PlexApiClient', () => {
       });
     });
   });
+
+  describe('structured error logging', () => {
+    it('logs structured context when MediaContainer is missing in doGetResult', async () => {
+      fakeLogger.error.mockClear();
+      const { client, mediaSourceId } = makeMinimalPlexClient();
+      vi.spyOn(client as never, 'doRequest').mockResolvedValue({
+        unexpected: true,
+      } as never);
+
+      const result = await client.doGetResult('/library/sections');
+
+      expect(result.isFailure()).toBe(true);
+      expect(fakeLogger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mediaSourceId,
+          path: '/library/sections',
+          responseType: 'object',
+        }),
+        'Expected MediaContainer in Plex response',
+      );
+    });
+
+    it('logs structured context when getDevices returns an error', async () => {
+      fakeLogger.error.mockClear();
+      const { client, mediaSourceId } = makeMinimalPlexClient();
+      const networkError = new Error('plex.tv unreachable');
+      vi.spyOn(client as never, 'doRequest').mockResolvedValue(
+        networkError as never,
+      );
+
+      const result = await client.getDevices();
+
+      expect(result).toBeUndefined();
+      expect(fakeLogger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          err: networkError,
+          mediaSourceId,
+          url: 'https://plex.tv/devices.xml',
+        }),
+        'Failed to fetch Plex devices',
+      );
+    });
+  });
 });

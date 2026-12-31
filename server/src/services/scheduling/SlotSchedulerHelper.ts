@@ -63,6 +63,8 @@ export class SlotSchedulerHelper {
       programs = await this.programDB.getProgramsByIds(request.programIds);
     }
 
+    const channelId =
+      request.type === 'channel' ? String(request.channelId) : undefined;
     const [
       customShowPrograms,
       fillerPrograms,
@@ -71,8 +73,8 @@ export class SlotSchedulerHelper {
     ] = await Promise.all([
       this.materializeCustomShowPrograms(request.schedule.slots),
       this.materializeFillerLists(request.schedule.slots),
-      this.materializeShows(request.schedule.slots),
-      this.materializeSmartCollections(request.schedule.slots),
+      this.materializeShows(request.schedule.slots, channelId),
+      this.materializeSmartCollections(request.schedule.slots, channelId),
     ]);
 
     const customShowContexts = reduce(
@@ -380,7 +382,7 @@ export class SlotSchedulerHelper {
     }
   }
 
-  async materializeShows(slots: BaseSlot[]) {
+  async materializeShows(slots: BaseSlot[], channelId?: string) {
     const showIds = uniq(
       seq.collect(slots, (slot) => {
         if (slot.type !== 'show') {
@@ -403,7 +405,10 @@ export class SlotSchedulerHelper {
     );
     for (const result of batchResult) {
       if (isError(result)) {
-        this.logger.warn(result, 'Error while loading descedents for group');
+        this.logger.warn(
+          { err: result, showIds, ...(channelId ? { channelId } : {}) },
+          'Error while loading descendants for show group',
+        );
         continue;
       }
       allDescendants.push(...result[1]);
@@ -419,6 +424,7 @@ export class SlotSchedulerHelper {
 
   async materializeSmartCollections(
     slots: BaseSlot[],
+    channelId?: string,
   ): Promise<Record<string, ProgramWithRelationsOrm[]>> {
     const collectionIds = uniq(
       seq.collect(slots, (slot) => {
@@ -483,7 +489,14 @@ export class SlotSchedulerHelper {
       ),
       (programOrError) => {
         if (isError(programOrError)) {
-          this.logger.warn(programOrError, 'Error loading program');
+          this.logger.warn(
+            {
+              err: programOrError,
+              collectionIds,
+              ...(channelId ? { channelId } : {}),
+            },
+            'Error loading program for smart collection',
+          );
           return;
         }
         return programOrError;

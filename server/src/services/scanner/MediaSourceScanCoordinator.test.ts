@@ -155,14 +155,46 @@ describe('MediaSourceScanCoordinator', () => {
     expect(scannedLibraries).toEqual(['library-1', 'library-2']);
     expect(collectionScannedLibraries).toEqual(['library-1', 'library-2']);
     expect(loggerError).toHaveBeenCalledWith(
-      expect.any(Error),
-      'Error syncing collections for library %s',
-      'library-1',
+      expect.objectContaining({
+        err: expect.any(Error),
+        libraryId: 'library-1',
+        libraryName: 'Movies',
+      }),
+      'Error syncing collections for library',
     );
     expect(loggerError).not.toHaveBeenCalledWith(
       expect.anything(),
-      'Error scanning library %s',
-      expect.anything(),
+      'Error scanning library',
+    );
+  });
+
+  test('logs structured mediaSourceId when addLocal cannot find media source', async () => {
+    const coordinator = new MediaSourceScanCoordinator(
+      {
+        getById: vi.fn().mockResolvedValue(undefined),
+      } as unknown as MediaSourceDB,
+      {} as EntityMutex,
+      (() => undefined) as unknown as GenericMediaSourceScannerFactory,
+      (() => undefined) as unknown as GenericLocalMediaSourceScannerFactory,
+      { scanQueued: vi.fn() } as unknown as MediaSourceProgressService,
+      () => undefined,
+      () => ({}) as ReconcileProgramDurationsTask,
+    );
+    const loggerError = vi.spyOn(
+      (
+        coordinator as unknown as {
+          logger: { error: (...args: unknown[]) => void };
+        }
+      ).logger,
+      'error',
+    );
+
+    await expect(
+      coordinator.addLocal({ mediaSourceId: 'missing-id', forceScan: false }),
+    ).resolves.toBe(false);
+    expect(loggerError).toHaveBeenCalledWith(
+      { mediaSourceId: 'missing-id' },
+      'No media source found',
     );
   });
 });

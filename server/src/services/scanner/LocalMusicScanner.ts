@@ -132,9 +132,13 @@ export class LocalMusicScanner extends FileSystemScanner {
 
         if (result.isFailure()) {
           this.logger.error(
-            result.error,
-            'Failed to scan show directory %s',
-            fullPath,
+            {
+              err: result.error,
+              mediaSourceId: context.mediaSource.uuid,
+              libraryId: context.library.uuid,
+              path: fullPath,
+            },
+            'Failed to scan artist directory',
           );
         }
 
@@ -288,7 +292,16 @@ export class LocalMusicScanner extends FileSystemScanner {
     mintedShow.artwork.push(
       ...seq.collect(artworkResults, (result) => {
         if (result.isFailure()) {
-          this.logger.error(result.error);
+          this.logger.error(
+            {
+              err: result.error,
+              mediaSourceId: context.mediaSource.uuid,
+              libraryId: context.library.uuid,
+              artistTitle: artist.title,
+              path: fullPath,
+            },
+            'Failed to scan artist artwork',
+          );
           return;
         }
         return result.get();
@@ -379,9 +392,14 @@ export class LocalMusicScanner extends FileSystemScanner {
 
       if (albumResult.isFailure()) {
         this.logger.warn(
-          albumResult.error,
-          'Failed to scan album at %s',
-          fullPath,
+          {
+            err: albumResult.error,
+            mediaSourceId: context.mediaSource.uuid,
+            libraryId: context.library.uuid,
+            artistTitle: artist.title,
+            path: fullPath,
+          },
+          'Failed to scan album',
         );
       } else {
         scannedAlbums.push(albumResult.get());
@@ -491,7 +509,17 @@ export class LocalMusicScanner extends FileSystemScanner {
     mintedAlbum.artwork.push(
       ...seq.collect(artworkResults, (result) => {
         if (result.isFailure()) {
-          this.logger.error(result.error);
+          this.logger.error(
+            {
+              err: result.error,
+              mediaSourceId: context.mediaSource.uuid,
+              libraryId: context.library.uuid,
+              artistTitle: artist.title,
+              albumTitle: album.title,
+              path: albumDir,
+            },
+            'Failed to scan album artwork',
+          );
           return;
         }
         return result.get();
@@ -575,11 +603,15 @@ export class LocalMusicScanner extends FileSystemScanner {
 
       if (epResult.isFailure()) {
         this.logger.error(
-          epResult.error,
-          'Failed to scan epsiode at %s%s%s',
-          epFile.parentPath,
-          path.sep,
-          epFile.name,
+          {
+            err: epResult.error,
+            mediaSourceId: context.mediaSource.uuid,
+            libraryId: context.library.uuid,
+            artistTitle: artist.title,
+            albumTitle: album.title,
+            path: path.join(epFile.parentPath, epFile.name),
+          },
+          'Failed to scan track',
         );
         continue;
       }

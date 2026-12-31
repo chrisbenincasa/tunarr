@@ -60,8 +60,10 @@ export class UpdateXmlTvTask extends Task2<typeof UpdateXmlTvTaskRequest> {
   }
 
   private async updateXmlTv(channelId?: string) {
+    let outputPath: string | undefined;
     try {
       const xmltvSettings = this.settingsDB.xmlTvSettings();
+      outputPath = xmltvSettings.outputPath;
 
       // Round start time down to the nearest hour so guide boundaries align
       // with the hour-granular requests made by the UI and other consumers.
@@ -104,7 +106,14 @@ export class UpdateXmlTvTask extends Task2<typeof UpdateXmlTvTaskRequest> {
           'Subtitle extraction is already running, so the guide update will not start another run',
         );
       } else {
-        subtitleJob.runNow(true).catch((err) => this.logger.error(err));
+        subtitleJob
+          .runNow(true)
+          .catch((err) =>
+            this.logger.error(
+              { err, channelId },
+              'Failed to run subtitle extractor task after XMLTV update',
+            ),
+          );
       }
 
       this.logger.info('XMLTV Updated at %s', dayjs().format());
@@ -127,7 +136,10 @@ export class UpdateXmlTvTask extends Task2<typeof UpdateXmlTvTaskRequest> {
         }
       }
     } catch (err) {
-      this.logger.error(err, 'Unable to update TV guide');
+      this.logger.error(
+        { err, channelId, outputPath },
+        'Unable to update TV guide',
+      );
       return;
     }
 

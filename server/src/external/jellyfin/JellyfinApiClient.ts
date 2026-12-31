@@ -985,9 +985,8 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
         const convertedResult = Result.attempt(() => converter(item));
         if (convertedResult.isFailure()) {
           this.logger.error(
-            convertedResult.error,
-            'Failure converting Jellyfin item %s',
-            item.Id,
+            this.itemLogCtx(item.Id, itemType, { err: convertedResult.error }),
+            'Failure converting Jellyfin item',
           );
           return null;
         }
@@ -1213,6 +1212,19 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
       .otherwise(() => null);
   }
 
+  private itemLogCtx(
+    itemId: string,
+    itemType: string | undefined,
+    extra?: Record<string, unknown>,
+  ) {
+    return {
+      mediaSourceId: this.options.mediaSource.uuid,
+      itemId,
+      itemType,
+      ...extra,
+    };
+  }
+
   private jellyfinApiMovieInjection(
     movie: ApiJellyfinMovie,
   ): Nullable<JellyfinMovie> {
@@ -1298,7 +1310,10 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
     sources: JellyfinMediaSourceInfo[],
   ): Maybe<MediaItem> {
     if (sources.length === 0) {
-      this.logger.warn('Empty media sources!');
+      this.logger.warn(
+        this.itemLogCtx(item.Id, item.Type, { itemName: item.Name }),
+        'Jellyfin item has empty media sources',
+      );
       return;
     }
 
@@ -1306,9 +1321,12 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
 
     if (isEmpty(source.MediaStreams)) {
       this.logger.warn(
-        'No media streams for program %s (%s)',
-        source.Name,
-        source.Id,
+        this.itemLogCtx(item.Id, item.Type, {
+          itemName: item.Name,
+          mediaSourceKey: source.Id,
+          mediaSourceName: source.Name,
+        }),
+        'Jellyfin media source has no media streams',
       );
       return;
     }
@@ -1467,8 +1485,8 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
   ): Nullable<JellyfinShow> {
     if (isEmpty(series.Name)) {
       this.logger.warn(
-        'Jellyfin movie ID = %s missing title. Skipping',
-        series.Id,
+        this.itemLogCtx(series.Id, 'Series'),
+        'Jellyfin series missing title; skipping',
       );
       return null;
     }

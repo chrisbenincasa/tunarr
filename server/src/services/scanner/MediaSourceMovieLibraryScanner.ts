@@ -195,14 +195,19 @@ export abstract class MediaSourceMovieLibraryScanner<
     existingMovie: Maybe<ProgramCanonicalIdLookupResult>,
   ) {
     const { mediaSource, library, force } = context;
+    const logCtx = {
+      mediaSourceId: mediaSource.uuid,
+      libraryId: library.uuid,
+      movieId: incomingMovie.externalId,
+      title: incomingMovie.title,
+    };
 
     const fullMovieResult = await this.scanMovie(context, incomingMovie);
 
     if (fullMovieResult.isFailure()) {
       this.logger.warn(
-        fullMovieResult.error,
-        'Error querying full movie metadata for ID = %s',
-        incomingMovie.externalId,
+        { err: fullMovieResult.error, ...logCtx },
+        'Error querying full movie metadata',
       );
       return;
     }
@@ -241,9 +246,8 @@ export abstract class MediaSourceMovieLibraryScanner<
     );
     if (upsertResult.isFailure()) {
       this.logger.warn(
-        upsertResult.error,
-        'Error while processing movie (%O)',
-        incomingMovie,
+        { err: upsertResult.error, ...logCtx },
+        'Failed to upsert movie',
       );
 
       return;
@@ -268,7 +272,7 @@ export abstract class MediaSourceMovieLibraryScanner<
         },
       ]);
     } else {
-      this.logger.warn('No upserted movie');
+      this.logger.warn(logCtx, 'No upserted movie returned from DB');
     }
   }
 
