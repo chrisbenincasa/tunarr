@@ -2,13 +2,15 @@ import dotenv from '@dotenvx/dotenvx';
 dotenv.config({ debug: false, quiet: true, ignore: ['MISSING_ENV_FILE'] });
 
 import esbuild from 'esbuild';
-import fg from 'fast-glob';
 import fs from 'node:fs';
-import { basename } from 'node:path';
 import { format } from 'node:util';
 import { rimraf } from 'rimraf';
 import { nativeNodeModulesPlugin } from '../esbuild/native-node-module.ts';
 import { nodeProtocolPlugin } from '../esbuild/node-protocol.ts';
+import {
+  betterSqlite3PrebuildPath,
+  hostBetterSqlite3Target,
+} from './betterSqlite3Prebuild.ts';
 
 import { trimStart } from 'lodash-es';
 import { createRequire } from 'node:module';
@@ -104,11 +106,12 @@ fs.writeFileSync(`${DIST_DIR}/meta.json`, JSON.stringify(result.metafile));
 
 fs.cpSync('package.json', `${DIST_DIR}/package.json`);
 
-const nativeBindings = await fg('node_modules/better-sqlite3/**/*.node');
-for (const binding of nativeBindings) {
-  console.log(`Copying ${binding} to out dir`);
-  fs.cpSync(binding, `${DIST_DIR}/build/${basename(binding)}`);
-}
+const hostTarget = hostBetterSqlite3Target();
+const nativeBinding = betterSqlite3PrebuildPath(hostTarget);
+console.log(
+  `Copying ${nativeBinding} to ${DIST_DIR}/build/better_sqlite3.node`,
+);
+fs.cpSync(nativeBinding, `${DIST_DIR}/build/better_sqlite3.node`);
 
 console.log('Done bundling!');
 process.exit(0);
