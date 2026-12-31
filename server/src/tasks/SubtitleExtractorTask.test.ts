@@ -80,6 +80,8 @@ function makeHarness(opts: {
   mayPickSubtitles?: boolean | ((ctx: { customShowId?: string }) => boolean);
   lineupCustomShowIds?: (string | undefined)[];
   fillerMayPickSubtitles?: boolean;
+  customShowIds?: string[];
+  customShowMayPickSubtitles?: boolean;
   enableSubtitleExtraction?: boolean;
   downloadedPath?: string;
 }) {
@@ -162,7 +164,8 @@ function makeHarness(opts: {
       Promise.resolve(opts.fillerMayPickSubtitles ?? false),
   );
   const customShowMayPickSubtitles = vi.fn(
-    (_customShowId: string, _channelIds: string[]) => Promise.resolve(false),
+    (_customShowId: string, _channelIds: string[]) =>
+      Promise.resolve(opts.customShowMayPickSubtitles ?? false),
   );
 
   const getStream = vi.fn(() =>
@@ -171,6 +174,7 @@ function makeHarness(opts: {
   const getFillerPrograms = vi.fn((_id: string) =>
     Promise.resolve([dbProgram]),
   );
+  const getShowPrograms = vi.fn((_id: string) => Promise.resolve([dbProgram]));
   const getProgramById = vi.fn((_id: string) => Promise.resolve(dbProgram));
 
   const task = new SubtitleExtractorTask(
@@ -223,8 +227,8 @@ function makeHarness(opts: {
       getFillerPrograms,
     } as never,
     {
-      getAllShowIds: () => Promise.resolve([]),
-      getShowPrograms: vi.fn(() => Promise.resolve([])),
+      getAllShowIds: () => Promise.resolve(opts.customShowIds ?? []),
+      getShowPrograms,
     } as never,
   );
 
@@ -233,8 +237,10 @@ function makeHarness(opts: {
     getChannelGuides,
     mayPickSubtitles,
     fillerListMayPickSubtitles,
+    customShowMayPickSubtitles,
     getStream,
     getFillerPrograms,
+    getShowPrograms,
     getProgramById,
     dbProgram,
     setSubtitlePath,
@@ -549,6 +555,75 @@ describe('SubtitleExtractorTask external subtitle top-up', () => {
       [CHANNEL_ID],
     );
     expect(harness.getFillerPrograms).toHaveBeenCalledWith('filler-1');
+    expect(harness.downloadSubtitlesIfNecessary).toHaveBeenCalledOnce();
+  });
+
+  it('leaves playlists alone when their profiles never select subtitles', async () => {
+    const harness = makeHarness({
+      mayPickSubtitles: false,
+      customShowIds: ['playlist-1'],
+      customShowMayPickSubtitles: false,
+      subtitles: [],
+    });
+
+    await run(harness);
+
+    expect(harness.customShowMayPickSubtitles).toHaveBeenCalledWith(
+      'playlist-1',
+      [CHANNEL_ID],
+    );
+    expect(harness.getShowPrograms).not.toHaveBeenCalled();
+  });
+
+  it('prepares programs in a playlist whose profile selects subtitles', async () => {
+    const harness = makeHarness({
+      mayPickSubtitles: false,
+      customShowIds: ['playlist-1'],
+      customShowMayPickSubtitles: true,
+      downloadedPath: CACHED_SUBTITLE_PATH,
+      subtitles: [
+        {
+          uuid: 'sub-1',
+          subtitleType: 'sidecar',
+          codec: 'subrip',
+          language: 'eng',
+          sourceKey: SUBTITLE_KEY,
+        },
+      ],
+    });
+
+    await run(harness);
+
+    expect(harness.customShowMayPickSubtitles).toHaveBeenCalledWith(
+      'playlist-1',
+      [CHANNEL_ID],
+    );
+    expect(harness.getShowPrograms).toHaveBeenCalledWith('playlist-1');
+    expect(harness.downloadSubtitlesIfNecessary).toHaveBeenCalledOnce();
+  });
+
+  it('deduplicates a program appearing in both a collection and a playlist', async () => {
+    const harness = makeHarness({
+      mayPickSubtitles: false,
+      fillerMayPickSubtitles: true,
+      customShowIds: ['playlist-1'],
+      customShowMayPickSubtitles: true,
+      downloadedPath: CACHED_SUBTITLE_PATH,
+      subtitles: [
+        {
+          uuid: 'sub-1',
+          subtitleType: 'sidecar',
+          codec: 'subrip',
+          language: 'eng',
+          sourceKey: SUBTITLE_KEY,
+        },
+      ],
+    });
+
+    await run(harness);
+
+    expect(harness.getFillerPrograms).toHaveBeenCalledWith('filler-1');
+    expect(harness.getShowPrograms).toHaveBeenCalledWith('playlist-1');
     expect(harness.downloadSubtitlesIfNecessary).toHaveBeenCalledOnce();
   });
 
