@@ -1657,6 +1657,14 @@ msgstr ""
 msgid "Channels using this config cannot stream on the ErsatzTV next backend"
 msgstr ""
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Chapter Markers"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Chapters"
+msgstr ""
+
 #: src/pages/system/SystemDebugPage.tsx
 #: src/pages/system/SystemDebugPage.tsx
 msgid "Check"
@@ -2109,6 +2117,10 @@ msgstr ""
 
 #: src/components/ui/patterns/Form/CreateBar.tsx
 msgid "Creating…"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Credits"
 msgstr ""
 
 #: src/components/settings/scanner/ScannerSettingsView.tsx
@@ -2632,6 +2644,10 @@ msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Eager"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Earliest first"
 msgstr ""
 
 #: src/components/settings/features/FeaturesSettingsView.tsx
@@ -3301,6 +3317,10 @@ msgstr ""
 #: src/components/channel_config/ChannelFillerTab.tsx
 #: src/components/channel_config/ChannelFillerTab.tsx
 msgid "Fallback Mode"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Fallback Rule"
 msgstr ""
 
 #: src/pages/settings/FeaturesSettingsPage.tsx
@@ -4058,6 +4078,10 @@ msgid "Initial Delay + Interval"
 msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Insert breaks at the end of these"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Insert breaks at these percentages of the program duration"
 msgstr ""
 
@@ -4077,6 +4101,10 @@ msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Interval (minutes)"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Intro"
 msgstr ""
 
 #. placeholder {0}: rule.error
@@ -4624,6 +4652,10 @@ msgstr ""
 msgid "Min Duration (minutes)"
 msgstr ""
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Min Time Between Breaks (minutes)"
+msgstr ""
+
 #: src/components/channel_config/ChannelGuideTab.tsx
 msgid "Min. Visible in Guide Duration (seconds)"
 msgstr ""
@@ -5033,6 +5065,10 @@ msgstr ""
 #: src/components/slot_scheduler/RandomSlotSettingsForm.tsx
 #: src/pages/system/TroubleshootPage.tsx
 msgid "None"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "None (no breaks)"
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
@@ -6837,6 +6873,10 @@ msgid "Shuffles filler items, prefering those with shorter duration"
 msgstr ""
 
 #: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Skip breaks closer than this to the previous break or the start of the program"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
 msgid "Skip mid-roll for programs shorter than this"
 msgstr ""
 
@@ -6985,6 +7025,10 @@ msgstr ""
 
 #: src/components/channel_config/ChannelProgrammingDeleteOptions.tsx
 msgid "Specials"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Spread evenly"
 msgstr ""
 
 #: src/components/programming_controls/AddRerunBlockModal.tsx
@@ -8157,6 +8201,10 @@ msgstr ""
 msgid "Used by IPTV clients to categorize channels. Leave it as 'tunarr' if you don't need grouping."
 msgstr ""
 
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Used for programs with no usable chapter markers"
+msgstr ""
+
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/EmbyServerEditDialog.tsx
 #: src/components/settings/media_source/JelllyfinServerEditDialog.tsx
@@ -8448,6 +8496,10 @@ msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
 msgid "Which audio track(s) to select when the condition holds"
+msgstr ""
+
+#: src/components/slot_scheduler/MidRollConfigPanel.tsx
+msgid "Which chapters to use when a program has more than Max Breaks or the time slot allows."
 msgstr ""
 
 #: src/components/profiles/StreamSelectionRuleEditor.tsx
