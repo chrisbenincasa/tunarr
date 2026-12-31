@@ -59,6 +59,7 @@ import {
 import { LoggerFactory } from '../../util/logging/LoggerFactory.ts';
 import { FlexProgramIterator } from './FlexProgramIterator.ts';
 import {
+  type ChapterInfo,
   minimumBreakDuration,
   resolveBreakDuration,
   resolveBreakPoints,
@@ -1222,6 +1223,7 @@ export function applyMidRollBreaks(
   random: Random,
   timeCursor: number,
   maxBreakMs: number = Infinity,
+  chaptersByProgramId?: ReadonlyMap<string, readonly ChapterInfo[]>,
 ): PaddedProgram[] {
   if (!midRollConfig || slot.getMidFillerListIds().length === 0) {
     return [paddedProgram];
@@ -1245,7 +1247,11 @@ export function applyMidRollBreaks(
   }
 
   const programDurationMs = program.duration;
-  const breakPoints = resolveBreakPoints(programDurationMs, midRollConfig);
+  const breakPoints = resolveBreakPoints(programDurationMs, midRollConfig, {
+    chapters: program.id ? chaptersByProgramId?.get(program.id) : undefined,
+    maxBreakMs,
+    baseOffsetMs: program.startOffsetMs,
+  });
   if (!breakPoints) return [paddedProgram];
 
   if (midRollConfig.strategy === 'lazy') {

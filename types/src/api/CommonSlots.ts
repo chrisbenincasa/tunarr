@@ -40,7 +40,7 @@ export const SlotFiller = z.object({
 
 export type SlotFiller = z.infer<typeof SlotFiller>;
 
-export const MidRollBreakRuleSchema = z.discriminatedUnion('type', [
+export const TimedMidRollBreakRuleSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('fixed_interval'),
     intervalMs: z.number().positive(),
@@ -56,6 +56,25 @@ export const MidRollBreakRuleSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+export type TimedMidRollBreakRule = z.infer<typeof TimedMidRollBreakRuleSchema>;
+
+export const MidRollBreakRuleSchema = z.discriminatedUnion('type', [
+  ...TimedMidRollBreakRuleSchema.options,
+  z.object({
+    type: z.literal('chapters'),
+    // Breaks go at the end of chapters of these types.
+    chapterTypes: z
+      .array(z.enum(['chapter', 'intro', 'outro']))
+      .nonempty()
+      .default(['chapter']),
+    // Which chapters to use when a program has more than the break limits
+    // allow.
+    selection: z.enum(['spread', 'earliest']).default('spread'),
+    // Used for programs with no usable chapters.
+    fallback: TimedMidRollBreakRuleSchema.optional(),
+  }),
+]);
+
 export type MidRollBreakRule = z.infer<typeof MidRollBreakRuleSchema>;
 
 export const MidRollConfigSchema = z
@@ -67,6 +86,8 @@ export const MidRollConfigSchema = z
     maxBreaks: z.number().int().nonnegative(),
     minProgramDurationMs: z.number().nonnegative(),
     tailBufferMs: z.number().nonnegative().default(0),
+    // Least content between two breaks, and before the first one.
+    minBreakIntervalMs: z.number().nonnegative().optional(),
     // Fixed duration (V1). Used when min/max are not set.
     breakDurationMs: z.number().positive().optional(),
     // Duration range (V2). System picks a random duration in [min, max] per break.
