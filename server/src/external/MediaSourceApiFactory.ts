@@ -69,6 +69,10 @@ export class MediaSourceApiFactory {
     let username: Maybe<string>;
     if (isEmpty(userId)) {
       this.logger.warn(
+        {
+          mediaSourceId: opts.mediaSource.uuid,
+          mediaSourceName: opts.mediaSource.name,
+        },
         'Emby connection does not have a user ID set. This could lead to errors. Please reconnect Emby.',
       );
       const adminResult = await Result.attemptAsync(() =>
@@ -96,7 +100,10 @@ export class MediaSourceApiFactory {
           username,
         })
         .catch((e) => {
-          this.logger.error(e, 'Error updating Emby media source user info');
+          this.logger.error(
+            { err: e, mediaSourceId: opts.mediaSource.uuid },
+            'Error updating Emby media source user info',
+          );
         });
     }
 
@@ -121,8 +128,12 @@ export class MediaSourceApiFactory {
       const client = this.plexApiClientFactory({ mediaSource });
 
       if (isEmpty(mediaSource.userId) || isEmpty(mediaSource.username)) {
-        // Swallow error, it's logged below.
-        this.backfillPlexUserId(mediaSource.uuid, client).catch(() => {});
+        this.backfillPlexUserId(mediaSource.uuid, client).catch((e) => {
+          this.logger.error(
+            { err: e, mediaSourceId: mediaSource.uuid },
+            'Unexpected error backfilling Plex user info',
+          );
+        });
       }
 
       return client;
@@ -210,7 +221,7 @@ export class MediaSourceApiFactory {
     });
     if (result.isFailure()) {
       this.logger.error(
-        result.error,
+        { err: result.error, mediaSourceId },
         'Error while attempting to backfill Plex user information',
       );
     }

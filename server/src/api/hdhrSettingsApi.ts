@@ -32,7 +32,10 @@ export const hdhrSettingsRouter: RouterPluginCallback = (
         const hdhr = req.serverCtx.settings.hdhrSettings();
         return res.send(hdhr);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error fetching HDHR settings',
+        );
         return res.status(500).send({ message: 'error' });
       }
     },
@@ -65,7 +68,10 @@ export const hdhrSettingsRouter: RouterPluginCallback = (
         });
         await res.send(hdhr);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error updating HDHR settings',
+        );
         await res.status(500).send({ message: 'error' });
         req.serverCtx.eventService.push({
           type: 'settings-update',
@@ -112,7 +118,10 @@ export const hdhrSettingsRouter: RouterPluginCallback = (
         });
         return res.send(hdhr);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error resetting HDHR settings',
+        );
         req.serverCtx.eventService.push({
           type: 'settings-update',
           message: 'Error reseting HDHR configuration',

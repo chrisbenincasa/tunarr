@@ -66,7 +66,14 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
   });
 
   fastify.addHook('onError', (req, _, error, done) => {
-    logger.error({ url: req.routeOptions.config.url, error });
+    logger.error(
+      {
+        err: error,
+        method: req.method,
+        url: req.routeOptions.url ?? req.url,
+      },
+      'Unhandled error in API route',
+    );
     done();
   });
 
@@ -134,7 +141,10 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
           timeZone: getServerTimeZone(),
         });
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, route: '/version' },
+          'Error retrieving server version',
+        );
         return res.status(500).send();
       }
     },
@@ -252,7 +262,10 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
         ).lastExecution?.valueOf(),
       });
     } catch (err) {
-      logger.error(err);
+      logger.error(
+        { err, route: '/xmltv-last-refresh' },
+        'Error retrieving XMLTV last refresh time',
+      );
       return res.status(500).send('error');
     }
   });
@@ -289,7 +302,10 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
           .header('Content-Type', 'application/xml')
           .send(body);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error serving XMLTV file',
+        );
         return res.status(500).send('error');
       }
     },
@@ -355,7 +371,10 @@ export const apiRouter: RouterPluginAsyncCallback = async (fastify) => {
 
         return res.type('text').send(data);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error generating channels M3U',
+        );
         return res.status(500).send('error');
       }
     },

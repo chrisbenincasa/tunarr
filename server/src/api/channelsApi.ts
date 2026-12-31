@@ -133,11 +133,14 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
   });
 
   fastify.addHook('onError', (req, _, error, done) => {
-    logger.error({
-      error,
-      method: req.routeOptions.method,
-      url: req.routeOptions.url,
-    });
+    logger.error(
+      {
+        err: error,
+        method: req.routeOptions.method,
+        url: req.routeOptions.url ?? req.url,
+      },
+      'Unhandled error in Channels API route',
+    );
     done();
   });
 
@@ -234,7 +237,15 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         };
         return res.send(channelWithFillers);
       } catch (err) {
-        logger.error(err, req.routeOptions.config.url);
+        logger.error(
+          {
+            err,
+            channelId: req.params.id,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error fetching channel',
+        );
         return res.status(500).send();
       }
     },
@@ -458,7 +469,15 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
           fallbackProgramId: fallbackProgram?.uuid ?? null,
         });
       } catch (err) {
-        logger.error(err, req.routeOptions.config.url);
+        logger.error(
+          {
+            err,
+            channelId: req.params.id,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error updating channel',
+        );
         return res.status(500).send();
       }
     },

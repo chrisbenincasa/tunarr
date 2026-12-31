@@ -46,7 +46,11 @@ export const videoApiRouter: RouterPluginAsyncCallback = async (fastify) => {
       // Check if ffmpeg path is valid
       if (!fsSync.existsSync(ffmpegSettings.ffmpegExecutablePath)) {
         logger.error(
-          `FFMPEG path (${ffmpegSettings.ffmpegExecutablePath}) is invalid. The file (executable) doesn't exist.`,
+          {
+            ffmpegExecutablePath: ffmpegSettings.ffmpegExecutablePath,
+            route: '/setup',
+          },
+          "FFMPEG path is invalid: executable doesn't exist",
         );
 
         return res
@@ -80,7 +84,7 @@ export const videoApiRouter: RouterPluginAsyncCallback = async (fastify) => {
       });
 
       ffmpeg.on('error', (err) => {
-        logger.error(err, 'FFMPEG ERROR');
+        logger.error({ err, route: '/setup' }, 'FFMPEG error on setup stream');
         buffer.push(null);
         void res.status(500).send('FFMPEG ERROR');
         return;
@@ -125,7 +129,7 @@ export const videoApiRouter: RouterPluginAsyncCallback = async (fastify) => {
         done();
       },
       onError(req, _, e) {
-        logger.error(e, 'Error on /stream: %s', req.raw.url);
+        logger.error({ err: e, url: req.raw.url }, 'Error on /stream');
       },
     },
     async (req, res) => {
@@ -162,8 +166,15 @@ export const videoApiRouter: RouterPluginAsyncCallback = async (fastify) => {
 
       if (rawStreamResult.type === 'error') {
         logger.error(
-          rawStreamResult.error ?? null,
-          'Error starting stream! Message: %s',
+          {
+            ...(rawStreamResult.error !== undefined
+              ? { err: rawStreamResult.error }
+              : {}),
+            channel: req.query.channel,
+            streamMode: req.query.mode,
+            httpStatus: rawStreamResult.httpStatus,
+          },
+          'Error starting stream: %s',
           rawStreamResult.message,
         );
         return res

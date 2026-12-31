@@ -42,7 +42,10 @@ export const ffmpegSettingsRouter: RouterPluginCallback = (
         const ffmpeg = req.serverCtx.settings.ffmpegSettings();
         return res.send(makeWritable(ffmpeg));
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error fetching FFmpeg settings',
+        );
         return res.status(500).send('error');
       }
     },
@@ -101,7 +104,10 @@ export const ffmpegSettingsRouter: RouterPluginCallback = (
         });
         return res.send(makeWritable(ffmpeg));
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error updating FFmpeg settings',
+        );
         await res.status(500).send('error');
         req.serverCtx.eventService.push({
           type: 'settings-update',
@@ -148,7 +154,10 @@ export const ffmpegSettingsRouter: RouterPluginCallback = (
         });
         return res.send(makeWritable(req.serverCtx.settings.ffmpegSettings()));
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error resetting FFmpeg settings',
+        );
         await res.status(500).send('error');
         req.serverCtx.eventService.push({
           type: 'settings-update',
@@ -228,7 +237,15 @@ export const ffmpegSettingsRouter: RouterPluginCallback = (
       );
 
       if (copyResult.isFailure()) {
-        logger.error(copyResult.error);
+        logger.error(
+          {
+            err: copyResult.error,
+            transcodeConfigId: req.params.id,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error duplicating transcode config',
+        );
         return match(copyResult.error)
           .with(P.instanceOf(TranscodeConfigNotFoundError), () =>
             res.status(404).send(),

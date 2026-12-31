@@ -83,7 +83,10 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
 
         return res.send(dtos);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error fetching media sources',
+        );
         return res.status(500).send('error');
       }
     },
@@ -118,7 +121,15 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
 
         return res.send(dto);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          {
+            err,
+            mediaSourceId: req.params.mediaSourceId,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error fetching media source',
+        );
         return res.status(500).send('error');
       }
     },
@@ -615,7 +626,15 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
 
         return res.send(status);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          {
+            err,
+            mediaSourceId: req.params.id,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error checking media source status',
+        );
         return res.status(500).send();
       }
     },
@@ -800,12 +819,23 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
               );
             });
         } catch (e) {
-          logger.error(e, 'Unable to update guide after lineup update %O');
+          logger.error(
+            { err: e, mediaSourceId: req.params.id },
+            'Unable to update guide after deleting media source',
+          );
         }
 
         return res.send();
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          {
+            err,
+            mediaSourceId: req.params.id,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error deleting media source',
+        );
         req.serverCtx.eventService.push({
           type: 'settings-update',
           message: 'Error deleting media-source.',
@@ -904,7 +934,16 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
         if (badRequest) {
           return res.status(400).send({ message: badRequest.message });
         }
-        logger.error(err, 'Could not update media source.');
+        logger.error(
+          {
+            err,
+            mediaSourceId: req.params.id,
+            mediaSourceName: req.body.name,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Could not update media source',
+        );
         req.serverCtx.eventService.push({
           type: 'settings-update',
           message: 'Error updating media source.',
@@ -961,7 +1000,16 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
         });
         return res.status(201).send({ id: newServerId });
       } catch (err) {
-        logger.error(err, 'Could not add media source');
+        logger.error(
+          {
+            err,
+            mediaSourceName: req.body.name,
+            mediaSourceType: req.body.type,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Could not add media source',
+        );
         req.serverCtx.eventService.push({
           type: 'settings-update',
           message: 'Error adding media source.',
@@ -1102,8 +1150,17 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
         } satisfies LocalMediaSource;
       })
       .otherwise(() => {
-        logger.error('Encountered invalid media source: %O', source);
-        throw new Error('Invalid media source: ' + JSON.stringify(source));
+        logger.error(
+          {
+            mediaSourceId: source.uuid,
+            mediaSourceName: source.name,
+            mediaSourceType: source.type,
+          },
+          'Encountered invalid media source',
+        );
+        throw new Error(
+          `Invalid media source: id=${source.uuid} type=${String(source.type)}`,
+        );
       });
   }
 };
