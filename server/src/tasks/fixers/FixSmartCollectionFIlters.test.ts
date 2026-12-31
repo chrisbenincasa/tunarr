@@ -99,11 +99,21 @@ describe('FixSmartCollectionFilters', () => {
       syncCollection: vi.fn(() => Promise.resolve(true)),
     };
 
+    let resolveSearchReady: () => void = () => {};
+    const searchReady = new Promise<void>((resolve) => {
+      resolveSearchReady = resolve;
+    });
+    const searchService = {
+      waitUntilReady: vi.fn(() => searchReady),
+    };
+
     const fixer = new FixSmartCollectionFilters(
       smartCollectionDB,
       new search.SearchParser(),
       collectionSnapshotSyncService as unknown as CollectionSnapshotSyncService,
+      searchService as unknown as MeilisearchService,
     );
+    expect(fixer.canRunInBackground).toBe(true);
     Object.defineProperty(fixer, 'logger', {
       value: {
         debug: vi.fn(),
@@ -111,7 +121,13 @@ describe('FixSmartCollectionFilters', () => {
       } as unknown as Logger,
     });
 
-    await fixer.run();
+    const runPromise = fixer.run();
+
+    // Let the DB repairs execute while Meilisearch is not ready yet.
+    await vi.waitFor(() => {
+      expect(searchService.waitUntilReady).toHaveBeenCalledTimes(1);
+    });
+    expect(collectionSnapshotSyncService.syncCollection).not.toHaveBeenCalled();
 
     const rawWithFields = drizzle
       .select()
@@ -120,6 +136,9 @@ describe('FixSmartCollectionFilters', () => {
       .get();
     expect(rawWithFields?.keywords).toBe('plain keyword query');
     expect(rawWithFields?.searchFields).toBe(JSON.stringify(['title', 'plot']));
+
+    resolveSearchReady();
+    await runPromise;
 
     const loadedWithFields =
       await smartCollectionDB.getById('coll-with-fields');
@@ -152,5 +171,45 @@ describe('FixSmartCollectionFilters', () => {
     expect(rawValid?.filter).toBe('type:movie');
     expect(rawValid?.keywords).toBe('');
     expect(rawValid?.searchFields).toBe(JSON.stringify(['title']));
+  });
+
+  test('skips waiting for search when no smart collections need repair', async () => {
+    drizzle.delete(Collection).run();
+    drizzle
+      .insert(Collection)
+      .values({
+        uuid: 'coll-already-valid',
+        kind: 'smart',
+        name: 'Already Valid',
+        keywords: '',
+        filter: 'type:movie',
+        searchFields: null,
+      })
+      .run();
+
+    const collectionSnapshotSyncService = {
+      syncCollection: vi.fn(() => Promise.resolve(true)),
+    };
+    const searchService = {
+      waitUntilReady: vi.fn(() => new Promise<void>(() => {})),
+    };
+
+    const fixer = new FixSmartCollectionFilters(
+      smartCollectionDB,
+      new search.SearchParser(),
+      collectionSnapshotSyncService as unknown as CollectionSnapshotSyncService,
+      searchService as unknown as MeilisearchService,
+    );
+    Object.defineProperty(fixer, 'logger', {
+      value: {
+        debug: vi.fn(),
+        warn: vi.fn(),
+      } as unknown as Logger,
+    });
+
+    await fixer.run();
+
+    expect(searchService.waitUntilReady).not.toHaveBeenCalled();
+    expect(collectionSnapshotSyncService.syncCollection).not.toHaveBeenCalled();
   });
 });

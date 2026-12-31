@@ -190,4 +190,85 @@ describe('CollectionSnapshotSyncService', () => {
     vi.advanceTimersByTime(60_000);
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
+
+  test('syncAllSmartCollections aborts and keeps existing snapshots when search is not started', async () => {
+    const collectionDB = {
+      getSmartCollections: vi.fn().mockResolvedValue([makeCollection()]),
+      getCollection: vi.fn(),
+      replaceCollectionContent: vi.fn(),
+    } as unknown as ICollectionDB;
+
+    const materializer = {
+      materialize: vi.fn(),
+    } as unknown as SmartCollectionMaterializer;
+
+    const searchService = {
+      waitForPendingIndexTasks: vi
+        .fn()
+        .mockRejectedValue(new Error('Service was not started yet')),
+    } as unknown as MeilisearchService;
+
+    const service = new CollectionSnapshotSyncService(
+      collectionDB,
+      materializer,
+      searchService,
+      new MediaSourceProgressService(),
+    );
+
+    await service.syncAllSmartCollections({ onlyUnsynced: true });
+
+    expect(searchService.waitForPendingIndexTasks).toHaveBeenCalledTimes(1);
+    expect(collectionDB.getCollection).not.toHaveBeenCalled();
+    expect(materializer.materialize).not.toHaveBeenCalled();
+    expect(collectionDB.replaceCollectionContent).not.toHaveBeenCalled();
+  });
+
+  test('scheduleStartupBackfill waits until search is ready before triggering backfill', async () => {
+    let resolveReady: () => void = () => {};
+    const readyPromise = new Promise<void>((resolve) => {
+      resolveReady = resolve;
+    });
+
+    const searchService = {
+      waitUntilReady: vi.fn(() => readyPromise),
+    } as unknown as MeilisearchService;
+
+    const service = new CollectionSnapshotSyncService(
+      {} as unknown as ICollectionDB,
+      {} as unknown as SmartCollectionMaterializer,
+      searchService,
+      new MediaSourceProgressService(),
+    );
+
+    const onReady = vi.fn();
+    const scheduled = service.scheduleStartupBackfill(onReady);
+
+    await Promise.resolve();
+    expect(onReady).not.toHaveBeenCalled();
+
+    resolveReady();
+    await scheduled;
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  test('scheduleStartupBackfill skips backfill when search startup fails', async () => {
+    const searchService = {
+      waitUntilReady: vi
+        .fn()
+        .mockRejectedValue(new Error('Meilisearch failed to start')),
+    } as unknown as MeilisearchService;
+
+    const service = new CollectionSnapshotSyncService(
+      {} as unknown as ICollectionDB,
+      {} as unknown as SmartCollectionMaterializer,
+      searchService,
+      new MediaSourceProgressService(),
+    );
+
+    const onReady = vi.fn();
+    await expect(
+      service.scheduleStartupBackfill(onReady),
+    ).resolves.toBeUndefined();
+    expect(onReady).not.toHaveBeenCalled();
+  });
 });

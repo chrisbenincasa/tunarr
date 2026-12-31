@@ -141,7 +141,12 @@ export class ScheduleJobsStartupTask extends SimpleStartupTask {
     collectionSnapshotSyncService.startScanListener(() => {
       GlobalScheduler.runTask(snapshotTaskFactory(), {});
     });
-    GlobalScheduler.runTask(snapshotTaskFactory(), { onlyUnsynced: true });
+    // Wait for Meilisearch to start and finish initial index sync before
+    // backfilling unsynced smart collections, since startup tasks run before
+    // StartupService starts search.
+    void collectionSnapshotSyncService.scheduleStartupBackfill(() => {
+      GlobalScheduler.runTask(snapshotTaskFactory(), { onlyUnsynced: true });
+    });
 
     forEach(
       filter(

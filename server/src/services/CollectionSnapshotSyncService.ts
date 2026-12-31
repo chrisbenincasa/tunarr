@@ -98,6 +98,20 @@ export class CollectionSnapshotSyncService {
     }
   }
 
+  scheduleStartupBackfill(onReady: () => void): Promise<void> {
+    return this.searchService
+      .waitUntilReady()
+      .then(() => {
+        onReady();
+      })
+      .catch((error) => {
+        this.logger.warn(
+          error,
+          'Skipping startup smart collection snapshot backfill because search service failed to start',
+        );
+      });
+  }
+
   startScanListener(
     onTrigger: () => void,
     debounceMs: number = DefaultScanSyncDebounceMs,
