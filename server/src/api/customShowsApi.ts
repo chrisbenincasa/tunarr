@@ -355,6 +355,9 @@ export const customShowsApiV2: RouterPluginAsyncCallback = async (fastify) => {
         syncExternalPlaylistId: updatedShow.syncExternalPlaylistId ?? undefined,
         lastSyncedAt: updatedShow.lastSyncedAt?.getTime() ?? undefined,
         streamSelectionProfileId: updatedShow.streamSelectionProfileId ?? null,
+        isSyncing: req.serverCtx.customShowSyncService.isShowSyncing(
+          updatedShow.uuid,
+        ),
       });
     },
   );
