@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import type { TvEpisodeNfo } from '@/nfo/NfoSchemas.js';
 import { isNonEmptyString, seq } from '@tunarr/shared/util';
 import type {
@@ -9,6 +10,8 @@ import type {
 } from '@tunarr/types';
 import { isValidSingleExternalIdType } from '@tunarr/types/schemas';
 import { inject, injectable, LazyServiceIdentifier } from 'inversify';
+import { ApiProgramConverters } from '../../api/ApiProgramConverters.ts';
+import type { LocalProgramGroupingMatch } from '../../db/interfaces/IProgramDB.ts';
 import { chunk, compact, isNil, isNull, isUndefined, range } from 'lodash-es';
 import type { Dirent } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -31,6 +34,7 @@ import { WrappedError } from '../../types/errors.ts';
 import { KEYS } from '../../types/inject.ts';
 import type { HasMediaSourceInfo, SeasonWithShow } from '../../types/Media.ts';
 import { Result } from '../../types/result.ts';
+import type { Maybe } from '../../types/util.ts';
 import { fileExists } from '../../util/fsUtil.ts';
 import { isDefined, wait } from '../../util/index.ts';
 import { InjectLogger } from '../../util/inject.ts';
@@ -68,7 +72,7 @@ export class LocalTvShowScanner extends FileSystemScanner {
 
   constructor(
     @inject(KEYS.LocalFolderCanonicalizer)
-    private canonicalizer: Canonicalizer<FolderAndContents>,
+    canonicalizer: Canonicalizer<FolderAndContents>,
     @inject(LocalMediaDB) localMediaDB: LocalMediaDB,
     @inject(FfprobeStreamDetails)
     ffprobeStreamDetails: FfprobeStreamDetails,
@@ -223,8 +227,15 @@ export class LocalTvShowScanner extends FileSystemScanner {
     } = await this.upsertFolder(fullPath, context, library.externalKey);
 
     if (!shouldScan) {
-      this.logger.debug('Skipping unchanged folder %s', fullPath);
-      return;
+      const stored = await this.findStoredShow(context, {
+        externalKey: fullPath,
+      });
+      if (stored) {
+        // Changes inside a season don't touch this folder, so still look there.
+        this.logger.debug('Skipping unchanged folder %s', fullPath);
+        await this.scanSeasons(context, stored, showDirent);
+        return;
+      }
     }
 
     // Locate the tvshow.nfo metadata and parse
@@ -234,6 +245,23 @@ export class LocalTvShowScanner extends FileSystemScanner {
       return;
     }
     const showMetadata = showResult.get();
+
+    // A renamed folder, or a second folder for the same show, is not stored
+    // under this path, so match it the way the upsert does.
+    if (!shouldScan) {
+      const stored = await this.findStoredShow(context, {
+        title: showMetadata.title,
+        year:
+          showMetadata.year ??
+          (showMetadata.releaseDate
+            ? dayjs(showMetadata.releaseDate).year()
+            : null),
+      });
+      if (stored) {
+        await this.scanSeasons(context, stored, showDirent);
+        return;
+      }
+    }
 
     // Scan artwork
     const artworkResults = await Promise.all([
@@ -279,7 +307,9 @@ export class LocalTvShowScanner extends FileSystemScanner {
     await this.searchService.indexShow(show);
 
     // Check for season folders
-    await this.scanSeasons(context, show, showDirent);
+    // An unchanged folder only gets here when its show is gone, so its
+    // seasons have to be scanned again too.
+    await this.scanSeasons(context, show, showDirent, !shouldScan);
 
     // Check for flat lists
     await this.scanFlatShowDirectory(
@@ -287,7 +317,7 @@ export class LocalTvShowScanner extends FileSystemScanner {
       show,
       showDirent,
       await fs.readdir(fullPath, { withFileTypes: true }),
-      showFolder.folder.uuid,
+      showFolder?.folder.uuid ?? folderId,
     );
 
     if (!isNew) {
@@ -295,10 +325,34 @@ export class LocalTvShowScanner extends FileSystemScanner {
     }
   }
 
+  private async findStoredShow(
+    context: LocalScanContext,
+    match: LocalProgramGroupingMatch,
+  ): Promise<Maybe<Show>> {
+    const grouping = await this.programDB.getLocalProgramGrouping(
+      context.mediaSource.uuid,
+      context.library.uuid,
+      'show',
+      match,
+    );
+    if (!grouping) {
+      return;
+    }
+    const show = ApiProgramConverters.convertProgramGrouping(
+      grouping,
+      undefined,
+      undefined,
+      context.mediaSource,
+      context.library,
+    );
+    return show?.type === 'show' ? show : undefined;
+  }
+
   private async scanSeasons(
     context: LocalScanContext,
     show: Show,
     showDirent: Dirent,
+    rescanAll: boolean = false,
   ) {
     const fullShowDirPath = path.join(showDirent.parentPath, showDirent.name);
     const seasonDirs =
@@ -306,9 +360,6 @@ export class LocalTvShowScanner extends FileSystemScanner {
 
     for (const seasonDir of seasonDirs) {
       const fullPath = path.join(seasonDir.parentPath, seasonDir.name);
-      const allFilesAndSubdirs = (
-        await fs.readdir(fullPath, { withFileTypes: true })
-      ).filter((dirent) => dirent.isFile() || dirent.isDirectory());
       const seasonNumber = extractSeasonNumberFromFolder(fullPath);
 
       if (isNull(seasonNumber)) {
@@ -319,55 +370,12 @@ export class LocalTvShowScanner extends FileSystemScanner {
         continue;
       }
 
-      const canonicalFilesAndStats = await Promise.all(
-        allFilesAndSubdirs.map(async (file) => {
-          const stat = await fs.stat(path.join(file.parentPath, file.name));
-          return {
-            dirent: file,
-            stats: stat,
-          };
-        }),
-      );
+      const { shouldScan, canonicalId, folderId, isNew } =
+        await this.upsertFolder(fullPath, context, seasonDir.parentPath, {
+          recursive: true,
+        });
 
-      const canonicalId = this.canonicalizer.getCanonicalId({
-        contents: canonicalFilesAndStats,
-        folderName: fullPath,
-        folderStats: await fs.stat(fullPath),
-      });
-
-      const parentFolder = await this.localMediaDB.findFolder(
-        context.library,
-        seasonDir.parentPath,
-      );
-
-      const thisFolder = await this.localMediaDB.findFolder(
-        context.library,
-        fullPath,
-      );
-
-      let shouldScan = false;
-      let isNew = false;
-      let folderId: string;
-      if (!thisFolder) {
-        shouldScan = true;
-        const folderResult = await this.localMediaDB.upsertFolder(
-          context.library,
-          parentFolder?.uuid,
-          fullPath,
-          canonicalId,
-        );
-        isNew = folderResult.isNew;
-        folderId = folderResult.folder.uuid;
-      } else if (thisFolder.canonicalId !== canonicalId) {
-        shouldScan = true;
-        folderId = thisFolder.uuid;
-      } else {
-        folderId = thisFolder.uuid;
-      }
-
-      shouldScan = shouldScan || context.force;
-
-      if (!shouldScan) {
+      if (!shouldScan && !rescanAll) {
         this.logger.debug('Skipping unchanged season folder %s', fullPath);
         continue;
       }

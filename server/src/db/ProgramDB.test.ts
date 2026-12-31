@@ -3475,3 +3475,66 @@ describe('ProgramDB', () => {
     });
   });
 });
+
+test('finds a local grouping by folder path, or by title and year', async ({
+  programDb,
+  drizzle,
+}) => {
+  const library = await createTestMediaSourceLibrary(drizzle);
+  const grouping = {
+    ...createBaseProgramGrouping(ProgramGroupingType.Show, library.uuid),
+    externalKey: '/media/tv/Show',
+    mediaSourceId: library.mediaSourceId,
+    title: 'Show',
+    year: null,
+  };
+  await drizzle.insert(ProgramGrouping).values(grouping);
+  const find = (
+    type: 'show' | 'artist',
+    match: Parameters<typeof programDb.getLocalProgramGrouping>[3],
+  ) =>
+    programDb.getLocalProgramGrouping(
+      library.mediaSourceId,
+      library.uuid,
+      type,
+      match,
+    );
+
+  const byPath = await find('show', { externalKey: '/media/tv/Show' });
+  const byTitle = await find('show', { title: 'Show', year: null });
+  const wrongType = await find('artist', { externalKey: '/media/tv/Show' });
+  const wrongYear = await find('show', { title: 'Show', year: 2000 });
+
+  expect(byPath?.uuid).toBe(grouping.uuid);
+  expect(byTitle?.uuid).toBe(grouping.uuid);
+  expect(wrongType).toBeUndefined();
+  expect(wrongYear).toBeUndefined();
+});
+
+test('prefers the live local grouping when two share a folder', async ({
+  programDb,
+  drizzle,
+}) => {
+  const library = await createTestMediaSourceLibrary(drizzle);
+  const row = (title: string, state: 'ok' | 'missing', updatedAt: number) => ({
+    ...createBaseProgramGrouping(ProgramGroupingType.Show, library.uuid),
+    externalKey: '/media/tv/Show',
+    mediaSourceId: library.mediaSourceId,
+    title,
+    state,
+    updatedAt,
+  });
+  const old = row('Show (2020)', 'missing', 3000);
+  const stale = row('Shw', 'ok', 1000);
+  const current = row('Show', 'ok', 2000);
+  await drizzle.insert(ProgramGrouping).values([old, stale, current]);
+
+  const found = await programDb.getLocalProgramGrouping(
+    library.mediaSourceId,
+    library.uuid,
+    'show',
+    { externalKey: '/media/tv/Show' },
+  );
+
+  expect(found?.uuid).toBe(current.uuid);
+});

@@ -34,6 +34,12 @@ import type { ProgramGroupingType } from '../schema/ProgramGrouping.ts';
 import type { MediaSourceId, MediaSourceType } from '../schema/base.js';
 import type { PageParams } from './IChannelDB.ts';
 
+// Local groupings are known by their folder path, or by title and year, which
+// is how the upsert matches them.
+export type LocalProgramGroupingMatch =
+  | { externalKey: string }
+  | { title: string; year: number | null };
+
 export interface IProgramDB {
   // TODO: Allow null narrowing on mediaSourceId
   getProgramById(id: string): Promise<Maybe<ProgramOrmWithExternalIds>>;
@@ -97,6 +103,13 @@ export interface IProgramDB {
 
   getProgramGroupingByExternalId(
     eid: ProgramGroupingExternalIdLookup,
+  ): Promise<Maybe<ProgramGroupingOrmWithRelations>>;
+
+  getLocalProgramGrouping(
+    mediaSourceId: MediaSourceId,
+    libraryId: string,
+    type: 'show' | 'artist',
+    match: LocalProgramGroupingMatch,
   ): Promise<Maybe<ProgramGroupingOrmWithRelations>>;
 
   getProgramGroupingsByExternalIds(

@@ -6,6 +6,7 @@ import {
   isError,
   isNil,
   isNumber,
+  mapValues,
   partition,
   reduce,
   uniq,
@@ -434,8 +435,10 @@ export class SlotSchedulerHelper {
       ),
     );
 
-    const materializedPrograms = new Set(
-      flatten(values(descendantsByGroupingId)).map((program) => program.uuid),
+    const materializedPrograms = new Map(
+      flatten(values(descendantsByGroupingId)).map(
+        (program) => [program.uuid, program] as const,
+      ),
     );
 
     const needsMaterialization = programs.filter(
@@ -477,7 +480,15 @@ export class SlotSchedulerHelper {
       }
     }
 
-    for (const program of dbPrograms) {
+    const seenByCollection = mapValues(
+      programsBySmartCollectionId,
+      (programs) => new Set(programs.map((program) => program.uuid)),
+    );
+
+    // One collection can match an episode directly while another matches its
+    // show, so the descendants need checking against direct matches too.
+
+    for (const program of [...materializedPrograms.values(), ...dbPrograms]) {
       if (!program.mediaSourceId) {
         continue;
       }
@@ -486,6 +497,9 @@ export class SlotSchedulerHelper {
         terminalProgramsToSmartCollection[program.uuid] ?? [];
 
       for (const id of smartCollectionIds) {
+        if (seenByCollection[id]?.has(program.uuid)) {
+          continue;
+        }
         programsBySmartCollectionId[id] ??= [];
         programsBySmartCollectionId[id].push(program);
       }

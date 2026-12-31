@@ -2016,6 +2016,10 @@ msgstr "Copier l’URL XMLTV"
 msgid "Could not cancel emptying the trash."
 msgstr "Impossible d’annuler le vidage de la corbeille."
 
+#: src/components/custom-shows/EditCustomShowForm.tsx
+msgid "Could not load playlists from this media source. Check the server logs for details."
+msgstr ""
+
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Could not parse this filter expression. Check the <0>documentation</0> for information about filter expressions."
 msgstr "Impossible d’analyser cette expression de filtre. Consultez la <0>documentation</0> pour en savoir plus sur les expressions de filtre."
