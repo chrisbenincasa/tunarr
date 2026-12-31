@@ -116,4 +116,75 @@ describe('SmartCollectionMaterializer', () => {
       smartCollectionsDB.materializeSmartCollection,
     ).not.toHaveBeenCalled();
   });
+
+  test('keeps an episode in one collection when another collection matches its show', async () => {
+    const docsByCollection: Record<string, ProgramSearchDocument[]> = {
+      shows: [{ id: 'show-1', type: 'show' } as ProgramSearchDocument],
+      episodes: [
+        { id: 'ep-1', type: 'episode' } as ProgramSearchDocument,
+        { id: 'movie-1', type: 'movie' } as ProgramSearchDocument,
+      ],
+    };
+
+    const smartCollectionsDB = {
+      materializeSmartCollection: vi.fn((id: string) =>
+        Promise.resolve(docsByCollection[id] ?? []),
+      ),
+    } as unknown as SmartCollectionsDB;
+
+    const programDB = {
+      getProgramGroupingDescendants: vi
+        .fn()
+        .mockResolvedValue([makeProgram('ep-1'), makeProgram('ep-2')]),
+      getProgramsByIds: vi.fn((ids: string[]) =>
+        Promise.resolve(ids.map((id) => makeProgram(id))),
+      ),
+    } as unknown as IProgramDB;
+
+    const materializer = new SmartCollectionMaterializer(
+      smartCollectionsDB,
+      programDB,
+    );
+
+    const result = await materializer.materialize(['shows', 'episodes']);
+    expect(
+      Object.fromEntries(
+        Object.entries(result).map(([id, programs]) => [
+          id,
+          programs.map((program) => program.uuid).sort(),
+        ]),
+      ),
+    ).toEqual({
+      shows: ['ep-1', 'ep-2'],
+      episodes: ['ep-1', 'movie-1'],
+    });
+  });
+
+  test('adds an episode once when a collection matches both it and its show', async () => {
+    const smartCollectionsDB = {
+      materializeSmartCollection: vi
+        .fn()
+        .mockResolvedValue([
+          { id: 'show-1', type: 'show' } as ProgramSearchDocument,
+          { id: 'ep-1', type: 'episode' } as ProgramSearchDocument,
+        ]),
+    } as unknown as SmartCollectionsDB;
+
+    const programDB = {
+      getProgramGroupingDescendants: vi
+        .fn()
+        .mockResolvedValue([makeProgram('ep-1'), makeProgram('ep-2')]),
+      getProgramsByIds: vi.fn((ids: string[]) =>
+        Promise.resolve(ids.map((id) => makeProgram(id))),
+      ),
+    } as unknown as IProgramDB;
+
+    const materializer = new SmartCollectionMaterializer(
+      smartCollectionsDB,
+      programDB,
+    );
+
+    const result = await materializer.materialize(['both']);
+    expect(result['both']?.map((p) => p.uuid).sort()).toEqual(['ep-1', 'ep-2']);
+  });
 });

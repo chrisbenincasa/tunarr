@@ -46,6 +46,12 @@ export default defineConfig({
           storybookTest({ configDir: path.join(__dirname, '.storybook') }),
         ],
 
+        // Disable Vite's SPA fallback so missing server-served paths in stories
+        // (e.g. /images/tunarr.png) return 404 instead of rewriting to
+        // index.html, which pulls in src/main.tsx and triggers a mid-run
+        // optimizeDeps reload that fails concurrent stories.
+        appType: 'custom',
+
         // Vite finds these only when a story imports them, then reloads the
         // browser mid-run and fails that file's stories. Optimize them up front.
         optimizeDeps: {
@@ -53,6 +59,11 @@ export default defineConfig({
         },
         test: {
           name: 'storybook',
+          // Run after the jsdom unit project (groupOrder 0) so Chromium does
+          // not compete with Node/jsdom workers in the same pool cycle.
+          sequence: {
+            groupOrder: 1,
+          },
           browser: {
             enabled: true,
             headless: true,

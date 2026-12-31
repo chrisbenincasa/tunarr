@@ -8,6 +8,8 @@ import type {
   MusicTrackWithHierarchy,
 } from '@tunarr/types';
 import glob from 'fast-glob';
+import { ApiProgramConverters } from '../../api/ApiProgramConverters.ts';
+import type { LocalProgramGroupingMatch } from '../../db/interfaces/IProgramDB.ts';
 import { inject, injectable, LazyServiceIdentifier } from 'inversify';
 import { chunk, compact, head, isNil, uniq, uniqBy, uniqWith } from 'lodash-es';
 import type { IAudioMetadata } from 'music-metadata';
@@ -225,8 +227,13 @@ export class LocalMusicScanner extends FileSystemScanner {
     // TODO: add path upsert and canonical ID checking
     const { shouldScan, canonicalId, folderId, isNew } =
       await this.upsertFolder(fullPath, context, library.externalKey);
-    if (!shouldScan) {
+    let stored = await this.findStoredArtist(context, {
+      externalKey: fullPath,
+    });
+    if (!shouldScan && stored) {
+      // Changes inside an album don't touch this folder, so still look there.
       this.logger.debug('Skipping unchanged folder %s', fullPath);
+      await this.scanAlbums(context, stored, artistDirent, true);
       return;
     }
 
@@ -242,6 +249,17 @@ export class LocalMusicScanner extends FileSystemScanner {
     }
 
     const artistMetadata = artistResult.get();
+
+    // A renamed folder, or a second folder for the same artist, is not stored
+    // under this path, so match it the way the upsert does.
+    stored ??= await this.findStoredArtist(context, {
+      title: artistMetadata.title,
+      year: null,
+    });
+    if (!shouldScan && stored) {
+      await this.scanAlbums(context, stored, artistDirent, true);
+      return;
+    }
 
     // Scan artwork
     const artworkResults = await Promise.all([
@@ -284,20 +302,55 @@ export class LocalMusicScanner extends FileSystemScanner {
 
     artist.uuid = upsertedShow.entity.uuid;
 
+    // Unchanged albums are not rescanned, so keep the genres they added before.
+    if (!context.force) {
+      artist.genres = uniqBy(
+        (artist.genres ?? []).concat(stored?.genres ?? []),
+        (genre) => genre.name,
+      );
+    }
+
     await this.searchService.indexMusicArtist(artist);
 
     // Check for album folders
-    await this.scanAlbums(context, artist, artistDirent);
+    // An unchanged folder only gets here when its artist is gone, so its
+    // albums have to be scanned again too.
+    await this.scanAlbums(context, artist, artistDirent, false, !shouldScan);
 
     if (!isNew) {
       await this.localMediaDB.setCanonicalId(folderId, canonicalId);
     }
   }
 
+  private async findStoredArtist(
+    context: LocalScanContext,
+    match: LocalProgramGroupingMatch,
+  ): Promise<Maybe<MusicArtist>> {
+    const grouping = await this.programDB.getLocalProgramGrouping(
+      context.mediaSource.uuid,
+      context.library.uuid,
+      'artist',
+      match,
+    );
+    if (!grouping) {
+      return;
+    }
+    const artist = ApiProgramConverters.convertProgramGrouping(
+      grouping,
+      undefined,
+      undefined,
+      context.mediaSource,
+      context.library,
+    );
+    return artist?.type === 'artist' ? artist : undefined;
+  }
+
   private async scanAlbums(
     context: LocalScanContext,
     artist: MusicArtist,
     artistDir: Dirent,
+    artistUnchanged: boolean = false,
+    rescanAll: boolean = false,
   ) {
     const fullArtistDirPath = path.join(artistDir.parentPath, artistDir.name);
     const albumDirs =
@@ -308,9 +361,11 @@ export class LocalMusicScanner extends FileSystemScanner {
       const fullPath = path.join(albumDir.parentPath, albumDir.name);
 
       const { shouldScan, canonicalId, folderId, folderResult, isNew } =
-        await this.upsertFolder(fullPath, context, albumDir.parentPath);
+        await this.upsertFolder(fullPath, context, albumDir.parentPath, {
+          recursive: true,
+        });
 
-      if (!shouldScan) {
+      if (!shouldScan && !rescanAll) {
         this.logger.debug('Skipping unchanged album folder %s', fullPath);
         continue;
       }
@@ -319,7 +374,7 @@ export class LocalMusicScanner extends FileSystemScanner {
         context,
         fullPath,
         artist,
-        folderResult.folder.uuid,
+        folderResult?.folder.uuid ?? folderId,
       );
 
       if (albumResult.isFailure()) {
@@ -335,6 +390,10 @@ export class LocalMusicScanner extends FileSystemScanner {
       if (!isNew) {
         await this.localMediaDB.setCanonicalId(folderId, canonicalId);
       }
+    }
+
+    if (artistUnchanged && scannedAlbums.length === 0) {
+      return;
     }
 
     // Retroactively update artist genres if necessary

@@ -6,9 +6,9 @@ When a channel reaches [Flex](/configure/channels/flex) time, Tunarr fills the g
 
 | Dial | Where to find it | What it controls |
 |---|---|---|
-| **Weight** | Channel → Flex → each filler list | Relative chance of drawing from that list. A list at 75 is picked three times as often as one at 25. |
-| **Cooldown (s)** | Channel → Flex → each filler list | How long that whole list sits out after anything from it plays. |
-| **Filler List Cooldown (seconds)** | Channel → Flex → Filler Options | How long before the *same clip* can play again. The name says list, but it applies per clip. |
+| **Weight** | Channel → Filler → each filler list | Relative chance of drawing from that list. A list at 75 is picked three times as often as one at 25. |
+| **Cooldown (s)** | Channel → Filler → each filler list | How long that whole list sits out after anything from it plays. |
+| **Filler List Cooldown (seconds)** | Channel → Filler → Filler Options | How long before the *same clip* can play again. The name says list, but it applies per clip. |
 | **Clip length** | The media itself | Adds weight to a clip on every draw, and decides which gaps the clip can fit into at all. |
 
 Nothing else feeds the decision. When filler is not behaving the way you want, one of these four is the reason.

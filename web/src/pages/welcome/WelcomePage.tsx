@@ -169,14 +169,15 @@ export default function WelcomePage() {
               docsUrl={docsLink('configure/ffmpeg/')}
             >
               <Typography>
-                {systemState.isInContainer ? (
+                {systemState.isInContainer && !ffmpegOk ? (
                   <Trans>
                     Tunarr uses FFmpeg to transcode streams. Your container
                     image includes it, but Tunarr could not use it.
                   </Trans>
                 ) : (
                   <Trans>
-                    Tunarr uses FFmpeg 6.1 or newer to transcode streams.
+                    Tunarr recommends FFmpeg 9.1 (such as the ErsatzTV-ffmpeg
+                    build) to transcode streams.
                   </Trans>
                 )}
               </Typography>

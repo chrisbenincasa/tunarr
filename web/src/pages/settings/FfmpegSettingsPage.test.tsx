@@ -13,6 +13,7 @@ import {
 } from '@/test/utils';
 import type { FfmpegSettings } from '@tunarr/types';
 import { defaultFfmpegSettings } from '@tunarr/types';
+import type { VersionApiResponse } from '@tunarr/types/api';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import FfmpegSettingsPage from './FfmpegSettingsPage.tsx';
 
@@ -54,6 +55,7 @@ const renderPage = (
   isInContainer = false,
   settings = baseSettings,
   ffmpegVersion = '7.1.1',
+  ffmpegError?: VersionApiResponse['ffmpegError'],
 ) =>
   renderWithProviders(
     <StoryRouter path="/settings/ffmpeg">
@@ -63,7 +65,10 @@ const renderPage = (
       queryClient: seededQueryClient([
         [getApiFfmpegSettingsQueryKey(), settings],
         [getApiSystemStateQueryKey(), { isInContainer }],
-        [getApiVersionQueryKey(), { tunarr: 'v1.0.0', ffmpeg: ffmpegVersion }],
+        [
+          getApiVersionQueryKey(),
+          { tunarr: 'v1.0.0', ffmpeg: ffmpegVersion, ffmpegError },
+        ],
       ]),
     },
   );
@@ -190,8 +195,31 @@ describe('FfmpegSettingsPage', () => {
     expect(await screen.findByText('Found ffmpeg 7.1.1')).toBeInTheDocument();
   });
 
-  test('says ffmpeg was not found when the server reports unknown', async () => {
+  test('says ffmpeg was found but could not run', async () => {
+    renderPage(false, baseSettings, 'unknown', {
+      reason: 'failed_to_run',
+      message: 'spawn EACCES',
+    });
+    expect(
+      await screen.findByText(
+        'Found ffmpeg, but could not run it: spawn EACCES',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/not found/)).not.toBeInTheDocument();
+  });
+
+  test('says when ffmpeg runs but its version is unreadable', async () => {
     renderPage(false, baseSettings, 'unknown');
+    expect(
+      await screen.findByText('Found ffmpeg, but could not read its version'),
+    ).toBeInTheDocument();
+  });
+
+  test('says ffmpeg was not found when the file is missing', async () => {
+    renderPage(false, baseSettings, 'unknown', {
+      reason: 'not_found',
+      message: 'spawn ENOENT',
+    });
     expect(
       await screen.findByText('FFmpeg not found at this path'),
     ).toBeInTheDocument();

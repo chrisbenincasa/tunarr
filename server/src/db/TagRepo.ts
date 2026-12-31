@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
-import { head, uniq } from 'lodash-es';
+import { chunk, head, uniq } from 'lodash-es';
 import { v4 } from 'uuid';
 import { KEYS } from '../types/inject.ts';
 import type { DrizzleDBAccess } from './schema/index.ts';
@@ -119,5 +119,85 @@ export class TagRepo {
           TagRelations.source,
         ],
       });
+  }
+
+  async getCollectionTagsByProgramIds(
+    programIds: string[],
+  ): Promise<Map<string, string[]>> {
+    const result = new Map<string, string[]>();
+    const uniqueIds = uniq(programIds);
+    if (uniqueIds.length === 0) {
+      return result;
+    }
+
+    for (const idChunk of chunk(uniqueIds, 500)) {
+      const rows = await this.db
+        .select({
+          programId: TagRelations.programId,
+          tag: Tag.tag,
+        })
+        .from(TagRelations)
+        .innerJoin(Tag, eq(TagRelations.tagId, Tag.uuid))
+        .where(
+          and(
+            inArray(TagRelations.programId, idChunk),
+            eq(TagRelations.source, 'collection'),
+          ),
+        );
+
+      for (const row of rows) {
+        if (!row.programId) {
+          continue;
+        }
+        const existing = result.get(row.programId);
+        if (existing) {
+          existing.push(row.tag);
+        } else {
+          result.set(row.programId, [row.tag]);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  async getCollectionTagsByGroupingIds(
+    groupingIds: string[],
+  ): Promise<Map<string, string[]>> {
+    const result = new Map<string, string[]>();
+    const uniqueIds = uniq(groupingIds);
+    if (uniqueIds.length === 0) {
+      return result;
+    }
+
+    for (const idChunk of chunk(uniqueIds, 500)) {
+      const rows = await this.db
+        .select({
+          groupingId: TagRelations.groupingId,
+          tag: Tag.tag,
+        })
+        .from(TagRelations)
+        .innerJoin(Tag, eq(TagRelations.tagId, Tag.uuid))
+        .where(
+          and(
+            inArray(TagRelations.groupingId, idChunk),
+            eq(TagRelations.source, 'collection'),
+          ),
+        );
+
+      for (const row of rows) {
+        if (!row.groupingId) {
+          continue;
+        }
+        const existing = result.get(row.groupingId);
+        if (existing) {
+          existing.push(row.tag);
+        } else {
+          result.set(row.groupingId, [row.tag]);
+        }
+      }
+    }
+
+    return result;
   }
 }

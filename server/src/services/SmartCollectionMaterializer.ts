@@ -74,8 +74,10 @@ export class SmartCollectionMaterializer {
       ),
     );
 
-    const materializedPrograms = new Set(
-      flatten(values(descendantsByGroupingId)).map((program) => program.uuid),
+    const materializedPrograms = new Map(
+      flatten(values(descendantsByGroupingId)).map(
+        (program) => [program.uuid, program] as const,
+      ),
     );
 
     const needsMaterialization = programs.filter(
@@ -146,7 +148,9 @@ export class SmartCollectionMaterializer {
       }
     }
 
-    for (const program of dbPrograms) {
+    // One collection can match an episode directly while another matches its
+    // show, so the descendants need checking against direct matches too.
+    for (const program of [...materializedPrograms.values(), ...dbPrograms]) {
       const smartCollectionIds =
         terminalProgramsToSmartCollection[program.uuid] ?? [];
 

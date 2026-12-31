@@ -101,6 +101,7 @@ import { FrameSize } from './builder/types.ts';
 import type {
   ConcatOptions,
   PlaceholderSessionOpts,
+  StreamEncoding,
   StreamSessionCreateArgs,
   TranscodeSessionResult,
 } from './types.ts';
@@ -108,6 +109,20 @@ import { ConcatStreamModeRemuxes } from './types.ts';
 import { FfmpegInfo } from './ffmpegInfo.ts';
 
 const SoundtrackProbeTimeoutMs = 10_000;
+
+/**
+ * Passthrough mode copies all video/audio streams without re-encoding and
+ * processes subtitles as WebVTT sidecar with `{ preferTextBased: true }`.
+ */
+export function isPassthroughSession(
+  outputFormat: Pick<OutputFormat, 'type'>,
+  encoding?: StreamEncoding,
+): boolean {
+  return (
+    encoding?.mode === 'remux' ||
+    outputFormat.type === OutputFormatTypes.HlsDirectV2
+  );
+}
 
 @injectable()
 @loggingDef({ category: 'streaming' })
@@ -326,12 +341,10 @@ export class FfmpegStreamFactory {
       throw new Error('Unsupported stream source format: ' + streamSource.type);
     }
 
-    const isRemux = encoding?.mode === 'remux';
     // Passthrough mode: copy all video/audio streams from the source without
     // re-encoding. Incompatible audio codecs get per-stream overrides.
     // Subtitles are still processed as WebVTT sidecar when available.
-    const isPassthrough =
-      isRemux || outputFormat.type === OutputFormatTypes.HlsDirectV2;
+    const isPassthrough = isPassthroughSession(outputFormat, encoding);
     const playbackParams = isPassthrough
       ? null
       : new FfmpegPlaybackParamsCalculator(

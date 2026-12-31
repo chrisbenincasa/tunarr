@@ -1,3 +1,4 @@
+import type { LocalProgramGroupingMatch } from './interfaces/IProgramDB.ts';
 import type {
   IProgramDB,
   MinimalProgramGroupingLookup,
@@ -26,6 +27,7 @@ import type { ProgramUpsertRepository } from './program/ProgramUpsertRepository.
 import type { NewArtwork } from './schema/Artwork.js';
 import type { NewGenre } from './schema/Genre.js';
 import type { ProgramDao, ProgramType } from './schema/Program.js';
+import type { ProgramChapter } from './schema/ProgramChapter.ts';
 import type {
   MinimalProgramExternalId,
   NewProgramExternalId,
@@ -114,6 +116,13 @@ export class ProgramDB implements IProgramDB {
     return this.basicProg.getProgramsByIds(ids, batchSize);
   }
 
+  getChaptersByProgramIds(
+    ids: string[] | readonly string[],
+    batchSize?: number,
+  ): Promise<Map<string, ProgramChapter[]>> {
+    return this.basicProg.getChaptersByProgramIds(ids, batchSize);
+  }
+
   getGuideProgramsByIds(
     ids: string[] | readonly string[],
     opts: { includeCreditArtwork: boolean },
@@ -145,6 +154,20 @@ export class ProgramDB implements IProgramDB {
     eid: ProgramGroupingExternalIdLookup,
   ): Promise<Maybe<ProgramGroupingOrmWithRelations>> {
     return this.progGrouping.getProgramGroupingByExternalId(eid);
+  }
+
+  getLocalProgramGrouping(
+    mediaSourceId: MediaSourceId,
+    libraryId: string,
+    type: 'show' | 'artist',
+    match: LocalProgramGroupingMatch,
+  ): Promise<Maybe<ProgramGroupingOrmWithRelations>> {
+    return this.progGrouping.getLocalProgramGrouping(
+      mediaSourceId,
+      libraryId,
+      type,
+      match,
+    );
   }
 
   getProgramGroupingsByExternalIds(

@@ -26,8 +26,10 @@ Do all code changes in a dedicated git worktree (under `.worktrees/<name>`, e.g.
 ## Before pushing or opening a PR
 
 - Git worktrees do not have the gitignored `.husky/_` directory, so `git commit` in a worktree silently skips `pre-commit` (`lint-staged`: Prettier + oxlint) and `commit-msg` (`commitlint`). Never rely on commit hooks to format or lint your changes.
-- Run `pnpm preflight` before every `git push` and before opening a PR. It runs the CI presubmit gates (`oxlint` on branch changes, `pnpm exec prettier --check .`, `commitlint`, `pnpm turbo typecheck --filter=@tunarr/server`, `pnpm turbo build --filter=@tunarr/web`, and `pnpm turbo test -- run`).
-- Do not substitute a narrowed test command (such as `vitest run --project unit` or a single test file) for `pnpm turbo test -- run` before pushing.
+- Before every `git push` and before opening a PR, run `pnpm preflight --quick` and the tests near your change. `--quick` runs `oxlint` on branch changes, `pnpm exec prettier --check .`, `commitlint`, and the server typecheck. For the tests, run the test files next to the code you changed and the ones that cover its callers. Docs-only changes need no tests.
+- If you changed `web`, also run `pnpm turbo build --filter=@tunarr/web`, because `--quick` skips it and it is the only step that typechecks `web`.
+- Run the full `pnpm preflight` instead when the change can break code far from the diff: a database migration, a dependency bump, a change to `types` or `shared`, or a merge or rebase that had conflicts. It adds the web build and every package's test suite.
+- CI runs the full test suite on every PR. Check it after you push, and fix any failure before asking for review.
 - If you changed server API routes or `@tunarr/types` schemas, also regenerate and commit the OpenAPI spec and web client (`pnpm --filter @tunarr/server generate-openapi && pnpm --filter @tunarr/web generate-client`), which CI checks for drift.
 
 ## Contribution policy

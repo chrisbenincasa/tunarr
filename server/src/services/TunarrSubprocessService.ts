@@ -49,8 +49,20 @@ function workerArgv(): string[] {
   return argv;
 }
 
+const SNAPSHOT_PATH_RE = /^(?:[A-Za-z]:)?[/\\]snapshot(?:[/\\]|$)/;
+
 /**
- * Converts the entry script path into a URL a Worker will accept.
+ * Returns true if `entryPath` points inside a `@yao-pkg/pkg` virtual snapshot
+ * filesystem (POSIX `/snapshot/...` or Windows `C:\snapshot\...` /
+ * `V:\snapshot\...`, with either slash).
+ */
+export function isSnapshotPath(entryPath: string): boolean {
+  return SNAPSHOT_PATH_RE.test(entryPath);
+}
+
+/**
+ * Converts the entry script path into a URL for ESM `import()` (dev mode) or
+ * non-snapshot `Worker` invocations.
  *
  * Must not be `new URL(entryPath, import.meta.url)`. `process.argv[1]` is a
  * filesystem path, not a URL, and on Windows an absolute one begins with a
@@ -61,6 +73,26 @@ function workerArgv(): string[] {
  */
 export function workerEntryUrl(entryPath: string): URL {
   return pathToFileURL(entryPath);
+}
+
+/**
+ * Returns the entry script argument to pass to `new Worker(...)` in non-dev
+ * mode.
+ *
+ * Inside a `@yao-pkg/pkg` snapshot, returns the raw string path so pkg's SEA
+ * `Worker` patch (`sea-bootstrap-core.js`) intercepts it — that patch only
+ * checks `typeof filename === 'string' && insideSnapshot(filename)` and falls
+ * through to unpatched `Worker` for `URL` instances, which fails with
+ * `Cannot find module '/snapshot/...'`. Standard `pkg` and Node's `Worker` also
+ * accept snapshot string paths directly on both POSIX and Windows.
+ *
+ * Outside a snapshot, returns a `file:` URL via `workerEntryUrl`.
+ */
+export function workerEntry(entryPath: string): string | URL {
+  if (isSnapshotPath(entryPath)) {
+    return entryPath;
+  }
+  return workerEntryUrl(entryPath);
 }
 
 class TsWorker extends Worker {
@@ -83,7 +115,7 @@ class TsWorker extends Worker {
         },
       );
     } else {
-      super(workerEntryUrl(filename), options);
+      super(workerEntry(filename), options);
     }
   }
 }

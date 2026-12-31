@@ -30,9 +30,16 @@ import type { Maybe, Nullable, PagedResult } from '@/types/util.js';
 import type { Dictionary, MarkOptional, StrictExclude } from 'ts-essentials';
 import type { NewArtwork } from '../schema/Artwork.ts';
 import type { NewGenre } from '../schema/Genre.ts';
+import type { ProgramChapter } from '../schema/ProgramChapter.ts';
 import type { ProgramGroupingType } from '../schema/ProgramGrouping.ts';
 import type { MediaSourceId, MediaSourceType } from '../schema/base.js';
 import type { PageParams } from './IChannelDB.ts';
+
+// Local groupings are known by their folder path, or by title and year, which
+// is how the upsert matches them.
+export type LocalProgramGroupingMatch =
+  | { externalKey: string }
+  | { title: string; year: number | null };
 
 export interface IProgramDB {
   // TODO: Allow null narrowing on mediaSourceId
@@ -69,6 +76,15 @@ export interface IProgramDB {
   ): Promise<ProgramOrmWithExternalIds[]>;
 
   /**
+   * Chapters by program ID, in time order. Programs without chapters are
+   * absent. A program with several versions uses its oldest one.
+   */
+  getChaptersByProgramIds(
+    ids: string[] | readonly string[],
+    batchSize?: number,
+  ): Promise<Map<string, ProgramChapter[]>>;
+
+  /**
    * Loads programs with only the relations the XMLTV writer reads. See
    * `GuideProgramRelations`.
    */
@@ -97,6 +113,13 @@ export interface IProgramDB {
 
   getProgramGroupingByExternalId(
     eid: ProgramGroupingExternalIdLookup,
+  ): Promise<Maybe<ProgramGroupingOrmWithRelations>>;
+
+  getLocalProgramGrouping(
+    mediaSourceId: MediaSourceId,
+    libraryId: string,
+    type: 'show' | 'artist',
+    match: LocalProgramGroupingMatch,
   ): Promise<Maybe<ProgramGroupingOrmWithRelations>>;
 
   getProgramGroupingsByExternalIds(
