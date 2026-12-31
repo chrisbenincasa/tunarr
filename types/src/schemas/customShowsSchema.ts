@@ -5,7 +5,11 @@ export const CustomShowProgrammingSchema = z.array(
   z.discriminatedUnion('type', [ContentProgramSchema, CustomProgramSchema]),
 );
 
-export const CustomShowSyncMediaSourceTypeSchema = z.enum(['plex']);
+export const CustomShowSyncMediaSourceTypeSchema = z.enum([
+  'plex',
+  'jellyfin',
+  'emby',
+]);
 
 export const CustomShowSchema = z.object({
   id: z.string(),

@@ -2020,6 +2020,10 @@ msgstr "Copy XMLTV URL"
 msgid "Could not cancel emptying the trash."
 msgstr "Could not cancel emptying the trash."
 
+#: src/components/custom-shows/EditCustomShowForm.tsx
+msgid "Could not load playlists from this media source. Check the server logs for details."
+msgstr "Could not load playlists from this media source. Check the server logs for details."
+
 #: src/components/search/SearchFilterBuilder.tsx
 msgid "Could not parse this filter expression. Check the <0>documentation</0> for information about filter expressions."
 msgstr "Could not parse this filter expression. Check the <0>documentation</0> for information about filter expressions."

@@ -6276,7 +6276,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     name: string;
                     contentCount: number;
                     syncMediaSourceId?: string | null;
-                    syncMediaSourceType?: 'plex' | null;
+                    syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
                     syncExternalPlaylistId?: string | null;
                     lastSyncedAt?: number | null;
                     isSyncing: boolean;
@@ -6676,7 +6676,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     name: string;
                     contentCount: number;
                     syncMediaSourceId?: string | null;
-                    syncMediaSourceType?: 'plex' | null;
+                    syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
                     syncExternalPlaylistId?: string | null;
                     lastSyncedAt?: number | null;
                     isSyncing: boolean;
@@ -8165,7 +8165,7 @@ export type GetApiCustomShowsResponses = {
         }>;
         totalDuration: number;
         syncMediaSourceId?: string | null;
-        syncMediaSourceType?: 'plex' | null;
+        syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
         syncExternalPlaylistId?: string | null;
         lastSyncedAt?: number | null;
         isSyncing: boolean;
@@ -8186,7 +8186,7 @@ export type CreateCustomShowData = {
             startOffsetMs?: number;
         }>;
         syncMediaSourceId: string | null;
-        syncMediaSourceType: 'plex' | null;
+        syncMediaSourceType: 'plex' | 'jellyfin' | 'emby' | null;
         syncExternalPlaylistId: string | null;
         streamSelectionProfileId?: string | null;
     };
@@ -8234,7 +8234,7 @@ export type CreateCustomShowResponses = {
         }>;
         totalDuration: number;
         syncMediaSourceId?: string | null;
-        syncMediaSourceType?: 'plex' | null;
+        syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
         syncExternalPlaylistId?: string | null;
         lastSyncedAt?: number | null;
         isSyncing: boolean;
@@ -8315,7 +8315,7 @@ export type GetApiCustomShowsByIdResponses = {
         }>;
         totalDuration: number;
         syncMediaSourceId?: string | null;
-        syncMediaSourceType?: 'plex' | null;
+        syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
         syncExternalPlaylistId?: string | null;
         lastSyncedAt?: number | null;
         isSyncing: boolean;
@@ -8336,7 +8336,7 @@ export type PutApiCustomShowsByIdData = {
             startOffsetMs?: number;
         }>;
         syncMediaSourceId?: string | null;
-        syncMediaSourceType?: 'plex' | null;
+        syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
         syncExternalPlaylistId?: string | null;
         streamSelectionProfileId?: string | null;
         enableSync: boolean;
@@ -8389,7 +8389,7 @@ export type PutApiCustomShowsByIdResponses = {
         }>;
         totalDuration: number;
         syncMediaSourceId?: string | null;
-        syncMediaSourceType?: 'plex' | null;
+        syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
         syncExternalPlaylistId?: string | null;
         lastSyncedAt?: number | null;
         isSyncing: boolean;
@@ -8492,7 +8492,7 @@ export type SyncCustomShowResponses = {
         }>;
         totalDuration: number;
         syncMediaSourceId?: string | null;
-        syncMediaSourceType?: 'plex' | null;
+        syncMediaSourceType?: 'plex' | 'jellyfin' | 'emby' | null;
         syncExternalPlaylistId?: string | null;
         lastSyncedAt?: number | null;
         isSyncing: boolean;
@@ -13801,6 +13801,42 @@ export type GetJellyfinLibraryItemsResponses = {
 
 export type GetJellyfinLibraryItemsResponse = GetJellyfinLibraryItemsResponses[keyof GetJellyfinLibraryItemsResponses];
 
+export type GetJellyfinPlaylistsData = {
+    body?: never;
+    path: {
+        mediaSourceId: string;
+    };
+    query?: {
+        offset?: number;
+        limit?: number;
+    };
+    url: '/api/jellyfin/{mediaSourceId}/playlists';
+};
+
+export type GetJellyfinPlaylistsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        total: number;
+        result: Array<{
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            uuid: string;
+            title: string;
+            childCount?: number;
+            externalId: string;
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
+            mediaSourceId: string;
+            libraryId: string;
+            type: 'playlist';
+        }>;
+        size: number;
+        offset?: number;
+    };
+};
+
+export type GetJellyfinPlaylistsResponse = GetJellyfinPlaylistsResponses[keyof GetJellyfinPlaylistsResponses];
+
 export type GetApiSessionsData = {
     body?: never;
     path?: never;
@@ -14055,6 +14091,42 @@ export type GetApiEmbyByMediaSourceIdLibrariesByLibraryIdItemsResponses = {
 };
 
 export type GetApiEmbyByMediaSourceIdLibrariesByLibraryIdItemsResponse = GetApiEmbyByMediaSourceIdLibrariesByLibraryIdItemsResponses[keyof GetApiEmbyByMediaSourceIdLibrariesByLibraryIdItemsResponses];
+
+export type GetApiEmbyByMediaSourceIdPlaylistsData = {
+    body?: never;
+    path: {
+        mediaSourceId: string;
+    };
+    query?: {
+        offset?: number;
+        limit?: number;
+    };
+    url: '/api/emby/{mediaSourceId}/playlists';
+};
+
+export type GetApiEmbyByMediaSourceIdPlaylistsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        total: number;
+        result: Array<{
+            sourceType: 'plex' | 'jellyfin' | 'emby' | 'local' | 'remote_stream';
+            uuid: string;
+            title: string;
+            childCount?: number;
+            externalId: string;
+            childType?: 'movie' | 'episode' | 'track' | 'music_video' | 'other_video' | 'remote_stream' | 'season' | 'show' | 'album' | 'artist';
+            mediaSourceId: string;
+            libraryId: string;
+            type: 'playlist';
+        }>;
+        size: number;
+        offset?: number;
+    };
+};
+
+export type GetApiEmbyByMediaSourceIdPlaylistsResponse = GetApiEmbyByMediaSourceIdPlaylistsResponses[keyof GetApiEmbyByMediaSourceIdPlaylistsResponses];
 
 export type GetApiSettingsMediaSourceData = {
     body?: never;
