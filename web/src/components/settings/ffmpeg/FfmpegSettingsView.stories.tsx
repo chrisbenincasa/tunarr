@@ -3,6 +3,7 @@ import { HelpMenu } from '@/components/ui/patterns/AppShell/HelpMenu.tsx';
 import { StoryRouter } from '@/components/ui/patterns/AppShell/storyComponents.tsx';
 import { storyNav } from '@/components/ui/patterns/AppShell/storyFixtures.tsx';
 import { Box, Typography, useColorScheme } from '@mui/material';
+import type { VersionApiResponse } from '@tunarr/types/api';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { defaultFfmpegSettings } from '@tunarr/types';
 import { useEffect, useState } from 'react';
@@ -29,6 +30,7 @@ type StoryProps = {
   initialTab?: FfmpegSettingsTab;
   isInContainer?: boolean;
   ffmpegVersion?: string;
+  ffmpegError?: VersionApiResponse['ffmpegError'];
   withRemoteTools?: boolean;
   edit?: (form: FfmpegSettingsFormApi) => void;
 };
@@ -38,6 +40,7 @@ const Page = ({
   initialTab = 'general',
   isInContainer = false,
   ffmpegVersion = '7.1.1',
+  ffmpegError,
   withRemoteTools = false,
   edit,
 }: StoryProps) => {
@@ -79,6 +82,7 @@ const Page = ({
         defaultValues={defaultValues}
         isInContainer={isInContainer}
         ffmpegVersion={ffmpegVersion}
+        ffmpegError={ffmpegError}
         remoteToolsPanel={
           withRemoteTools ? (
             <Typography>
@@ -152,7 +156,22 @@ export const ErrorBlocksSave: Story = {
 
 export const Phone: Story = { args: { layout: 'phone' } };
 
-export const FfmpegNotFound: Story = { args: { ffmpegVersion: 'unknown' } };
+export const FfmpegNotFound: Story = {
+  args: {
+    ffmpegVersion: 'unknown',
+    ffmpegError: { reason: 'not_found', message: 'spawn ffmpeg ENOENT' },
+  },
+};
+
+export const FfmpegFailedToRun: Story = {
+  args: {
+    ffmpegVersion: 'unknown',
+    ffmpegError: {
+      reason: 'failed_to_run',
+      message: 'spawn /usr/bin/ffmpeg EACCES',
+    },
+  },
+};
 
 export const RemoteTools: Story = {
   args: { initialTab: 'remoteTools', withRemoteTools: true },

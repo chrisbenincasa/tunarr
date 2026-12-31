@@ -6,7 +6,7 @@ There are a few ways to create Flex time such as Time Slots. When you have Flex 
 
 ## Channel Fallback
 
-The Channel Fallback plays whenever no filler is eligible. Choose its **Fallback Mode** on the channel's Flex tab.
+The Channel Fallback plays whenever no filler is eligible. Choose its **Fallback Mode** on the channel's Filler tab.
 
 | Mode | What plays |
 | --- | --- |
@@ -27,6 +27,6 @@ Please see the [Filler Lists page](/configure/library/filler) for details on cre
 
 Once you have a Filler list created, you can select the list you'd like to use on a particular channel.
 
-![Adding a filler list on the Flex tab](/assets/channels-flex-filler.png)
+![Adding a filler list on the Filler tab](/assets/channels-flex-filler.png)
 
 Once you have a Filler list added to a channel, it will only be used when there is Flex time scheduled, such as when using [Time Slots](/configure/scheduling/time-slots) with the Pad Times feature. 

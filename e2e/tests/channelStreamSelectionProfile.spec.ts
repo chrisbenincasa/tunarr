@@ -45,7 +45,7 @@ test('starts unassigned, using the default profile', async ({ page }) => {
   await openStreamingTab(page);
 
   await expect(profileSelect(page)).toHaveText('Default (Tunarr Default)');
-  await expect(saveButton(page)).toBeDisabled();
+  await expect(saveButton(page)).toBeHidden();
 });
 
 test('choosing a profile enables Save', async ({ page }) => {

@@ -22,9 +22,12 @@ import { makeLocalUrl } from '../../util/serverUtil.ts';
 import { ProgramStreamDetailsFetcher } from '../ProgramStreamDetailsFetcher.ts';
 import { StreamProgramCalculator } from '../StreamProgramCalculator.ts';
 import type { StreamDetails, StreamSource } from '../types.ts';
-import { isImageBasedSubtitle } from '../util.ts';
 import { RemoteStreamResolver } from '../remote/RemoteStreamResolver.ts';
 import { WatermarkResolver } from '../WatermarkResolver.ts';
+import {
+  getEtvNextTrackSelectionOptions,
+  isBitmapSubtitle,
+} from './EtvNextTrackSelection.ts';
 import type {
   PlayoutItemMapping,
   PlayoutTrackSelection,
@@ -115,22 +118,6 @@ const CallbackWindowMs = 10_000;
  * above normal and only catches a schedule spinning the worker.
  */
 export const MaxCallbacksPerWindow = 60;
-
-/**
- * Whether a subtitle track is a bitmap, which the worker cannot convert to
- * WebVTT.
- *
- * ffprobe reports DVB and XSUB tracks as `dvb_subtitle` and `xsub`, which
- * `isImageBasedSubtitle` misses. They are not added there because the
- * built-in pipeline would then pick them for burn-in, and its builder sends
- * them to the text subtitle filter, which cannot render them.
- */
-function isBitmapSubtitle(codec: string) {
-  return (
-    isImageBasedSubtitle(codec) ||
-    ['dvb_subtitle', 'xsub'].includes(codec.toLowerCase())
-  );
-}
 
 /**
  * The item served when even the error screen could not be built.
@@ -966,15 +953,8 @@ export class EtvNextPlayoutWriter {
       return;
     }
 
-    const copyMode = channel.streamMode === 'hls_direct_v2';
-    const omitSubtitles = copyMode && subtitleMode === 'burn';
-    const sidecarTextOnly = copyMode && subtitleMode === 'convert';
-
-    const hints = sidecarTextOnly
-      ? { preferTextBased: true }
-      : omitSubtitles
-        ? { allowUnextracted: true }
-        : undefined;
+    const { omitSubtitles, sidecarTextOnly, hints } =
+      getEtvNextTrackSelectionOptions(channel.streamMode, subtitleMode);
 
     const subtitleStreams = sidecarTextOnly
       ? (subtitleDetails ?? []).filter(
