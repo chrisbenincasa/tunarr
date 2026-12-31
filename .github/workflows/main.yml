@@ -85,3 +85,59 @@ jobs:
 
       - name: Run Docker entrypoint tests
         run: ./scripts/test-docker-entrypoint.sh
+
+  binary-probe:
+    name: Binary Boot Probe (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    if: ${{ !contains(github.event.head_commit.message, '[nobuild]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+            binary: bin/tunarr-linux-x64
+            meilisearch: bin/meilisearch-linux-x64
+          - os: macos-15
+            target: macos-arm64
+            binary: bin/tunarr-macos-arm64
+            meilisearch: bin/meilisearch-macos-arm64
+          - os: windows-latest
+            target: win-x64
+            binary: bin/tunarr-win-x64.exe
+            meilisearch: bin/meilisearch-win-x64
+    env:
+      TURBO_CACHE_DIR: .turbo
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Use Latest Corepack
+        shell: bash
+        run: |
+          npm install -g corepack@latest
+          corepack enable && corepack enable pnpm
+          pnpm --version
+
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22.23.4
+          cache: "pnpm"
+
+      - name: Cache Turbo
+        uses: actions/cache@v5
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-bin-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-bin-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build SEA binary
+        run: pnpm turbo make-bin -- --target ${{ matrix.target }} --no-include-version
+
+      - name: Boot probe SEA binary
+        run: pnpm --filter @tunarr/server probe-bin --binary ${{ matrix.binary }} --meilisearch ${{ matrix.meilisearch }}

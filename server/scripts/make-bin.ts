@@ -8,7 +8,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { rimraf } from 'rimraf';
 import tmp from 'tmp-promise';
-import { match, P } from 'ts-pattern';
+import { match } from 'ts-pattern';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import serverPackage from '../package.json' with { type: 'json' };
@@ -23,7 +23,6 @@ const NODE_VERSION = '22.23.4';
 const ARCHS = [
   'linux-x64',
   'linux-arm64',
-  'alpine-x64',
   'macos-x64',
   'macos-arm64',
   'win-x64',
@@ -102,7 +101,7 @@ for (const arch of args.target) {
         .returnType<NodeJS.Platform>()
         .with('win', () => 'win32')
         .with('macos', () => 'darwin')
-        .with(P.union('linux', 'alpine'), () => 'linux')
+        .with('linux', () => 'linux')
         .otherwise(() => {
           throw new Error(`Unrecognized osString ${osString}`);
         });
@@ -162,9 +161,6 @@ for (const arch of args.target) {
       }
       execName += `-${arch}`;
       const releaseName = execName;
-      if (arch.startsWith('windows')) {
-        execName += '.exe';
-      }
       if (arch.startsWith('win')) {
         execName += '.exe';
       }
@@ -173,17 +169,17 @@ for (const arch of args.target) {
 
       const pkgArgs = [
         ...(args.debug ? ['--debug'] : []),
+        '--sea',
+        '--compress',
+        'Brotli',
         '-c',
         'pkg.config.json',
         '-t',
         `node${NODE_VERSION}-${arch}`,
-        `${dir.path}/dist/bundle.cjs`,
-        // Look into whether we want this sometimes...
-        '--no-bytecode',
+        path.join(dir.path, 'dist', 'bundle.cjs'),
         '--signature', // for macos arm64
-        '--debug',
         '-o',
-        `dist/bin/${execName}`,
+        path.join('dist', 'bin', execName),
       ];
 
       console.debug(`Running pkg with args: ${pkgArgs.join(' ')}`);
