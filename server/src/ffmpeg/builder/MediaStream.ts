@@ -1,6 +1,6 @@
 import type { DataProps, ExcludeByValueType, Nullable } from '@/types/util.js';
 import { isNonEmptyString } from '@tunarr/shared/util';
-import { merge, nth } from 'lodash-es';
+import { merge } from 'lodash-es';
 import type { AnyFunction, MarkOptional, StrictOmit } from 'ts-essentials';
 import { VideoFormats } from './constants.ts';
 import { ColorFormat } from './format/ColorFormat.js';
@@ -170,26 +170,7 @@ export class VideoStream implements MediaStream {
   }
 
   getNumericFrameRateOrDefault(defaultRate: number = 24) {
-    let frameRate = defaultRate;
-    if (isNonEmptyString(this.frameRate)) {
-      const intParsed = parseInt(this.frameRate);
-      if (isNaN(intParsed)) {
-        const parts = this.frameRate.split('/');
-        const numerator = nth(parts, 0);
-        const denominator = nth(parts, 1);
-        let rate = 24;
-        if (isNonEmptyString(numerator) && isNonEmptyString(denominator)) {
-          const numeratorInt = parseInt(numerator);
-          const denominatorInt = parseInt(denominator);
-          if (!isNaN(numeratorInt) && !isNaN(denominatorInt)) {
-            rate = Math.round(numeratorInt / denominatorInt);
-          }
-        }
-        frameRate = rate;
-      }
-    }
-
-    return frameRate;
+    return parseRatio(this.frameRate) ?? defaultRate;
   }
 }
 

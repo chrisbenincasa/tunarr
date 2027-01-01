@@ -22,6 +22,27 @@ describe('MediaStream', () => {
     });
   }
 
+  test.each([
+    ['24000/1001', 24000 / 1001],
+    ['30000/1001', 30000 / 1001],
+    ['60000/1001', 60000 / 1001],
+    ['23.98', 23.98],
+    ['25', 25],
+    ['50/1', 50],
+    ['0/0', 30],
+    ['1/0', 30],
+    ['-1', 30],
+    ['unknown', 30],
+    [undefined, 30],
+  ] as const)(
+    'reads frame rate %s or uses the supplied fallback',
+    (rate, expected) => {
+      const stream = createStream(1920, 1080, '1:1', '16:9');
+      stream.frameRate = rate;
+      expect(stream.getNumericFrameRateOrDefault(30)).toBe(expected);
+    },
+  );
+
   test('squarePixelFrameSize @ FHD with decimal DAR', () => {
     const stream = createStream(720, 480, null, '1.33');
 
