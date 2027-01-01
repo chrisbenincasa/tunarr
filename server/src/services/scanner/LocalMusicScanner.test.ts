@@ -6,12 +6,15 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Result } from '../../types/result.ts';
 import dayjs from '../../util/dayjs.ts';
+import type { NewArtwork } from '../../db/schema/Artwork.ts';
+import type { GlobalOptions } from '../../globals.ts';
+import { ImageCache } from '../ImageCache.ts';
 import { LocalFolderCanonicalizer } from '../LocalFolderCanonicalizer.ts';
 import type { LocalScanContext } from './FileSystemScanner.ts';
 import { LocalMusicScanner, releaseInfoFromTags } from './LocalMusicScanner.ts';
 
 /** Builds a FLAC file without audio frames, holding only the given tags. */
-function flacWithTags(tags: string[]): Uint8Array {
+function flacWithTags(tags: string[], cover?: Buffer): Uint8Array {
   const uint32le = (value: number) => {
     const buffer = Buffer.alloc(4);
     buffer.writeUInt32LE(value);
@@ -28,6 +31,24 @@ function flacWithTags(tags: string[]): Uint8Array {
     return Buffer.concat([header, data]);
   };
 
+  const uint32be = (value: number) => {
+    const buffer = Buffer.alloc(4);
+    buffer.writeUInt32BE(value);
+    return buffer;
+  };
+  const pictureBlock = (data: Buffer) => {
+    const mimeType = Buffer.from('image/png');
+    return Buffer.concat([
+      uint32be(3), // Front cover
+      uint32be(mimeType.length),
+      mimeType,
+      uint32be(0), // No description
+      Buffer.alloc(16), // Dimensions and colors, unknown
+      uint32be(data.length),
+      data,
+    ]);
+  };
+
   const streamInfo = Buffer.alloc(34);
   streamInfo.writeUInt16BE(4096, 0);
   streamInfo.writeUInt16BE(4096, 2);
@@ -37,6 +58,7 @@ function flacWithTags(tags: string[]): Uint8Array {
   return Buffer.concat([
     Buffer.from('fLaC'),
     metadataBlock(0, false, streamInfo),
+    ...(cover ? [metadataBlock(6, false, pictureBlock(cover))] : []),
     metadataBlock(
       4,
       true,
@@ -362,5 +384,199 @@ describe('LocalMusicScanner unchanged artist folders', () => {
     await scan();
     spy.mockRestore();
     expect(scanChild).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('LocalMusicScanner embedded covers', () => {
+  const pngCover = (content: string) =>
+    Buffer.concat([
+      Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'),
+      Buffer.from(content),
+    ]);
+
+  let rootDir: string;
+  let albumDir: string;
+  let imageCache: ImageCache;
+
+  beforeEach(async () => {
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tunarr-cover-'));
+    albumDir = path.join(rootDir, 'Artist', 'Album');
+    await fs.mkdir(albumDir, { recursive: true });
+    imageCache = new ImageCache({
+      databaseDirectory: path.join(rootDir, 'db'),
+    } as GlobalOptions);
+  });
+
+  afterEach(async () => {
+    await fs.rm(rootDir, { recursive: true, force: true });
+  });
+
+  const writeTrack = async (no: number, cover?: Buffer, genre = 'Jazz') => {
+    const file = path.join(albumDir, `0${no}.flac`);
+    await fs.writeFile(
+      file,
+      flacWithTags(
+        [`TITLE=Track ${no}`, `TRACKNUMBER=${no}`, `GENRE=${genre}`],
+        cover,
+      ),
+    );
+    return file;
+  };
+
+  /** Scans the album and returns the artwork stored for each track title. */
+  async function scanAlbum() {
+    const artworkByTitle = new Map<string, NewArtwork[]>();
+    const upsertProgramGrouping = vi.fn(async () => ({
+      entity: { uuid: 'album-1' },
+    }));
+    const indexMusicAlbum = vi.fn();
+    const args = [
+      {},
+      {},
+      {},
+      imageCache,
+      {
+        mintMusicAlbum: () => ({ programGrouping: {}, artwork: [] }),
+      },
+      {
+        mintMusicTrack: (_s: unknown, _l: unknown, { title }: Titled) => ({
+          program: { title },
+          artwork: [],
+        }),
+      },
+      {},
+      {},
+      { indexMusicAlbum, indexMusicTracks: vi.fn() },
+      {
+        upsertProgramGrouping,
+        upsertPrograms: vi.fn(
+          async (dao: { program: Titled; artwork: NewArtwork[] }) => {
+            artworkByTitle.set(dao.program.title, dao.artwork);
+            return { title: dao.program.title, uuid: dao.program.title };
+          },
+        ),
+      },
+      { getCanonicalId: () => 'c' },
+      { getAlbumFallbackMetadata: () => ({ title: 'Album' }) },
+    ] as unknown as ConstructorParameters<typeof LocalMusicScanner>;
+    const scanner = new LocalMusicScanner(...args) as unknown as {
+      scanAlbum(
+        context: LocalScanContext,
+        albumDir: string,
+        artist: { uuid: string },
+        folderId: string,
+      ): Promise<Result<{ genres: { name: string }[] }>>;
+      getMediaItem: unknown;
+    };
+    scanner.getMediaItem = async () =>
+      Result.success({ mediaItem: { duration: 1000 } });
+
+    const album = (
+      await scanner.scanAlbum(
+        {
+          mediaSource: { uuid: 'ms-1' },
+          library: { uuid: 'lib-1' },
+          force: false,
+        } as unknown as LocalScanContext,
+        albumDir,
+        { uuid: 'artist-1' },
+        'folder-1',
+      )
+    ).getOrThrow();
+    return { album, artworkByTitle };
+  }
+
+  type Titled = { title: string };
+
+  const cachedFiles = async () =>
+    (
+      await fs
+        .readdir(path.join(rootDir, 'db'), {
+          recursive: true,
+          withFileTypes: true,
+        })
+        .catch(() => [])
+    ).filter((entry) => entry.isFile());
+
+  test('stores the embedded cover as the poster of the track', async () => {
+    const cover = pngCover('a');
+    const file = await writeTrack(1, cover);
+
+    const { artworkByTitle } = await scanAlbum();
+
+    const artwork = artworkByTitle.get('Track 1');
+    expect(artwork).toEqual([
+      expect.objectContaining({ artworkType: 'poster', sourcePath: file }),
+    ]);
+    const cachedPath = imageCache.getImagePath(
+      artwork?.[0]?.cachePath ?? '',
+      'poster',
+    );
+    expect(await fs.readFile(cachedPath)).toEqual(cover);
+  });
+
+  test('the folder image of the album wins over the embedded cover', async () => {
+    await writeTrack(1, pngCover('a'));
+    await writeTrack(2);
+    const folderImage = path.join(albumDir, 'folder.png');
+    await fs.writeFile(folderImage, pngCover('folder'));
+
+    const { artworkByTitle } = await scanAlbum();
+
+    const posters = ['Track 1', 'Track 2'].flatMap(
+      (title) => artworkByTitle.get(title) ?? [],
+    );
+    // Both get a row of their own, which replaces the one of an earlier scan.
+    expect(posters).toEqual([
+      expect.objectContaining({
+        artworkType: 'poster',
+        sourcePath: folderImage,
+      }),
+      expect.objectContaining({
+        artworkType: 'poster',
+        sourcePath: folderImage,
+      }),
+    ]);
+    expect(new Set(posters.map(({ uuid }) => uuid)).size).toBe(2);
+    expect(await cachedFiles()).toHaveLength(1);
+  });
+
+  test('tracks with the same cover share one cached file', async () => {
+    await writeTrack(1, pngCover('a'));
+    await writeTrack(2, pngCover('a'));
+    await writeTrack(3, pngCover('b'));
+
+    const { artworkByTitle } = await scanAlbum();
+
+    const cachePath = (title: string) =>
+      artworkByTitle.get(title)?.[0]?.cachePath;
+    expect(cachePath('Track 1')).toBeDefined();
+    expect(cachePath('Track 2')).toBe(cachePath('Track 1'));
+    expect(cachePath('Track 3')).not.toBe(cachePath('Track 1'));
+    expect(await cachedFiles()).toHaveLength(2);
+  });
+
+  test('keeps a track whose cover is missing or not an image', async () => {
+    await writeTrack(1);
+    await writeTrack(2, Buffer.from('not an image'));
+
+    const { artworkByTitle } = await scanAlbum();
+
+    expect(artworkByTitle.get('Track 1')).toEqual([]);
+    expect(artworkByTitle.get('Track 2')).toEqual([]);
+    expect(await cachedFiles()).toHaveLength(0);
+  });
+
+  test('still merges the genres of the tracks into the album', async () => {
+    await writeTrack(1, undefined, 'Jazz;Blues');
+    await writeTrack(2, undefined, 'Soul|Jazz');
+
+    const { album } = await scanAlbum();
+
+    expect(album.genres).toEqual([
+      { name: 'Jazz' },
+      { name: 'Blues' },
+      { name: 'Soul' },
+    ]);
   });
 });

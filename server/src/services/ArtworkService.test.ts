@@ -270,6 +270,18 @@ describe('ArtworkService cached artwork files', () => {
     });
   });
 
+  test.each(['/music/01.flac', '/music/01.MP3'])(
+    'does not serve %s as the image when its cached cover is gone',
+    async (sourcePath) => {
+      const result = await serviceWithCache(
+        join(artworkCacheDir, 'missing-cover.png'),
+        sourcePath,
+      ).resolveArtwork(v4(), 'program', 'poster');
+
+      expect(result).toEqual({ kind: 'not-found' });
+    },
+  );
+
   test('still serves the cached file when it exists', async () => {
     const cachePath = join(artworkCacheDir, 'present-poster.png');
     writeFileSync(cachePath, '');
