@@ -824,9 +824,28 @@ describe('XmlTvWriter', () => {
     describe('programme <date> formatting', () => {
       test.each([
         ['bare ISO date', '1988-07-20', '19880720'],
-        ['negative UTC offset', '1988-07-20T00:00:00-05:00', '19880720'],
-        ['positive UTC offset', '1988-07-20T00:00:00+02:00', '19880720'],
+        [
+          'local-midnight negative UTC offset',
+          '1988-07-20T00:00:00-05:00',
+          '19880720',
+        ],
+        [
+          'local-midnight positive UTC offset',
+          '1988-07-20T00:00:00+02:00',
+          '19880720',
+        ],
         ['UTC Z timestamp', '2020-05-04T00:00:00Z', '20200504'],
+        [
+          'UTC midnight converted to negative offset (Jellyfin/Emby west of UTC)',
+          '2020-05-03T20:00:00-04:00',
+          '20200504',
+        ],
+        [
+          'UTC midnight converted to positive offset (Jellyfin/Emby east of UTC)',
+          '2020-05-04T02:00:00+02:00',
+          '20200504',
+        ],
+        ['non-ISO date fallback', '2020/05/04', '20200504'],
       ])(
         'emits YYYYMMDD for %s without time or timezone',
         (_label, originalAirDate, expected) => {
@@ -852,7 +871,7 @@ describe('XmlTvWriter', () => {
         },
       );
 
-      test.each([null, '', 'not a date'])(
+      test.each([null, undefined, '', '   ', 'not a date'])(
         'omits <date> when originalAirDate is %s',
         (originalAirDate) => {
           const { xml } = serializeProgram(
