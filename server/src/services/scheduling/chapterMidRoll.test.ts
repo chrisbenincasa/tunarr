@@ -11,6 +11,7 @@ import type { IChannelDB } from '../../db/interfaces/IChannelDB.ts';
 import type { ProgramDB } from '../../db/ProgramDB.ts';
 import type { SmartCollectionsDB } from '../../db/SmartCollectionsDB.ts';
 import { createFakeProgramOrm } from '../../testing/fakes/entityCreators.ts';
+import type { SmartCollectionMaterializer } from '../SmartCollectionMaterializer.ts';
 import type { ChapterInfo } from './midRollBreakRules.ts';
 import { SlotSchedulerService } from './RandomSlotSchedulerService.ts';
 import { SlotSchedulerHelper } from './SlotSchedulerHelper.ts';
@@ -61,6 +62,9 @@ function makeHelper() {
     } as unknown as ProgramDB,
     {} as unknown as SmartCollectionsDB,
     {} as unknown as IChannelDB,
+    {
+      materialize: vi.fn().mockResolvedValue({}),
+    } as unknown as SmartCollectionMaterializer,
   );
   return { helper, getChaptersByProgramIds };
 }
