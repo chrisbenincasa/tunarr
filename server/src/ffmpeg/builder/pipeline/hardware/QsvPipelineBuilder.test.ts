@@ -173,6 +173,7 @@ function buildPipeline(opts: {
   videoInput?: VideoInputSource;
   outputFormat?: FfmpegState['outputFormat'];
   outputRate?: number;
+  deinterlace?: boolean;
   watermark?: WatermarkInputSource | null;
   capabilities?: VaapiHardwareCapabilities;
   pipelineOptions?: Partial<PipelineOptions>;
@@ -194,6 +195,7 @@ function buildPipeline(opts: {
     }),
     new FrameState({
       frameRate: opts.outputRate ?? null,
+      deinterlace: opts.deinterlace ?? false,
       isAnamorphic: false,
       scaledSize: video.streams[0]!.squarePixelFrameSize(FrameSize.FHD),
       paddedSize: FrameSize.FHD,
@@ -204,7 +206,7 @@ function buildPipeline(opts: {
 }
 
 describe('QsvPipelineBuilder', () => {
-  function hlsArgs(rate: string, outputRate?: number) {
+  function hlsArgs(rate: string, outputRate?: number, deinterlace = false) {
     const video = makeH264VideoInput('1:1');
     const stream = video.streams[0];
     if (!stream) throw new Error('Missing test video');
@@ -213,6 +215,7 @@ describe('QsvPipelineBuilder', () => {
       videoInput: video,
       outputFormat: HlsOutputFormat(defaultHlsOptions),
       outputRate,
+      deinterlace,
     }).getCommandArgs();
   }
 
@@ -235,6 +238,22 @@ describe('QsvPipelineBuilder', () => {
       expect(args).not.toContain('-r');
       expect(args[args.indexOf('-g') + 1]).toBe(gop);
       expect(args[args.indexOf('-keyint_min') + 1]).toBe(interval);
+    },
+  );
+
+  test.each([
+    ['25', undefined, '25'],
+    ['30000/1001', undefined, String(30000 / 1001)],
+    ['0/0', undefined, '24'],
+    ['25', 30, '30'],
+  ] as const)(
+    'uses the frame rate before deinterlacing %s video with output %s',
+    (rate, outputRate, expected) => {
+      const args = hlsArgs(rate, outputRate, true);
+      const filters = args[args.indexOf('-filter_complex') + 1];
+      expect(filters).toContain('deinterlace_qsv');
+      expect(filters).toContain(`fps=${expected}`);
+      expect(filters).not.toContain('source_fps');
     },
   );
 

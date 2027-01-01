@@ -195,7 +195,11 @@ export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
         currentState,
         new SetFpsFilter(
           desiredState.frameRate ?? videoStream.getNumericFrameRateOrDefault(),
-          desiredState.frameRate === null && videoStream.inputKind === 'video',
+          // deinterlace_qsv can emit a frame per field (25 → 50 fps).
+          // Keep the original frame rate from the video metadata.
+          desiredState.frameRate === null &&
+            videoStream.inputKind === 'video' &&
+            !this.context.shouldDeinterlace,
         ),
       );
     }
