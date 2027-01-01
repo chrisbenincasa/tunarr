@@ -19,14 +19,19 @@ export class HlsOutputFormat extends OutputOption {
 
   options(): string[] {
     const frameRate = this.desiredState.frameRate ?? this.mediaFrameRate;
+    // FFmpeg expects frame counts here, even for fractional input rates.
+    const segmentFrames = Math.max(
+      1,
+      Math.round(frameRate * HlsOutputFormat.SegmentSeconds),
+    );
     const gop = this.oneSecondGop
-      ? frameRate
-      : frameRate * HlsOutputFormat.SegmentSeconds;
+      ? Math.max(1, Math.round(frameRate))
+      : segmentFrames;
     const opts = [
       '-g',
       `${gop}`,
       '-keyint_min',
-      `${frameRate * HlsOutputFormat.SegmentSeconds}`,
+      `${segmentFrames}`,
       '-force_key_frames',
       `expr:gte(t,n_forced*${HlsOutputFormat.SegmentSeconds})`,
       '-f',

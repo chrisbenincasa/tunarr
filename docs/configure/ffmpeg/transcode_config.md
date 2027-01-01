@@ -91,6 +91,8 @@ A common starting point is roughly **2× the video bitrate** (e.g., 4000 kb buff
 
 When enabled, forces the output stream to a consistent frame rate (e.g., 23.976, 29.97, or 60 fps). This is recommended for most setups, as mixing frame rates across lineup items can cause playback issues or stuttering with some clients.
 
+When no output frame rate is specified, Intel Quick Sync (QSV) uses the frame rate FFmpeg reports for the video. For example, a movie at 24000/1001 fps keeps that rate even when the library shows 23.98. When deinterlacing, Tunarr uses the library frame rate so a 25 fps video stays at 25 fps even if the filter produces 50 frames per second. If FFmpeg has no input rate, Tunarr also uses the library rate. The fallback for missing or invalid library rates is 24 fps.
+
 ### Deinterlace Video
 
 Applies a deinterlace filter to the output. Enable this if your source content is interlaced — common with recordings from broadcast or cable TV. The specific deinterlace filter used is configured globally in FFmpeg settings. This setting has no effect on progressive (non-interlaced) source content.

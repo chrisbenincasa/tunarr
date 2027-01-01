@@ -52,7 +52,6 @@ import { HardwareUploadQsvFilter } from '../../filter/qsv/HardwareUploadQsvFilte
 import { TonemapQsvFilter } from '../../filter/qsv/TonemapQsvFilter.ts';
 import type { SubtitlesInputSource } from '../../input/SubtitlesInputSource.ts';
 import { CopyTimestampInputOption } from '../../options/input/CopyTimestampInputOption.ts';
-import { FrameRateOutputOption } from '../../options/output/FrameRateOutputOption.ts';
 
 export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
   constructor(
@@ -192,26 +191,17 @@ export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
         );
       }
 
-      const setFrameRate =
-        this.context?.videoStream.getNumericFrameRateOrDefault() ?? 24;
       currentState = this.addFilterToVideoChain(
         currentState,
-        new SetFpsFilter(setFrameRate),
+        new SetFpsFilter(
+          desiredState.frameRate ?? videoStream.getNumericFrameRateOrDefault(),
+          // deinterlace_qsv can emit a frame per field (25 → 50 fps).
+          // Keep the original frame rate from the video metadata.
+          desiredState.frameRate === null &&
+            videoStream.inputKind === 'video' &&
+            !this.context.shouldDeinterlace,
+        ),
       );
-
-      // Remove existing frame rate output option if the framerate we just
-      // set differs from the
-      if (
-        this.desiredState.frameRate &&
-        this.desiredState.frameRate !== setFrameRate
-      ) {
-        const idx = this.pipelineSteps.findIndex(
-          (step) => step instanceof FrameRateOutputOption,
-        );
-        if (idx !== -1) {
-          this.pipelineSteps.splice(idx, 1);
-        }
-      }
     }
 
     currentState = this.setWatermark(currentState);
