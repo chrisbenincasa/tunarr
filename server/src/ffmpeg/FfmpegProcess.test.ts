@@ -1,9 +1,10 @@
+import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import { defaultFfmpegSettings } from '@tunarr/types';
 import { once } from 'node:events';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { FfmpegProcess } from './FfmpegProcess.ts';
 
 let logDirectory: string;
@@ -103,4 +104,48 @@ describe('FfmpegProcess terminal events', () => {
       expect(events).toEqual(['error']);
     },
   );
+
+  test('unexpected exit logs exit code, signal, args, outPath, and stderr tail', async () => {
+    const errorSpy = vi.fn();
+    const childSpy = vi.spyOn(LoggerFactory, 'child').mockReturnValue({
+      debug: vi.fn(),
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: errorSpy,
+      trace: vi.fn(),
+    } as unknown as ReturnType<typeof LoggerFactory.child>);
+
+    try {
+      const { proc, events } = startStandIn(
+        "process.stderr.write('boom-stderr'); process.exit(8)",
+      );
+
+      await proc.exited;
+
+      expect(childSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          className: 'FfmpegProcess',
+          ffmpegName: 'test ffmpeg',
+        }),
+      );
+      expect(events).toEqual(['error']);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ffmpegPath: process.execPath,
+          code: 8,
+          signal: 'none',
+          args: expect.stringContaining('boom-stderr'),
+          outPath: expect.stringContaining(logDirectory),
+          stderr: expect.stringContaining('boom-stderr'),
+        }),
+        '%s exited unexpectedly (code=%d, signal=%s). Last %d bytes of stderr captured.',
+        'test ffmpeg',
+        8,
+        'none',
+        expect.any(Number),
+      );
+    } finally {
+      childSpy.mockRestore();
+    }
+  });
 });

@@ -37,7 +37,7 @@ export type FfmpegEvents = {
  * Wrapper for an ffmpeg process with the given arguments
  */
 export class FfmpegProcess extends events.EventEmitter<FfmpegEvents> {
-  #logger = LoggerFactory.child({ className: FfmpegProcess.name });
+  #logger: ReturnType<typeof LoggerFactory.child>;
   #processHandle?: ChildProcessByStdio<null, stream.Readable, stream.Readable>;
   #processKilled = false;
   #running = false;
@@ -52,6 +52,10 @@ export class FfmpegProcess extends events.EventEmitter<FfmpegEvents> {
     public readonly environmentVariables: NodeJS.ProcessEnv = {},
   ) {
     super();
+    this.#logger = LoggerFactory.child({
+      className: FfmpegProcess.name,
+      ffmpegName: this.ffmpegName,
+    });
   }
 
   get initialized() {
@@ -147,7 +151,14 @@ export class FfmpegProcess extends events.EventEmitter<FfmpegEvents> {
     }
 
     this.#processHandle.on('error', (error) => {
-      this.#logger.error(error, `${this.ffmpegName} received error event`);
+      this.#logger.error(
+        {
+          err: error,
+          ffmpegPath: this.ffmpegPath,
+          args: argsWithTokenRedacted,
+        },
+        `${this.ffmpegName} received error event`,
+      );
     });
 
     this.#processHandle.on('close', () => {
@@ -167,9 +178,14 @@ export class FfmpegProcess extends events.EventEmitter<FfmpegEvents> {
         (this.#processKilled && isWindows() && code === 1);
 
       this.#logger.info(
-        { args: argsWithTokenRedacted },
+        {
+          args: argsWithTokenRedacted,
+          signal: signal ?? 'none',
+          code,
+          expected,
+        },
         `${this.ffmpegName} exited. (signal=%s, code=%d, expected?=%s)`,
-        signal,
+        signal ?? 'none',
         code ?? -1,
         expected,
       );
@@ -194,13 +210,27 @@ export class FfmpegProcess extends events.EventEmitter<FfmpegEvents> {
         );
 
         const bufferedBytes = bufferedOut.getLastN().toString('utf-8');
-        this.#logger.error(bufferedBytes);
+        this.#logger.error(
+          {
+            ffmpegPath: this.ffmpegPath,
+            code,
+            signal: signal ?? 'none',
+            outPath,
+            args: argsWithTokenRedacted,
+            stderr: bufferedBytes,
+          },
+          '%s exited unexpectedly (code=%d, signal=%s). Last %d bytes of stderr captured.',
+          this.ffmpegName,
+          code ?? -1,
+          signal ?? 'none',
+          bufferedOut.bufSizeBytes,
+        );
         fs.writeFile(
           outPath,
           bufferedBytes + `\n\nOriginal command: ${argsWithTokenRedacted}`,
         ).catch((e) => {
           this.#logger.error(
-            e,
+            { err: e, outPath, bufSizeBytes: bufferedOut.bufSizeBytes },
             'Failed to write last %d bytes to out path: %s',
             bufferedOut.bufSizeBytes,
             outPath,
@@ -258,6 +288,7 @@ export class FfmpegProcess extends events.EventEmitter<FfmpegEvents> {
       if (isWindows()) {
         if (isUndefined(this.#processHandle.pid)) {
           this.#logger.warn(
+            { ffmpegPath: this.ffmpegPath },
             'Underlying process had no PID. This implies it was never properly started...',
           );
           return;
@@ -265,7 +296,10 @@ export class FfmpegProcess extends events.EventEmitter<FfmpegEvents> {
         exec(`taskkill /pid ${this.#processHandle.pid} /t /f`, (err) => {
           if (!isNull(err)) {
             this.#processKilled = false;
-            this.#logger.warn(err, 'Unable to kill process on Windows');
+            this.#logger.warn(
+              { err, pid: this.#processHandle?.pid },
+              'Unable to kill process on Windows',
+            );
           }
         });
       } else {

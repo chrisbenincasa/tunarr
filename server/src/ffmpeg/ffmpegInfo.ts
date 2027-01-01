@@ -108,7 +108,10 @@ export class FfmpegInfo {
         this.getFilters(),
       ]);
     } catch (e) {
-      this.logger.error(e, 'Unexpected error during ffmpeg info seed');
+      this.logger.error(
+        { err: e, ffmpegPath: this.ffmpegPath, ffprobePath: this.ffprobePath },
+        'Unexpected error during ffmpeg info seed',
+      );
       return;
     }
   }
@@ -118,7 +121,10 @@ export class FfmpegInfo {
       const s = await this.getFfmpegStdout(['-version']);
       return this.parseFfmpegVersion(s, 'ffmpeg');
     } catch (err) {
-      this.logger.error(err);
+      this.logger.error(
+        { err, ffmpegPath: this.ffmpegPath, args: ['-version'] },
+        'Failed to get ffmpeg version',
+      );
       return this.versionFailure(err, this.ffmpegPath);
     }
   }
@@ -128,7 +134,10 @@ export class FfmpegInfo {
       const s = await this.getFfprobeStdout(['-version']);
       return this.parseFfmpegVersion(s, 'ffprobe');
     } catch (err) {
-      this.logger.error(err);
+      this.logger.error(
+        { err, ffprobePath: this.ffprobePath, args: ['-version'] },
+        'Failed to get ffprobe version',
+      );
       return this.versionFailure(err, this.ffprobePath);
     }
   }
@@ -168,7 +177,14 @@ export class FfmpegInfo {
     const m = output.match(VersionExtractionPattern);
     if (!m) {
       this.logger.warn(
-        `${app} -version command output not in the expected format: ${output}`,
+        {
+          app,
+          executablePath:
+            app === 'ffprobe' ? this.ffprobePath : this.ffmpegPath,
+          output,
+        },
+        '%s -version command output not in the expected format',
+        app,
       );
       return { versionString: 'unknown', isUnknown: true };
     }
@@ -265,7 +281,19 @@ export class FfmpegInfo {
       return reject(map(drop(split(out, '\n'), 1), trim), (s) => isEmpty(s));
     });
 
-    return isError(res) ? [] : res;
+    if (isError(res)) {
+      this.logger.warn(
+        {
+          err: res,
+          ffmpegPath: this.ffmpegPath,
+          args: ['-hide_banner', '-hwaccels'],
+        },
+        'Failed to detect available ffmpeg hardware accelerators',
+      );
+      return [];
+    }
+
+    return res;
   }
 
   async getOptions() {
@@ -311,6 +339,16 @@ export class FfmpegInfo {
   ) {
     const opts = await this.getOptions();
     if (opts.isFailure()) {
+      this.logger.warn(
+        {
+          err: opts.error,
+          ffmpegPath: this.ffmpegPath,
+          option,
+          defaultOnError,
+        },
+        'Failed to inspect ffmpeg options when checking for %s',
+        option,
+      );
       return defaultOnError;
     }
     return opts.get().includes(option) ? true : defaultOnMissing;
@@ -377,17 +415,37 @@ export class FfmpegInfo {
       { timeout, swallowError: false },
     );
 
-    const result = await FfprobeMediaInfoSchema.safeParseAsync(
-      JSON.parse(output),
-      { reportInput: true },
-    );
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(output);
+    } catch (err) {
+      this.logger.error(
+        {
+          err,
+          path,
+          ffprobePath: this.ffprobePath,
+          output,
+        },
+        'Unable to parse ffprobe JSON output for file %s',
+        path,
+      );
+      throw err;
+    }
+
+    const result = await FfprobeMediaInfoSchema.safeParseAsync(parsed, {
+      reportInput: true,
+    });
 
     if (!result.success) {
       this.logger.warn(
-        result.error,
-        'Unable to parse ffprobe output for file %s. Raw output: %s',
+        {
+          err: result.error,
+          path,
+          ffprobePath: this.ffprobePath,
+          output,
+        },
+        'Unable to parse ffprobe output for file %s',
         path,
-        output,
       );
       return;
     }

@@ -15,7 +15,10 @@ import type {
   ErrorStreamLineupItem,
   OfflineStreamLineupItem,
 } from '../db/derived_types/StreamLineup.ts';
-import { isRemoteBackedLineupItem } from '../db/derived_types/StreamLineup.ts';
+import {
+  isContentBackedLineupItem,
+  isRemoteBackedLineupItem,
+} from '../db/derived_types/StreamLineup.ts';
 import { MediaSourceDB } from '../db/mediaSourceDB.ts';
 import type { FFmpegAssistedFactory } from '../ffmpeg/FFmpegModule.ts';
 import type { StreamOptions } from '../ffmpeg/types.ts';
@@ -121,7 +124,7 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
     if (!server) {
       return Result.forError(
         new Error(
-          `Unable to find server "${lineupItem.program.mediaSourceId}" specified by program.`,
+          `Unable to find server "${lineupItem.program.mediaSourceId}" specified by program "${lineupItem.program.title}" (${lineupItem.program.uuid}).`,
         ),
       );
     }
@@ -180,7 +183,11 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
         });
       } catch (e) {
         this.logger.error(
-          e,
+          {
+            ...this.logContext(),
+            err: e,
+            plugin: plugin.constructor.name,
+          },
           'Error firing stream plugin %s',
           plugin.constructor.name,
         );
@@ -239,7 +246,7 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
     }
 
     this.logger.debug(
-      'starting offline session of %d ms',
+      'starting error session of %d ms',
       duration.asMilliseconds(),
     );
 
@@ -292,14 +299,22 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
       try {
         void Promise.resolve(plugin.shutdown()).catch((e: unknown) => {
           this.logger.error(
-            e,
+            {
+              ...this.logContext(),
+              err: e,
+              plugin: plugin.constructor.name,
+            },
             'Error shutting down stream plugin %s',
             plugin.constructor.name,
           );
         });
       } catch (e) {
         this.logger.error(
-          e,
+          {
+            ...this.logContext(),
+            err: e,
+            plugin: plugin.constructor.name,
+          },
           'Error shutting down stream plugin %s',
           plugin.constructor.name,
         );
@@ -318,24 +333,69 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
   set transcodeSession(session: FfmpegTranscodeSession) {
     this._transcodeSession = session;
     this._transcodeSession.on('end', () => this.shutdownInternal());
-    this._transcodeSession.on('error', () => {
+    this._transcodeSession.on('error', (errInfo) => {
       if (this.hadError) {
         // We're streaming the error and something went wrong with that..
         // time to just bail.
+        this.logger.error(
+          {
+            ...this.logContext(),
+            exitCode: errInfo?.code,
+            cmd: errInfo?.cmd,
+          },
+          'Error stream transcode failed; shutting down program stream',
+        );
         this.shutdown();
         this.emit('error');
       } else {
         this.hadError = true;
+        this.logger.warn(
+          {
+            ...this.logContext(),
+            exitCode: errInfo?.code,
+            cmd: errInfo?.cmd,
+            disableErrorStream: this.opts?.disableErrorStream,
+          },
+          'Program stream transcode failed; attempting fallback error stream',
+        );
         this.shutdownPlugins();
         const failedStream = this._transcodeSession;
         failedStream?.kill();
         if (!this.opts?.disableErrorStream) {
           this.tryReplaceWithErrorStream(this.outStream).catch((e) => {
-            this.logger.error(e, 'Error while setting up ');
+            this.logger.error(
+              { ...this.logContext(), err: e },
+              'Error while setting up fallback error stream',
+            );
           });
         }
       }
     });
+  }
+
+  private logContext() {
+    const { lineupItem, targetChannel, sourceChannel, streamMode, encoding } =
+      this.context ?? {};
+    const program =
+      lineupItem && isContentBackedLineupItem(lineupItem)
+        ? lineupItem.program
+        : undefined;
+    return {
+      channelId: targetChannel?.uuid,
+      channelNumber: targetChannel?.number,
+      channelName: targetChannel?.name,
+      sourceChannelId:
+        sourceChannel && sourceChannel.uuid !== targetChannel?.uuid
+          ? sourceChannel.uuid
+          : undefined,
+      streamMode,
+      encoding,
+      outputFormat: this.outputFormat?.type,
+      lineupItemType: lineupItem?.type,
+      programId: program?.uuid,
+      programTitle: program?.title,
+      mediaSourceId: program?.mediaSourceId,
+    };
   }
 
   private async tryReplaceWithErrorStream(sink?: PassThrough) {
@@ -344,6 +404,10 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
       const errorResult = await this.getErrorStream(this.context);
 
       if (isUndefined(errorResult)) {
+        this.logger.warn(
+          this.logContext(),
+          'Fallback error stream could not be created; closing output stream',
+        );
         out.push(null);
         return;
       }
@@ -355,7 +419,10 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
         out.push(null);
       });
     } catch (e) {
-      this.logger.error(e, 'Error while trying to spawn error stream! YIKES');
+      this.logger.error(
+        { ...this.logContext(), err: e },
+        'Error while trying to spawn error stream! YIKES',
+      );
       throw e;
     }
   }

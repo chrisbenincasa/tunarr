@@ -94,6 +94,8 @@ export abstract class Session<
       caller: import.meta,
       sessionId: this.#uniqueId,
       channel: channel.uuid,
+      channelNumber: channel.number,
+      channelName: channel.name,
       className: this.constructor.name,
     });
     this.sessionOptions = opts;
@@ -105,7 +107,10 @@ export abstract class Session<
     this.connectionTracker.on('cleanup', () => {
       this.stop()
         .catch((e) => {
-          this.logger.error(e, 'Error while stopping session');
+          this.logger.error(
+            { err: e, state: this.state, sessionType: this.sessionType },
+            'Error while stopping session during cleanup',
+          );
         })
         .finally(() => this.emit('cleanup'));
     });
@@ -156,7 +161,7 @@ export abstract class Session<
 
       if (this.state === 'error') {
         this.logger.error(
-          this.error,
+          { err: this.error, state: this.state },
           'Session experienced an error. Please retry later',
         );
         return;
@@ -172,7 +177,14 @@ export abstract class Session<
         // read that state to decide whether the session is servable.
         await this.waitForStreamReadyInternal();
       } catch (e) {
-        this.logger.error(e);
+        this.logger.error(
+          {
+            err: e,
+            sessionType: this.sessionType,
+            state: this.state,
+          },
+          'Failed to start stream session',
+        );
         this.state = 'error';
         this.error = TypedError.fromAny(e);
         this.emit('error', e);
@@ -315,7 +327,10 @@ export abstract class Session<
     // Trigger cleanup immediately if we're in an error state
     if (this.state === 'error') {
       this.stop().catch((e) => {
-        this.logger.error(e);
+        this.logger.error(
+          { err: e, sessionType: this.sessionType, state: this.state },
+          'Error while stopping errored session during cleanup',
+        );
       });
       return true;
     } else {

@@ -1,3 +1,4 @@
+import { isContentBackedLineupItem } from '@/db/derived_types/StreamLineup.js';
 import type { ISettingsDB } from '@/db/interfaces/ISettingsDB.js';
 import type { ChannelOrmWithTranscodeConfig } from '@/db/schema/derivedTypes.js';
 import type { FfmpegTranscodeSession } from '@/ffmpeg/FfmpegTrancodeSession.js';
@@ -161,10 +162,11 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
               this.channel.uuid,
               this.channel.number,
             );
-            this.deleteOldSegmentFiles(trimResult.sequence, [
-              '.ts',
-              '.mp4',
-            ]).catch((e) => this.logger.error(e));
+            this.deleteOldSegmentFilesInBackground(
+              trimResult.sequence,
+              ['.ts', '.mp4'],
+              'segment',
+            );
             this.#lastDelete = now;
           }
 
@@ -273,9 +275,7 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
         this.#cueFiles.delete(n);
       }
     }
-    this.deleteOldSegmentFiles(keepFrom, ['.vtt']).catch((e) =>
-      this.logger.error(e),
-    );
+    this.deleteOldSegmentFilesInBackground(keepFrom, ['.vtt'], 'subtitle cue');
   }
 
   async trimSubtitlePlaylist(filterOpts?: FilterBeforeSegmentNumber) {
@@ -291,8 +291,10 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
 
           const now = dayjs();
           if (now.isAfter(this.#lastSubtitleDelete.add(30, 'seconds'))) {
-            this.deleteOldSegmentFiles(trimResult.sequence, ['.vtt']).catch(
-              (e) => this.logger.error(e),
+            this.deleteOldSegmentFilesInBackground(
+              trimResult.sequence,
+              ['.vtt'],
+              'subtitle segment',
             );
             this.#lastSubtitleDelete = now;
           }
@@ -326,7 +328,12 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     }
 
     // Fire-and-forget
-    this.run().catch((e) => this.logger.error(e));
+    this.run().catch((e) =>
+      this.logger.error(
+        { err: e, sessionType: this.sessionType, state: this.state },
+        'Unhandled error in HLS session run loop',
+      ),
+    );
   }
 
   private async run() {
@@ -375,7 +382,14 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     try {
       await this.stopStream(options);
     } catch (e) {
-      this.logger.error(e, 'Error while shutting down session');
+      this.logger.error(
+        {
+          err: e,
+          workingDirectory: this._workingDirectory,
+          waitForExit: options.waitForExit,
+        },
+        'Error while shutting down session',
+      );
     }
   }
 
@@ -425,7 +439,24 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
         subtitleSegmentStartNumber,
       );
 
+      const contentItem =
+        result.lineupItem && isContentBackedLineupItem(result.lineupItem)
+          ? result.lineupItem.program
+          : undefined;
+      const itemLogContext = {
+        lineupItemType: result.lineupItem?.type,
+        programId: contentItem?.uuid,
+        programTitle: contentItem?.title,
+        ptsOffset,
+        realtime,
+        isFirstTranscode: this.#isFirstTranscode,
+      };
+
       programStream.on('error', () => {
+        this.logger.error(
+          itemLogContext,
+          'Unrecoverable error in underlying FFMPEG process for HLS session',
+        );
         this.state = 'error';
         this.error = new Error(
           `Unrecoverable error in underlying FFMPEG process`,
@@ -437,8 +468,11 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
 
       if (transcodeSessionResult.isFailure()) {
         this.logger.error(
-          transcodeSessionResult.error,
-          'Error while starting program stream. Attempting to subtitute with error stream',
+          {
+            err: transcodeSessionResult.error,
+            ...itemLogContext,
+          },
+          'Error while starting program stream. Attempting to substitute with error stream',
         );
 
         programStream = this.getProgramStream(
@@ -458,6 +492,10 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
         transcodeSessionResult = await programStream.setup();
 
         if (transcodeSessionResult.isFailure()) {
+          this.logger.error(
+            { err: transcodeSessionResult.error, ...itemLogContext },
+            'Failed to set up fallback error stream after program stream failure',
+          );
           this.state = 'error';
           this.error = transcodeSessionResult.error;
           this.emit('error', this.error);
@@ -488,7 +526,12 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
 
     if (transcodeResult.isFailure()) {
       this.logger.error(
-        transcodeResult.error,
+        {
+          err: transcodeResult.error,
+          ptsOffset,
+          realtime,
+          isFirstTranscode: this.#isFirstTranscode,
+        },
         'Error while transcoding program stream.',
       );
     }
@@ -561,7 +604,10 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     );
 
     if (result.isFailure()) {
-      this.logger.error(result.error);
+      this.logger.error(
+        { err: result.error, lastSegment },
+        'Failed to probe stream ends of last HLS segment; falling back to PTS offset 0',
+      );
       return 0;
     }
 
@@ -571,12 +617,22 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
   private getAudioEncoderLead(): Promise<number> {
     this.#audioEncoderLead ??= this.measureAudioEncoderLead().catch((e) => {
       this.logger.warn(
-        e,
+        { err: e, ...this.audioEncoderLogContext() },
         'Could not measure the audio encoder lead. Audio may overlap at program boundaries.',
       );
       return 0;
     });
     return this.#audioEncoderLead;
+  }
+
+  private audioEncoderLogContext() {
+    const { audioFormat, audioSampleRate, audioChannels } =
+      this.channel.transcodeConfig;
+    return {
+      encoder: audioFormat,
+      sampleRateKhz: audioSampleRate,
+      channels: audioChannels,
+    };
   }
 
   private async measureAudioEncoderLead(): Promise<number> {
@@ -596,7 +652,7 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
 
     if (result.isFailure()) {
       this.logger.warn(
-        result.error,
+        { err: result.error, ...this.audioEncoderLogContext() },
         'Could not measure the audio encoder lead. Audio may overlap at program boundaries.',
       );
       return 0;
@@ -616,7 +672,13 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     );
 
     if (workingDirectoryFiles.isFailure()) {
-      this.logger.error(workingDirectoryFiles.error);
+      this.logger.error(
+        {
+          err: workingDirectoryFiles.error,
+          workingDirectory: this._workingDirectory,
+        },
+        'Failed to read HLS working directory to find last segment',
+      );
       return;
     }
 
@@ -646,7 +708,13 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     );
 
     if (workingDirectoryFiles.isFailure()) {
-      this.logger.error(workingDirectoryFiles.error);
+      this.logger.error(
+        {
+          err: workingDirectoryFiles.error,
+          workingDirectory: this._workingDirectory,
+        },
+        'Failed to read HLS working directory to find last subtitle segment number',
+      );
       return 0;
     }
 
@@ -705,6 +773,25 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     return playlistContents.toString().split('\n');
   }
 
+  private deleteOldSegmentFilesInBackground(
+    sequence: number,
+    extensions: string[],
+    label: string,
+  ) {
+    this.deleteOldSegmentFiles(sequence, extensions).catch((e) =>
+      this.logger.error(
+        {
+          err: e,
+          sequence,
+          extensions,
+          workingDirectory: this._workingDirectory,
+        },
+        'Failed to delete old HLS %s files',
+        label,
+      ),
+    );
+  }
+
   private async deleteOldSegmentFiles(
     sequenceNum: number,
     extensions: string[],
@@ -740,10 +827,14 @@ export class HlsSession extends BaseHlsSession<HlsSessionOptions> {
     }
 
     for (const { file } of segments) {
+      const filePath = path.join(this._workingDirectory, file);
       try {
-        await fs.unlink(path.join(this._workingDirectory, file));
+        await fs.unlink(filePath);
       } catch (e) {
-        this.logger.error(e);
+        this.logger.error(
+          { err: e, filePath, sequenceNum },
+          'Failed to delete old HLS segment file',
+        );
       }
     }
   }

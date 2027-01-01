@@ -3,6 +3,23 @@ import fs from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+
+const mockLogger = vi.hoisted(() => ({
+  debug: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  trace: vi.fn(),
+  warn: vi.fn(),
+}));
+
+vi.mock('@/util/logging/LoggerFactory.js', () => ({
+  LoggerFactory: {
+    isInitialized: true,
+    root: mockLogger,
+    child: () => mockLogger,
+  },
+}));
+
 import { FfmpegInfo, parseVideoDecoderNames } from './ffmpegInfo.ts';
 
 const decodersOutput = `Decoders:
@@ -181,5 +198,69 @@ describe('FfmpegInfo version checks', () => {
   ])('parseFfmpegVersion handles %s', (_, output, expected) => {
     const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
     expect(info.parseFfmpegVersion(output, 'ffmpeg')).toEqual(expected);
+  });
+});
+
+describe('FfmpegInfo logging', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test('logs structured warning when version output does not match', () => {
+    const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
+
+    const result = info.parseFfmpegVersion('unexpected output', 'ffmpeg');
+
+    expect(result).toEqual({ versionString: 'unknown', isUnknown: true });
+    expect(mockLogger.warn).toHaveBeenCalledWith(
+      {
+        app: 'ffmpeg',
+        executablePath: '/usr/bin/ffmpeg',
+        output: 'unexpected output',
+      },
+      '%s -version command output not in the expected format',
+      'ffmpeg',
+    );
+  });
+
+  test('logs executable path and args when getVersion fails', async () => {
+    const spawnErr = new Error('spawn failed');
+    vi.spyOn(ChildProcessHelper.prototype, 'getStdout').mockRejectedValueOnce(
+      spawnErr,
+    );
+    const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
+
+    const result = await info.getVersion();
+
+    expect(result.isUnknown).toBe(true);
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      { err: spawnErr, ffmpegPath: '/usr/bin/ffmpeg', args: ['-version'] },
+      'Failed to get ffmpeg version',
+    );
+  });
+
+  test('logs file path and raw output when probeFile receives invalid JSON', async () => {
+    vi.spyOn(ChildProcessHelper.prototype, 'getStdout').mockResolvedValueOnce(
+      'not valid json',
+    );
+    const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
+
+    await expect(info.probeFile('/media/movie.mkv')).rejects.toThrow(
+      SyntaxError,
+    );
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: expect.any(SyntaxError),
+        path: '/media/movie.mkv',
+        ffprobePath: '/usr/bin/ffprobe',
+        output: 'not valid json',
+      }),
+      'Unable to parse ffprobe JSON output for file %s',
+      '/media/movie.mkv',
+    );
   });
 });
