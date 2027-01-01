@@ -1,4 +1,5 @@
 export { mod as dayjsMod } from './dayjsExtensions.js';
+export { deepMerge } from './deepMerge.js';
 export * from './plexSearchUtil.js';
 export * as search from './searchUtil.js';
 export * from './mediaSourceUri.js';

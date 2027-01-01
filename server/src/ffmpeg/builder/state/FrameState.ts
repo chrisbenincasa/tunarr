@@ -5,12 +5,14 @@ import {
 import type { FrameSize } from '@/ffmpeg/builder/types.js';
 import { FrameDataLocation } from '@/ffmpeg/builder/types.js';
 import type { DataProps, Nullable } from '@/types/util.js';
-import { isEqual, merge } from 'lodash-es';
+import { isEqual } from 'lodash-es';
 import type { MarkOptional } from 'ts-essentials';
+import { assignDefined } from '../../../util/assignDefined.ts';
 import type { VideoFormat } from '../constants.ts';
 import { ColorFormat } from '../format/ColorFormat.ts';
 
-type FrameStateFields = DataProps<FrameState>;
+// bitDepth is derived from the pixel format.
+type FrameStateFields = Omit<DataProps<FrameState>, 'bitDepth'>;
 
 // Some fields are always required...
 const DefaultFrameState: Omit<
@@ -28,7 +30,6 @@ const DefaultFrameState: Omit<
   frameDataLocation: FrameDataLocation.Unknown,
   deinterlace: false,
   pixelFormat: null,
-  bitDepth: 8,
   colorFormat: ColorFormat.unknown,
   forceSoftwareOverlay: false,
   infiniteLoop: false,
@@ -61,7 +62,7 @@ export class FrameState {
   forceSoftwareOverlay = false;
 
   constructor(fields: FrameStateOpts) {
-    merge(this, DefaultFrameState, fields);
+    assignDefined<FrameState>(this, DefaultFrameState, fields);
   }
 
   get bitDepth() {

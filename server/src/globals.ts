@@ -1,4 +1,5 @@
-import { findKey, merge } from 'lodash-es';
+import { deepMerge } from '@tunarr/shared/util';
+import { findKey } from 'lodash-es';
 import isUndefined from 'lodash-es/isUndefined.js';
 import once from 'lodash-es/once.js';
 import path, { resolve } from 'node:path';
@@ -77,7 +78,7 @@ export const serverOptions = () => {
     throw new Error('Accessing server options before they were set!');
   }
 
-  return merge(globalOptions(), _serverOptions);
+  return deepMerge(globalOptions(), _serverOptions);
 };
 
 export const dbOptions = () => {

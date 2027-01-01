@@ -471,7 +471,6 @@ export class FfmpegStreamFactory {
         pixelFormat: isPassthrough
           ? new PixelFormatYuv420P()
           : (playbackParams!.pixelFormat ?? new PixelFormatYuv420P()),
-        bitDepth: 8,
         frameRate: isPassthrough ? undefined : playbackParams!.frameRate,
         videoTrackTimescale: isPassthrough
           ? 90000

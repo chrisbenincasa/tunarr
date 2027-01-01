@@ -1,7 +1,7 @@
 import type { Nullable } from '@/types/util.js';
 import { isProduction } from '@/util/index.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
-import { merge } from 'lodash-es';
+import { deepMerge } from '@tunarr/shared/util';
 import type { Adapter } from 'lowdb';
 import fs from 'node:fs/promises';
 import type { z } from 'zod/v4';
@@ -72,7 +72,7 @@ export class SchemaBackedDbAdapter<T extends z.ZodTypeAny>
     let attempts = 0;
     while (!parseResult.success && attempts < 5) {
       if (this.defaultValue !== null) {
-        const mergedData = merge({}, this.defaultValue, parsed);
+        const mergedData = deepMerge(this.defaultValue, parsed);
         parseResult = this.schema.safeParse(mergedData);
         this.logger.debug(
           'Attempting to merge with defaults to obtain valid object',

@@ -1,7 +1,7 @@
 import type { Nullable } from '@/types/util.js';
 import { isProduction } from '@/util/index.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
-import { merge } from 'lodash-es';
+import { deepMerge } from '@tunarr/shared/util';
 import type { SyncAdapter } from 'lowdb';
 import { renameSync } from 'node:fs';
 import type { z } from 'zod/v4';
@@ -119,7 +119,7 @@ export class SyncSchemaBackedDbAdapter<T extends z.ZodTypeAny>
     }
 
     if (this.defaultValue !== null) {
-      const mergedData = merge({}, this.defaultValue, parsed);
+      const mergedData = deepMerge(this.defaultValue, parsed);
       parseResult = this.schema.safeParse(mergedData);
       this.logger.debug(
         'Attempting to merge with defaults to obtain valid object',

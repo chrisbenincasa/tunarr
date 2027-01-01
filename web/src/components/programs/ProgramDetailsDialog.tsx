@@ -18,10 +18,11 @@ import {
   useTheme,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { deepMerge } from '@tunarr/shared/util';
 import type { ProgramLike, TupleToUnion } from '@tunarr/types';
 import { isStructuralItemType, isTerminalItemType } from '@tunarr/types';
 import type { Dayjs } from 'dayjs';
-import { find, merge } from 'lodash-es';
+import { find } from 'lodash-es';
 import { Suspense, useMemo, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import type { DeepRequired } from 'ts-essentials';
@@ -72,7 +73,7 @@ function ProgramDetailsDialogContent({
   programType,
   programData,
   isLoading,
-  panelVisibility = DefaultPanelVisibility,
+  panelVisibility,
 }: ContentProps) {
   const { t } = useLingui();
   const theme = useTheme();
@@ -81,7 +82,7 @@ function ProgramDetailsDialogContent({
     useState<Nullable<HTMLElement>>(null);
 
   const visibility = useMemo(
-    () => merge(DefaultPanelVisibility, panelVisibility),
+    () => deepMerge(DefaultPanelVisibility, panelVisibility),
     [panelVisibility],
   );
 
