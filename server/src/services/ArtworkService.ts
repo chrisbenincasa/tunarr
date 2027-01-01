@@ -11,6 +11,7 @@ import type { FastifyReply } from 'fastify';
 import { inject, injectable } from 'inversify';
 import { isEmpty, trimStart } from 'lodash-es';
 import { existsSync } from 'node:fs';
+import { extname } from 'node:path';
 import type stream from 'node:stream';
 import { MediaSourceDB } from '../db/mediaSourceDB.ts';
 import type { Artwork } from '../db/schema/Artwork.ts';
@@ -23,6 +24,7 @@ import type { Logger } from '../util/logging/LoggerFactory.ts';
 import { buildArtworkSourcePath } from './artworkSourcePath.ts';
 import { FeatureFlagService } from './FeatureFlagService.ts';
 import { ImageCache } from './ImageCache.ts';
+import { KnownAudioFileExtensions } from './scanner/constants.ts';
 
 export type ArtworkResult =
   | { kind: 'file'; path: string; artworkType: ArtworkType }
@@ -384,6 +386,12 @@ export class ArtworkService {
       }
 
       return { kind: 'url', url: url.toString(), headers };
+    }
+
+    // The source of an embedded cover is the audio file that holds it, which
+    // cannot stand in for the image. The next scan of the file caches it again.
+    if (KnownAudioFileExtensions.has(extname(art.sourcePath).toLowerCase())) {
+      return { kind: 'not-found' };
     }
 
     return { kind: 'file', path: art.sourcePath, artworkType: art.artworkType };

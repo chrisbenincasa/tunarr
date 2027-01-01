@@ -89,6 +89,12 @@ Tunarr will attempt to scan various artwork files for artists and albums.
 
 - Poster: `poster.*` or `folder.*`
 
+**Track artwork:**
+
+- Poster: the album's `poster.*` or `folder.*`, or else the cover embedded in the track file (JPEG, PNG, GIF, or WebP)
+
+Unchanged albums are skipped during a normal scan, so use Force Scan on existing libraries to pick up embedded covers.
+
 ## Fallback
 
 Without NFO files, Tunarr will extract metadata from embedded audio tags (ID3, Vorbis comments, etc.) using the track files themselves. This includes:

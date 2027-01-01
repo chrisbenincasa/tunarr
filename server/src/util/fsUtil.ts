@@ -47,7 +47,7 @@ const pendingWrites = new Map<string, Promise<void>>();
 
 export function writeFileAtomic(
   filePath: string,
-  contents: string,
+  contents: string | Uint8Array,
 ): Promise<void> {
   const queueKey = path.resolve(filePath);
   const prior = pendingWrites.get(queueKey);
@@ -65,7 +65,10 @@ export function writeFileAtomic(
   });
 }
 
-async function writeFileAtomicInternal(filePath: string, contents: string) {
+async function writeFileAtomicInternal(
+  filePath: string,
+  contents: string | Uint8Array,
+) {
   const tempPath = atomicWriteTempPath(filePath);
 
   let fileHandle: FileHandle | undefined;

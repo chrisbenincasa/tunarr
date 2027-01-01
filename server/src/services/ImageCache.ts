@@ -1,3 +1,4 @@
+import { fileTypeFromBuffer } from 'file-type';
 import { inject, injectable } from 'inversify';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -16,8 +17,9 @@ import {
   ThumbnailCacheFolderName,
   WatermarkCacheFolderName,
 } from '../util/constants.ts';
-import { fileExists } from '../util/fsUtil.ts';
+import { fileExists, writeFileAtomic } from '../util/fsUtil.ts';
 import { caughtErrorToError } from '../util/index.ts';
+import { KnownImageFileExtensions } from './scanner/constants.ts';
 
 type ImageCacheResult = {
   fullPath: string;
@@ -54,6 +56,36 @@ export class ImageCache {
     } catch (e) {
       return Result.forError(caughtErrorToError(e));
     }
+  }
+
+  /**
+   * Caches an image that is not a file of its own, such as a cover embedded in
+   * an audio file. The key is a hash of the image itself, so the tracks of an
+   * album that carry the same cover share one cached file.
+   */
+  async addImageDataToCache(
+    data: Uint8Array,
+    artworkType: ArtworkType,
+  ): Promise<Result<ImageCacheResult>> {
+    return Result.attemptAsync(async () => {
+      // Detect the type instead of trusting the tag, which is often wrong.
+      const fileType = await fileTypeFromBuffer(data);
+      if (!fileType || !KnownImageFileExtensions.has(fileType.ext)) {
+        throw new Error(
+          `Unsupported image type: ${fileType?.mime ?? 'unknown'}`,
+        );
+      }
+
+      const hashed = crypto.createHash('md5').update(data).digest('hex');
+      const cacheKey = `${hashed}.${fileType.ext}`;
+      const fullPath = this.getImagePath(cacheKey, artworkType);
+      if (!(await fileExists(fullPath))) {
+        await fs.mkdir(dirname(fullPath), { recursive: true });
+        await writeFileAtomic(fullPath, data);
+      }
+
+      return { fullPath, cacheKey };
+    });
   }
 
   /*

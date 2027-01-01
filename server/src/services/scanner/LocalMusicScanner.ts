@@ -13,7 +13,7 @@ import type { LocalProgramGroupingMatch } from '../../db/interfaces/IProgramDB.t
 import { inject, injectable, LazyServiceIdentifier } from 'inversify';
 import { chunk, compact, head, isNil, uniq, uniqBy, uniqWith } from 'lodash-es';
 import type { IAudioMetadata, ICommonTagsResult } from 'music-metadata';
-import { parseFile } from 'music-metadata';
+import { getCover, parseFile } from 'music-metadata';
 import type { Dirent } from 'node:fs';
 import fs from 'node:fs/promises';
 import path, { extname } from 'node:path';
@@ -27,7 +27,7 @@ import type {
 } from '../../db/interfaces/IProgramDB.ts';
 import { LocalMediaDB } from '../../db/LocalMediaDB.ts';
 import { MediaSourceDB } from '../../db/mediaSourceDB.ts';
-import type { ArtworkType } from '../../db/schema/Artwork.ts';
+import type { ArtworkType, NewArtwork } from '../../db/schema/Artwork.ts';
 import type { NewGenre } from '../../db/schema/Genre.ts';
 import { ProgramType } from '../../db/schema/Program.ts';
 import { MusicAlbumNfoParser } from '../../nfo/MusicAlbumNfoParser.ts';
@@ -59,7 +59,10 @@ import { MediaSourceProgressService } from './MediaSourceProgressService.ts';
 type TrackParseResult = {
   // trackDao: ProgramWithExternalIds;
   track: MusicTrackWithHierarchy;
-  rawMetadata: IAudioMetadata;
+  // Only what the album needs, not the parsed metadata: that holds the embedded
+  // pictures, which would stay in memory for every track of the album.
+  rawGenres: string[];
+  artwork: Maybe<NewArtwork>;
 };
 
 export function releaseInfoFromTags(
@@ -465,6 +468,11 @@ export class LocalMusicScanner extends FileSystemScanner {
     const artworkResults = await Promise.all([
       this.scanMusicAlbumArtwork(albumDir, 'poster'),
     ]);
+    const folderPoster = head(
+      seq.collect(artworkResults, (result) =>
+        result.isSuccess() ? result.get() : undefined,
+      ),
+    );
 
     const album: AlbumWithArtist = {
       ...metadata.get(),
@@ -480,17 +488,16 @@ export class LocalMusicScanner extends FileSystemScanner {
     // sparse.
     const trackResults = (
       await Result.attemptAsync(() =>
-        this.scanTracks(context, artist, album, albumDir),
+        this.scanTracks(context, artist, album, albumDir, folderPoster),
       )
     ).getOrElse([] as TrackParseResult[]);
 
     // Merge genres
     const rawGenres = uniq(
-      trackResults.flatMap(
-        (track) =>
-          track.rawMetadata.common.genres
-            ?.flatMap((g) => g.split(/[;,|]/))
-            .filter(isNonEmptyString) ?? [],
+      trackResults.flatMap((track) =>
+        track.rawGenres
+          .flatMap((g) => g.split(/[;,|]/))
+          .filter(isNonEmptyString),
       ),
     );
     const genreObjs = rawGenres.map((g) => ({ name: g }) satisfies Genre);
@@ -534,13 +541,12 @@ export class LocalMusicScanner extends FileSystemScanner {
     await this.searchService.indexMusicAlbum(album);
 
     // Now we can mint and insert the tracks
-    const tracks = trackResults.map(({ track }) => track);
-    for (const track of tracks) {
+    for (const { track } of trackResults) {
       // Upserted album UUID update.
       track.album.uuid = album.uuid;
     }
 
-    const upsertTrackTasks = tracks.map(async (track) => {
+    const upsertTrackTasks = trackResults.map(async ({ track, artwork }) => {
       const dao = this.programDaoMinter.mintMusicTrack(
         context.mediaSource,
         context.library,
@@ -550,6 +556,9 @@ export class LocalMusicScanner extends FileSystemScanner {
 
       dao.program.albumUuid = album.uuid;
       dao.program.artistUuid = artist.uuid;
+      if (artwork) {
+        dao.artwork.push(artwork);
+      }
       const upsertResult = await this.programDB.upsertPrograms(dao);
       this.logger.debug(
         'Upserted track %s (ID = %s)',
@@ -574,6 +583,7 @@ export class LocalMusicScanner extends FileSystemScanner {
     artist: MusicArtist,
     album: AlbumWithArtist,
     fullAlbumPath: string,
+    folderPoster: Maybe<NewArtwork>,
   ) {
     const allSubdirents = await fs.readdir(fullAlbumPath, {
       withFileTypes: true,
@@ -596,7 +606,7 @@ export class LocalMusicScanner extends FileSystemScanner {
     for (const epFile of allFiles) {
       await wait();
       const epResult = await Result.attemptAsync(() =>
-        this.scanTrack(context, artist, album, epFile),
+        this.scanTrack(context, artist, album, epFile, folderPoster),
       );
 
       if (epResult.isFailure()) {
@@ -624,15 +634,14 @@ export class LocalMusicScanner extends FileSystemScanner {
     artist: MusicArtist,
     album: AlbumWithArtist,
     trackDirent: Dirent,
+    folderPoster: Maybe<NewArtwork>,
   ): Promise<Maybe<TrackParseResult>> {
     const trackPath = path.join(trackDirent.parentPath, trackDirent.name);
     const { mediaItem: fileDetails } = (
       await this.getMediaItem(trackPath)
     ).getOrThrow();
     const parsedTrackMetadataResult = await Result.attemptAsync(() =>
-      parseFile(trackPath, {
-        skipCovers: true,
-      }),
+      parseFile(trackPath, { skipCovers: !!folderPoster }),
     );
 
     if (parsedTrackMetadataResult.isFailure()) {
@@ -703,8 +712,47 @@ export class LocalMusicScanner extends FileSystemScanner {
     // album metadata with stuff we found here. Inserting tracks relies on
     // first inserting albums due to foreign key constraints
     return {
-      rawMetadata: parsedTrackMetadata,
+      rawGenres: parsedTrackMetadata.common.genres ?? [],
+      // The folder image of the album wins. It is stored for the track as well,
+      // so that it replaces an embedded cover from an earlier scan: a track's
+      // own artwork is looked up before its album's.
+      artwork: folderPoster
+        ? { ...folderPoster, uuid: v4() }
+        : await this.cacheEmbeddedCover(trackPath, parsedTrackMetadata),
       track,
+    };
+  }
+
+  private async cacheEmbeddedCover(
+    trackPath: string,
+    metadata: IAudioMetadata,
+  ): Promise<Maybe<NewArtwork>> {
+    const cover = getCover(metadata);
+    if (!cover) {
+      return;
+    }
+
+    const cacheResult = await this.imageCache.addImageDataToCache(
+      cover.data,
+      'poster',
+    );
+    if (cacheResult.isFailure()) {
+      this.logger.warn(
+        cacheResult.error,
+        'Unable to cache the embedded cover of track %s',
+        trackPath,
+      );
+      return;
+    }
+
+    const now = dayjs().toDate();
+    return {
+      uuid: v4(),
+      artworkType: 'poster',
+      cachePath: cacheResult.get().cacheKey,
+      sourcePath: trackPath,
+      createdAt: now,
+      updatedAt: now,
     };
   }
 
