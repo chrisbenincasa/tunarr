@@ -66,7 +66,7 @@ One-page tracker for the Tunarr web redesign. **Update this file in every redesi
 | 3   | **Settings → Scanner**                                                                                                         | Merged      | `#2694` | `Segmented`, `FilterChip`, live preview, Storybook `dayjs` plugins |
 | 4   | **Settings → FFmpeg** + remove legacy `SettingsLayout` heading/`Paper`                                                         | Merged      | `#2695` | Updates `tables.spec.ts` to `/profiles/transcode`                  |
 | 5   | **Channel new/edit** (`/channels/new`, `/channels/$id/edit`)                                                                   | In progress | —       | Adds `CreateBar`; drops `EditChannelForm` from legacy list         |
-| 6   | **Playlist, filler list, smart collection new/edit**                                                                           | In progress | —       | `Programs` / `General` / `Sync` tabs; TanStack Form dialogs        |
+| 6   | **Playlist, filler list, smart collection new/edit**                                                                           | In review   | `#2763` | `Programs` / `General` / `Sync` tabs; TanStack Form dialogs        |
 | 7   | **Transcode config new/edit** (`/profiles/transcode/*`)                                                                        | Todo        | —       | ETV next compatibility banner; drops `TranscodeConfigSettingsForm` |
 | 8   | **Stream selection profile new/edit** (`/profiles/stream-selection/*`)                                                         | Todo        | —       | Adds collapsible `Inspector` + "Read, then edit" conditions        |
 

@@ -19,10 +19,12 @@ import useStore from '@/store/index.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 
 export function NewFillerPage() {
   const { t } = useLingui();
+  const snackbar = useSnackbar();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const fillerList = useSuspendedStore((s) => s.fillerListEditor.currentEntity);
@@ -48,12 +50,20 @@ export function NewFillerPage() {
   });
 
   const save = async (values: FillerListFormValues) => {
-    await createFillerMutation.mutateAsync(values);
-    await queryClient.invalidateQueries({
-      predicate: invalidateTaggedQueries('Filler Lists'),
-    });
-    clearCurrentFillerList();
-    navigate({ to: '/library/fillers' }).catch(console.warn);
+    try {
+      await createFillerMutation.mutateAsync(values);
+      await queryClient.invalidateQueries({
+        predicate: invalidateTaggedQueries('Filler Lists'),
+      });
+      clearCurrentFillerList();
+      await navigate({ to: '/library/fillers' });
+    } catch (err) {
+      console.error(err);
+      snackbar.enqueueSnackbar(
+        t`Error creating filler list. Check browser console for details.`,
+        { variant: 'error', autoHideDuration: 6000 },
+      );
+    }
   };
 
   const form = useFillerListForm(defaultValues, save);
@@ -84,7 +94,6 @@ export function NewFillerPage() {
         <StreamSelectionProfileSelect
           {...props}
           unassignedLabel={t`None (use the channel's profile)`}
-          helperText={t`Chooses audio and subtitle streams when programs from this list play as filler.`}
         />
       )}
       onAddMedia={() => {

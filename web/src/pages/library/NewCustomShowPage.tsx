@@ -30,10 +30,12 @@ import { useStore as useFormStore } from '@tanstack/react-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { Playlist } from '@tunarr/types';
+import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 
 export function NewCustomShowPage() {
   const { t } = useLingui();
+  const snackbar = useSnackbar();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const customShow = useSuspendedStore((s) => s.customShowEditor.currentEntity);
@@ -83,24 +85,34 @@ export function NewCustomShowPage() {
   });
 
   const save = async (values: CustomShowFormValues) => {
-    const created = await createShowMutation.mutateAsync(values);
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: getApiCustomShowsQueryKey() }),
-      queryClient.invalidateQueries({
-        queryKey: getApiCustomShowsByIdQueryKey({
-          path: { id: created.data.id },
+    try {
+      const created = await createShowMutation.mutateAsync(values);
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: getApiCustomShowsQueryKey(),
         }),
-        exact: true,
-      }),
-      queryClient.invalidateQueries({
-        queryKey: getApiCustomShowsByIdProgramsQueryKey({
-          path: { id: created.data.id },
+        queryClient.invalidateQueries({
+          queryKey: getApiCustomShowsByIdQueryKey({
+            path: { id: created.data.id },
+          }),
+          exact: true,
         }),
-        exact: true,
-      }),
-    ]);
-    await navigate({ to: '/library/playlists' }).catch(console.error);
-    clearCurrentCustomShow();
+        queryClient.invalidateQueries({
+          queryKey: getApiCustomShowsByIdProgramsQueryKey({
+            path: { id: created.data.id },
+          }),
+          exact: true,
+        }),
+      ]);
+      await navigate({ to: '/library/playlists' });
+      clearCurrentCustomShow();
+    } catch (err) {
+      console.error(err);
+      snackbar.enqueueSnackbar(
+        t`Error creating playlist. Check browser console for details.`,
+        { variant: 'error', autoHideDuration: 6000 },
+      );
+    }
   };
 
   const form = useCustomShowForm(defaultValues, save);
@@ -152,7 +164,6 @@ export function NewCustomShowPage() {
         <StreamSelectionProfileSelect
           {...props}
           unassignedLabel={t`None (use the channel's profile)`}
-          helperText={t`Chooses audio and subtitle streams for programs scheduled from this playlist.`}
         />
       )}
       onAddMedia={() => {

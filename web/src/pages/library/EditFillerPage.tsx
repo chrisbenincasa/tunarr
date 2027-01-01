@@ -23,6 +23,7 @@ import useStore from '@/store/index.ts';
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FillerList } from '@tunarr/types';
+import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -34,6 +35,7 @@ export default function EditFillerPage() {
 
 const EditFillerContent = ({ fillerList }: { fillerList: FillerList }) => {
   const { t } = useLingui();
+  const snackbar = useSnackbar();
   const queryClient = useQueryClient();
   const navigate = Route.useNavigate();
   const {
@@ -59,14 +61,23 @@ const EditFillerContent = ({ fillerList }: { fillerList: FillerList }) => {
   });
 
   const save = async (values: FillerListFormValues) => {
-    const { data } = await saveFillerMutation.mutateAsync(values);
-    await queryClient.invalidateQueries({
-      predicate: invalidateTaggedQueries('Filler Lists'),
-    });
-    const next = toFillerListFormValues({ ...fillerList, ...data });
-    flushSync(() => setDefaultValues(next));
-    form.reset(next);
-    setCurrentFillerList({ ...fillerList, ...data }, programList);
+    try {
+      const { data } = await saveFillerMutation.mutateAsync(values);
+      await queryClient.invalidateQueries({
+        predicate: invalidateTaggedQueries('Filler Lists'),
+      });
+      const next = toFillerListFormValues({ ...fillerList, ...data });
+      flushSync(() => setDefaultValues(next));
+      form.reset(next);
+      setCurrentFillerList({ ...fillerList, ...data }, programList);
+      snackbar.enqueueSnackbar(t`Filler list saved!`, { variant: 'success' });
+    } catch (err) {
+      console.error(err);
+      snackbar.enqueueSnackbar(
+        t`Error saving filler list. Check browser console for details.`,
+        { variant: 'error', autoHideDuration: 6000 },
+      );
+    }
   };
 
   const form = useFillerListForm(defaultValues, save);
@@ -99,7 +110,6 @@ const EditFillerContent = ({ fillerList }: { fillerList: FillerList }) => {
           <StreamSelectionProfileSelect
             {...props}
             unassignedLabel={t`None (use the channel's profile)`}
-            helperText={t`Chooses audio and subtitle streams when programs from this list play as filler.`}
           />
         )}
         onAddMedia={() => {

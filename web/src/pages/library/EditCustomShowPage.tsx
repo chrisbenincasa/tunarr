@@ -41,6 +41,7 @@ import { LinearProgress } from '@mui/material';
 import { useStore as useFormStore } from '@tanstack/react-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CustomShow, Playlist } from '@tunarr/types';
+import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -57,6 +58,7 @@ export default function EditCustomShowPage() {
 
 const EditCustomShowContent = ({ customShow }: { customShow: CustomShow }) => {
   const { t } = useLingui();
+  const snackbar = useSnackbar();
   const queryClient = useQueryClient();
   const navigate = Route.useNavigate();
   const customShowPrograms = useStore((s) =>
@@ -136,27 +138,38 @@ const EditCustomShowContent = ({ customShow }: { customShow: CustomShow }) => {
   });
 
   const save = async (values: CustomShowFormValues) => {
-    const updatedShow = await saveShowMutation.mutateAsync(values);
-    const next = toCustomShowFormValues(updatedShow.data);
-    flushSync(() => setDefaultValues(next));
-    form.reset(next);
-    updateCurrentCustomShow(updatedShow.data);
-    setCustomShowProgramDirty(false);
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: getApiCustomShowsQueryKey() }),
-      queryClient.invalidateQueries({
-        queryKey: getApiCustomShowsByIdQueryKey({
-          path: { id: updatedShow.data.id },
+    try {
+      const updatedShow = await saveShowMutation.mutateAsync(values);
+      const next = toCustomShowFormValues(updatedShow.data);
+      flushSync(() => setDefaultValues(next));
+      form.reset(next);
+      updateCurrentCustomShow(updatedShow.data);
+      setCustomShowProgramDirty(false);
+      snackbar.enqueueSnackbar(t`Playlist saved!`, { variant: 'success' });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: getApiCustomShowsQueryKey(),
         }),
-        exact: true,
-      }),
-      queryClient.invalidateQueries({
-        queryKey: getApiCustomShowsByIdProgramsQueryKey({
-          path: { id: updatedShow.data.id },
+        queryClient.invalidateQueries({
+          queryKey: getApiCustomShowsByIdQueryKey({
+            path: { id: updatedShow.data.id },
+          }),
+          exact: true,
         }),
-        exact: true,
-      }),
-    ]);
+        queryClient.invalidateQueries({
+          queryKey: getApiCustomShowsByIdProgramsQueryKey({
+            path: { id: updatedShow.data.id },
+          }),
+          exact: true,
+        }),
+      ]);
+    } catch (err) {
+      console.error(err);
+      snackbar.enqueueSnackbar(
+        t`Error saving playlist. Check browser console for details.`,
+        { variant: 'error', autoHideDuration: 6000 },
+      );
+    }
   };
 
   const form = useCustomShowForm(defaultValues, save);
@@ -213,7 +226,6 @@ const EditCustomShowContent = ({ customShow }: { customShow: CustomShow }) => {
           <StreamSelectionProfileSelect
             {...props}
             unassignedLabel={t`None (use the channel's profile)`}
-            helperText={t`Chooses audio and subtitle streams for programs scheduled from this playlist.`}
           />
         )}
         onAddMedia={() => {

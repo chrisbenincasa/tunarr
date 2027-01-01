@@ -41,6 +41,7 @@ export type FillerListFormViewProps = {
   renderStreamSelectionProfile: (args: {
     value: string | null;
     onChange: (id: string | null) => void;
+    labelId: string;
   }) => ReactNode;
   onAddMedia: () => void;
   onClearAllPrograms: () => void;
@@ -219,10 +220,13 @@ export const FillerListFormView = ({
                 changed={!isNew && status.isChanged('streamSelectionProfileId')}
                 labelFor={false}
               >
-                {renderStreamSelectionProfile({
-                  value: field.state.value,
-                  onChange: (id) => field.handleChange(id),
-                })}
+                {(ids) =>
+                  renderStreamSelectionProfile({
+                    value: field.state.value,
+                    onChange: (id) => field.handleChange(id),
+                    labelId: ids.labelId,
+                  })
+                }
               </FieldRow>
             )}
           </form.Field>

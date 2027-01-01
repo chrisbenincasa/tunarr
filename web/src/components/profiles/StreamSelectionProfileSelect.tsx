@@ -23,6 +23,9 @@ type Props = {
   // profile". Defaults to naming the default profile.
   unassignedLabel?: string;
   helperText?: ReactNode;
+  // When rendered inside a FieldRow, pass ids.labelId so the Select reuses
+  // the row's label instead of rendering a duplicate InputLabel.
+  labelId?: string;
 };
 
 /**
@@ -35,6 +38,7 @@ export const StreamSelectionProfileSelect = ({
   onChange,
   unassignedLabel,
   helperText,
+  labelId,
 }: Props) => {
   const { data: profiles = [] } = useQuery(
     getApiStreamSelectionProfilesOptions(),
@@ -43,13 +47,15 @@ export const StreamSelectionProfileSelect = ({
   const selected = profiles.find((p) => p.uuid === value);
 
   return (
-    <FormControl margin="normal" fullWidth>
-      <InputLabel id="stream-selection-profile-label">
-        <Trans>Stream Selection Profile</Trans>
-      </InputLabel>
+    <FormControl margin={labelId ? 'none' : 'normal'} fullWidth>
+      {!labelId && (
+        <InputLabel id="stream-selection-profile-label">
+          <Trans>Stream Selection Profile</Trans>
+        </InputLabel>
+      )}
       <Select
-        labelId="stream-selection-profile-label"
-        label={t`Stream Selection Profile`}
+        labelId={labelId ?? 'stream-selection-profile-label'}
+        label={labelId ? undefined : t`Stream Selection Profile`}
         value={value ?? Unassigned}
         onChange={(e) =>
           onChange(e.target.value === Unassigned ? null : e.target.value)
