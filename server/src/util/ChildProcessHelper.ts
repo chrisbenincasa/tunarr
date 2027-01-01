@@ -128,6 +128,38 @@ export type GetStdoutOptions = {
   timeout?: number;
 };
 
+export type ChildProcessFailureReason =
+  | 'stall_timeout'
+  | 'hard_timeout'
+  | 'exit_error'
+  | 'spawn_error';
+
+export class ChildProcessExecutionError extends Error {
+  constructor(
+    message: string,
+    public readonly reason: ChildProcessFailureReason,
+    public readonly details: {
+      timeoutMs?: number;
+      exitCode?: number | null;
+      signal?: NodeJS.Signals | null;
+      stderr?: string;
+    } = {},
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = 'ChildProcessExecutionError';
+  }
+}
+
+export type ExecWithProgressOptions = {
+  stallTimeoutMs: number;
+  hardTimeoutMs: number;
+  killGracePeriodMs?: number;
+  maxStderrBytes?: number;
+  env?: NodeJS.ProcessEnv;
+  isPath?: boolean;
+};
+
 @injectable()
 export class ChildProcessHelper {
   private execQueue = new PQueue({ concurrency: 3 });
@@ -173,6 +205,197 @@ export class ChildProcessHelper {
       },
       { throwOnTimeout: true },
     );
+  }
+
+  execWithProgress(
+    executable: string,
+    args: readonly string[],
+    opts: ExecWithProgressOptions,
+  ): Promise<void> {
+    const {
+      stallTimeoutMs,
+      hardTimeoutMs,
+      killGracePeriodMs = 5_000,
+      maxStderrBytes = 16 * 1024,
+      env,
+      isPath = true,
+    } = opts;
+
+    return this.execQueue.add(async () => {
+      const sanitizedPath = sanitizeForExec(executable);
+      if (isPath && !(await fileExists(sanitizedPath))) {
+        throw new Error(`Path at ${sanitizedPath} does not exist`);
+      }
+
+      this.logger.debug(
+        `Executing child process with progress timeout: "${sanitizedPath}" ${args.join(' ')}`,
+      );
+
+      await new Promise<void>((resolve, reject) => {
+        const spawnOpts: SpawnOptions = {
+          stdio: ['ignore', 'pipe', 'pipe'],
+          windowsHide: true,
+        };
+        if (!isEmpty(env)) {
+          spawnOpts.env = env;
+        }
+
+        const proc = spawn(sanitizedPath, args, spawnOpts);
+
+        const stderrChunks: Buffer[] = [];
+        let stderrBytes = 0;
+        const getStderr = () => {
+          const combined = Buffer.concat(stderrChunks);
+          const sliced =
+            combined.length > maxStderrBytes
+              ? combined.subarray(combined.length - maxStderrBytes)
+              : combined;
+          return sliced.toString('utf8').trim();
+        };
+
+        let settled = false;
+        let timeoutReason: 'stall_timeout' | 'hard_timeout' | undefined;
+        let stallTimer: NodeJS.Timeout | undefined;
+        let hardTimer: NodeJS.Timeout | undefined;
+        let killEscalationTimer: NodeJS.Timeout | undefined;
+
+        const clearAllTimers = () => {
+          if (stallTimer) {
+            clearTimeout(stallTimer);
+            stallTimer = undefined;
+          }
+          if (hardTimer) {
+            clearTimeout(hardTimer);
+            hardTimer = undefined;
+          }
+          if (killEscalationTimer) {
+            clearTimeout(killEscalationTimer);
+            killEscalationTimer = undefined;
+          }
+        };
+
+        const terminate = (reason: 'stall_timeout' | 'hard_timeout') => {
+          if (timeoutReason || settled) {
+            return;
+          }
+          timeoutReason = reason;
+          clearAllTimers();
+          proc.kill('SIGTERM');
+          killEscalationTimer = setTimeout(() => {
+            if (!settled) {
+              proc.kill('SIGKILL');
+            }
+          }, killGracePeriodMs);
+          killEscalationTimer.unref();
+        };
+
+        const resetStallTimer = () => {
+          if (timeoutReason || settled) {
+            return;
+          }
+          if (stallTimer) {
+            clearTimeout(stallTimer);
+          }
+          stallTimer = setTimeout(() => {
+            terminate('stall_timeout');
+          }, stallTimeoutMs);
+        };
+
+        hardTimer = setTimeout(() => {
+          terminate('hard_timeout');
+        }, hardTimeoutMs);
+        resetStallTimer();
+
+        proc.stdout?.on('data', () => {
+          resetStallTimer();
+        });
+
+        proc.stderr?.on('data', (chunk: Buffer) => {
+          stderrChunks.push(chunk);
+          stderrBytes += chunk.length;
+          while (stderrBytes > maxStderrBytes && stderrChunks.length > 1) {
+            const removed = stderrChunks.shift();
+            if (removed) {
+              stderrBytes -= removed.length;
+            }
+          }
+        });
+
+        proc.on('error', (err) => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          clearAllTimers();
+          reject(
+            new ChildProcessExecutionError(
+              `Failed to spawn process: ${err.message}`,
+              'spawn_error',
+              { stderr: getStderr() },
+              { cause: err },
+            ),
+          );
+        });
+
+        proc.on('close', (code, signal) => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          clearAllTimers();
+
+          const stderr = getStderr();
+          if (timeoutReason === 'stall_timeout') {
+            reject(
+              new ChildProcessExecutionError(
+                `Process stalled: no progress output for ${stallTimeoutMs}ms`,
+                'stall_timeout',
+                {
+                  timeoutMs: stallTimeoutMs,
+                  exitCode: code,
+                  signal,
+                  stderr,
+                },
+              ),
+            );
+            return;
+          }
+
+          if (timeoutReason === 'hard_timeout') {
+            reject(
+              new ChildProcessExecutionError(
+                `Process exceeded hard timeout of ${hardTimeoutMs}ms`,
+                'hard_timeout',
+                {
+                  timeoutMs: hardTimeoutMs,
+                  exitCode: code,
+                  signal,
+                  stderr,
+                },
+              ),
+            );
+            return;
+          }
+
+          if (code !== 0) {
+            reject(
+              new ChildProcessExecutionError(
+                `Process exited with code ${code ?? 'null'}${signal ? ` (signal ${signal})` : ''}`,
+                'exit_error',
+                {
+                  exitCode: code,
+                  signal,
+                  stderr,
+                },
+              ),
+            );
+            return;
+          }
+
+          resolve();
+        });
+      });
+    });
   }
 
   async spawn(

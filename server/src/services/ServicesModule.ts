@@ -64,6 +64,7 @@ import { ArtworkService } from './ArtworkService.ts';
 import { RemoteStreamProbeService } from './RemoteStreamProbeService.ts';
 import { RemoteStreamToolService } from './RemoteStreamToolService.ts';
 import { StreamSelectionProfileResolver } from './StreamSelectionProfileResolver.ts';
+import { SubtitleExtractionFailureTracker } from './SubtitleExtractionFailureTracker.ts';
 
 export const ServicesModule = new ContainerModule(({ bind }) => {
   bind<Canonicalizer<PlexMedia>>(KEYS.PlexCanonicalizer)
@@ -239,4 +240,5 @@ export const ServicesModule = new ContainerModule(({ bind }) => {
   bind(ArtworkService).toSelf().inSingletonScope();
   bind(RemoteStreamToolService).toSelf().inSingletonScope();
   bind(RemoteStreamProbeService).toSelf().inSingletonScope();
+  bind(SubtitleExtractionFailureTracker).toSelf().inSingletonScope();
 });
