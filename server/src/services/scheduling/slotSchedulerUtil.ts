@@ -49,6 +49,7 @@ import type {
 import { match, P } from 'ts-pattern';
 import { v4 } from 'uuid';
 import type { ProgramWithRelationsOrm } from '../../db/schema/derivedTypes.ts';
+import type { ProgramType } from '../../db/schema/Program.ts';
 import type { Nullable } from '../../types/util.ts';
 import {
   isDefined,
@@ -1213,6 +1214,16 @@ export class PaddedProgram {
   }
 }
 
+// Condensed programs do not carry their program type, so mid-roll breaks look it
+// up by program ID.
+export type ProgramTypesById = ReadonlyMap<string, ProgramType>;
+
+export function getProgramTypesById(
+  programs: SlotSchedulerProgram[],
+): ProgramTypesById {
+  return new Map(programs.map((program) => [program.uuid, program.type]));
+}
+
 // Programs a mid-roll break can split into segments.
 type SplittableProgram = CondensedContentProgram | CondensedCustomProgram;
 
@@ -1220,6 +1231,7 @@ export function applyMidRollBreaks(
   paddedProgram: PaddedProgram,
   slot: SlotImpl<BaseSlot>,
   midRollConfig: MidRollConfig | undefined,
+  programTypesById: ProgramTypesById,
   random: Random,
   timeCursor: number,
   maxBreakMs: number = Infinity,
@@ -1236,12 +1248,12 @@ export function applyMidRollBreaks(
     return [paddedProgram];
   }
 
-  if (midRollConfig.programTypes) {
-    const programType = (program as { subtype?: string }).subtype;
-    if (
-      programType &&
-      !midRollConfig.programTypes.includes(programType as never)
-    ) {
+  // An empty list means every type.
+  if (midRollConfig.programTypes && midRollConfig.programTypes.length > 0) {
+    const programType = isNonEmptyString(program.id)
+      ? programTypesById.get(program.id)
+      : undefined;
+    if (!midRollConfig.programTypes.some((type) => type === programType)) {
       return [paddedProgram];
     }
   }

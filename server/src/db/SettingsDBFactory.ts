@@ -1,9 +1,9 @@
 import type { GlobalOptions } from '@/globals.js';
 import { KEYS } from '@/types/inject.js';
 import { SettingsJsonFilename } from '@/util/constants.js';
+import { deepMerge } from '@tunarr/shared/util';
 import { defaultLogRollConfig } from '@tunarr/types';
 import { inject, injectable } from 'inversify';
-import { merge } from 'lodash-es';
 import { Low, LowSync } from 'lowdb';
 import path from 'node:path';
 import { isMainThread } from 'node:worker_threads';
@@ -39,8 +39,7 @@ export class SettingsDBFactory {
       return instance;
     }
 
-    const defaultValue = merge(
-      {},
+    const defaultValue = deepMerge(
       defaultSettings(this.globalOptions.databaseDirectory),
       initialSettings,
     );

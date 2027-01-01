@@ -37,7 +37,7 @@ describe('pendingOperations', () => {
     await settingsDb.markEmptyTrashRequested(1234);
     expect(settingsDb.pendingOperations.emptyTrashRequestedAt).toBe(1234);
 
-    // lodash `merge` skips `undefined` but does assign `null`, which is what
+    // `deepMerge` skips `undefined` but does assign `null`, which is what
     // makes clearing work through updateBaseSettings.
     await settingsDb.clearEmptyTrashRequested();
     expect(settingsDb.pendingOperations.emptyTrashRequestedAt).toBeNull();

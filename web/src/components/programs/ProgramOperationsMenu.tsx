@@ -2,10 +2,10 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Info, Refresh, Troubleshoot } from '@mui/icons-material';
 import type { PopoverProps } from '@mui/material';
 import { ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
+import { deepMerge } from '@tunarr/shared/util';
 import type { ProgramLike, TupleToUnion } from '@tunarr/types';
 import { isTerminalItemType } from '@tunarr/types';
 import { useToggle } from '@uidotdev/usehooks';
-import { merge } from 'lodash-es';
 import { useCallback, useMemo } from 'react';
 import type { DeepRequired } from 'ts-essentials';
 import { ProgramTypeLabels } from '../../helpers/programTypeLabels.ts';
@@ -40,7 +40,7 @@ export const ProgramOperationsMenu = ({
   anchorEl,
   open,
   onClose,
-  options = DefaultOptionVisibility,
+  options,
 }: Props) => {
   const { t } = useLingui();
   const [dialogOpen, setDialogOpen] = useToggle(false);
@@ -54,7 +54,7 @@ export const ProgramOperationsMenu = ({
 
   const availableOptions = useMemo(
     (): DeepRequired<OptionVisibility> =>
-      merge(
+      deepMerge(
         DefaultOptionVisibility,
         {
           troubleshoot: isTerminalItemType(programType),

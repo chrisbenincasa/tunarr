@@ -1,5 +1,5 @@
 import { SettingsSchema } from '@/db/SettingsDB.js';
-import { merge } from 'lodash-es';
+import { deepMerge } from '@tunarr/shared/util';
 import type { CommandModule } from 'yargs';
 import { container } from '../../container.ts';
 import type { ISettingsDB } from '../../db/interfaces/ISettingsDB.ts';
@@ -38,7 +38,7 @@ export const SettingsUpdateCommand: CommandModule<
     try {
       const settingsDB = container.get<ISettingsDB>(KEYS.SettingsDB);
       const settings = settingsDB.getAll();
-      const newSettings = merge({}, settings.settings, args.settings);
+      const newSettings = deepMerge(settings.settings, args.settings);
 
       try {
         const validSettings = SettingsSchema.parse(newSettings);

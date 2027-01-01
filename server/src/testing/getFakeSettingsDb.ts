@@ -5,7 +5,7 @@ import {
 } from '@/db/SettingsDB.js';
 import type { GlobalOptions } from '@/globals.js';
 import { globalOptions, setGlobalOptions } from '@/globals.js';
-import { merge } from 'lodash-es';
+import { deepMerge } from '@tunarr/shared/util';
 import { Low, Memory } from 'lowdb';
 import tmp from 'tmp';
 import type { DeepPartial } from 'ts-essentials';
@@ -51,8 +51,7 @@ export function getFakeSettingsDb(initialSettings?: DeepPartial<SettingsFile>) {
 export function inMemorySettingsDB(
   initialSettings?: DeepPartial<SettingsFile>,
 ) {
-  const defaultValue = merge(
-    {},
+  const defaultValue = deepMerge(
     defaultSettings(globalOptions().databaseDirectory),
     initialSettings,
   );

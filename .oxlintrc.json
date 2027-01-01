@@ -152,6 +152,18 @@
     "no-var": "error",
     "prefer-const": "error",
     "prefer-rest-params": "error",
-    "prefer-spread": "error"
+    "prefer-spread": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "lodash-es",
+            "importNames": ["merge", "mergeWith", "defaultsDeep"],
+            "message": "Lodash merge writes into its first argument, which corrupts shared defaults. Use deepMerge from @tunarr/shared/util, or a shallow assign."
+          }
+        ]
+      }
+    ]
   }
 }

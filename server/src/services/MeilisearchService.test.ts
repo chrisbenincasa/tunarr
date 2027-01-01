@@ -1,9 +1,10 @@
 import type { Movie } from '@tunarr/types';
 import { SearchFilter } from '@tunarr/types/api';
 import { MeilisearchApiError } from 'meilisearch';
-import { instance, mock } from 'ts-mockito';
+import { instance, mock, when } from 'ts-mockito';
 import { describe, expect, test, vi } from 'vitest';
 import type { ISettingsDB } from '../db/interfaces/ISettingsDB.ts';
+import { MediaSourceDB } from '../db/mediaSourceDB.ts';
 import type { ServerOptions } from '../globals.ts';
 import type { HasMediaSourceAndLibraryId } from '../types/Media.ts';
 import { ChildProcessHelper } from '../util/ChildProcessHelper.ts';
@@ -108,6 +109,52 @@ describe('MeilisearchService.getPrograms', () => {
     ).resolves.toEqual([]);
     await expect(service.getPrograms(['id'], { idsOnly: true })).rejects.toBe(
       timeout,
+    );
+  });
+});
+
+describe('MeilisearchService.facetSearch', () => {
+  function mockFacetSearch() {
+    const mediaSourceDB = mock(MediaSourceDB);
+    when(mediaSourceDB.getAll()).thenResolve([]);
+    const service = new MeilisearchService(
+      instance(mock<ServerOptions>()),
+      instance(mock<ISettingsDB>()),
+      instance(mock(ChildProcessHelper)),
+      instance(mock(FileSystemService)),
+      new SearchParser(instance(mediaSourceDB)),
+    );
+    const searchForFacetValues = vi.fn().mockResolvedValue({ facetHits: [] });
+    vi.spyOn(service, 'client').mockReturnValue({
+      index: () => ({ searchForFacetValues }),
+    } as unknown as ReturnType<MeilisearchService['client']>);
+    return { service, searchForFacetValues };
+  }
+
+  test('expands a summary filter to plot, like search does', async () => {
+    const { service, searchForFacetValues } = mockFacetSearch();
+
+    await service.facetSearch('programs', {
+      facetName: 'genres.name',
+      libraryId: 'library-1',
+      filter: {
+        type: 'value',
+        fieldSpec: {
+          key: 'summary',
+          name: '',
+          type: 'string',
+          op: 'contains',
+          value: ['space'],
+        },
+      },
+    });
+
+    expect(searchForFacetValues).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        filter: expect.stringMatching(
+          /^\(.*summary CONTAINS .*space.* OR plot CONTAINS .*space.*\) AND libraryId = /i,
+        ),
+      }),
     );
   });
 });

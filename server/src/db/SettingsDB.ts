@@ -5,6 +5,7 @@ import type {
 } from '@/db/interfaces/ISettingsDB.js';
 import { deepCopy, isProduction } from '@/util/index.js';
 import { type Logger, LoggerFactory } from '@/util/logging/LoggerFactory.js';
+import { deepMerge } from '@tunarr/shared/util';
 import type {
   FeatureFlags,
   FfmpegSettings,
@@ -37,7 +38,6 @@ import {
   XmlTvSettingsSchema,
 } from '@tunarr/types/schemas';
 import { injectable } from 'inversify';
-import { merge } from 'lodash-es';
 import type { Low } from 'lowdb';
 import events from 'node:events';
 import path from 'node:path';
@@ -302,7 +302,7 @@ export class SettingsDB extends ITypedEventEmitter implements ISettingsDB {
     settings: Partial<SettingsFile[K]>,
   ) {
     return await this.db.update((oldSettings) => {
-      oldSettings[key] = merge(oldSettings[key], settings);
+      oldSettings[key] = deepMerge(oldSettings[key], settings);
     });
   }
 
