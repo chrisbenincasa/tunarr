@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MediaSourceId } from '../db/schema/base.ts';
-import { SubtitleExtractorTask } from './SubtitleExtractorTask.ts';
+import {
+  isSubtitleExtractionTimeout,
+  SUBTITLE_EXTRACTION_TIMEOUT_BACKOFF_MS,
+  SubtitleExtractionBackoff,
+  SubtitleExtractorTask,
+} from './SubtitleExtractorTask.ts';
 
 vi.mock('@/util/logging/LoggerFactory.js', () => {
   const logger = {
@@ -640,5 +645,45 @@ describe('SubtitleExtractorTask external subtitle top-up', () => {
     expect(ticksAtEachProgram).toEqual(
       [...new Set(ticksAtEachProgram)].sort((a, b) => a - b),
     );
+  });
+});
+
+
+describe('subtitle extraction timeout backoff', () => {
+  it('recognises an execFile timeout kill', () => {
+    expect(
+      isSubtitleExtractionTimeout({
+        killed: true,
+        signal: 'SIGTERM',
+        code: null,
+      }),
+    ).toBe(true);
+    expect(
+      isSubtitleExtractionTimeout({ killed: false, signal: null, code: 1 }),
+    ).toBe(false);
+    expect(isSubtitleExtractionTimeout(new Error('ffmpeg failed'))).toBe(false);
+    expect(isSubtitleExtractionTimeout(undefined)).toBe(false);
+  });
+
+  it('skips a timed-out program until the backoff expires', () => {
+    const backoff = new SubtitleExtractionBackoff();
+    const start = 1_000_000;
+    expect(backoff.shouldSkip('program-1:2', start)).toBe(false);
+    backoff.recordTimeout('program-1:2', start);
+    expect(backoff.shouldSkip('program-1:2', start + 60_000)).toBe(true);
+    expect(backoff.shouldSkip('program-2:2', start + 60_000)).toBe(false);
+    expect(
+      backoff.shouldSkip(
+        'program-1:2',
+        start + SUBTITLE_EXTRACTION_TIMEOUT_BACKOFF_MS,
+      ),
+    ).toBe(false);
+  });
+
+  it('clears the backoff after a successful extraction', () => {
+    const backoff = new SubtitleExtractionBackoff();
+    backoff.recordTimeout('program-1:2', 0);
+    backoff.clear('program-1:2');
+    expect(backoff.shouldSkip('program-1:2', 1)).toBe(false);
   });
 });
