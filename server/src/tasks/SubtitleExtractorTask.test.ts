@@ -1,5 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { StreamSelectionProfile } from '@tunarr/types/schemas';
+import dayjs from 'dayjs';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MediaSourceId } from '../db/schema/base.ts';
+import { QueryError } from '../external/BaseApiClient.ts';
+import { CelEvaluationService } from '../services/CelEvaluationService.ts';
+import type { ResolvedStreamSelectionProfile } from '../services/StreamSelectionProfileResolver.ts';
+import {
+  FileStreamSource,
+  HttpStreamSource,
+  type ProgramStreamResult,
+  type SubtitleStreamDetails,
+} from '../stream/types.ts';
+import { Result } from '../types/result.ts';
+import { getSubtitleCacheFilePath } from '../util/subtitles.ts';
 import { SubtitleExtractorTask } from './SubtitleExtractorTask.ts';
 
 vi.mock('@/util/logging/LoggerFactory.js', () => {
@@ -32,6 +48,22 @@ vi.mock('../services/TvGuideService.ts', () => ({
 const mockFileExists = vi.fn<(p: string) => Promise<boolean>>();
 vi.mock('../util/fsUtil.ts', () => ({
   fileExists: (p: string) => mockFileExists(p),
+}));
+
+const mockGetStdout =
+  vi.fn<(cmd: string, args: string[], opts?: unknown) => Promise<string>>();
+vi.mock('../util/ChildProcessHelper.ts', () => ({
+  ChildProcessHelper: class {
+    getStdout(cmd: string, args: string[], opts?: unknown) {
+      return mockGetStdout(cmd, args, opts);
+    }
+  },
+}));
+
+vi.mock('../ffmpeg/SubtitleStreamPicker.ts', () => ({
+  SubtitleStreamPicker: {
+    getSubtitleDetailsWithExtractedPath: vi.fn(() => Promise.resolve()),
+  },
 }));
 
 const MEDIA_SOURCE_ID = 'media-source-1' as MediaSourceId;
@@ -162,13 +194,29 @@ function makeHarness(opts: {
       Promise.resolve(opts.fillerMayPickSubtitles ?? false),
   );
 
-  const getStream = vi.fn(() =>
+  const getStream = vi.fn<() => Promise<Result<ProgramStreamResult>>>(() =>
     Promise.reject(new Error('should not be called')),
   );
   const getFillerPrograms = vi.fn((_id: string) =>
     Promise.resolve([dbProgram]),
   );
   const getProgramById = vi.fn((_id: string) => Promise.resolve(dbProgram));
+  const resolveChain = vi.fn<
+    (ctx: {
+      channelId: string;
+      programId?: string;
+      customShowId?: string;
+    }) => Promise<ResolvedStreamSelectionProfile[]>
+  >(() => Promise.resolve([]));
+  const loadProgramContext = vi.fn(() =>
+    Promise.resolve({
+      title: 'Test Movie',
+      type: 'movie',
+      showTitle: '',
+      genres: [],
+      libraryId: '',
+    }),
+  );
 
   const task = new SubtitleExtractorTask(
     {
@@ -195,6 +243,7 @@ function makeHarness(opts: {
     {
       ffmpegSettings: () => ({
         enableSubtitleExtraction: opts.enableSubtitleExtraction ?? false,
+        ffmpegExecutablePath: '/usr/bin/ffmpeg',
       }),
     } as never,
     { databaseDirectory: '/tmp/test-tunarr' } as never,
@@ -213,11 +262,14 @@ function makeHarness(opts: {
         Promise.resolve(opts.anyProfileMayPickSubtitles ?? true),
       mayPickSubtitles,
       fillerListMayPickSubtitles,
+      resolveChain,
     } as never,
     {
       getAllFillerIds: () => Promise.resolve(['filler-1']),
       getFillerPrograms,
     } as never,
+    new CelEvaluationService(),
+    { load: loadProgramContext } as never,
   );
 
   return {
@@ -225,6 +277,7 @@ function makeHarness(opts: {
     getChannelGuides,
     mayPickSubtitles,
     fillerListMayPickSubtitles,
+    resolveChain,
     getStream,
     getFillerPrograms,
     getProgramById,
@@ -639,6 +692,798 @@ describe('SubtitleExtractorTask external subtitle top-up', () => {
     // Strictly increasing: a macrotask ran before every program.
     expect(ticksAtEachProgram).toEqual(
       [...new Set(ticksAtEachProgram)].sort((a, b) => a - b),
+    );
+  });
+});
+
+function makeProfile(
+  uuid: string,
+  rules: StreamSelectionProfile['rules'],
+): ResolvedStreamSelectionProfile[] {
+  return [
+    {
+      level: 'channel',
+      profile: {
+        uuid,
+        name: uuid,
+        locked: false,
+        rules,
+      },
+    },
+  ];
+}
+
+describe('SubtitleExtractorTask extraction optimizations', () => {
+  let tmpDbDir: string;
+
+  beforeEach(async () => {
+    tmpDbDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tunarr-sub-test-'));
+    mockFileExists.mockReset();
+    mockFileExists.mockResolvedValue(false);
+    mockGetStdout.mockReset();
+    mockGetStdout.mockResolvedValue('');
+  });
+
+  afterEach(async () => {
+    await fs.rm(tmpDbDir, { recursive: true, force: true });
+  });
+
+  function makeExtractionHarness(opts: {
+    sourceType?: 'jellyfin' | 'emby' | 'plex' | 'local';
+    streamSource?: ProgramStreamResult['streamSource'];
+    subtitleDetails?: SubtitleStreamDetails[];
+    dbSubtitles?: SubtitleRow[];
+    channels?: Array<{
+      id: string;
+      name?: string;
+      number?: number;
+      programs: Array<{ id: string; start: number; customShowId?: string }>;
+    }>;
+    resolveChain?: (ctx: {
+      channelId: string;
+      programId?: string;
+      customShowId?: string;
+    }) => Promise<ResolvedStreamSelectionProfile[]>;
+    mayPickSubtitles?: (ctx: {
+      channelId: string;
+      programId?: string;
+      customShowId?: string;
+    }) => boolean;
+    getSubtitlesResult?: (
+      itemId: string,
+      mediaItemId: string,
+      streamIndex: number,
+      ext: string,
+    ) => Promise<Result<string, QueryError>>;
+  }) {
+    const sourceType = opts.sourceType ?? 'jellyfin';
+    const mediaSource = {
+      uuid: MEDIA_SOURCE_ID,
+      name: 'Test Source',
+      type: sourceType,
+      uri: 'http://localhost:8096',
+      accessToken: 'token',
+      libraries: [],
+      paths: [],
+      replacePaths: [],
+    };
+
+    const channels = opts.channels ?? [
+      {
+        id: CHANNEL_ID,
+        name: 'Channel 1',
+        number: 1,
+        programs: [{ id: PROGRAM_ID, start: 1_000 }],
+      },
+    ];
+
+    const programMap = new Map<
+      string,
+      {
+        uuid: string;
+        title: string;
+        type: 'movie';
+        duration: number;
+        externalKey: string;
+        mediaSourceId: MediaSourceId;
+        sourceType: typeof sourceType;
+        subtitles: ReturnType<typeof makeSubtitle>[];
+        externalIds: Array<{
+          sourceType: typeof sourceType;
+          externalFilePath: string | null;
+        }>;
+      }
+    >();
+
+    for (const ch of channels) {
+      for (const prog of ch.programs) {
+        if (!programMap.has(prog.id)) {
+          programMap.set(prog.id, {
+            uuid: prog.id,
+            title: `Program ${prog.id}`,
+            type: 'movie',
+            duration: 3_600_000,
+            externalKey: `ext-${prog.id}`,
+            mediaSourceId: MEDIA_SOURCE_ID,
+            sourceType,
+            subtitles: (opts.dbSubtitles ?? []).map((s) =>
+              makeSubtitle({ ...s }),
+            ),
+            externalIds: [
+              {
+                sourceType,
+                externalFilePath: `ext-${prog.id}`,
+              },
+            ],
+          });
+        }
+      }
+    }
+
+    const getSubtitles = vi.fn(
+      (
+        itemId: string,
+        mediaItemId: string,
+        streamIndex: number,
+        ext: string,
+      ) =>
+        opts.getSubtitlesResult
+          ? opts.getSubtitlesResult(itemId, mediaItemId, streamIndex, ext)
+          : Promise.resolve(
+              Result.success('1\n00:00:01,000 --> 00:00:02,000\nHello\n'),
+            ),
+    );
+
+    const apiClient = {
+      getSubtitles,
+      getSubtitlesByPath: vi.fn(() => Promise.resolve(Result.success(''))),
+    };
+
+    const defaultStreamSource =
+      opts.streamSource ??
+      (sourceType === 'local'
+        ? new FileStreamSource('/media/movie.mkv')
+        : new HttpStreamSource(
+            'http://localhost:8096/Videos/ext-program-1/stream?static=true',
+          ));
+
+    const subtitleDetails = opts.subtitleDetails ?? [
+      {
+        type: 'embedded',
+        index: 2,
+        codec: 'subrip',
+        languageCodeISO6392: 'eng',
+        default: true,
+        forced: false,
+        sdh: false,
+      },
+      {
+        type: 'embedded',
+        index: 3,
+        codec: 'subrip',
+        languageCodeISO6392: 'spa',
+        default: false,
+        forced: false,
+        sdh: false,
+      },
+    ];
+
+    const getStream = vi.fn<
+      (req: {
+        lineupItem: { uuid: string };
+      }) => Promise<Result<ProgramStreamResult>>
+    >(() =>
+      Promise.resolve(
+        Result.success({
+          streamSource: defaultStreamSource,
+          streamDetails: {
+            duration: dayjs.duration(1, 'hour'),
+            audioDetails: [
+              {
+                index: 1,
+                codec: 'aac',
+                languageCodeISO6392: 'eng',
+                default: true,
+              },
+            ],
+            subtitleDetails: subtitleDetails.length
+              ? (subtitleDetails as [
+                  SubtitleStreamDetails,
+                  ...SubtitleStreamDetails[],
+                ])
+              : undefined,
+          },
+        }),
+      ),
+    );
+
+    const getProgramById = vi.fn((id: string) =>
+      Promise.resolve(programMap.get(id)),
+    );
+
+    const resolveChain = vi.fn(
+      opts.resolveChain ??
+        (() =>
+          Promise.resolve(
+            makeProfile('eng-subs', [
+              {
+                condition: 'true',
+                audioAction: { type: 'default' },
+                subtitleAction: {
+                  type: 'by_language',
+                  languages: ['eng'],
+                  filterType: 'any',
+                  allowExternal: true,
+                  allowImageBased: true,
+                  preferTextBased: false,
+                },
+              },
+            ]),
+          )),
+    );
+
+    const task = new SubtitleExtractorTask(
+      {
+        get: () => Promise.resolve({}),
+        getChannelGuides: vi.fn(() =>
+          Promise.resolve(
+            channels.map((ch) => ({
+              id: ch.id,
+              name: ch.name ?? ch.id,
+              number: ch.number ?? 1,
+              programs: ch.programs.map((p) => ({
+                type: 'content',
+                id: p.id,
+                start: p.start,
+                program: {
+                  title: `Program ${p.id}`,
+                  externalId: `ext-${p.id}`,
+                  mediaSourceId: MEDIA_SOURCE_ID,
+                  sourceType,
+                },
+              })),
+            })),
+          ),
+        ),
+      } as never,
+      {
+        loadLineup: (channelId: string) => {
+          const ch = channels.find((c) => c.id === channelId);
+          return Promise.resolve({
+            items: (ch?.programs ?? []).map((p) => ({
+              type: 'content',
+              id: p.id,
+              durationMs: 1000,
+              customShowId: p.customShowId,
+            })),
+          });
+        },
+      } as never,
+      { getStream } as never,
+      { getAll: () => Promise.resolve([mediaSource]) } as never,
+      {
+        ffmpegSettings: () => ({
+          enableSubtitleExtraction: true,
+          ffmpegExecutablePath: '/usr/bin/ffmpeg',
+        }),
+      } as never,
+      { databaseDirectory: tmpDbDir } as never,
+      {
+        getProgramById,
+        setSubtitlePath: vi.fn(() => Promise.resolve()),
+      } as never,
+      { downloadSubtitlesIfNecessary: vi.fn() } as never,
+      {
+        getJellyfinApiClientForMediaSource: () => Promise.resolve(apiClient),
+        getEmbyApiClientForMediaSource: () => Promise.resolve(apiClient),
+        getPlexApiClientForMediaSource: () => Promise.resolve(apiClient),
+      } as never,
+      {
+        anyProfileMayPickSubtitles: () => Promise.resolve(true),
+        mayPickSubtitles: vi.fn((ctx) =>
+          Promise.resolve(
+            opts.mayPickSubtitles ? opts.mayPickSubtitles(ctx) : true,
+          ),
+        ),
+        fillerListMayPickSubtitles: () => Promise.resolve(false),
+        resolveChain,
+      } as never,
+      {
+        getAllFillerIds: () => Promise.resolve([]),
+        getFillerPrograms: () => Promise.resolve([]),
+      } as never,
+      new CelEvaluationService(),
+      {
+        load: vi.fn((prog: { title: string; type: string }) =>
+          Promise.resolve({
+            title: prog.title,
+            type: prog.type,
+            showTitle: '',
+            genres: [],
+            libraryId: '',
+          }),
+        ),
+      } as never,
+    );
+
+    const cachePathFor = (
+      programId: string,
+      streamIndex: number,
+      codec: string,
+    ) => {
+      const rel = getSubtitleCacheFilePath(
+        {
+          id: programId,
+          externalKey: `ext-${programId}`,
+          externalSourceId: MEDIA_SOURCE_ID,
+          externalSourceType: sourceType,
+        },
+        { streamIndex, codec },
+      );
+      if (!rel) {
+        throw new Error(`No cache path for ${codec}`);
+      }
+      return path.join(tmpDbDir, 'cache', 'subtitles', rel);
+    };
+
+    return {
+      task,
+      getStream,
+      getProgramById,
+      getSubtitles,
+      resolveChain,
+      cachePathFor,
+    };
+  }
+
+  it('skips extraction when the profile selects a sidecar subtitle', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'local',
+      subtitleDetails: [
+        {
+          type: 'external',
+          codec: 'subrip',
+          languageCodeISO6392: 'eng',
+          path: '/media/movie.eng.srt',
+          default: true,
+          forced: false,
+          sdh: false,
+        },
+        {
+          type: 'embedded',
+          index: 2,
+          codec: 'subrip',
+          languageCodeISO6392: 'eng',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+      ],
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(mockGetStdout).not.toHaveBeenCalled();
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+  });
+
+  it('skips extraction when the profile selects an image-based subtitle', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'local',
+      subtitleDetails: [
+        {
+          type: 'embedded',
+          index: 2,
+          codec: 'hdmv_pgs_subtitle',
+          languageCodeISO6392: 'eng',
+          default: true,
+          forced: false,
+          sdh: false,
+        },
+        {
+          type: 'embedded',
+          index: 3,
+          codec: 'subrip',
+          languageCodeISO6392: 'spa',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+      ],
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(mockGetStdout).not.toHaveBeenCalled();
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+  });
+
+  it('skips extraction when the profile disables subtitles or matches no track', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'local',
+      resolveChain: () =>
+        Promise.resolve(
+          makeProfile('disabled', [
+            {
+              condition: 'true',
+              audioAction: { type: 'default' },
+              subtitleAction: { type: 'disable' },
+            },
+          ]),
+        ),
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(mockGetStdout).not.toHaveBeenCalled();
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+  });
+
+  it('extracts all uncached embedded text tracks in one ffmpeg pass when using ffmpeg', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'local',
+      streamSource: new FileStreamSource('/media/movie.mkv'),
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+    expect(mockGetStdout).toHaveBeenCalledTimes(1);
+
+    const [, ffmpegArgs] = mockGetStdout.mock.calls[0];
+    expect(ffmpegArgs).toContain('0:2');
+    expect(ffmpegArgs).toContain('0:3');
+    expect(ffmpegArgs).not.toContain('-reconnect');
+  });
+
+  it('evaluates the union of profiles across channels and extracts a shared program only once', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'jellyfin',
+      channels: [
+        {
+          id: 'ch-1',
+          programs: [{ id: PROGRAM_ID, start: 2_000 }],
+        },
+        {
+          id: 'ch-2',
+          programs: [{ id: PROGRAM_ID, start: 1_000 }],
+        },
+      ],
+      subtitleDetails: [
+        {
+          type: 'embedded',
+          index: 2,
+          codec: 'subrip',
+          languageCodeISO6392: 'eng',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+        {
+          type: 'embedded',
+          index: 3,
+          codec: 'subrip',
+          languageCodeISO6392: 'spa',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+        {
+          type: 'embedded',
+          index: 4,
+          codec: 'subrip',
+          languageCodeISO6392: 'fra',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+      ],
+      resolveChain: ({ channelId }) => {
+        if (channelId === 'ch-1') {
+          return Promise.resolve(
+            makeProfile('no-subs', [
+              {
+                condition: 'true',
+                audioAction: { type: 'default' },
+                subtitleAction: { type: 'disable' },
+              },
+            ]),
+          );
+        }
+        return Promise.resolve(
+          makeProfile('spa-subs', [
+            {
+              condition: 'true',
+              audioAction: { type: 'default' },
+              subtitleAction: {
+                type: 'by_language',
+                languages: ['spa'],
+                filterType: 'any',
+                allowExternal: true,
+                allowImageBased: true,
+                preferTextBased: false,
+              },
+            },
+          ]),
+        );
+      },
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    // Program is fetched and handled only once across both channels.
+    expect(harness.getProgramById).toHaveBeenCalledTimes(1);
+    expect(harness.getStream).toHaveBeenCalledTimes(1);
+    // Only the selected Spanish track (index 3) is fetched via Jellyfin API.
+    expect(harness.getSubtitles).toHaveBeenCalledTimes(1);
+    expect(harness.getSubtitles).toHaveBeenCalledWith(
+      `ext-${PROGRAM_ID}`,
+      `ext-${PROGRAM_ID}`,
+      3,
+      'srt',
+    );
+    expect(mockGetStdout).not.toHaveBeenCalled();
+  });
+
+  it('processes scheduled programs across channels in ascending earliest-start order, serially', async () => {
+    const order: string[] = [];
+    let inFlight = 0;
+    let maxInFlight = 0;
+
+    const harness = makeExtractionHarness({
+      sourceType: 'jellyfin',
+      channels: [
+        {
+          id: 'ch-1',
+          programs: [
+            { id: 'prog-late', start: 50 * 60_000 },
+            { id: 'prog-shared', start: 40 * 60_000 },
+          ],
+        },
+        {
+          id: 'ch-2',
+          programs: [
+            { id: 'prog-mid', start: 15 * 60_000 },
+            { id: 'prog-shared', start: 3 * 60_000 },
+          ],
+        },
+      ],
+    });
+
+    harness.getStream.mockImplementation(async ({ lineupItem }) => {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      order.push(lineupItem.uuid);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      inFlight--;
+      return Result.success({
+        streamSource: new HttpStreamSource('http://localhost:8096/stream'),
+        streamDetails: {
+          duration: dayjs.duration(1, 'hour'),
+          subtitleDetails: [
+            {
+              type: 'embedded',
+              index: 2,
+              codec: 'subrip',
+              languageCodeISO6392: 'eng',
+              default: true,
+              forced: false,
+              sdh: false,
+            },
+          ],
+        },
+      });
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(order).toEqual(['prog-shared', 'prog-mid', 'prog-late']);
+    expect(maxInFlight).toBe(1);
+  });
+
+  it('skips fetching stream details for already-cached scheduled programs via skipWhenCached', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'jellyfin',
+      dbSubtitles: [
+        {
+          uuid: 'sub-1',
+          subtitleType: 'embedded',
+          codec: 'subrip',
+          language: 'eng',
+          streamIndex: 2,
+        },
+      ],
+    });
+
+    const cachedPath = harness.cachePathFor(PROGRAM_ID, 2, 'subrip');
+    mockFileExists.mockImplementation((p) => Promise.resolve(p === cachedPath));
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(harness.getStream).not.toHaveBeenCalled();
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+    expect(mockGetStdout).not.toHaveBeenCalled();
+  });
+
+  it.each(['jellyfin', 'emby'] as const)(
+    'fetches only selected uncached embedded tracks via %s HTTP API, strips NUL bytes, and skips ffmpeg',
+    async (sourceType) => {
+      const harness = makeExtractionHarness({
+        sourceType,
+        getSubtitlesResult: () =>
+          Promise.resolve(
+            Result.success(
+              '1\n00:00:01,000 --> 00:00:02,000\nHel\0lo\0 World\n',
+            ),
+          ),
+      });
+
+      const result = await harness.task.run({});
+      expect(result.isSuccess()).toBe(true);
+      expect(mockGetStdout).not.toHaveBeenCalled();
+      // Only English (index 2) was selected; Spanish (index 3) is not requested.
+      expect(harness.getSubtitles).toHaveBeenCalledTimes(1);
+      expect(harness.getSubtitles).toHaveBeenCalledWith(
+        `ext-${PROGRAM_ID}`,
+        `ext-${PROGRAM_ID}`,
+        2,
+        'srt',
+      );
+
+      const outPath = harness.cachePathFor(PROGRAM_ID, 2, 'subrip');
+      const written = await fs.readFile(outPath, 'utf-8');
+      expect(written).toBe('1\n00:00:01,000 --> 00:00:02,000\nHello World\n');
+    },
+  );
+
+  it.each(['jellyfin', 'emby'] as const)(
+    'falls back to ffmpeg when %s getSubtitles API fails',
+    async (sourceType) => {
+      const harness = makeExtractionHarness({
+        sourceType,
+        getSubtitlesResult: () =>
+          Promise.resolve(
+            Result.failure(
+              QueryError.create('generic_request_error', 'request timed out'),
+            ),
+          ),
+      });
+
+      const result = await harness.task.run({});
+      expect(result.isSuccess()).toBe(true);
+      expect(harness.getSubtitles).toHaveBeenCalledTimes(1);
+      expect(mockGetStdout).toHaveBeenCalledTimes(1);
+
+      // Fallback extracts all uncached embedded text tracks in one ffmpeg pass.
+      const [, ffmpegArgs] = mockGetStdout.mock.calls[0];
+      expect(ffmpegArgs).toContain('0:2');
+      expect(ffmpegArgs).toContain('0:3');
+    },
+  );
+
+  it('uses ffmpeg directly for local/NFS file sources on Jellyfin without calling getSubtitles', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'jellyfin',
+      streamSource: new FileStreamSource('/mnt/media/movie.mkv'),
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+    expect(mockGetStdout).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses ffmpeg directly for Plex HTTP sources without calling getSubtitles', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'plex',
+      streamSource: new HttpStreamSource(
+        'http://localhost:32400/library/parts/1/file.mkv?X-Plex-Token=abc',
+      ),
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+    expect(mockGetStdout).toHaveBeenCalledTimes(1);
+
+    const [, ffmpegArgs] = mockGetStdout.mock.calls[0];
+    expect(ffmpegArgs).toContain('-reconnect');
+    expect(ffmpegArgs).toContain('0:2');
+    expect(ffmpegArgs).toContain('0:3');
+  });
+
+  it('skips extraction when all selected embedded tracks are already cached even if unselected tracks are uncached', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'jellyfin',
+    });
+
+    const cachedEngPath = harness.cachePathFor(PROGRAM_ID, 2, 'subrip');
+    mockFileExists.mockImplementation((p) =>
+      Promise.resolve(p === cachedEngPath),
+    );
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(harness.getSubtitles).not.toHaveBeenCalled();
+    expect(mockGetStdout).not.toHaveBeenCalled();
+  });
+
+  it('fetches the union of selected embedded tracks across channels via Jellyfin HTTP API and skips unselected tracks', async () => {
+    const harness = makeExtractionHarness({
+      sourceType: 'jellyfin',
+      channels: [
+        {
+          id: 'ch-1',
+          programs: [{ id: PROGRAM_ID, start: 1_000 }],
+        },
+        {
+          id: 'ch-2',
+          programs: [{ id: PROGRAM_ID, start: 2_000 }],
+        },
+      ],
+      subtitleDetails: [
+        {
+          type: 'embedded',
+          index: 2,
+          codec: 'subrip',
+          languageCodeISO6392: 'eng',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+        {
+          type: 'embedded',
+          index: 3,
+          codec: 'subrip',
+          languageCodeISO6392: 'spa',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+        {
+          type: 'embedded',
+          index: 4,
+          codec: 'subrip',
+          languageCodeISO6392: 'fra',
+          default: false,
+          forced: false,
+          sdh: false,
+        },
+      ],
+      resolveChain: ({ channelId }) =>
+        Promise.resolve(
+          makeProfile(`profile-${channelId}`, [
+            {
+              condition: 'true',
+              audioAction: { type: 'default' },
+              subtitleAction: {
+                type: 'by_language',
+                languages: [channelId === 'ch-1' ? 'eng' : 'spa'],
+                filterType: 'any',
+                allowExternal: true,
+                allowImageBased: true,
+                preferTextBased: false,
+              },
+            },
+          ]),
+        ),
+    });
+
+    const result = await harness.task.run({});
+    expect(result.isSuccess()).toBe(true);
+    expect(mockGetStdout).not.toHaveBeenCalled();
+    expect(harness.getSubtitles).toHaveBeenCalledTimes(2);
+    expect(harness.getSubtitles).toHaveBeenCalledWith(
+      `ext-${PROGRAM_ID}`,
+      `ext-${PROGRAM_ID}`,
+      2,
+      'srt',
+    );
+    expect(harness.getSubtitles).toHaveBeenCalledWith(
+      `ext-${PROGRAM_ID}`,
+      `ext-${PROGRAM_ID}`,
+      3,
+      'srt',
     );
   });
 });
