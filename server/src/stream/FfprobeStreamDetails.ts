@@ -99,12 +99,7 @@ export class FfprobeStreamDetails
         sampleAspectRatio: isNonEmptyString(videoStream?.sample_aspect_ratio)
           ? videoStream.sample_aspect_ratio
           : '1:1',
-        scanType:
-          videoStream.field_order === 'interlaced'
-            ? 'interlaced'
-            : videoStream.field_order === 'progressive'
-              ? 'progressive'
-              : 'unknown',
+        scanType: scanTypeFromFieldOrder(videoStream.field_order),
         width: videoStream.width,
         height: videoStream.height,
         framerate: videoStream.r_frame_rate ?? undefined,
@@ -199,6 +194,15 @@ export class FfprobeStreamDetails
         : new FileStreamSource(path),
     });
   }
+}
+
+function scanTypeFromFieldOrder(fieldOrder: FfprobeVideoStream['field_order']) {
+  // ffprobe identifies both the coded and displayed field order.
+  if (fieldOrder === 'progressive') return 'progressive';
+  return isNonEmptyString(fieldOrder) &&
+    ['tt', 'bb', 'tb', 'bt', 'interlaced'].includes(fieldOrder)
+    ? 'interlaced'
+    : 'unknown';
 }
 
 function extractIsAnamorphic(
