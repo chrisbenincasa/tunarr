@@ -1,5 +1,4 @@
 import { seq } from '@tunarr/shared/util';
-import { StreamSelectionProfileResolver } from '../services/StreamSelectionProfileResolver.ts';
 import dayjs from 'dayjs';
 import { inject, injectable } from 'inversify';
 import { isUndefined } from 'lodash-es';
@@ -11,6 +10,7 @@ import { pipeline } from 'node:stream/promises';
 import { tmpName } from 'tmp-promise';
 import z from 'zod';
 import type { Lineup } from '../db/derived_types/Lineup.ts';
+import type { ContentBackedStreamLineupItem } from '../db/derived_types/StreamLineup.ts';
 import type { IChannelDB } from '../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../db/interfaces/IFillerListDB.ts';
 import type { IProgramDB } from '../db/interfaces/IProgramDB.ts';
@@ -24,11 +24,23 @@ import type { ProgramSubtitles } from '../db/schema/ProgramSubtitles.ts';
 import { QueryError, type QueryResult } from '../external/BaseApiClient.ts';
 import { MediaSourceApiFactory } from '../external/MediaSourceApiFactory.ts';
 import { HttpReconnectOptions } from '../ffmpeg/builder/options/input/HttpReconnectOptions.ts';
+import {
+  buildCelContext,
+  evaluateSubtitleSelectionChain,
+} from '../ffmpeg/StreamSelectionEvaluator.ts';
 import type { GlobalOptions } from '../globals.ts';
+import { CelEvaluationService } from '../services/CelEvaluationService.ts';
+import { StreamSelectionProfileResolver } from '../services/StreamSelectionProfileResolver.ts';
+import { StreamSelectionProgramContextLoader } from '../services/StreamSelectionProgramContextLoader.ts';
 import { TVGuideService } from '../services/TvGuideService.ts';
 import { ExternalSubtitleDownloader } from '../stream/ExternalSubtitleDownloader.ts';
 import { PathCalculator } from '../stream/PathCalculator.ts';
 import { ProgramStreamDetailsFetcher } from '../stream/ProgramStreamDetailsFetcher.ts';
+import type {
+  StreamDetails,
+  StreamSource,
+  SubtitleStreamDetails,
+} from '../stream/types.ts';
 import { isImageBasedSubtitle } from '../stream/util.ts';
 import { KEYS } from '../types/inject.ts';
 import { OpenDateTimeRange } from '../types/OpenDateTimeRange.ts';
@@ -40,10 +52,13 @@ import {
 } from '../util/constants.ts';
 import { fileExists } from '../util/fsUtil.ts';
 import { isDefined, isNonEmptyString } from '../util/index.ts';
-import throttle from '../util/throttle.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
-import { getSubtitleCacheFilePath } from '../util/subtitles.ts';
+import {
+  getSubtitleCacheFilePath,
+  subtitleCodecToExt,
+} from '../util/subtitles.ts';
+import throttle from '../util/throttle.ts';
 import { Task2 } from './Task.ts';
 import { taskDef } from './TaskRegistry.ts';
 
@@ -83,6 +98,26 @@ const defaultFilter = {
   durationMs: dayjs.duration({ hours: 1 }).asMilliseconds(),
 } satisfies DurationExtractionFilter;
 
+type AiringContext = {
+  channelId: string;
+  channelName: string;
+  channelNumber: number;
+  customShowId?: string;
+};
+
+type ScheduledProgramEntry = {
+  programId: string;
+  mediaSource: MediaSourceWithRelations;
+  earliestStart: number;
+  airings: Map<string, AiringContext>;
+};
+
+type UncachedSubtitle = {
+  subtitle: SubtitleStreamDetails;
+  streamIndex: number;
+  outPath: string;
+};
+
 @injectable()
 @taskDef({
   name: SubtitleExtractorTask.name,
@@ -117,6 +152,9 @@ export class SubtitleExtractorTask extends Task2<
     @inject(StreamSelectionProfileResolver)
     private profileResolver: StreamSelectionProfileResolver,
     @inject(KEYS.FillerListDB) private fillerListDB: IFillerListDB,
+    @inject(CelEvaluationService) private celService: CelEvaluationService,
+    @inject(StreamSelectionProgramContextLoader)
+    private programContextLoader: StreamSelectionProgramContextLoader,
   ) {
     super();
   }
@@ -156,8 +194,14 @@ export class SubtitleExtractorTask extends Task2<
       OpenDateTimeRange.create(now, now.add(filter.durationMs))!,
     );
     const mediaSources = await this.mediaSourceDB.getAll();
+    const programsById = new Map<string, ScheduledProgramEntry>();
 
-    for (const { id: channelId, programs } of nextHourGuide) {
+    for (const {
+      id: channelId,
+      name: channelName,
+      number: channelNumber,
+      programs,
+    } of nextHourGuide) {
       // Program and custom show profiles can select subtitles on a channel
       // whose own profile never does, so each program resolves its own chain.
       // The guide drops custom show IDs, so they come from the lineup.
@@ -167,9 +211,10 @@ export class SubtitleExtractorTask extends Task2<
           continue;
         }
 
-        // Extraction is per program, so one airing whose chain selects
-        // subtitles is enough. A program can air both in and out of a custom
-        // show on the same channel.
+        // A program can air both in and out of a custom show on the same
+        // channel, or across multiple channels with different profiles. Retain
+        // every airing context whose chain may pick subtitles so profile
+        // evaluation sees the full union.
         lineup ??= await this.channelDB.loadLineup(channelId);
         const customShowIds = new Set<string | undefined>();
         for (const item of lineup.items) {
@@ -181,8 +226,16 @@ export class SubtitleExtractorTask extends Task2<
           customShowIds.add(undefined);
         }
 
-        let mayPickSubtitles = false;
+        const existingEntry = programsById.get(program.id);
+        const matchingAirings: AiringContext[] = [];
         for (const customShowId of customShowIds) {
+          const airingKey = `${channelId}:${customShowId ?? ''}`;
+          const existingAiring = existingEntry?.airings.get(airingKey);
+          if (existingAiring) {
+            matchingAirings.push(existingAiring);
+            continue;
+          }
+
           if (
             await this.profileResolver.mayPickSubtitles({
               channelId,
@@ -190,11 +243,15 @@ export class SubtitleExtractorTask extends Task2<
               customShowId,
             })
           ) {
-            mayPickSubtitles = true;
-            break;
+            matchingAirings.push({
+              channelId,
+              channelName: channelName ?? '',
+              channelNumber: channelNumber ?? 0,
+              customShowId,
+            });
           }
         }
-        if (!mayPickSubtitles) {
+        if (matchingAirings.length === 0) {
           continue;
         }
 
@@ -202,12 +259,48 @@ export class SubtitleExtractorTask extends Task2<
           (ms) => ms.uuid === program.program.mediaSourceId,
         );
         if (!mediaSource) {
-          // log
           continue;
         }
 
-        await this.tryHandleProgram(program.id, mediaSource);
+        const startTime = program.start ?? Number.MAX_SAFE_INTEGER;
+        if (existingEntry) {
+          existingEntry.earliestStart = Math.min(
+            existingEntry.earliestStart,
+            startTime,
+          );
+          for (const airing of matchingAirings) {
+            existingEntry.airings.set(
+              `${airing.channelId}:${airing.customShowId ?? ''}`,
+              airing,
+            );
+          }
+        } else {
+          const airings = new Map<string, AiringContext>();
+          for (const airing of matchingAirings) {
+            airings.set(
+              `${airing.channelId}:${airing.customShowId ?? ''}`,
+              airing,
+            );
+          }
+          programsById.set(program.id, {
+            programId: program.id,
+            mediaSource,
+            earliestStart: startTime,
+            airings,
+          });
+        }
       }
+    }
+
+    const sortedPrograms = [...programsById.values()].sort(
+      (a, b) => a.earliestStart - b.earliestStart,
+    );
+
+    for (const entry of sortedPrograms) {
+      await this.tryHandleProgram(entry.programId, entry.mediaSource, {
+        skipWhenCached: true,
+        airings: [...entry.airings.values()],
+      });
     }
 
     await this.handleFillerLists(
@@ -262,7 +355,7 @@ export class SubtitleExtractorTask extends Task2<
   private async tryHandleProgram(
     programId: string,
     mediaSource: MediaSourceWithRelations,
-    opts: { skipWhenCached?: boolean } = {},
+    opts: { skipWhenCached?: boolean; airings?: AiringContext[] } = {},
   ) {
     // A program with nothing to extract only runs synchronous database reads,
     // so its awaits never leave the microtask queue. Yield to the event loop
@@ -420,7 +513,7 @@ export class SubtitleExtractorTask extends Task2<
   private async handleProgram(
     programId: string,
     mediaSource: MediaSourceWithRelations,
-    opts: { skipWhenCached?: boolean } = {},
+    opts: { skipWhenCached?: boolean; airings?: AiringContext[] } = {},
   ) {
     const dbProgram = await this.programDB.getProgramById(programId);
     if (!dbProgram) {
@@ -456,28 +549,46 @@ export class SubtitleExtractorTask extends Task2<
       return;
     }
 
+    const { streamDetails, streamSource } = stream.get();
+
     const textBasedSubs =
-      stream.get().streamDetails.subtitleDetails?.filter((subtitle) => {
+      streamDetails.subtitleDetails?.filter((subtitle) => {
         return (
           subtitle.type === 'embedded' && !isImageBasedSubtitle(subtitle.codec)
         );
       }) ?? [];
-
-    const ffmpegSetting = this.settingsDB.ffmpegSettings();
 
     if (textBasedSubs.length === 0) {
       this.logger.debug('No text-based subtitles for ID: %s', dbProgram.uuid);
       return;
     }
 
+    let selectedEmbeddedIndices: Set<number> | undefined;
+    if (opts.airings) {
+      selectedEmbeddedIndices = await this.selectEmbeddedTextSubtitleIndices(
+        dbProgram,
+        mediaSource,
+        streamDetails,
+        opts.airings,
+      );
+      if (selectedEmbeddedIndices.size === 0) {
+        this.logger.debug(
+          'Skipping embedded subtitle extraction for program %s: no upcoming airing selects an embedded text subtitle',
+          dbProgram.uuid,
+        );
+        return;
+      }
+    }
+
     const cacheFolder = this.subtitleCacheFolder();
 
     // This should've been created on startup but double-check
     if (!(await fileExists(cacheFolder))) {
-      await fs.mkdir(cacheFolder);
+      await fs.mkdir(cacheFolder, { recursive: true });
     }
 
-    const subtitlesToSave = (
+    const seenOutPaths = new Set<string>();
+    const uncachedSubtitles = (
       await Promise.all(
         seq.collect(textBasedSubs, async (subtitle) => {
           if (isUndefined(subtitle.index)) {
@@ -490,16 +601,17 @@ export class SubtitleExtractorTask extends Task2<
             subtitle.index,
             subtitle.codec,
           );
-          if (!fullPath) {
+          if (!fullPath || seenOutPaths.has(fullPath)) {
             return;
           }
+          seenOutPaths.add(fullPath);
 
           if (!(await fileExists(fullPath))) {
             return {
               subtitle,
+              streamIndex: subtitle.index,
               outPath: fullPath,
-              tmpPath: await tmpName({ postfix: extname(fullPath) }),
-            };
+            } satisfies UncachedSubtitle;
           }
           this.logger.trace(
             'Skipping existing subtitle extraction (stream index = %d) path for program %s (%s). File already exists: %s',
@@ -513,6 +625,240 @@ export class SubtitleExtractorTask extends Task2<
       )
     ).filter(isDefined);
 
+    if (uncachedSubtitles.length === 0) {
+      this.logger.trace(
+        'No subtitles to extract for program ID = %s',
+        dbProgram.uuid,
+      );
+      return;
+    }
+
+    const selectedUncached = selectedEmbeddedIndices
+      ? uncachedSubtitles.filter((sub) =>
+          selectedEmbeddedIndices.has(sub.streamIndex),
+        )
+      : uncachedSubtitles;
+
+    if (selectedUncached.length === 0) {
+      this.logger.trace(
+        'All selected embedded subtitles are already cached for program ID = %s',
+        dbProgram.uuid,
+      );
+      return;
+    }
+
+    let remainingForFfmpeg = uncachedSubtitles;
+
+    if (
+      streamSource.type === 'http' &&
+      (mediaSource.type === 'jellyfin' || mediaSource.type === 'emby')
+    ) {
+      const apiResult = await this.tryFetchEmbeddedSubtitlesViaApi(
+        dbProgram,
+        mediaSource,
+        mediaSource.type,
+        selectedUncached,
+      );
+      if (apiResult.allSucceeded) {
+        return;
+      }
+      remainingForFfmpeg = uncachedSubtitles.filter(
+        (sub) => !apiResult.writtenPaths.has(sub.outPath),
+      );
+      if (remainingForFfmpeg.length === 0) {
+        return;
+      }
+      this.logger.debug(
+        'Falling back to ffmpeg subtitle extraction for program %s after %s API failure',
+        dbProgram.uuid,
+        mediaSource.type,
+      );
+    }
+
+    await this.extractSubtitlesWithFfmpeg(streamSource, remainingForFfmpeg);
+  }
+
+  private async selectEmbeddedTextSubtitleIndices(
+    dbProgram: ProgramWithRelationsOrm,
+    mediaSource: MediaSourceWithRelations,
+    streamDetails: StreamDetails,
+    airings: AiringContext[],
+  ): Promise<Set<number>> {
+    const selectedIndices = new Set<number>();
+    const audioStreams = streamDetails.audioDetails ?? [];
+    const subtitleStreams = streamDetails.subtitleDetails;
+    const programContext = await this.programContextLoader.load(dbProgram);
+    const lineupItem: ContentBackedStreamLineupItem = {
+      type: 'program',
+      program: {
+        ...dbProgram,
+        externalIds: dbProgram.externalIds ?? [],
+        mediaSourceId: mediaSource.uuid,
+      },
+      duration: dbProgram.duration,
+      infiniteLoop: false,
+      programBeginMs: Date.now(),
+      streamDuration: dbProgram.duration,
+    };
+
+    for (const airing of airings) {
+      const chain = await this.profileResolver.resolveChain({
+        channelId: airing.channelId,
+        programId: dbProgram.uuid,
+        customShowId: airing.customShowId,
+      });
+
+      const celContext = buildCelContext(
+        audioStreams,
+        subtitleStreams,
+        { name: airing.channelName, number: airing.channelNumber },
+        programContext,
+      );
+
+      const selected = await evaluateSubtitleSelectionChain(
+        chain,
+        subtitleStreams,
+        this.celService,
+        celContext,
+        lineupItem,
+        { allowUnextracted: true },
+      );
+
+      if (
+        selected &&
+        selected.type === 'embedded' &&
+        !isImageBasedSubtitle(selected.codec) &&
+        !isUndefined(selected.index)
+      ) {
+        selectedIndices.add(selected.index);
+      }
+    }
+
+    return selectedIndices;
+  }
+
+  private async tryFetchEmbeddedSubtitlesViaApi(
+    dbProgram: ProgramWithRelationsOrm,
+    mediaSource: MediaSourceWithRelations,
+    sourceType: 'jellyfin' | 'emby',
+    subtitles: UncachedSubtitle[],
+  ): Promise<{ allSucceeded: boolean; writtenPaths: Set<string> }> {
+    const writtenPaths = new Set<string>();
+    const clientResult = await Result.attemptAsync(async () =>
+      sourceType === 'jellyfin'
+        ? this.mediaSourceApiFactory.getJellyfinApiClientForMediaSource(
+            mediaSource,
+          )
+        : this.mediaSourceApiFactory.getEmbyApiClientForMediaSource(
+            mediaSource,
+          ),
+    );
+
+    if (clientResult.isFailure()) {
+      this.logger.warn(
+        clientResult.error,
+        'Failed to get %s API client for embedded subtitle fetch (program %s)',
+        sourceType,
+        dbProgram.uuid,
+      );
+      return { allSucceeded: false, writtenPaths };
+    }
+
+    const client = clientResult.get();
+    const externalFilePath = dbProgram.externalIds?.find(
+      (eid) => eid.sourceType === sourceType,
+    )?.externalFilePath;
+    const mediaItemId = isNonEmptyString(externalFilePath)
+      ? externalFilePath
+      : dbProgram.externalKey;
+
+    let allSucceeded = true;
+
+    for (const { subtitle, streamIndex, outPath } of subtitles) {
+      const ext = subtitleCodecToExt(subtitle.codec.toLowerCase());
+      if (!ext) {
+        allSucceeded = false;
+        continue;
+      }
+
+      const fetchResult = await Result.attemptAsync(() =>
+        client.getSubtitles(
+          dbProgram.externalKey,
+          mediaItemId,
+          streamIndex,
+          ext,
+        ),
+      );
+
+      if (fetchResult.isFailure()) {
+        this.logger.warn(
+          fetchResult.error,
+          'Error fetching embedded subtitle stream %d via %s API for program %s',
+          streamIndex,
+          sourceType,
+          dbProgram.uuid,
+        );
+        allSucceeded = false;
+        continue;
+      }
+
+      const queryResult = fetchResult.get();
+      if (queryResult.isFailure()) {
+        this.logger.warn(
+          queryResult.error,
+          'Failed to fetch embedded subtitle stream %d via %s API for program %s',
+          streamIndex,
+          sourceType,
+          dbProgram.uuid,
+        );
+        allSucceeded = false;
+        continue;
+      }
+
+      const writeResult = await Result.attemptAsync(async () => {
+        const outDir = dirname(outPath);
+        if (!(await fileExists(outDir))) {
+          await fs.mkdir(outDir, { recursive: true });
+        }
+        // Strip stray NUL bytes so libass can parse the cached subtitle file,
+        // matching the ffmpeg extraction path.
+        const cleaned = queryResult.get().replaceAll('\0', '');
+        await fs.writeFile(outPath, cleaned, 'utf-8');
+      });
+
+      if (writeResult.isFailure()) {
+        this.logger.warn(
+          writeResult.error,
+          'Failed to write embedded subtitle stream %d fetched via %s API to %s',
+          streamIndex,
+          sourceType,
+          outPath,
+        );
+        allSucceeded = false;
+        continue;
+      }
+
+      writtenPaths.add(outPath);
+    }
+
+    return { allSucceeded, writtenPaths };
+  }
+
+  private async extractSubtitlesWithFfmpeg(
+    streamSource: StreamSource,
+    uncachedSubtitles: UncachedSubtitle[],
+  ) {
+    const ffmpegSetting = this.settingsDB.ffmpegSettings();
+
+    const subtitlesToSave = await Promise.all(
+      uncachedSubtitles.map(async ({ subtitle, streamIndex, outPath }) => ({
+        subtitle,
+        streamIndex,
+        outPath,
+        tmpPath: await tmpName({ postfix: extname(outPath) }),
+      })),
+    );
+
     for (const { outPath } of subtitlesToSave) {
       const outDir = dirname(outPath);
       if (!(await fileExists(outDir))) {
@@ -524,21 +870,13 @@ export class SubtitleExtractorTask extends Task2<
       const codec = curr.subtitle.codec === 'mov_text' ? 'text' : 'copy';
       prev.push(
         '-map',
-        `0:${curr.subtitle.index}`,
+        `0:${curr.streamIndex}`,
         '-c:s',
         codec,
         `${curr.tmpPath}`,
       );
       return prev;
     }, [] as string[]);
-
-    if (subtitlesToSave.length === 0) {
-      this.logger.trace(
-        'No subtitles to extract for program ID = %s',
-        dbProgram.uuid,
-      );
-      return;
-    }
 
     const outputResult = await Result.attemptAsync(async () => {
       return await new ChildProcessHelper().getStdout(
@@ -548,11 +886,11 @@ export class SubtitleExtractorTask extends Task2<
           '-hide_banner',
           '-loglevel',
           'warning',
-          ...(stream.get().streamSource.type === 'http'
+          ...(streamSource.type === 'http'
             ? new HttpReconnectOptions().options()
             : []),
           '-i',
-          `${stream.get().streamSource.path}`,
+          `${streamSource.path}`,
           ...subtitleOutputArgs,
         ],
         {
