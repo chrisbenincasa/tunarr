@@ -32,6 +32,7 @@ describe('BrowserSettingsTab', () => {
     expect(await languageNames(user)).toEqual([
       'English',
       'Español',
+      'Français',
       'Italiano',
       '简体中文',
     ]);

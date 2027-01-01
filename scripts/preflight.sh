@@ -99,6 +99,15 @@ gate_commitlint() {
   pnpm exec commitlint --from "$merge_base" --to HEAD
 }
 
+# Vitest 4's BrowserPool ignores the CLI --maxWorkers flag on projects and
+# falls back to min(12, cpus - 1) Chromium tabs, while VITEST_MAX_WORKERS is
+# applied inside per-project config resolution. turbo forwards it via
+# passThroughEnv in turbo.json.
+gate_test() {
+  local max_workers="${PREFLIGHT_MAX_WORKERS:-4}"
+  VITEST_MAX_WORKERS="$max_workers" pnpm turbo test --concurrency=1 -- run
+}
+
 # Run oxlint across uncommitted + committed branch files first, then verify
 # Prettier formatting across the repo (matching CI's `prettier --check .`, which
 # also covers non-TypeScript files and catches any edits made by `oxlint --fix`).
@@ -113,8 +122,7 @@ if [ "$quick" -eq 1 ]; then
   skip_gate "test"
 else
   run_gate "build (web)" pnpm turbo build --filter=@tunarr/web
-  run_gate "test"        pnpm turbo test --concurrency=1 -- run \
-    --maxWorkers="${PREFLIGHT_MAX_WORKERS:-4}"
+  run_gate "test"        gate_test
 fi
 
 printf '\n\033[1m==> preflight summary\033[0m\n'

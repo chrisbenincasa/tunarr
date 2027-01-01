@@ -246,6 +246,7 @@ async function makeSession({
     killed,
     startMs,
     tokenRegistry,
+    featureFlagService,
   };
 }
 
@@ -379,7 +380,7 @@ describe('staleness', () => {
       {} as never,
       {} as never,
       {} as never,
-      {} as never,
+      { get: () => false } as never,
       {} as never,
     );
 
@@ -683,6 +684,22 @@ describe('the playout window', () => {
     expect(after.items[0]).toEqual(before.items[0]);
   });
 
+  // The worker's config fixes the subtitle mode at startup, so a rebuild
+  // after the WebVTT flag flips must keep using the old one.
+  test('keeps the subtitle mode the worker started with', async () => {
+    const { session, playoutWriter, featureFlagService, startMs } =
+      await makeSession({ windowMs, webvttEnabled: true });
+    await session.start();
+    featureFlagService.get.mockReturnValue(false);
+
+    await refreshAt(session, startMs + windowMs / 4);
+
+    expect(playoutWriter.materializeWindow.mock.calls[1]?.[0]).toMatchObject({
+      subtitleMode: 'convert',
+    });
+    expect(session.getMasterPlaylist()).toContain('live_sub.m3u8');
+  });
+
   test('is topped up on a timer', async () => {
     const { session, playoutWriter } = await makeSession({ windowMs });
     await session.start();
@@ -802,7 +819,11 @@ describe('the dynamic playout window', () => {
   // written to a file the way the rest of the playout is.
   test('hands the worker a token no file carries', async () => {
     const { session, transcodeDirectory, childProcessHelper, tokenRegistry } =
-      await makeSession({ playoutMode: 'dynamic' });
+      await makeSession({
+        playoutMode: 'dynamic',
+        webvttEnabled: true,
+        channelOverrides: { streamMode: 'hls_direct_v2' },
+      });
 
     await session.start();
 
@@ -812,6 +833,8 @@ describe('the dynamic playout window', () => {
     expect(tokenRegistry.resolve(token)).toEqual({
       channelUuid,
       channelNumber: 7,
+      streamMode: 'hls_direct_v2',
+      subtitleMode: 'convert',
     });
 
     const { items } = await readWindow(transcodeDirectory);

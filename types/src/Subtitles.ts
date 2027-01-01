@@ -1,9 +1,4 @@
 import type { z } from 'zod/v4';
-import type {
-  SubtitleFilterSchema,
-  SubtitlePreference,
-} from './schemas/subtitleSchema.js';
-
-export type SubtitlePreference = z.infer<typeof SubtitlePreference>;
+import type { SubtitleFilterSchema } from './schemas/subtitleSchema.js';
 
 export type SubtitleFilter = z.infer<typeof SubtitleFilterSchema>;

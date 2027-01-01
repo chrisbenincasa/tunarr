@@ -71,6 +71,8 @@ function setupDb() {
       plex_file_path TEXT,
       plex_rating_key TEXT,
       rating TEXT,
+      audience_rating REAL,
+      critic_rating REAL,
       season_icon TEXT,
       season_number INTEGER,
       season_uuid TEXT,

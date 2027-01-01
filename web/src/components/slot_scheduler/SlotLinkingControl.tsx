@@ -14,6 +14,7 @@ import {
   TextField,
 } from '@mui/material';
 import { isNonEmptyString, prettifySnakeCaseString } from '@tunarr/shared/util';
+import { slotIsLinkable as baseSlotIsLinkable } from '@tunarr/types/api';
 import {
   compact,
   groupBy,
@@ -97,10 +98,6 @@ function linkableSlotsAreEqual(
       ([l, r]) => l.show?.title === r.show?.title,
     )
     .with(
-      [{ type: 'filler' }, { type: 'filler' }],
-      ([l, r]) => l.fillerList?.name === r.fillerList?.name,
-    )
-    .with(
       [{ type: 'smart-collection' }, { type: 'smart-collection' }],
       ([l, r]) => l.smartCollection?.name === r.smartCollection?.name,
     )
@@ -117,8 +114,6 @@ function slotHasId(slot: LinkableSlotViewModel) {
       );
     case 'custom-show':
       return isNonEmptyString(slot.customShowId ?? slot.customShow?.id);
-    case 'filler':
-      return isNonEmptyString(slot.fillerListId ?? slot.fillerList?.id);
   }
 }
 
@@ -132,10 +127,13 @@ export function SlotLinkingControl({
   const [showPicker, setShowPicker] = useState(false);
   const { control, setValue, reset, getValues } =
     useFormContext<CommonSlotViewModel>();
-  const [currentGroup, currentMode, currentSlotId] = useWatch({
+  const [savedGroup, currentMode, currentSlotId] = useWatch({
     control: control,
     name: ['iterationGroup', 'linkMode', 'id'],
   });
+  const currentType = useWatch({ control, name: 'type' });
+  // Filler slots could be saved with a link group that the scheduler ignores.
+  const currentGroup = baseSlotIsLinkable(currentType) ? savedGroup : undefined;
 
   const linkableSlots = useMemo(() => {
     const allLinkable = allSlots
@@ -178,11 +176,15 @@ export function SlotLinkingControl({
       // Flex and redirect slots have no id. Linking turns them into content
       // slots, which the server rejects without one.
       id:
-        slotIsLinkable(currentSlot) && isNonEmptyString(currentSlot.id)
+        'id' in currentSlot && isNonEmptyString(currentSlot.id)
           ? currentSlot.id
           : v4(),
       iterationGroup: groupId,
       linkMode,
+
+      // An old filler slot may still carry the overflow setting of a link that
+      // the scheduler ignored.
+      rerunOverflow: undefined,
     });
 
     if (isNewGroup) {

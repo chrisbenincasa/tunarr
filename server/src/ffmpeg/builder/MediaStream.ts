@@ -1,7 +1,8 @@
 import type { DataProps, ExcludeByValueType, Nullable } from '@/types/util.js';
 import { isNonEmptyString } from '@tunarr/shared/util';
-import { merge, nth } from 'lodash-es';
+import { nth } from 'lodash-es';
 import type { AnyFunction, MarkOptional, StrictOmit } from 'ts-essentials';
+import { assignDefined } from '../../util/assignDefined.ts';
 import { VideoFormats } from './constants.ts';
 import { ColorFormat } from './format/ColorFormat.js';
 import { PixelFormatUnknown, type PixelFormat } from './format/PixelFormat.ts';
@@ -91,7 +92,7 @@ export class VideoStream implements MediaStream {
     // dynamically apply these fields. This works... mainly
     // because we derive the fields for the input type right
     // from the class itself.
-    merge(this, fields);
+    assignDefined<VideoStream>(this, fields);
   }
 
   static create(fields: MarkOptional<VideoStreamFields, 'inputKind'>) {

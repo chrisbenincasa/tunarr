@@ -1,4 +1,9 @@
-import { parseVideoDecoderNames } from './ffmpegInfo.ts';
+import { ChildProcessHelper } from '@/util/ChildProcessHelper.js';
+import fs from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { FfmpegInfo, parseVideoDecoderNames } from './ffmpegInfo.ts';
 
 const decodersOutput = `Decoders:
  V..... = Video
@@ -32,5 +37,149 @@ describe('parseVideoDecoderNames', () => {
 
   test('returns nothing for empty output', () => {
     expect(parseVideoDecoderNames('')).toEqual([]);
+  });
+});
+
+describe('FfmpegInfo version checks', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test('getVersion returns error message when ffmpeg fails to execute', async () => {
+    vi.spyOn(ChildProcessHelper.prototype, 'getStdout').mockRejectedValueOnce(
+      new Error('EACCES: permission denied'),
+    );
+    const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
+
+    await expect(info.getVersion()).resolves.toEqual({
+      versionString: 'unknown',
+      isUnknown: true,
+      error: 'EACCES: permission denied',
+      errorReason: 'failed_to_run',
+    });
+  });
+
+  test('getVersion stringifies non-Error failures', async () => {
+    vi.spyOn(ChildProcessHelper.prototype, 'getStdout').mockRejectedValueOnce(
+      'spawn failed',
+    );
+    const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
+
+    await expect(info.getVersion()).resolves.toEqual({
+      versionString: 'unknown',
+      isUnknown: true,
+      error: 'spawn failed',
+      errorReason: 'failed_to_run',
+    });
+  });
+
+  test('getFfprobeVersion returns error message when ffprobe fails to execute', async () => {
+    vi.spyOn(ChildProcessHelper.prototype, 'getStdout').mockRejectedValueOnce(
+      new Error('ENOENT'),
+    );
+    const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
+
+    await expect(info.getFfprobeVersion()).resolves.toEqual({
+      versionString: 'unknown',
+      isUnknown: true,
+      error: 'ENOENT',
+      errorReason: 'failed_to_run',
+    });
+  });
+
+  describe('with real files', () => {
+    let dir: string;
+
+    beforeEach(async () => {
+      dir = await fs.mkdtemp(path.join(tmpdir(), 'tunarr-ffmpeg-info-'));
+    });
+
+    afterEach(async () => {
+      await fs.rm(dir, { recursive: true, force: true });
+    });
+
+    test('reports not_found when the executable does not exist', async () => {
+      const missing = path.join(dir, 'ffmpeg');
+      const info = new FfmpegInfo(missing, missing);
+
+      expect((await info.getVersion()).errorReason).toBe('not_found');
+      expect((await info.getFfprobeVersion()).errorReason).toBe('not_found');
+    });
+
+    test('reports failed_to_run when the file is not executable', async () => {
+      const file = path.join(dir, 'ffmpeg');
+      await fs.writeFile(file, 'not a program', { mode: 0o644 });
+
+      const result = await new FfmpegInfo(file, file).getVersion();
+      expect(result.errorReason).toBe('failed_to_run');
+    });
+
+    test.skipIf(process.platform === 'win32')(
+      'reports failed_to_run when the interpreter is missing',
+      async () => {
+        const file = path.join(dir, 'ffmpeg');
+        await fs.writeFile(file, `#!${dir}/no-such-interpreter\n`, {
+          mode: 0o755,
+        });
+
+        const result = await new FfmpegInfo(file, file).getVersion();
+        expect(result.error).toContain('ENOENT');
+        expect(result.errorReason).toBe('failed_to_run');
+      },
+    );
+  });
+
+  test.each([
+    [
+      'ErsatzTV-ffmpeg 9.1-2',
+      'ffmpeg version n9.1-etv.2 Copyright (c) 2000-2026 the FFmpeg developers',
+      {
+        versionString: 'n9.1-etv.2',
+        majorVersion: 9,
+        minorVersion: 1,
+        patchVersion: null,
+        versionDetails: 'etv.2',
+        isUnknown: false,
+      },
+    ],
+    [
+      'stock FFmpeg 9.1',
+      'ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers',
+      {
+        versionString: '9.1',
+        majorVersion: 9,
+        minorVersion: 1,
+        patchVersion: null,
+        versionDetails: '',
+        isUnknown: false,
+      },
+    ],
+    [
+      'git nightly N-build',
+      'ffmpeg version N-118245-gabcdef1234 Copyright (c) 2000-2026 the FFmpeg developers',
+      {
+        versionString: 'N-118245-gabcdef1234',
+        isUnknown: true,
+      },
+    ],
+    [
+      'unparsed 5.x prefix',
+      'ffmpeg version n5.x-custom Copyright (c) 2000-2026 the FFmpeg developers',
+      {
+        versionString: 'n5.x-custom',
+        isUnknown: true,
+      },
+    ],
+    [
+      'unexpected output',
+      'not ffmpeg output',
+      {
+        versionString: 'unknown',
+        isUnknown: true,
+      },
+    ],
+  ])('parseFfmpegVersion handles %s', (_, output, expected) => {
+    const info = new FfmpegInfo('/usr/bin/ffmpeg', '/usr/bin/ffprobe');
+    expect(info.parseFfmpegVersion(output, 'ffmpeg')).toEqual(expected);
   });
 });

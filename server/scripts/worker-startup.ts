@@ -330,7 +330,6 @@ async function createChannel(): Promise<string> {
       streamMode: 'hls',
       transcodeConfigId,
       disableFillerOverlay: false,
-      subtitlesEnabled: false,
     },
   });
   if (res.status !== 201) {

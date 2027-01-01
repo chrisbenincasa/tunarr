@@ -13,9 +13,14 @@ import {
   VideoFormats,
   VideoPresets,
   defaultHlsOptions,
+  type OutputFormat,
 } from '@/ffmpeg/builder/constants.ts';
+import { EmptyFfmpegCapabilities } from '@/ffmpeg/builder/capabilities/FfmpegCapabilities.ts';
 import type { PipelineBuilder } from '@/ffmpeg/builder/pipeline/PipelineBuilder.ts';
-import type { PipelineBuilderFactory } from '@/ffmpeg/builder/pipeline/PipelineBuilderFactory.ts';
+import {
+  PipelineBuilderFactory$Builder,
+  type PipelineBuilderFactory,
+} from '@/ffmpeg/builder/pipeline/PipelineBuilderFactory.ts';
 import { FrameState } from '@/ffmpeg/builder/state/FrameState.ts';
 import { FfmpegState } from '@/ffmpeg/builder/state/FfmpegState.ts';
 import type { FfmpegInfo, FfmpegVersionResult } from '@/ffmpeg/ffmpegInfo.ts';
@@ -40,7 +45,10 @@ import { InfiniteLoopInputOption } from '@/ffmpeg/builder/options/input/Infinite
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
 import { describe, expect, test, vi } from 'vitest';
-import { FfmpegStreamFactory } from './FfmpegStreamFactory.ts';
+import {
+  FfmpegStreamFactory,
+  isPassthroughSession,
+} from './FfmpegStreamFactory.ts';
 
 vi.mock('@/util/serverUtil.ts', () => ({
   makeLocalUrl: (path: string) => `http://localhost:8000${path}`,
@@ -101,7 +109,6 @@ function makeChannel(overrides: Partial<ChannelOrm> = {}): ChannelOrm {
     name: 'Test Channel',
     number: 1,
     streamMode: 'hls',
-    subtitlesEnabled: false,
     offline: { mode: 'pic' },
     duration: 0,
     groupTitle: null,
@@ -123,9 +130,6 @@ function makeFfmpegSettings(): ReadableFfmpegSettings {
     enableLogging: false,
     enableFileLogging: false,
     logLevel: 'warning',
-    languagePreferences: {
-      preferences: [{ iso6391: 'en', iso6392: 'eng', displayName: 'English' }],
-    },
     scalingAlgorithm: 'bicubic',
     deinterlaceFilter: 'none',
     hlsDirectOutputFormat: 'mpegts',
@@ -548,6 +552,19 @@ describe('FfmpegStreamFactory', () => {
   describe('passthrough mode (HlsDirectV2 / remux)', () => {
     const hlsDirectV2Format = HlsDirectOutputFormat(defaultHlsOptions);
 
+    test('isPassthroughSession identifies remux and HlsDirectV2', () => {
+      expect(isPassthroughSession(hlsDirectV2Format)).toBe(true);
+      expect(isPassthroughSession(MpegTsOutputFormat, { mode: 'remux' })).toBe(
+        true,
+      );
+      expect(isPassthroughSession(HlsOutputFormat(defaultHlsOptions))).toBe(
+        false,
+      );
+      expect(
+        isPassthroughSession(MpegTsOutputFormat, { mode: 'transcode' }),
+      ).toBe(false);
+    });
+
     function createPassthroughSut(
       configOverrides: Partial<TranscodeConfigOrm> = {},
       streamDetails?: StreamDetails,
@@ -642,8 +659,8 @@ describe('FfmpegStreamFactory', () => {
 
       const frameState = getCapturedFrameState()!;
       expect(frameState.videoFormat).toBe(VideoFormats.Copy);
-      // videoPreset falls back to DefaultFrameState (null) because lodash
-      // merge skips the undefined value passed in passthrough mode.
+      // videoPreset falls back to DefaultFrameState (null) because
+      // the undefined value passed in passthrough mode is skipped.
       expect(frameState.videoPreset).toBeNull();
       expect(frameState.deinterlace).toBe(false);
       expect(frameState.videoBitrate).toBeNull();
@@ -701,7 +718,7 @@ describe('FfmpegStreamFactory', () => {
       expect(ffmpegState.threadCount).toBe(0);
       expect(ffmpegState.vaapiDevice).toBeNull();
       expect(ffmpegState.vaapiDriver).toBeNull();
-      // lodash merge skips undefined, so FfmpegState class defaults are kept.
+      // Undefined values are skipped, so FfmpegState class defaults are kept.
       expect(ffmpegState.softwareDeinterlaceFilter).toBe('yadif=1');
       expect(ffmpegState.softwareScalingAlgorithm).toBe('fast_bilinear');
     });
@@ -813,8 +830,7 @@ describe('FfmpegStreamFactory', () => {
         options: {
           startTime: dayjs.duration(0),
           duration: dayjs.duration({ seconds: 30 }),
-          // A fresh object, because FfmpegState mutates the shared constant.
-          outputFormat: { type: 'mpegts' as const },
+          outputFormat: MpegTsOutputFormat,
           ptsOffset: 0,
           realtime: true,
           streamMode: 'hls',
@@ -1217,7 +1233,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(textSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1260,7 +1276,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(textSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1297,7 +1313,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(imageSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1322,43 +1338,6 @@ describe('FfmpegStreamFactory', () => {
         expect(result!.renditions.subtitle).toBeUndefined();
       });
 
-      test('applies the selected subtitle regardless of the legacy subtitlesEnabled flag', async () => {
-        const config = makeTranscodeConfig();
-        const capturing = createCapturingPipelineBuilderFactory();
-
-        const sut = new FfmpegStreamFactory(
-          makeMockFfmpegInfo(),
-          makeMockSettingsDB(makeFfmpegSettings()),
-          capturing.factory,
-          makeMockFeatureFlagService({ webvttSidecarEnabled: true }),
-          makeMockStreamSelector(textSubtitleStream),
-          makeMockChannelAssetResolver(),
-          config,
-          makeChannel({ subtitlesEnabled: false }),
-        );
-
-        const result = await sut.createStreamSession({
-          stream: {
-            source: new HttpStreamSource('http://example.com/video.ts'),
-            details: makeStreamDetails(),
-          },
-          options: {
-            startTime: dayjs.duration(0),
-            duration: dayjs.duration({ seconds: 30 }),
-            outputFormat: { type: 'mpegts' as const },
-            ptsOffset: 0,
-            realtime: true,
-            streamMode: 'hls',
-          },
-          lineupItem: makeLineupItem(),
-        });
-
-        // Stream selection profiles own subtitles; the channel flag is unused.
-        const subtitleInput = capturing.getCapturedSubtitleInput();
-        expect(subtitleInput).not.toBeNull();
-        expect(result).toBeDefined();
-      });
-
       test('skips subtitles when stream selector returns no subtitle', async () => {
         const config = makeTranscodeConfig();
         const capturing = createCapturingPipelineBuilderFactory();
@@ -1371,7 +1350,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(null),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1407,7 +1386,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(externalSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1472,7 +1451,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(extractedEmbeddedStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         await sut.createStreamSession({
@@ -1525,7 +1504,7 @@ describe('FfmpegStreamFactory', () => {
           streamSelector,
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1577,7 +1556,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(textSubtitleStream),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         await sut.createStreamSession({
@@ -1615,7 +1594,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1639,47 +1618,6 @@ describe('FfmpegStreamFactory', () => {
         expect(result!.renditions.subtitle).toBeUndefined();
       });
 
-      test('applies the selected subtitle regardless of the legacy subtitlesEnabled flag', async () => {
-        const config = makeTranscodeConfig();
-        const capturing = createCapturingPipelineBuilderFactory();
-        const details = makeStreamDetails();
-        details.subtitleDetails = [textSubtitleStream];
-
-        // The selector returns a usable subtitle, so the assertion shows
-        // whether the channel flag still suppresses it.
-        const sut = new FfmpegStreamFactory(
-          makeMockFfmpegInfo(),
-          makeMockSettingsDB(makeFfmpegSettings()),
-          capturing.factory,
-          makeMockFeatureFlagService({ webvttSidecarEnabled: true }),
-          makeMockStreamSelector(textSubtitleStream),
-          makeMockChannelAssetResolver(),
-          config,
-          makeChannel({ subtitlesEnabled: false }),
-        );
-
-        const result = await sut.createStreamSession({
-          stream: {
-            source: new HttpStreamSource('http://example.com/video.ts'),
-            details,
-          },
-          options: {
-            startTime: dayjs.duration(0),
-            duration: dayjs.duration({ seconds: 30 }),
-            outputFormat: hlsDirectV2Format,
-            ptsOffset: 0,
-            realtime: true,
-            streamMode: 'hls',
-          },
-          lineupItem: makeLineupItem(),
-        });
-
-        // Stream selection profiles own subtitles; the channel flag is unused.
-        const subtitleInput = capturing.getCapturedSubtitleInput();
-        expect(subtitleInput).not.toBeNull();
-        expect(result).toBeDefined();
-      });
-
       test('skips subtitles when no subtitle details in stream', async () => {
         const config = makeTranscodeConfig();
         const capturing = createCapturingPipelineBuilderFactory();
@@ -1694,7 +1632,7 @@ describe('FfmpegStreamFactory', () => {
           makeMockStreamSelector(),
           makeMockChannelAssetResolver(),
           config,
-          makeChannel({ subtitlesEnabled: true }),
+          makeChannel(),
         );
 
         const result = await sut.createStreamSession({
@@ -1792,6 +1730,60 @@ function runConcatSession(mode: SessionConcatStreamMode) {
     })
     .then(() => getCalledMethod());
 }
+
+describe('consecutive sessions', () => {
+  test('an MPEG-TS session after an HLS session still outputs MPEG-TS', async () => {
+    const ffmpegSettings = makeFfmpegSettings();
+    const ffmpegInfo = {
+      ...makeMockFfmpegInfo(),
+      getCapabilities: vi.fn().mockResolvedValue(EmptyFfmpegCapabilities),
+    } as unknown as FfmpegInfo;
+    const sut = new FfmpegStreamFactory(
+      ffmpegInfo,
+      makeMockSettingsDB(ffmpegSettings),
+      // The real builder, so the test sees the actual ffmpeg arguments.
+      (config) =>
+        new PipelineBuilderFactory$Builder(
+          ffmpegSettings,
+          ffmpegInfo,
+          config,
+          makeMockFeatureFlagService(),
+        ),
+      makeMockFeatureFlagService(),
+      makeMockStreamSelector(),
+      makeMockChannelAssetResolver(),
+      makeTranscodeConfig(),
+      makeChannel(),
+    );
+
+    const outputMuxers = async (outputFormat: OutputFormat) => {
+      const result = await sut.createStreamSession({
+        stream: {
+          source: new HttpStreamSource('http://example.com/video.ts'),
+          details: makeStreamDetails(),
+        },
+        options: {
+          startTime: dayjs.duration(0),
+          duration: dayjs.duration({ seconds: 30 }),
+          outputFormat,
+          ptsOffset: 0,
+          realtime: true,
+          streamMode: 'hls',
+        },
+        lineupItem: makeLineupItem(),
+      });
+      const args = result!.session.process.args;
+      return args.filter((_, i) => args[i - 1] === '-f');
+    };
+
+    const hls = await outputMuxers(HlsOutputFormat(defaultHlsOptions));
+    const mpegTs = await outputMuxers(MpegTsOutputFormat);
+
+    expect(hls).toContain('hls');
+    expect(mpegTs).toContain('mpegts');
+    expect(mpegTs).not.toContain('hls');
+  });
+});
 
 describe('createConcatSession', () => {
   test.each([

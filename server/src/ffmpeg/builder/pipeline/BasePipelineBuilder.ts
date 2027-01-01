@@ -61,12 +61,13 @@ import { ifDefined, isNonEmptyString } from '@/util/index.js';
 import type { Logger } from '@/util/logging/LoggerFactory.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import { getTunarrVersion } from '@/util/version.js';
-import { filter, first, isNil, isNull, isUndefined, merge } from 'lodash-es';
+import { filter, first, isNil, isNull, isUndefined } from 'lodash-es';
 import path from 'node:path';
 import type { DeepReadonly, MarkRequired } from 'ts-essentials';
 import { match, P } from 'ts-pattern';
 import type { FeatureFlagService } from '../../../services/FeatureFlagService.ts';
 import { resolveFeatureFlagFromEnv } from '../../../services/FeatureFlagService.ts';
+import { assignDefined } from '../../../util/assignDefined.ts';
 import {
   AudioFormats,
   OutputFormatTypes,
@@ -174,7 +175,7 @@ export class PipelineBuilderContext {
   isIntelVaapiOrQsv!: boolean;
 
   constructor(props: PipelineBuilderContextProps) {
-    merge(this, props);
+    assignDefined<PipelineBuilderContext>(this, props);
   }
 
   hasSubtitleOverlay() {

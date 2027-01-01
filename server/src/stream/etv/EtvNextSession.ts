@@ -30,6 +30,7 @@ import { createMultivariantPlaylist } from './EtvNextPlaylistCreator.ts';
 import type { EtvNextPlayoutWriter } from './EtvNextPlayoutWriter.ts';
 import { DefaultWindowMs } from './EtvNextPlayoutWriter.ts';
 import { DefaultStalenessMs, EtvNextWorkspace } from './EtvNextWorkspace.ts';
+import type { SubtitleMode } from './generated/channelConfig.ts';
 import type { PlayoutItem } from './generated/playout.ts';
 
 /**
@@ -125,6 +126,13 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
   #process?: ChildProcessWrapper;
   #ignoredSettings: string[] = [];
 
+  /**
+   * Read from the WebVTT flag when the worker's config is written, and held
+   * until the next start. Flipping the flag mid-session must not change what
+   * later items or the playlist assume the worker does.
+   */
+  #subtitleMode: SubtitleMode;
+
   #windowItems: PlayoutItem[] = [];
   #itemsEmitted = 0;
   #dynamicWindowFinishMs?: number;
@@ -175,6 +183,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
       this.baseDirectory,
       `${this.channel.uuid}_${this.instanceId}`,
     );
+    this.#subtitleMode = this.#readSubtitleMode();
   }
 
   get baseDirectory() {
@@ -212,6 +221,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
 
     await this.#workspace.initialize();
 
+    this.#subtitleMode = this.#readSubtitleMode();
     const { config, ignored } = toChannelConfig({
       transcodeConfig: this.channel.transcodeConfig,
       ffmpegSettings: this.settingsDB.ffmpegSettings(),
@@ -282,10 +292,12 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
    */
   async #writeInitialPlayout(): Promise<NodeJS.ProcessEnv | undefined> {
     if (this.#playoutMode === 'dynamic') {
-      const token = this.tokenRegistry.issue(
-        this.channel.uuid,
-        this.channel.number,
-      );
+      const token = this.tokenRegistry.issue({
+        channelUuid: this.channel.uuid,
+        channelNumber: this.channel.number,
+        streamMode: this.channel.streamMode,
+        subtitleMode: this.#subtitleMode,
+      });
       this.#dynamicToken = token;
 
       await this.#writeDynamicWindow(Date.now());
@@ -452,8 +464,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
       streamBaseUrl: `/stream/channels/${this.channel.uuid}/${this.sessionType}/`,
       videoBitrateKbps: transcodeConfig.videoBitRate,
       audioBitrateKbps: transcodeConfig.audioBitRate,
-      includeSubtitles:
-        !variantOnly && this.featureFlagService.get('webvttSidecarEnabled'),
+      includeSubtitles: !variantOnly && this.#subtitleMode === 'convert',
     });
   }
 
@@ -474,7 +485,7 @@ export class EtvNextSession extends Session<EtvNextSessionOptions> {
     return this.sessionOptions.tunarrPort ?? serverOptions().port;
   }
 
-  get #subtitleMode(): 'convert' | 'burn' {
+  #readSubtitleMode(): SubtitleMode {
     return this.featureFlagService.get('webvttSidecarEnabled')
       ? 'convert'
       : 'burn';

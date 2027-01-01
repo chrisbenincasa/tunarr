@@ -28,4 +28,9 @@ describe('loadCatalog', () => {
     await loadCatalog('es');
     expect(i18n.locale).toBe('es');
   });
+
+  it('activates French locale', async () => {
+    await loadCatalog('fr');
+    expect(i18n.locale).toBe('fr');
+  });
 });

@@ -1,5 +1,5 @@
 import type { SaveableChannel, UpdateChannelRequest } from '@tunarr/types';
-import { isEmpty, isNil, map, reject } from 'lodash-es';
+import { isEmpty, isNil, reject } from 'lodash-es';
 import { isNonEmptyString } from './util.ts';
 
 /**
@@ -15,14 +15,6 @@ export function toSaveableChannel(
     data.watermark?.fadeConfig,
     (conf) => conf.periodMins <= 0,
   );
-
-  const preferences =
-    !data.subtitlePreferences || data.subtitlePreferences.length === 0
-      ? undefined
-      : map(data.subtitlePreferences, (pref, idx) => ({
-          ...pref,
-          priority: idx,
-        }));
 
   return {
     ...data,
@@ -42,7 +34,6 @@ export function toSaveableChannel(
           fadeConfig: isEmpty(fadeConfigs) ? undefined : fadeConfigs,
         }
       : undefined,
-    subtitlePreferences: preferences,
     fallbackProgramId: fallbackProgramIdDirty
       ? data.fallbackProgramId
       : undefined,

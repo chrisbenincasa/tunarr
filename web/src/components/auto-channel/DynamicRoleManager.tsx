@@ -1,5 +1,3 @@
-import { i18n } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import Add from '@mui/icons-material/Add';
 import Close from '@mui/icons-material/Close';
@@ -14,6 +12,7 @@ import {
 } from '@mui/material';
 import type React from 'react';
 import { useCallback } from 'react';
+import { groupLabel } from './groupLabel.ts';
 
 export type WeightedGroup = {
   role: string;
@@ -33,11 +32,6 @@ const weightMarks = Array.from({ length: 10 }, (_, i) => ({
   value: i + 1,
   label: String(i + 1),
 }));
-
-/** The display name of a new weighted group, in the current language. */
-export function groupLabel(num: number): string {
-  return i18n._(msg`Group ${num}`);
-}
 
 function nextGroupId(groups: WeightedGroup[]): string {
   let maxNum = 0;

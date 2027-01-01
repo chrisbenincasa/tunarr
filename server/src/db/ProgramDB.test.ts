@@ -28,6 +28,8 @@ import { ProgramGroupingUpsertRepository } from './program/ProgramGroupingUpsert
 import { ProgramSearchRepository } from './program/ProgramSearchRepository.ts';
 import { ProgramStateRepository } from './program/ProgramStateRepository.ts';
 import { NewArtwork } from './schema/Artwork.ts';
+import { NewProgramChapter, ProgramChapter } from './schema/ProgramChapter.ts';
+import { ProgramVersion } from './schema/ProgramVersion.ts';
 import {
   MediaSourceId,
   MediaSourceType,
@@ -2810,6 +2812,192 @@ describe('ProgramDB', () => {
       });
     });
 
+    test('getChaptersByProgramIds returns chapters in time order', async ({
+      programDb,
+      drizzle,
+    }) => {
+      const library = await createTestMediaSourceLibrary(drizzle);
+      const makeMovie = (chapters: NewProgramChapter[]) => {
+        const program = createBaseProgram('movie', library.uuid, 'local', {
+          mediaSourceId: library.mediaSourceId,
+        });
+        const versionId = v4();
+        return {
+          program,
+          externalIds: [],
+          genres: [],
+          studios: [],
+          artwork: [],
+          credits: [],
+          subtitles: [],
+          tags: [],
+          versions: [
+            {
+              uuid: versionId,
+              createdAt: new Date(),
+              updatedAt: new Date(),
+              duration: program.duration,
+              scanKind: 'unknown',
+              width: 1920,
+              height: 1080,
+              programId: program.uuid,
+              mediaStreams: [],
+              mediaFiles: [],
+              chapters: chapters.map((chapter) => ({
+                ...chapter,
+                programVersionId: versionId,
+              })),
+            },
+          ],
+        } satisfies NewProgramWithRelations;
+      };
+      const chapter = (
+        chapterType: 'chapter' | 'intro',
+        index: number,
+        startTime: number,
+        endTime: number,
+      ): NewProgramChapter => ({
+        uuid: v4(),
+        programVersionId: '',
+        chapterType,
+        index,
+        startTime,
+        endTime,
+      });
+
+      // Plex numbers intro markers from 0, separately from the chapters.
+      const [withChapters, withoutChapters] = await programDb.upsertPrograms([
+        makeMovie([
+          chapter('chapter', 1, 10_000, 20_000),
+          chapter('chapter', 0, 0, 10_000),
+          chapter('intro', 0, 12_000, 15_000),
+        ]),
+        makeMovie([]),
+      ]);
+
+      // One ID per batch, so the results span batches.
+      const result = await programDb.getChaptersByProgramIds(
+        [withChapters!.uuid, withoutChapters!.uuid],
+        1,
+      );
+
+      expect([...result.keys()]).toEqual([withChapters!.uuid]);
+      expect(
+        result
+          .get(withChapters!.uuid)
+          ?.map(({ chapterType, startTime }) => [chapterType, startTime]),
+      ).toEqual([
+        ['chapter', 0],
+        ['chapter', 10_000],
+        ['intro', 12_000],
+      ]);
+    });
+
+    test('getChaptersByProgramIds uses the oldest version when a program has several', async ({
+      programDb,
+      drizzle,
+    }) => {
+      const library = await createTestMediaSourceLibrary(drizzle);
+      const olderTime = new Date('2024-01-01T00:00:00.000Z');
+      const newerTime = new Date('2024-06-01T00:00:00.000Z');
+      const insertVersion = async (
+        programId: string,
+        createdAt: Date,
+        duration: number,
+        chapters: Array<[number, number]>,
+      ) => {
+        const versionId = v4();
+        await drizzle.insert(ProgramVersion).values({
+          uuid: versionId,
+          createdAt,
+          updatedAt: createdAt,
+          duration,
+          scanKind: 'unknown',
+          width: 1920,
+          height: 1080,
+          programId,
+        });
+        if (chapters.length > 0) {
+          await drizzle.insert(ProgramChapter).values(
+            chapters.map(([startTime, endTime], index) => ({
+              uuid: v4(),
+              programVersionId: versionId,
+              chapterType: 'chapter' as const,
+              index,
+              startTime,
+              endTime,
+            })),
+          );
+        }
+      };
+
+      const oldestHasChapters = createBaseProgram(
+        'movie',
+        library.uuid,
+        'local',
+        { mediaSourceId: library.mediaSourceId },
+      );
+      const oldestEmpty = createBaseProgram('movie', library.uuid, 'local', {
+        mediaSourceId: library.mediaSourceId,
+      });
+
+      await programDb.upsertPrograms([
+        {
+          program: oldestHasChapters,
+          externalIds: [],
+          genres: [],
+          studios: [],
+          artwork: [],
+          credits: [],
+          subtitles: [],
+          tags: [],
+          versions: [],
+        },
+        {
+          program: oldestEmpty,
+          externalIds: [],
+          genres: [],
+          studios: [],
+          artwork: [],
+          credits: [],
+          subtitles: [],
+          tags: [],
+          versions: [],
+        },
+      ]);
+
+      // upsertPrograms keeps only one version per program, so insert multiple
+      // versions directly to exercise the multi-version ordering.
+      await insertVersion(oldestHasChapters.uuid, newerTime, 60_000, [
+        [0, 40_000],
+        [40_000, 60_000],
+      ]);
+      await insertVersion(oldestHasChapters.uuid, olderTime, 60_000, [
+        [0, 20_000],
+        [20_000, 60_000],
+      ]);
+      await insertVersion(oldestEmpty.uuid, olderTime, 60_000, []);
+      await insertVersion(oldestEmpty.uuid, newerTime, 60_000, [
+        [0, 30_000],
+        [30_000, 60_000],
+      ]);
+
+      const result = await programDb.getChaptersByProgramIds([
+        oldestHasChapters.uuid,
+        oldestEmpty.uuid,
+      ]);
+
+      expect([...result.keys()]).toEqual([oldestHasChapters.uuid]);
+      expect(
+        result
+          .get(oldestHasChapters.uuid)
+          ?.map(({ startTime, endTime }) => [startTime, endTime]),
+      ).toEqual([
+        [0, 20_000],
+        [20_000, 60_000],
+      ]);
+    });
+
     describe('program tags', () => {
       test('should save tags for a program', async ({ programDb, drizzle }) => {
         const library = await createTestMediaSourceLibrary(drizzle);
@@ -3474,4 +3662,67 @@ describe('ProgramDB', () => {
       });
     });
   });
+});
+
+test('finds a local grouping by folder path, or by title and year', async ({
+  programDb,
+  drizzle,
+}) => {
+  const library = await createTestMediaSourceLibrary(drizzle);
+  const grouping = {
+    ...createBaseProgramGrouping(ProgramGroupingType.Show, library.uuid),
+    externalKey: '/media/tv/Show',
+    mediaSourceId: library.mediaSourceId,
+    title: 'Show',
+    year: null,
+  };
+  await drizzle.insert(ProgramGrouping).values(grouping);
+  const find = (
+    type: 'show' | 'artist',
+    match: Parameters<typeof programDb.getLocalProgramGrouping>[3],
+  ) =>
+    programDb.getLocalProgramGrouping(
+      library.mediaSourceId,
+      library.uuid,
+      type,
+      match,
+    );
+
+  const byPath = await find('show', { externalKey: '/media/tv/Show' });
+  const byTitle = await find('show', { title: 'Show', year: null });
+  const wrongType = await find('artist', { externalKey: '/media/tv/Show' });
+  const wrongYear = await find('show', { title: 'Show', year: 2000 });
+
+  expect(byPath?.uuid).toBe(grouping.uuid);
+  expect(byTitle?.uuid).toBe(grouping.uuid);
+  expect(wrongType).toBeUndefined();
+  expect(wrongYear).toBeUndefined();
+});
+
+test('prefers the live local grouping when two share a folder', async ({
+  programDb,
+  drizzle,
+}) => {
+  const library = await createTestMediaSourceLibrary(drizzle);
+  const row = (title: string, state: 'ok' | 'missing', updatedAt: number) => ({
+    ...createBaseProgramGrouping(ProgramGroupingType.Show, library.uuid),
+    externalKey: '/media/tv/Show',
+    mediaSourceId: library.mediaSourceId,
+    title,
+    state,
+    updatedAt,
+  });
+  const old = row('Show (2020)', 'missing', 3000);
+  const stale = row('Shw', 'ok', 1000);
+  const current = row('Show', 'ok', 2000);
+  await drizzle.insert(ProgramGrouping).values([old, stale, current]);
+
+  const found = await programDb.getLocalProgramGrouping(
+    library.mediaSourceId,
+    library.uuid,
+    'show',
+    { externalKey: '/media/tv/Show' },
+  );
+
+  expect(found?.uuid).toBe(current.uuid);
 });

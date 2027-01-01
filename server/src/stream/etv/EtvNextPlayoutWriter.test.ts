@@ -356,15 +356,8 @@ describe('stream selection', () => {
     sdh: false,
   };
 
-  const subtitledChannel = {
-    ...channel,
-    subtitlesEnabled: true,
-  } as ChannelOrmWithTranscodeConfig;
-
-  const resolveOne = (
-    writer: EtvNextPlayoutWriter,
-    target = subtitledChannel,
-  ) => writer.resolveDynamicItem({ channel: target, startMs });
+  const resolveOne = (writer: EtvNextPlayoutWriter, target = channel) =>
+    writer.resolveDynamicItem({ channel: target, startMs });
 
   test('sends the tracks the channel profile chose', async () => {
     const { writer, streamSelector } = makeWriter({
@@ -385,29 +378,6 @@ describe('stream selection', () => {
         subtitleStreams: [pgs],
       }),
     );
-    expect(item.tracks).toEqual({
-      audio: { stream_index: 2 },
-      subtitle: { stream_index: 4 },
-    });
-  });
-
-  // Profiles own subtitles, so the legacy channel toggle no longer gates them.
-  test('sends the profile subtitle on a channel with the legacy toggle off', async () => {
-    const { writer } = makeWriter({
-      items: [programItem(600_000)],
-      streamDetails: {
-        duration: tenMinutes,
-        audioDetails,
-        subtitleDetails: [pgs],
-      },
-      selection: { audioStream: english, subtitleStream: pgs },
-    });
-
-    const { item } = await resolveOne(writer, {
-      ...channel,
-      subtitlesEnabled: false,
-    } as ChannelOrmWithTranscodeConfig);
-
     expect(item.tracks).toEqual({
       audio: { stream_index: 2 },
       subtitle: { stream_index: 4 },
@@ -458,22 +428,6 @@ describe('stream selection', () => {
     expect(item.tracks).toEqual({ subtitle: { stream_index: 4 } });
   });
 
-  test('selects a subtitle for a file with no audio on a channel with the legacy toggle off', async () => {
-    const { writer, streamSelector } = makeWriter({
-      items: [programItem(600_000)],
-      streamDetails: { duration: tenMinutes, subtitleDetails: [pgs] },
-      selection: { audioStream: english, subtitleStream: pgs },
-    });
-
-    const { item } = await resolveOne(writer, {
-      ...channel,
-      subtitlesEnabled: false,
-    } as ChannelOrmWithTranscodeConfig);
-
-    expect(streamSelector.selectSubtitleStream).toHaveBeenCalled();
-    expect(item.tracks).toEqual({ subtitle: { stream_index: 4 } });
-  });
-
   test('selects on the materialized path too', async () => {
     const { writer } = makeWriter({
       items: [programItem(600_000)],
@@ -482,7 +436,7 @@ describe('stream selection', () => {
     });
 
     const window = await writer.materializeWindow({
-      channel: subtitledChannel,
+      channel,
       startMs,
       windowMs: 600_000,
     });
@@ -786,6 +740,35 @@ describe('hls_direct_v2 subtitle handling', () => {
     );
     expect(item.tracks).toBeUndefined();
   });
+
+  // ffprobe names DVB and XSUB tracks `dvb_subtitle` and `xsub`. Left in, a
+  // profile could pick one over a text track the worker can convert.
+  test.each(['dvb_subtitle', 'xsub'])(
+    'keeps %s tracks away from the profile in convert mode',
+    async (codec) => {
+      const bitmapSub: SubtitleStreamDetails = {
+        ...textSub,
+        codec,
+        index: 5,
+      };
+      const { writer, streamSelector } = makeWriter({
+        items: [programItem(600_000)],
+        streamDetails: {
+          duration: tenMinutes,
+          audioDetails,
+          subtitleDetails: [bitmapSub, textSub],
+        },
+        selection: { audioStream: englishAudio, subtitleStream: textSub },
+        webvttSidecarEnabled: true,
+      });
+
+      await writer.resolveDynamicItem({ channel: directV2Channel, startMs });
+
+      expect(streamSelector.selectAudioAndSubtitleStreams).toHaveBeenCalledWith(
+        expect.objectContaining({ subtitleStreams: [textSub] }),
+      );
+    },
+  );
 
   test('respects explicit subtitleMode passed to materializeProgram', async () => {
     const { writer } = makeWriter({

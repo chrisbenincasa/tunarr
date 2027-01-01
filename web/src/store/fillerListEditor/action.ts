@@ -1,14 +1,13 @@
 import { zipWithIndex } from '@/helpers/util.ts';
 import useStore from '@/store/index.ts';
 import type { AddedMedia } from '@/types/index.ts';
-import { seq } from '@tunarr/shared/util';
+import { deepMerge, seq } from '@tunarr/shared/util';
 import type {
   ContentProgram,
   CustomProgram,
   FillerList,
   FillerListProgramming,
 } from '@tunarr/types';
-import { merge } from 'lodash-es';
 import { P, match } from 'ts-pattern';
 import { Imported } from '../../helpers/constants.ts';
 
@@ -73,8 +72,7 @@ export const setCurrentFillerListPrograms = (programs: FillerListProgramming) =>
 
 export const updateCurrentFillerList = (show: Partial<FillerList>) =>
   useStore.setState(({ fillerListEditor }) => {
-    fillerListEditor.currentEntity = merge(
-      {},
+    fillerListEditor.currentEntity = deepMerge(
       fillerListEditor.currentEntity,
       show,
     );

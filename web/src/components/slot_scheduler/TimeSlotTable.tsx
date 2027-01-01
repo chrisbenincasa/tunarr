@@ -57,6 +57,7 @@ import { useDayjs } from '../../hooks/useDayjs.ts';
 import { useStoreBackedTableSettings } from '../../hooks/useTableSettings.ts';
 import {
   copySlotForLinking,
+  slotCanStartOver,
   slotIsLinkable,
   type SlotWarning,
   type TimeSlotTableRowType,
@@ -500,7 +501,7 @@ export const TimeSlotTable = ({
             <Edit />
           </IconButton>
         </Tooltip>
-        {canResetSlots && slotIsLinkable(row.original) && (
+        {canResetSlots && slotCanStartOver(row.original) && (
           <Tooltip title={resetDisabledReason ?? t`Start over`} placement="top">
             <span>
               <IconButton

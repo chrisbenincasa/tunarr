@@ -262,6 +262,7 @@ describe('resuming a mixed link group', () => {
     n: number,
     hour: number,
     linkMode: 'continue' | 'rerun',
+    rerunOverflow?: 'flex' | 'continue',
   ): TimeSlot => ({
     id: fixtureSlotId(n),
     startTime: hour * oneHour,
@@ -273,6 +274,7 @@ describe('resuming a mixed link group', () => {
     seasonExcludeFilter: [],
     iterationGroup: FixtureIds.mixedGroup,
     linkMode,
+    rerunOverflow,
   });
   const custom = (n: number, hour: number): TimeSlot => ({
     id: fixtureSlotId(n),
@@ -298,9 +300,10 @@ describe('resuming a mixed link group', () => {
     from: dayjs.Dayjs,
     to: dayjs.Dayjs,
     resume?: Awaited<ReturnType<typeof scheduleTimeSlots>>,
+    slotSchedule = schedule,
   ) {
     return scheduleTimeSlots(
-      schedule,
+      slotSchedule,
       fixturePrograms(),
       [7],
       resume?.discardCount ?? 0,
@@ -336,6 +339,38 @@ describe('resuming a mixed link group', () => {
       }
     },
   );
+
+  test('a build resumed after a rerun slot overflowed keeps its place', async () => {
+    const overflowing = fixtureTimeSlotSchedule({
+      slots: [
+        custom(1, 0),
+        show(2, 10, 'continue'),
+        show(3, 11, 'rerun', 'continue'),
+        custom(4, 14),
+        show(5, 16, 'rerun', 'continue'),
+        custom(6, 21),
+      ],
+    });
+    const end = start.add(2, 'day');
+    const whole = await build(start, end, undefined, overflowing);
+    const first = await build(
+      start,
+      start.add(13, 'hour'),
+      undefined,
+      overflowing,
+    );
+    const second = await build(
+      start.add(sumDuration(first), 'ms'),
+      end,
+      first,
+      overflowing,
+    );
+
+    expect([...ids(first), ...ids(second)]).toEqual(ids(whole));
+    // The first rerun slot has replayed everything and the second nothing.
+    const recording = Object.values(first.iteratorState.periodPlays ?? {})[0];
+    expect(recording?.replayCursors).toEqual([recording?.programIds.length, 0]);
+  });
 });
 
 function sumDuration(result: Awaited<ReturnType<typeof scheduleTimeSlots>>) {

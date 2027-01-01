@@ -1,14 +1,12 @@
 import { DefaultChannelIcon } from '@/db/schema/base.js';
-import type { Channel, SubtitlePreference } from '@tunarr/types';
-import { filter, orderBy } from 'lodash-es';
+import type { Channel } from '@tunarr/types';
+import { filter } from 'lodash-es';
 import type { MarkRequired } from 'ts-essentials';
 import {
   isDefined,
-  isNonEmptyArray,
   nilToUndefined,
   nullToUndefined,
 } from '../../util/index.ts';
-import { numberToBoolean } from '../../util/sqliteUtil.ts';
 import type { ChannelAndLineup } from '../interfaces/IChannelDB.ts';
 import type { ChannelOrmWithRelations } from '../schema/derivedTypes.ts';
 
@@ -18,21 +16,6 @@ export const dbChannelToApiChannel = ({
 }: ChannelAndLineup<
   MarkRequired<ChannelOrmWithRelations, 'fillerShows'>
 >): Channel => {
-  const subtitlePreferences = orderBy(
-    channel.subtitlePreferences?.map(
-      (pref) =>
-        ({
-          ...pref,
-          allowExternal: numberToBoolean(pref.allowExternal),
-          allowImageBased: numberToBoolean(pref.allowImageBased),
-          filter: pref.filterType,
-          langugeCode: pref.languageCode,
-        }) satisfies SubtitlePreference,
-    ),
-    (pref) => pref.priority,
-    'asc',
-  );
-
   return {
     id: channel.uuid,
     number: channel.number,
@@ -60,12 +43,8 @@ export const dbChannelToApiChannel = ({
     programCount: filter(lineup.items, { type: 'content' }).length,
     streamMode: channel.streamMode,
     transcodeConfigId: channel.transcodeConfigId,
-    subtitlesEnabled: channel.subtitlesEnabled ?? false,
     useEtvNext: channel.useEtvNext ?? false,
     streamSelectionProfileId: channel.streamSelectionProfileId ?? null,
-    subtitlePreferences: isNonEmptyArray(subtitlePreferences)
-      ? subtitlePreferences
-      : undefined,
   };
 };
 
@@ -73,21 +52,6 @@ export const ormChannelToApiChannel = ({
   channel,
   lineup,
 }: ChannelAndLineup<ChannelOrmWithRelations>): Channel => {
-  const subtitlePreferences = orderBy(
-    channel.subtitlePreferences?.map(
-      (pref) =>
-        ({
-          ...pref,
-          allowExternal: numberToBoolean(pref.allowExternal),
-          allowImageBased: numberToBoolean(pref.allowImageBased),
-          filter: pref.filterType,
-          langugeCode: pref.languageCode,
-        }) satisfies SubtitlePreference,
-    ),
-    (pref) => pref.priority,
-    'asc',
-  );
-
   return {
     id: channel.uuid,
     number: channel.number,
@@ -115,11 +79,7 @@ export const ormChannelToApiChannel = ({
     programCount: filter(lineup.items, { type: 'content' }).length,
     streamMode: channel.streamMode,
     transcodeConfigId: channel.transcodeConfigId,
-    subtitlesEnabled: channel.subtitlesEnabled ?? false,
     useEtvNext: channel.useEtvNext ?? false,
     streamSelectionProfileId: channel.streamSelectionProfileId ?? null,
-    subtitlePreferences: isNonEmptyArray(subtitlePreferences)
-      ? subtitlePreferences
-      : undefined,
   };
 };

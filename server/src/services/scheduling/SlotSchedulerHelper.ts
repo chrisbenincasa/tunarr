@@ -1,11 +1,16 @@
 import { isNonEmptyString, seq } from '@tunarr/shared/util';
-import type { BaseSlot } from '@tunarr/types/api';
+import {
+  type BaseSlot,
+  type BaseSlotWithFiller,
+  slotHasFiller,
+} from '@tunarr/types/api';
 import { inject, injectable } from 'inversify';
 import {
   flatten,
   isError,
   isNil,
   isNumber,
+  mapValues,
   partition,
   reduce,
   uniq,
@@ -27,6 +32,7 @@ import {
   isTerminalProgramDocument,
 } from '../../util/search.ts';
 import { filterValues, flipMap } from '../../util/seq.ts';
+import type { ChapterInfo } from './midRollBreakRules.ts';
 import type { SlotScheduleServiceRequest } from './RandomSlotSchedulerService.ts';
 import type {
   CustomShowContext,
@@ -116,6 +122,33 @@ export class SlotSchedulerHelper {
     }
 
     return slotPrograms;
+  }
+
+  // Most schedules never place breaks at chapters, so they skip the query.
+  async loadMidRollChapters(
+    slots: BaseSlot[],
+    slotPrograms: SlotSchedulerProgram[],
+  ): Promise<Map<string, ChapterInfo[]> | undefined> {
+    const chapterSlots = slots.filter(
+      (slot): slot is BaseSlotWithFiller =>
+        slotHasFiller(slot) &&
+        slot.midRoll?.breakRule?.type === 'chapters' &&
+        (slot.filler?.some((filler) => filler.types.includes('mid')) ?? false),
+    );
+    if (chapterSlots.length === 0) {
+      return;
+    }
+
+    const programIds = slotPrograms
+      .filter((program) =>
+        chapterSlots.some((slot) => programMayUseChapterMidRoll(program, slot)),
+      )
+      .map((program) => program.uuid);
+    if (programIds.length === 0) {
+      return;
+    }
+
+    return this.programDB.getChaptersByProgramIds(programIds);
   }
 
   // New requests must not reference a custom show with nothing to schedule.
@@ -434,8 +467,10 @@ export class SlotSchedulerHelper {
       ),
     );
 
-    const materializedPrograms = new Set(
-      flatten(values(descendantsByGroupingId)).map((program) => program.uuid),
+    const materializedPrograms = new Map(
+      flatten(values(descendantsByGroupingId)).map(
+        (program) => [program.uuid, program] as const,
+      ),
     );
 
     const needsMaterialization = programs.filter(
@@ -477,7 +512,15 @@ export class SlotSchedulerHelper {
       }
     }
 
-    for (const program of dbPrograms) {
+    const seenByCollection = mapValues(
+      programsBySmartCollectionId,
+      (programs) => new Set(programs.map((program) => program.uuid)),
+    );
+
+    // One collection can match an episode directly while another matches its
+    // show, so the descendants need checking against direct matches too.
+
+    for (const program of [...materializedPrograms.values(), ...dbPrograms]) {
       if (!program.mediaSourceId) {
         continue;
       }
@@ -486,6 +529,9 @@ export class SlotSchedulerHelper {
         terminalProgramsToSmartCollection[program.uuid] ?? [];
 
       for (const id of smartCollectionIds) {
+        if (seenByCollection[id]?.has(program.uuid)) {
+          continue;
+        }
         programsBySmartCollectionId[id] ??= [];
         programsBySmartCollectionId[id].push(program);
       }
@@ -505,5 +551,38 @@ export class SlotSchedulerHelper {
     }
 
     return channelAndLineup.programs;
+  }
+}
+
+function programMayUseChapterMidRoll(
+  program: SlotSchedulerProgram,
+  slot: BaseSlotWithFiller,
+): boolean {
+  const allowedTypes = slot.midRoll?.programTypes;
+  if (allowedTypes && allowedTypes.length > 0) {
+    if (
+      program.type === 'remote_stream' ||
+      !allowedTypes.includes(program.type)
+    ) {
+      return false;
+    }
+  }
+
+  switch (slot.type) {
+    case 'show': {
+      if (program.type !== 'episode') {
+        return false;
+      }
+      const showUuid = isNonEmptyString(program.show?.uuid)
+        ? program.show.uuid
+        : program.tvShowUuid;
+      return showUuid === slot.showId;
+    }
+    case 'custom-show':
+      return program.parentCustomShows.some(
+        (cs) => cs.customShowId === slot.customShowId,
+      );
+    case 'smart-collection':
+      return program.parentSmartCollections.includes(slot.smartCollectionId);
   }
 }

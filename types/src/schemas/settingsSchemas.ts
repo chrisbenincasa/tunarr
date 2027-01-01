@@ -95,10 +95,6 @@ export const LanguagePreferenceSchema = z.object({
   displayName: z.string(),
 });
 
-export const LanguagePreferencesSchema = z.object({
-  preferences: z.array(LanguagePreferenceSchema).min(1),
-});
-
 export const FfmpegSettingsSchema = z.object({
   configVersion: z.number().default(5),
   ffmpegExecutablePath: z.string().default('/usr/bin/ffmpeg'),
@@ -107,9 +103,6 @@ export const FfmpegSettingsSchema = z.object({
   enableFileLogging: z.boolean().default(false),
   fileLogRetentionCount: z.number().int().min(1).default(50),
   logLevel: z.enum(FfmpegLogLevels).optional().default('warning'),
-  languagePreferences: LanguagePreferencesSchema.default({
-    preferences: [{ iso6391: 'en', iso6392: 'eng', displayName: 'English' }],
-  }),
   transcodeDirectory: z.string().default('').optional(),
   scalingAlgorithm: z
     .enum(['bicubic', 'fast_bilinear', 'lanczos', 'spline'])

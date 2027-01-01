@@ -5,6 +5,7 @@ import type {
 } from '@/db/interfaces/ISettingsDB.js';
 import { deepCopy, isProduction } from '@/util/index.js';
 import { type Logger, LoggerFactory } from '@/util/logging/LoggerFactory.js';
+import { deepMerge } from '@tunarr/shared/util';
 import type {
   FeatureFlags,
   FfmpegSettings,
@@ -37,7 +38,6 @@ import {
   XmlTvSettingsSchema,
 } from '@tunarr/types/schemas';
 import { injectable } from 'inversify';
-import { merge } from 'lodash-es';
 import type { Low } from 'lowdb';
 import events from 'node:events';
 import path from 'node:path';
@@ -111,9 +111,6 @@ export const MigrationStateSchema = z.object({
     .describe(
       'Whether the first-run welcome checklist was finished or skipped',
     ),
-  // Set once the legacy language/subtitle preferences have been converted
-  // into stream selection profiles.
-  hasMigratedLegacyStreamSelection: z.boolean().optional().default(false),
   // Set once Plex and Emby programs have been queued for a rescan that
   // rewrites their stored track titles.
   hasQueuedTrackTitleRescan: z.boolean().optional().default(false),
@@ -162,8 +159,6 @@ export const defaultSettings = (dbBasePath: string): SettingsFile => ({
     legacyMigration: false,
     hasMigratedTo1_0: false,
     hasEnabledLogRollByDefault: false,
-    // Fresh installs have no legacy preferences to convert.
-    hasMigratedLegacyStreamSelection: true,
     // Fresh installs have no stored track titles to rewrite.
     hasQueuedTrackTitleRescan: true,
     // Fresh installs index these fields from the start.
@@ -317,7 +312,7 @@ export class SettingsDB extends ITypedEventEmitter implements ISettingsDB {
     settings: Partial<SettingsFile[K]>,
   ) {
     return await this.db.update((oldSettings) => {
-      oldSettings[key] = merge(oldSettings[key], settings);
+      oldSettings[key] = deepMerge(oldSettings[key], settings);
     });
   }
 

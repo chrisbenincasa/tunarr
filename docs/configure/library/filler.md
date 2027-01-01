@@ -20,7 +20,7 @@ Back on the filler list, review the programs and click **Save**.
 
 ![The filler list with two programs, ready to save](/assets/library-filler-save.png)
 
-To use a filler list with your channels, edit your channel and select the [Flex](/configure/channels/flex) tab.
+To use a filler list with your channels, edit your channel and select the [Filler](/configure/channels/flex) tab.
 
 For how Tunarr decides which clip to play at each break, see [How Filler Is Chosen](/configure/library/filler-selection).
 
@@ -38,7 +38,7 @@ When using slot-based scheduling tools ([Slot Editor](/configure/scheduling/rand
 | **Fallback** | During flex time in the slot |
 
 !!! note
-    These filler types are only available in slot-based schedulers. When adding filler directly to a channel via the Flex tab, the filler is used to fill flex time only.
+    These filler types are only available in slot-based schedulers. When adding filler directly to a channel via the Filler tab, the filler is used to fill flex time only.
 
 For details on mid-roll breaks, see the [Mid-Roll Breaks](/configure/scheduling/mid-roll-breaks) scheduling guide.
 

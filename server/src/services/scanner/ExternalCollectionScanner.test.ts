@@ -1309,6 +1309,138 @@ describe('ExternalCollectionScanner', () => {
         expect(mocks.searchService.updatePrograms).not.toHaveBeenCalled();
       });
 
+      it('re-applies search tags for existing members when force is true on scan and scanLibrary', async () => {
+        const msId = makeMediaSourceId();
+        const library = makeLibrary(msId);
+        const mediaSource = makeMediaSource([library], { uuid: msId });
+        const collection = makeCollection({
+          externalId: 'coll-1',
+          libraryId: library.uuid,
+          mediaSourceId: msId,
+          title: 'Marvel Cinematic Universe',
+        });
+        const tag = makeTag(collection.title);
+
+        const movieUuid = v4();
+        const movieExtId = 'movie-ext-1';
+        const showUuid = v4();
+        const showExtId = 'show-ext-1';
+        const episodeUuid = v4();
+
+        useMembershipStore(
+          mocks.externalCollectionsRepo,
+          new Map([
+            [
+              movieUuid,
+              { uuid: movieUuid, type: 'movie', externalKey: movieExtId },
+            ],
+          ]),
+          new Map([
+            [
+              showUuid,
+              { uuid: showUuid, type: 'show', externalKey: showExtId },
+            ],
+          ]),
+        );
+
+        vi.mocked(mocks.mediaSourceDB.getById).mockResolvedValue(mediaSource);
+        vi.mocked(mocks.mediaSourceDB.getLibrary).mockResolvedValue({
+          ...library,
+          mediaSource,
+        } as never);
+        vi.mocked(mocks.tagRepo.upsertTag).mockResolvedValue(tag);
+        scanner.getAllLibraryCollections.mockImplementation(() =>
+          asyncOf(collection),
+        );
+        scanner.getCollectionItems.mockImplementation(() =>
+          asyncOf(makeMovieItem(movieExtId), makeShowItem(showExtId)),
+        );
+        vi.mocked(
+          mocks.programDB.lookupProgramIdsByExternalIds,
+        ).mockResolvedValue([
+          {
+            uuid: movieUuid,
+            type: 'movie',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: movieExtId }],
+          } as never,
+        ]);
+        vi.mocked(
+          mocks.programDB.lookupProgramGroupingIdsByExternalIds,
+        ).mockResolvedValue([
+          {
+            uuid: showUuid,
+            type: 'show',
+            externalIds: [{ sourceType: 'jellyfin', externalKey: showExtId }],
+          } as never,
+        ]);
+        vi.mocked(mocks.programDB.getChildren).mockResolvedValue({
+          results: [{ uuid: episodeUuid, type: 'episode' } as never],
+          total: 1,
+        });
+
+        // Initial sync populates external_collection_programs
+        vi.mocked(mocks.searchService.getPrograms).mockResolvedValue([
+          {
+            id: movieUuid,
+            tags: [],
+            type: 'movie',
+          } as TerminalProgramSearchDocument,
+          {
+            id: showUuid,
+            tags: [],
+            type: 'show',
+          } as ProgramSearchDocument,
+          {
+            id: episodeUuid,
+            tags: [],
+            type: 'episode',
+            grandparent: { id: showUuid, tags: [] },
+          } as unknown as TerminalProgramSearchDocument,
+        ]);
+        await scanner.scan({ mediaSourceId: msId });
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+
+        // Simulate Meilisearch losing tags (e.g. data.ms rebuild) and run forced scanLibrary
+        await scanner.scanLibrary({ libraryId: library.uuid, force: true });
+
+        expect(mocks.searchService.updatePrograms).toHaveBeenCalledWith(
+          expect.arrayContaining([
+            expect.objectContaining({
+              id: movieUuid,
+              tags: ['Marvel Cinematic Universe'],
+            }),
+            expect.objectContaining({
+              id: showUuid,
+              tags: ['Marvel Cinematic Universe'],
+            }),
+            expect.objectContaining({
+              id: episodeUuid,
+              grandparent: expect.objectContaining({
+                tags: ['Marvel Cinematic Universe'],
+              }),
+            }),
+          ]),
+        );
+
+        vi.mocked(mocks.searchService.updatePrograms).mockClear();
+
+        // Also verify forced full scan() re-applies tags
+        await scanner.scan({ mediaSourceId: msId, force: true });
+
+        expect(mocks.searchService.updatePrograms).toHaveBeenCalledWith(
+          expect.arrayContaining([
+            expect.objectContaining({
+              id: movieUuid,
+              tags: ['Marvel Cinematic Universe'],
+            }),
+            expect.objectContaining({
+              id: showUuid,
+              tags: ['Marvel Cinematic Universe'],
+            }),
+          ]),
+        );
+      });
+
       it('removes tag, membership, and search entry when a program or grouping is removed between syncs', async () => {
         const msId = makeMediaSourceId();
         const library = makeLibrary(msId);

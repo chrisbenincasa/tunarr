@@ -37,7 +37,7 @@ describe('pendingOperations', () => {
     await settingsDb.markEmptyTrashRequested(1234);
     expect(settingsDb.pendingOperations.emptyTrashRequestedAt).toBe(1234);
 
-    // lodash `merge` skips `undefined` but does assign `null`, which is what
+    // `deepMerge` skips `undefined` but does assign `null`, which is what
     // makes clearing work through updateBaseSettings.
     await settingsDb.clearEmptyTrashRequested();
     expect(settingsDb.pendingOperations.emptyTrashRequestedAt).toBeNull();
@@ -72,6 +72,37 @@ describe('removed plexStream settings', () => {
     });
 
     expect(parsed.settings).not.toHaveProperty('plexStream');
+    expect(parsed.settings).toEqual(defaults.settings);
+  });
+});
+
+describe('removed legacy stream selection settings', () => {
+  test('a settings file with ffmpeg.languagePreferences and hasMigratedLegacyStreamSelection loads and drops them', () => {
+    const defaults = defaultSettings('/tmp/tunarr-test');
+
+    const parsed = SettingsFileSchema.parse({
+      ...defaults,
+      migration: {
+        ...defaults.migration,
+        hasMigratedLegacyStreamSelection: true,
+      },
+      settings: {
+        ...defaults.settings,
+        ffmpeg: {
+          ...defaults.settings.ffmpeg,
+          languagePreferences: {
+            preferences: [
+              { iso6391: 'en', iso6392: 'eng', displayName: 'English' },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(parsed.settings.ffmpeg).not.toHaveProperty('languagePreferences');
+    expect(parsed.migration).not.toHaveProperty(
+      'hasMigratedLegacyStreamSelection',
+    );
     expect(parsed.settings).toEqual(defaults.settings);
   });
 });

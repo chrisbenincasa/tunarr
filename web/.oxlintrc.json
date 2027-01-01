@@ -37,6 +37,11 @@
       {
         "paths": [
           {
+            "name": "lodash-es",
+            "importNames": ["merge", "mergeWith", "defaultsDeep"],
+            "message": "Lodash merge writes into its first argument, which corrupts shared defaults. Use deepMerge from @tunarr/shared/util, or a shallow assign."
+          },
+          {
             "name": "@mui/material",
             "importNames": ["ToggleButton", "ToggleButtonGroup"],
             "message": "Use Segmented from components/ui instead. See plans/web-redesign.md, Ban list."
@@ -137,7 +142,18 @@
     {
       "files": ["src/components/ui/**"],
       "rules": {
-        "no-restricted-imports": "off"
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "lodash-es",
+                "importNames": ["merge", "mergeWith", "defaultsDeep"],
+                "message": "Lodash merge writes into its first argument, which corrupts shared defaults. Use deepMerge from @tunarr/shared/util, or a shallow assign."
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -147,8 +163,6 @@
         "src/components/base/RouterTabLink.tsx",
         "src/components/base/StandaloneToggleButton.tsx",
         "src/components/channel_config/ChannelProgrammingConfig.tsx",
-        "src/components/channel_config/ChannelSubtitlePreferencesTable.tsx",
-        "src/components/channel_config/EditChannelForm.tsx",
         "src/components/channel_config/ProgrammingSelector.tsx",
         "src/components/channel_config/SelectedProgrammingList.tsx",
         "src/components/channels/ChannelPrograms.tsx",
@@ -169,7 +183,18 @@
         "src/pages/system/TroubleshootPage.tsx"
       ],
       "rules": {
-        "no-restricted-imports": "off"
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "lodash-es",
+                "importNames": ["merge", "mergeWith", "defaultsDeep"],
+                "message": "Lodash merge writes into its first argument, which corrupts shared defaults. Use deepMerge from @tunarr/shared/util, or a shallow assign."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

@@ -46,6 +46,15 @@ Click **New Channel** to create your first channel, which will take you to the [
 
 </div>
 
+## Filtering
+
+The filter at the top of the Channels page narrows the list:
+
+- **All**: Every channel.
+- **Visible**: Channels that don't have Stealth Mode turned on.
+- **Streaming**: Channels someone is watching.
+- **Stealth**: Channels with Stealth Mode turned on, which hides them from TV guides and M3U playlists. The setting is on the channel's **EPG** tab.
+
 ## Bulk Actions
 
 In table view, the Channels page lets you select several channels with the row checkboxes. The selection bar above the table then shows bulk actions, including:

@@ -1,11 +1,13 @@
+import { tag } from '@tunarr/types';
 import { RemoteStream } from '@tunarr/types/schemas';
 import { v4 } from 'uuid';
 import { describe, expect, test } from 'vitest';
-import type { MediaSourceName } from '../db/schema/base.ts';
+import type { MediaSourceId, MediaSourceName } from '../db/schema/base.ts';
 import { ProgramSourceType } from '../db/schema/base.ts';
 import type { ProgramWithRelationsOrm } from '../db/schema/derivedTypes.ts';
 import { ProgramType } from '../db/schema/Program.ts';
 import type { TerminalProgramSearchDocument } from '../services/MeilisearchService.ts';
+import { createFakeProgramOrm } from '../testing/fakes/entityCreators.ts';
 import { ApiProgramConverters } from './ApiProgramConverters.ts';
 
 function makeRemoteProgramRow(
@@ -39,6 +41,8 @@ function makeRemoteProgramRow(
     plexFilePath: null,
     plexRatingKey: null,
     rating: null,
+    audienceRating: null,
+    criticRating: null,
     seasonIcon: null,
     seasonNumber: null,
     seasonUuid: null,
@@ -150,5 +154,69 @@ describe('ApiProgramConverters.convertProgram', () => {
     ]);
     expect(parsed.genres).toEqual([{ name: 'Animation' }]);
     expect(parsed.tags).toEqual(['live', 'featured']);
+  });
+
+  test('passes movie audience and critic ratings through', () => {
+    const row = makeRemoteProgramRow({
+      type: ProgramType.Movie,
+      sourceType: ProgramSourceType.Plex,
+      externalSourceId: 'plex' as MediaSourceName,
+      mediaSourceId: v4(),
+      libraryId: v4(),
+      title: 'Spirited Away',
+      audienceRating: 8.6,
+      criticRating: 9.7,
+    });
+
+    const result = ApiProgramConverters.convertProgram(row, undefined);
+
+    expect(result).toMatchObject({
+      type: 'movie',
+      audienceRating: 8.6,
+      criticRating: 9.7,
+    });
+  });
+
+  test('keeps missing movie ratings null', () => {
+    const row = makeRemoteProgramRow({
+      type: ProgramType.Movie,
+      sourceType: ProgramSourceType.Plex,
+      externalSourceId: 'plex' as MediaSourceName,
+      mediaSourceId: v4(),
+      libraryId: v4(),
+    });
+
+    const result = ApiProgramConverters.convertProgram(row, undefined);
+
+    expect(result).toMatchObject({
+      type: 'movie',
+      audienceRating: null,
+      criticRating: null,
+    });
+  });
+});
+
+describe('ApiProgramConverters.convertProgram with other_video', () => {
+  test('includes summary, plot, and tagline from the program row', () => {
+    const program = createFakeProgramOrm({
+      type: 'other_video',
+      sourceType: 'local',
+      externalKey: '/media/filler.mkv',
+      mediaSourceId: tag<MediaSourceId>('media-source-1'),
+      libraryId: 'library-1',
+      canonicalId: 'canonical-1',
+      summary: 'A local NFO plot',
+      plot: 'A movie-style plot',
+      tagline: 'A tagline',
+    });
+
+    const result = ApiProgramConverters.convertProgram(program, undefined);
+
+    expect(result).toMatchObject({
+      type: 'other_video',
+      summary: 'A local NFO plot',
+      plot: 'A movie-style plot',
+      tagline: 'A tagline',
+    });
   });
 });

@@ -570,7 +570,6 @@ async function prepareTemplate(): Promise<string> {
             streamMode: 'hls',
             transcodeConfigId,
             disableFillerOverlay: false,
-            subtitlesEnabled: false,
           },
         });
         if (channelRes.status !== 201) {

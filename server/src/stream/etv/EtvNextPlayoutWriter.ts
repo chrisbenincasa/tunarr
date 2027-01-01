@@ -22,9 +22,12 @@ import { makeLocalUrl } from '../../util/serverUtil.ts';
 import { ProgramStreamDetailsFetcher } from '../ProgramStreamDetailsFetcher.ts';
 import { StreamProgramCalculator } from '../StreamProgramCalculator.ts';
 import type { StreamDetails, StreamSource } from '../types.ts';
-import { isImageBasedSubtitle } from '../util.ts';
 import { RemoteStreamResolver } from '../remote/RemoteStreamResolver.ts';
 import { WatermarkResolver } from '../WatermarkResolver.ts';
+import {
+  getEtvNextTrackSelectionOptions,
+  isBitmapSubtitle,
+} from './EtvNextTrackSelection.ts';
 import type {
   PlayoutItemMapping,
   PlayoutTrackSelection,
@@ -936,8 +939,8 @@ export class EtvNextPlayoutWriter {
    *
    * On `hls_direct_v2` channels, subtitles that force video transcoding are
    * avoided: in `burn` mode subtitles are omitted altogether; in `convert`
-   * (WebVTT sidecar) mode text-based subtitles are preferred and image-based
-   * subtitles are skipped.
+   * (WebVTT sidecar) mode bitmap subtitles are removed before the profile
+   * runs, so it can fall back to a text track.
    */
   private async selectTracks(
     channel: ChannelOrmWithTranscodeConfig,
@@ -950,15 +953,14 @@ export class EtvNextPlayoutWriter {
       return;
     }
 
-    const copyMode = channel.streamMode === 'hls_direct_v2';
-    const omitSubtitles = copyMode && subtitleMode === 'burn';
-    const sidecarTextOnly = copyMode && subtitleMode === 'convert';
+    const { omitSubtitles, sidecarTextOnly, hints } =
+      getEtvNextTrackSelectionOptions(channel.streamMode, subtitleMode);
 
-    const hints = sidecarTextOnly
-      ? { preferTextBased: true }
-      : omitSubtitles
-        ? { allowUnextracted: true }
-        : undefined;
+    const subtitleStreams = sidecarTextOnly
+      ? (subtitleDetails ?? []).filter(
+          (stream) => !isBitmapSubtitle(stream.codec),
+        )
+      : (subtitleDetails ?? []);
 
     try {
       if (!audioDetails) {
@@ -969,12 +971,12 @@ export class EtvNextPlayoutWriter {
         const subtitleStream = await this.streamSelector.selectSubtitleStream({
           channel,
           lineupItem,
-          subtitleStreams: subtitleDetails ?? [],
+          subtitleStreams,
           ...(hints ? { hints } : {}),
         });
         const usableSubtitle =
           subtitleStream &&
-          (!sidecarTextOnly || !isImageBasedSubtitle(subtitleStream.codec))
+          (!sidecarTextOnly || !isBitmapSubtitle(subtitleStream.codec))
             ? subtitleStream
             : undefined;
         return usableSubtitle ? { subtitleStream: usableSubtitle } : undefined;
@@ -985,14 +987,14 @@ export class EtvNextPlayoutWriter {
           channel,
           lineupItem,
           audioStreams: audioDetails,
-          subtitleStreams: subtitleDetails ?? [],
+          subtitleStreams,
           ...(hints ? { hints } : {}),
         });
 
       const usableSubtitle =
         omitSubtitles ||
         !subtitleStream ||
-        (sidecarTextOnly && isImageBasedSubtitle(subtitleStream.codec))
+        (sidecarTextOnly && isBitmapSubtitle(subtitleStream.codec))
           ? undefined
           : subtitleStream;
 
