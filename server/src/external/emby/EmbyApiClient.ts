@@ -1180,9 +1180,10 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
           const convertedResult = Result.attempt(() => converter(item));
           if (convertedResult.isFailure()) {
             this.logger.error(
-              convertedResult.error,
-              'Failure converting Emby item %s',
-              item.Id,
+              this.itemLogCtx(item.Id, itemType, {
+                err: convertedResult.error,
+              }),
+              'Failure converting Emby item',
             );
             continue;
           }
@@ -1229,6 +1230,19 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
       return this.makeErrorResult('no_access_token', 'No Emby token provided.');
     }
     return super.preRequestValidate(req);
+  }
+
+  private itemLogCtx(
+    itemId: string,
+    itemType: string | undefined,
+    extra?: Record<string, unknown>,
+  ) {
+    return {
+      mediaSourceId: this.options.mediaSource.uuid,
+      itemId,
+      itemType,
+      ...extra,
+    };
   }
 
   private embyApiItemInjection(item: ApiEmbyItem) {
@@ -1342,14 +1356,23 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
     sources: EmbyMediaSourceInfo[],
   ): Maybe<MediaItem> {
     if (sources.length === 0) {
-      this.logger.warn('Empty media sources!');
+      this.logger.warn(
+        this.itemLogCtx(item.Id, item.Type, { itemName: item.Name }),
+        'Emby item has empty media sources',
+      );
       return;
     }
 
     const source = find(sources, { Protocol: 'File' }) ?? sources[0]!;
 
     if (isEmpty(source.MediaStreams)) {
-      this.logger.warn('No media streams!');
+      this.logger.warn(
+        this.itemLogCtx(item.Id, item.Type, {
+          itemName: item.Name,
+          mediaSourceKey: source.Id,
+        }),
+        'Emby media source has no media streams',
+      );
       return;
     }
 
@@ -1473,7 +1496,10 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
 
   private embyApiShowInjection(series: ApiEmbySeries): Nullable<EmbyShow> {
     if (isEmpty(series.Name)) {
-      this.logger.warn('Emby movie ID = %s missing title. Skipping', series.Id);
+      this.logger.warn(
+        this.itemLogCtx(series.Id, 'Series'),
+        'Emby series missing title; skipping',
+      );
       return null;
     }
 

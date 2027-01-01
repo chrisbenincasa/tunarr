@@ -414,3 +414,54 @@ describe('EmbyApiClient playlists', () => {
     expect(track.album).toBeUndefined();
   });
 });
+
+describe('EmbyApiClient structured logging', () => {
+  it('logs item context when media sources are empty or have no streams', async () => {
+    fakeLogger.warn.mockClear();
+    const client = makeMinimalEmbyClient();
+    vi.spyOn(client, 'getItem').mockResolvedValue(
+      Result.success({
+        Id: 'movie-empty',
+        Name: 'Empty Sources Movie',
+        Type: 'Movie',
+        RunTimeTicks: 10_000_000,
+        MediaSources: [],
+      } as never),
+    );
+
+    await client.getMovie('movie-empty');
+
+    expect(fakeLogger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mediaSourceId: 'media-source-emby-1',
+        itemId: 'movie-empty',
+        itemType: 'Movie',
+        itemName: 'Empty Sources Movie',
+      }),
+      'Emby item has empty media sources',
+    );
+  });
+
+  it('logs series context (not movie) when a series is missing a title', async () => {
+    fakeLogger.warn.mockClear();
+    const client = makeMinimalEmbyClient();
+    vi.spyOn(client, 'getItem').mockResolvedValue(
+      Result.success({
+        Id: 'series-no-title',
+        Name: '',
+        Type: 'Series',
+      } as never),
+    );
+
+    await client.getShow('series-no-title');
+
+    expect(fakeLogger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mediaSourceId: 'media-source-emby-1',
+        itemId: 'series-no-title',
+        itemType: 'Series',
+      }),
+      'Emby series missing title; skipping',
+    );
+  });
+});

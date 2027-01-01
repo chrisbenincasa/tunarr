@@ -41,7 +41,7 @@ export class JellyfinItemFinder {
     const program = await this.programDB.getProgramById(programId);
 
     if (!program) {
-      this.logger.warn('No program found with ID: %s', programId);
+      this.logger.warn({ programId }, 'No program found');
       return;
     }
 
@@ -126,7 +126,7 @@ export class JellyfinItemFinder {
   async findForProgramId(programId: string) {
     const program = await this.programDB.getProgramById(programId);
     if (!program) {
-      this.logger.warn('No program found with ID: %s', programId);
+      this.logger.warn({ programId }, 'No program found');
       return;
     }
     return this.findForProgram(program);
@@ -136,14 +136,17 @@ export class JellyfinItemFinder {
     program: ProgramWithExternalIds,
   ): Promise<Maybe<TerminalProgram>> {
     if (program.sourceType !== 'jellyfin') {
-      this.logger.warn('Program does not have source type "jellyfin"');
+      this.logger.warn(
+        { programId: program.uuid, sourceType: program.sourceType },
+        'Program does not have source type "jellyfin"',
+      );
       return;
     }
 
     if (!isNonEmptyString(program.mediaSourceId)) {
       this.logger.error(
-        'Program %s does not have an associated media source ID',
-        program.uuid,
+        { programId: program.uuid, externalKey: program.externalKey },
+        'Program does not have an associated media source ID',
       );
       return;
     }
@@ -154,8 +157,8 @@ export class JellyfinItemFinder {
 
     if (!jfClient) {
       this.logger.error(
-        "Couldn't get jellyfin api client for id: %s",
-        program.mediaSourceId,
+        { programId: program.uuid, mediaSourceId: program.mediaSourceId },
+        "Couldn't get Jellyfin API client for media source",
       );
       return;
     }
@@ -164,7 +167,11 @@ export class JellyfinItemFinder {
     const existingItem = await jfClient.getRawItem(program.externalKey);
     if (existingItem.isSuccess() && isDefined(existingItem.get())) {
       this.logger.error(
-        existingItem,
+        {
+          programId: program.uuid,
+          mediaSourceId: program.mediaSourceId,
+          externalKey: program.externalKey,
+        },
         'Item exists on Jellyfin - no need to find a new match',
       );
       return;
@@ -246,7 +253,17 @@ export class JellyfinItemFinder {
               });
           },
           (err) => {
-            this.logger.error(err, 'Error while querying items on Jellyfin');
+            this.logger.error(
+              {
+                err,
+                programId: program.uuid,
+                mediaSourceId: program.mediaSourceId,
+                title: program.title,
+                externalIdType: type,
+                jellyfinItemType,
+              },
+              'Error while querying items on Jellyfin',
+            );
             return undefined;
           },
         );

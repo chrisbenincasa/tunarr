@@ -132,9 +132,13 @@ export class LocalTvShowScanner extends FileSystemScanner {
 
         if (result.isFailure()) {
           this.logger.error(
-            result.error,
-            'Failed to scan show directory %s',
-            fullPath,
+            {
+              err: result.error,
+              mediaSourceId: context.mediaSource.uuid,
+              libraryId: context.library.uuid,
+              path: fullPath,
+            },
+            'Failed to scan show directory',
           );
         }
 
@@ -241,7 +245,15 @@ export class LocalTvShowScanner extends FileSystemScanner {
     // Locate the tvshow.nfo metadata and parse
     const showResult = await this.loadTvMetadataFromNfo(fullPath);
     if (showResult.isFailure()) {
-      this.logger.error(showResult.error);
+      this.logger.error(
+        {
+          err: showResult.error,
+          mediaSourceId: context.mediaSource.uuid,
+          libraryId: context.library.uuid,
+          path: fullPath,
+        },
+        'Failed to load TV show metadata from NFO',
+      );
       return;
     }
     const showMetadata = showResult.get();
@@ -290,7 +302,16 @@ export class LocalTvShowScanner extends FileSystemScanner {
     mintedShow.artwork.push(
       ...seq.collect(artworkResults, (result) => {
         if (result.isFailure()) {
-          this.logger.error(result.error);
+          this.logger.error(
+            {
+              err: result.error,
+              mediaSourceId: context.mediaSource.uuid,
+              libraryId: context.library.uuid,
+              showTitle: show.title,
+              path: fullPath,
+            },
+            'Failed to scan show artwork',
+          );
           return;
         }
         return result.get();
@@ -570,11 +591,15 @@ export class LocalTvShowScanner extends FileSystemScanner {
 
       if (epResult.isFailure()) {
         this.logger.error(
-          epResult.error,
-          'Failed to scan epsiode at %s%s%s',
-          epFile.parentPath,
-          path.sep,
-          epFile.name,
+          {
+            err: epResult.error,
+            mediaSourceId: context.mediaSource.uuid,
+            libraryId: context.library.uuid,
+            showTitle: show.title,
+            seasonNumber: season.index,
+            path: path.join(epFile.parentPath, epFile.name),
+          },
+          'Failed to scan episode',
         );
       }
     }

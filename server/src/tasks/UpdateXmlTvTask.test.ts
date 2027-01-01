@@ -75,4 +75,36 @@ describe('UpdateXmlTvTask', () => {
 
     expect(runNow).not.toHaveBeenCalled();
   });
+
+  test('logs channelId and outputPath when guide generation fails', async () => {
+    const outputPath = path.join('/tmp', 'guides', 'xmltv.xml');
+    const settingsDB = inMemorySettingsDB({
+      settings: { xmltv: { outputPath } },
+    });
+    const boom = new Error('disk full');
+    const task = new UpdateXmlTvTask(
+      settingsDB,
+      {
+        refreshGuide: vi.fn().mockRejectedValue(boom),
+      } as unknown as TVGuideService,
+      { findByType: vi.fn().mockResolvedValue([]) } as unknown as MediaSourceDB,
+      {} as MediaSourceApiFactory,
+      { push: vi.fn() } as unknown as EventService,
+      {
+        getAllChannels: vi.fn().mockResolvedValue([]),
+      } as unknown as IChannelDB,
+    );
+    const loggerError = vi.spyOn(
+      (task as unknown as { logger: { error: (...args: unknown[]) => void } })
+        .logger,
+      'error',
+    );
+
+    await task.run({ channelId: 'channel-42' });
+
+    expect(loggerError).toHaveBeenCalledWith(
+      { err: boom, channelId: 'channel-42', outputPath },
+      'Unable to update TV guide',
+    );
+  });
 });

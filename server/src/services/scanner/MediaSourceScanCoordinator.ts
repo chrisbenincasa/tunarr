@@ -49,13 +49,19 @@ export class MediaSourceScanCoordinator {
   }: LocalScanRequest): Promise<boolean> {
     const mediaSource = await this.mediaSourceDB.getById(mediaSourceId);
     if (!mediaSource) {
-      this.logger.error('No media source find with ID %s', mediaSourceId);
+      this.logger.error({ mediaSourceId }, 'No media source found');
       return false;
     }
+
+    const mediaSourceCtx = {
+      mediaSourceId: mediaSource.uuid,
+      mediaSourceName: mediaSource.name,
+    };
 
     const mediaSourceType = mediaSource.type;
     if (mediaSourceType !== 'local') {
       this.logger.error(
+        { ...mediaSourceCtx, mediaSourceType },
         'Scanning remote libraries is not supported by this scanner',
       );
       return false;
@@ -72,8 +78,12 @@ export class MediaSourceScanCoordinator {
 
       if (!scanner) {
         this.logger.error(
-          'Could not create scanner for media source: %O',
-          mediaSource,
+          {
+            ...mediaSourceCtx,
+            mediaSourceType,
+            mediaType: mediaSource.mediaType,
+          },
+          'Could not create scanner for media source',
         );
         return false;
       }
@@ -96,9 +106,8 @@ export class MediaSourceScanCoordinator {
         )
         .catch((e) =>
           this.logger.error(
-            e,
-            'Error scanning media source %s',
-            mediaSource.uuid,
+            { err: e, ...mediaSourceCtx },
+            'Error scanning media source',
           ),
         )
         .finally(() => {
@@ -110,14 +119,13 @@ export class MediaSourceScanCoordinator {
     } catch (e) {
       if (e === E_ALREADY_LOCKED) {
         this.logger.error(
-          'Could not acquire lock for mediaSource: %s',
-          mediaSource.uuid,
+          mediaSourceCtx,
+          'Could not acquire lock for media source',
         );
       } else {
         this.logger.error(
-          e,
-          'Error while scheduling scan for mediaSource: %s',
-          mediaSource.uuid,
+          { err: e, ...mediaSourceCtx },
+          'Error while scheduling scan for media source',
         );
       }
       return false;
@@ -132,7 +140,7 @@ export class MediaSourceScanCoordinator {
     const library = await this.mediaSourceDB.getLibrary(libraryId);
 
     if (!library) {
-      this.logger.error('No library found with ID %s', libraryId);
+      this.logger.error({ libraryId }, 'No library found');
       return false;
     }
 
@@ -148,9 +156,18 @@ export class MediaSourceScanCoordinator {
       return false;
     }
 
+    const libraryCtx = {
+      libraryId: library.uuid,
+      libraryName: library.name,
+      mediaSourceId: library.mediaSource.uuid,
+    };
+
     const mediaSourceType = library.mediaSource.type;
     if (mediaSourceType === 'local') {
-      this.logger.error('Scanning local libraries is not supported by scanner');
+      this.logger.error(
+        libraryCtx,
+        'Scanning local libraries is not supported by scanner',
+      );
       return false;
     }
 
@@ -164,7 +181,10 @@ export class MediaSourceScanCoordinator {
       ).orNull();
 
       if (!scanner) {
-        this.logger.error('Could not create scanner for library: %O', library);
+        this.logger.error(
+          { ...libraryCtx, mediaSourceType, mediaType: library.mediaType },
+          'Could not create scanner for library',
+        );
         return false;
       }
 
@@ -191,9 +211,8 @@ export class MediaSourceScanCoordinator {
                   });
                 } catch (e) {
                   this.logger.error(
-                    e,
-                    'Error syncing collections for library %s',
-                    library.uuid,
+                    { err: e, ...libraryCtx },
+                    'Error syncing collections for library',
                   );
                 }
               }
@@ -203,7 +222,10 @@ export class MediaSourceScanCoordinator {
           }),
         )
         .catch((e) =>
-          this.logger.error(e, 'Error scanning library %s', library.uuid),
+          this.logger.error(
+            { err: e, ...libraryCtx },
+            'Error scanning library',
+          ),
         )
         .finally(() => {
           MediaSourceScanCoordinator.signalById.delete(library.uuid);
@@ -213,15 +235,11 @@ export class MediaSourceScanCoordinator {
       return true;
     } catch (e) {
       if (e === E_ALREADY_LOCKED) {
-        this.logger.error(
-          'Could not acquire lock for library: %s',
-          library.uuid,
-        );
+        this.logger.error(libraryCtx, 'Could not acquire lock for library');
       } else {
         this.logger.error(
-          e,
-          'Error while scheduling scan for library: %s',
-          library.uuid,
+          { err: e, ...libraryCtx },
+          'Error while scheduling scan for library',
         );
       }
       return false;

@@ -231,7 +231,14 @@ export abstract class MediaSourceMusicArtistScanner<
       );
 
       if (scanSeasonsResult.isFailure()) {
-        this.logger.warn(scanSeasonsResult.error);
+        this.logger.warn(
+          this.logCtx(context, {
+            err: scanSeasonsResult.error,
+            artistId: artist.externalId,
+            artistTitle: artist.title,
+          }),
+          'Failed to scan albums for artist',
+        );
       }
     }
 
@@ -317,9 +324,12 @@ export abstract class MediaSourceMusicArtistScanner<
 
     if (artistResult.isFailure()) {
       this.logger.warn(
-        artistResult.error,
-        'Error while querying full details for show ID %s.',
-        incomingArtist.externalId,
+        this.logCtx(context, {
+          err: artistResult.error,
+          artistId: incomingArtist.externalId,
+          artistTitle: incomingArtist.title,
+        }),
+        'Error while querying full details for artist',
       );
       return artistResult.recast();
     }
@@ -357,7 +367,14 @@ export abstract class MediaSourceMusicArtistScanner<
     );
 
     if (upsertResult.isFailure()) {
-      this.logger.warn(upsertResult.error, 'Failed to upsert show');
+      this.logger.warn(
+        this.logCtx(context, {
+          err: upsertResult.error,
+          artistId: incomingArtist.externalId,
+          artistTitle: artist.title,
+        }),
+        'Failed to upsert artist',
+      );
       return upsertResult.recast();
     }
 
@@ -375,7 +392,11 @@ export abstract class MediaSourceMusicArtistScanner<
 
     if (indexResult.isFailure()) {
       this.logger.warn(
-        indexResult.error,
+        this.logCtx(context, {
+          err: indexResult.error,
+          artistId: persistedArtist.externalId,
+          artistUuid: persistedArtist.uuid,
+        }),
         'Failed to update search index for artist',
       );
       // Should we skip indexing the rest in this case??
@@ -433,7 +454,15 @@ export abstract class MediaSourceMusicArtistScanner<
         );
 
         if (scanTracksResult.isFailure()) {
-          this.logger.warn(scanTracksResult.error);
+          this.logger.warn(
+            this.logCtx(scanContext, {
+              err: scanTracksResult.error,
+              artistId: artist.externalId,
+              albumId: album.externalId,
+              albumTitle: album.title,
+            }),
+            'Failed to scan tracks for album',
+          );
         }
       }
 
@@ -486,9 +515,13 @@ export abstract class MediaSourceMusicArtistScanner<
 
     if (fullAlbumResult.isFailure()) {
       this.logger.warn(
-        fullAlbumResult.error,
-        'Error while querying full details for season ID %s.',
-        album.externalId,
+        this.logCtx(scanContext, {
+          err: fullAlbumResult.error,
+          artistId: artist.externalId,
+          albumId: album.externalId,
+          albumTitle: album.title,
+        }),
+        'Error while querying full details for album',
       );
       return fullAlbumResult.recast();
     }
@@ -540,7 +573,15 @@ export abstract class MediaSourceMusicArtistScanner<
     );
 
     if (upsertResult.isFailure()) {
-      this.logger.warn(upsertResult.error);
+      this.logger.warn(
+        this.logCtx(scanContext, {
+          err: upsertResult.error,
+          artistId: artist.externalId,
+          albumId: fullAlbum.externalId,
+          albumTitle: fullAlbum.title,
+        }),
+        'Failed to upsert album',
+      );
       return upsertResult.recast();
     }
 
@@ -707,5 +748,16 @@ export abstract class MediaSourceMusicArtistScanner<
     return (
       grouping.sourceType === this.mediaSourceType && grouping.type === 'album'
     );
+  }
+
+  private logCtx(
+    context: ScanContext<ApiClientTypeT>,
+    extra: Record<string, unknown>,
+  ) {
+    return {
+      mediaSourceId: context.mediaSource.uuid,
+      libraryId: context.library.uuid,
+      ...extra,
+    };
   }
 }

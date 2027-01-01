@@ -95,7 +95,13 @@ export abstract class FileSystemScanner {
     const libraries = configuredLibraries(req.mediaSource.libraries);
 
     if (libraries.length === 0) {
-      this.logger.warn('Media source has no paths to scan.');
+      this.logger.warn(
+        {
+          mediaSourceId: req.mediaSource.uuid,
+          mediaSourceName: req.mediaSource.name,
+        },
+        'Media source has no paths to scan.',
+      );
       return;
     }
 
@@ -122,9 +128,13 @@ export abstract class FileSystemScanner {
         });
       } catch (e) {
         this.logger.error(
-          e,
-          'Error scanning local path: %s',
-          localPath.externalKey,
+          {
+            err: e,
+            mediaSourceId: req.mediaSource.uuid,
+            libraryId: localPath.uuid,
+            path: localPath.externalKey,
+          },
+          'Error scanning local path',
         );
       } finally {
         this.mediaSourceProgressService.scanEnded(req.mediaSource.uuid);
@@ -447,8 +457,8 @@ export abstract class FileSystemScanner {
   ) {
     if (possibleArtworkNames.length === 0) {
       this.logger.warn(
-        'Tried to scan unsupported artwork type: %s',
-        artworkType,
+        { artworkType, path: fullPath },
+        'Tried to scan unsupported artwork type',
       );
       return Result.success(undefined);
     }
@@ -476,10 +486,8 @@ export abstract class FileSystemScanner {
 
     scanResult.ifError((e) => {
       this.logger.error(
-        e,
-        'Failed to scan artwork of type %s for item %s',
-        artworkType,
-        fullPath,
+        { err: e, artworkType, path: fullPath, artPath },
+        'Failed to scan artwork',
       );
     });
 

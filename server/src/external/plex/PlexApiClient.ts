@@ -201,7 +201,14 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
     try {
       const res = await this.doRequest<PlexMediaContainerResponse<T>>(req);
       if (isUndefined(res?.MediaContainer)) {
-        this.logger.error(res, 'Expected MediaContainer, got %O', res);
+        this.logger.error(
+          {
+            mediaSourceId: this.options.mediaSource.uuid,
+            path,
+            responseType: typeof res,
+          },
+          'Expected MediaContainer in Plex response',
+        );
         return this.makeErrorResult('parse_error');
       }
 
@@ -539,7 +546,17 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
     collection: PlexLibraryCollection,
   ): Collection {
     if (!collection.childCount) {
-      this.logger.warn('Found collection without subtype: %O', collection);
+      this.logger.warn(
+        {
+          mediaSourceId: this.options.mediaSource.uuid,
+          libraryId: library.uuid,
+          ratingKey: collection.ratingKey,
+          title: collection.title,
+          subtype: collection.subtype,
+          childCount: collection.childCount,
+        },
+        'Found Plex collection without childCount/subtype',
+      );
     }
     return {
       type: 'collection',
@@ -1119,7 +1136,17 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
         break;
     }
     if (result.isFailure()) {
-      this.logger.warn(result.error, `Unable to convert Plex item: %O`, item);
+      this.logger.warn(
+        {
+          err: result.error,
+          mediaSourceId: this.options.mediaSource.uuid,
+          libraryId: library.uuid,
+          ratingKey: item.ratingKey,
+          itemType: item.type,
+          title: item.title,
+        },
+        'Unable to convert Plex item',
+      );
       return null;
     }
     return result.get();
@@ -1177,7 +1204,14 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
       const result = await this.doGetPath<PlexDvrsResponse>('/livetv/dvrs');
       return result?.Dvr ?? [];
     } catch (err) {
-      this.logger.error(err, 'GET /livetv/drs failed');
+      this.logger.error(
+        {
+          err,
+          mediaSourceId: this.options.mediaSource.uuid,
+          mediaSourceName: this.options.mediaSource.name,
+        },
+        'GET /livetv/dvrs failed',
+      );
       throw err;
     }
   }
@@ -1201,7 +1235,15 @@ export class PlexApiClient extends MediaSourceApiClient<PlexTypes> {
     });
 
     if (isError(response)) {
-      this.logger.error(response);
+      this.logger.error(
+        {
+          err: response,
+          mediaSourceId: this.options.mediaSource.uuid,
+          mediaSourceName: this.options.mediaSource.name,
+          url: 'https://plex.tv/devices.xml',
+        },
+        'Failed to fetch Plex devices',
+      );
       return;
     }
 

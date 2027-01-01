@@ -454,7 +454,16 @@ export class SubtitleExtractorTask extends Task2<
     });
 
     if (stream.isFailure()) {
-      this.logger.error(stream.error);
+      this.logger.error(
+        {
+          err: stream.error,
+          programId: dbProgram.uuid,
+          programTitle: dbProgram.title,
+          mediaSourceId: mediaSource.uuid,
+          mediaSourceType: mediaSource.type,
+        },
+        'Failed to fetch stream details for subtitle extraction',
+      );
       return;
     }
 
@@ -566,7 +575,17 @@ export class SubtitleExtractorTask extends Task2<
     });
 
     if (outputResult.isFailure()) {
-      this.logger.warn(outputResult.error, 'Failed to extract subtitles');
+      this.logger.warn(
+        {
+          err: outputResult.error,
+          programId: dbProgram.uuid,
+          programTitle: dbProgram.title,
+          mediaSourceId: mediaSource.uuid,
+          streamPath: stream.get().streamSource.path,
+          streamIndexes: subtitlesToSave.map((s) => s.subtitle.index),
+        },
+        'Failed to extract subtitles',
+      );
       return;
     }
 
@@ -592,9 +611,20 @@ export class SubtitleExtractorTask extends Task2<
       }),
     );
 
-    for (const result of copyResults) {
+    for (const [index, result] of copyResults.entries()) {
       if (result.status === 'rejected') {
-        this.logger.warn(result.reason, 'Failed to copy tmp subtitles');
+        const target = subtitlesToSave[index];
+        this.logger.warn(
+          {
+            err: result.reason,
+            programId: dbProgram.uuid,
+            programTitle: dbProgram.title,
+            streamIndex: target?.subtitle.index,
+            tmpPath: target?.tmpPath,
+            outPath: target?.outPath,
+          },
+          'Failed to copy extracted subtitle file',
+        );
       }
     }
   }

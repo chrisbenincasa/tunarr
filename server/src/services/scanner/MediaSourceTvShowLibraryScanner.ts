@@ -197,7 +197,14 @@ export abstract class MediaSourceTvShowLibraryScanner<
       );
 
       if (showResult.isFailure() || !showResult.get()) {
-        this.logger.warn('Failed to scan show. Continuing.');
+        this.logger.warn(
+          this.logCtx(context, {
+            ...(showResult.isFailure() ? { err: showResult.error } : {}),
+            showId: show.externalId,
+            showTitle: show.title,
+          }),
+          'Failed to scan show; continuing',
+        );
         continue;
       }
 
@@ -360,7 +367,11 @@ export abstract class MediaSourceTvShowLibraryScanner<
 
     if (indexResult.isFailure()) {
       this.logger.warn(
-        indexResult.error,
+        this.logCtx(context, {
+          err: indexResult.error,
+          showId: persistedShow.externalId,
+          showUuid: persistedShow.uuid,
+        }),
         'Failed to update search index for show',
       );
       // Should we skip indexing the rest in this case??
@@ -416,6 +427,10 @@ export abstract class MediaSourceTvShowLibraryScanner<
           continue;
         } else if (!persistedSeason.get()) {
           this.logger.error(
+            this.logCtx(scanContext, {
+              showId: show.externalId,
+              seasonId: season.externalId,
+            }),
             'Bad state - existing season found but not properly returned by the DB.',
           );
           continue;
@@ -428,7 +443,14 @@ export abstract class MediaSourceTvShowLibraryScanner<
         );
 
         if (scanEpisodesResult.isFailure()) {
-          this.logger.warn(scanEpisodesResult.error);
+          this.logger.warn(
+            this.logCtx(scanContext, {
+              err: scanEpisodesResult.error,
+              showId: show.externalId,
+              seasonId: season.externalId,
+            }),
+            'Failed to scan episodes for season',
+          );
         }
       }
 
@@ -532,7 +554,14 @@ export abstract class MediaSourceTvShowLibraryScanner<
     );
 
     if (upsertResult.isFailure()) {
-      this.logger.warn(upsertResult.error);
+      this.logger.warn(
+        this.logCtx(scanContext, {
+          err: upsertResult.error,
+          showId: show.externalId,
+          seasonId: fullSeason.externalId,
+        }),
+        'Failed to upsert season',
+      );
       return upsertResult.recast();
     }
 
@@ -720,4 +749,15 @@ export abstract class MediaSourceTvShowLibraryScanner<
   protected abstract isShowT(grouping: ProgramGrouping): grouping is ShowT;
 
   protected abstract isSeasonT(grouping: ProgramGrouping): grouping is SeasonT;
+
+  private logCtx(
+    context: ScanContext<ApiClientTypeT>,
+    extra: Record<string, unknown>,
+  ) {
+    return {
+      mediaSourceId: context.mediaSource.uuid,
+      libraryId: context.library.uuid,
+      ...extra,
+    };
+  }
 }
