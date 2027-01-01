@@ -104,100 +104,103 @@ export const videoApiRouter: RouterPluginAsyncCallback = async (fastify) => {
    * Internal endpoint which returns the single, raw stream for a video
    * at the given time, or "now"
    */
-  fastify.get(
-    '/stream:ext(^\\.[mkv|ts|mp4]+)',
-    {
-      schema: {
-        hide: true,
-        params: z.object({
-          ext: z.enum(['.mkv', '.ts', '.mp4']).optional(),
-        }),
-        querystring: z.object({
-          channel: z.coerce.number().or(z.uuid()),
-          audioOnly: TruthyQueryParam.catch(false),
-          mode: ChannelStreamModeSchema,
-          startTime: z.coerce.number().optional(),
-          token: z.uuid().optional(),
-        }),
-      },
-      onRequest(req, _, done) {
-        logger.debug('Raw stream requested: %s', req.raw.url);
-        done();
-      },
-      onError(req, _, e) {
-        logger.error(e, 'Error on /stream: %s', req.raw.url);
-      },
-    },
-    async (req, res) => {
-      const videoStream = container.get(VideoStream);
-
-      const channel = await req.serverCtx.channelDB.getChannel(
-        req.query.channel,
-      );
-
-      if (isNil(channel)) {
-        return res.status(404).send();
-      }
-
-      // Consult on-demand service to see if we need to adjust the "start" timestamp for
-      // this stream. If not, we just return the timestamp we gave it.
-      let now = req.query.startTime ?? +dayjs();
-      now = await req.serverCtx.onDemandChannelService.getLiveTimestamp(
-        channel.uuid,
-        now,
-      );
-
-      logger.debug('Starting stream timestamp: %s', dayjs(now).format());
-
-      const rawStreamResult = await videoStream.startStream(
-        {
-          channel: req.query.channel,
-          audioOnly: req.query.audioOnly ?? false,
-          streamMode: req.query.mode,
-          sessionToken: req.query.token,
+  for (const streamPath of ['/stream', '/stream:ext(^\\.(?:mkv|ts|mp4)$)']) {
+    fastify.get(
+      streamPath,
+      {
+        schema: {
+          hide: true,
+          params: z.object({
+            ext: z.enum(['.mkv', '.ts', '.mp4']).optional(),
+          }),
+          querystring: z.object({
+            channel: z.coerce.number().or(z.uuid()),
+            audioOnly: TruthyQueryParam.catch(false),
+            mode: ChannelStreamModeSchema,
+            startTime: z.coerce.number().optional(),
+            token: z.uuid().optional(),
+          }),
         },
-        now,
-        true,
-      );
+        onRequest(req, _, done) {
+          logger.debug('Raw stream requested: %s', req.raw.url);
+          done();
+        },
+        onError(req, _, e, done) {
+          logger.error(e, 'Error on /stream: %s', req.raw.url);
+          done();
+        },
+      },
+      async (req, res) => {
+        const videoStream = container.get(VideoStream);
 
-      if (rawStreamResult.type === 'error') {
-        logger.error(
-          rawStreamResult.error ?? null,
-          'Error starting stream! Message: %s',
-          rawStreamResult.message,
+        const channel = await req.serverCtx.channelDB.getChannel(
+          req.query.channel,
         );
+
+        if (isNil(channel)) {
+          return res.status(404).send();
+        }
+
+        // Consult on-demand service to see if we need to adjust the "start" timestamp for
+        // this stream. If not, we just return the timestamp we gave it.
+        let now = req.query.startTime ?? +dayjs();
+        now = await req.serverCtx.onDemandChannelService.getLiveTimestamp(
+          channel.uuid,
+          now,
+        );
+
+        logger.debug('Starting stream timestamp: %s', dayjs(now).format());
+
+        const rawStreamResult = await videoStream.startStream(
+          {
+            channel: req.query.channel,
+            audioOnly: req.query.audioOnly ?? false,
+            streamMode: req.query.mode,
+            sessionToken: req.query.token,
+          },
+          now,
+          true,
+        );
+
+        if (rawStreamResult.type === 'error') {
+          logger.error(
+            rawStreamResult.error ?? null,
+            'Error starting stream! Message: %s',
+            rawStreamResult.message,
+          );
+          return res
+            .status(rawStreamResult.httpStatus)
+            .send(rawStreamResult.message);
+        }
+
+        req.raw.on('close', () => {
+          logger.debug('Client closed video stream, stopping it now.');
+          // TODO if HLS stream, check the session to see if we can clean it up
+          rawStreamResult.stop();
+        });
+
+        const settings = req.serverCtx.settings.ffmpegSettings();
+
+        const contentType = match([
+          req.query.mode,
+          settings.hlsDirectOutputFormat,
+        ])
+          .with(
+            [P.union('hls', 'mpegts', 'hls_direct_v2'), P._],
+            () => 'video/mp2t',
+          )
+          .with(['hls_slower', P._], () => 'video/nut')
+          .with(['hls_direct', 'mpegts'], () => 'video/mp2t')
+          .with(['hls_direct', 'mkv'], () => 'video/matroska')
+          .with(['hls_direct', 'mp4'], () => 'video/mp4')
+          .exhaustive();
+
         return res
-          .status(rawStreamResult.httpStatus)
-          .send(rawStreamResult.message);
-      }
-
-      req.raw.on('close', () => {
-        logger.debug('Client closed video stream, stopping it now.');
-        // TODO if HLS stream, check the session to see if we can clean it up
-        rawStreamResult.stop();
-      });
-
-      const settings = req.serverCtx.settings.ffmpegSettings();
-
-      const contentType = match([
-        req.query.mode,
-        settings.hlsDirectOutputFormat,
-      ])
-        .with(
-          [P.union('hls', 'mpegts', 'hls_direct_v2'), P._],
-          () => 'video/mp2t',
-        )
-        .with(['hls_slower', P._], () => 'video/nut')
-        .with(['hls_direct', 'mpegts'], () => 'video/mp2t')
-        .with(['hls_direct', 'mkv'], () => 'video/matroska')
-        .with(['hls_direct', 'mp4'], () => 'video/mp4')
-        .exhaustive();
-
-      return res
-        .header('Content-Type', contentType)
-        .send(rawStreamResult.stream);
-    },
-  );
+          .header('Content-Type', contentType)
+          .send(rawStreamResult.stream);
+      },
+    );
+  }
 
   /**
    * Return a playlist in ffconcat file format for the given channel number

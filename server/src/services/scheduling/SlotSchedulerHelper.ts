@@ -1,5 +1,9 @@
-import { seq } from '@tunarr/shared/util';
-import type { BaseSlot } from '@tunarr/types/api';
+import { isNonEmptyString, seq } from '@tunarr/shared/util';
+import {
+  type BaseSlot,
+  type BaseSlotWithFiller,
+  slotHasFiller,
+} from '@tunarr/types/api';
 import { inject, injectable } from 'inversify';
 import {
   flatten,
@@ -23,6 +27,7 @@ import { InjectLogger } from '../../util/inject.ts';
 import type { Logger } from '../../util/logging/LoggerFactory.ts';
 import { flipMap } from '../../util/seq.ts';
 import { SmartCollectionMaterializer } from '../SmartCollectionMaterializer.ts';
+import type { ChapterInfo } from './midRollBreakRules.ts';
 import type { SlotScheduleServiceRequest } from './RandomSlotSchedulerService.ts';
 import type {
   CustomShowContext,
@@ -114,6 +119,33 @@ export class SlotSchedulerHelper {
     }
 
     return slotPrograms;
+  }
+
+  // Most schedules never place breaks at chapters, so they skip the query.
+  async loadMidRollChapters(
+    slots: BaseSlot[],
+    slotPrograms: SlotSchedulerProgram[],
+  ): Promise<Map<string, ChapterInfo[]> | undefined> {
+    const chapterSlots = slots.filter(
+      (slot): slot is BaseSlotWithFiller =>
+        slotHasFiller(slot) &&
+        slot.midRoll?.breakRule?.type === 'chapters' &&
+        (slot.filler?.some((filler) => filler.types.includes('mid')) ?? false),
+    );
+    if (chapterSlots.length === 0) {
+      return;
+    }
+
+    const programIds = slotPrograms
+      .filter((program) =>
+        chapterSlots.some((slot) => programMayUseChapterMidRoll(program, slot)),
+      )
+      .map((program) => program.uuid);
+    if (programIds.length === 0) {
+      return;
+    }
+
+    return this.programDB.getChaptersByProgramIds(programIds);
   }
 
   // New requests must not reference a custom show with nothing to schedule.
@@ -408,5 +440,38 @@ export class SlotSchedulerHelper {
     }
 
     return channelAndLineup.programs;
+  }
+}
+
+function programMayUseChapterMidRoll(
+  program: SlotSchedulerProgram,
+  slot: BaseSlotWithFiller,
+): boolean {
+  const allowedTypes = slot.midRoll?.programTypes;
+  if (allowedTypes && allowedTypes.length > 0) {
+    if (
+      program.type === 'remote_stream' ||
+      !allowedTypes.includes(program.type)
+    ) {
+      return false;
+    }
+  }
+
+  switch (slot.type) {
+    case 'show': {
+      if (program.type !== 'episode') {
+        return false;
+      }
+      const showUuid = isNonEmptyString(program.show?.uuid)
+        ? program.show.uuid
+        : program.tvShowUuid;
+      return showUuid === slot.showId;
+    }
+    case 'custom-show':
+      return program.parentCustomShows.some(
+        (cs) => cs.customShowId === slot.customShowId,
+      );
+    case 'smart-collection':
+      return program.parentSmartCollections.includes(slot.smartCollectionId);
   }
 }

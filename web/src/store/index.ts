@@ -1,5 +1,6 @@
 import type { Maybe } from '@/types/util.ts';
-import { get, isNil, isObject, isUndefined, merge } from 'lodash-es';
+import { deepMerge } from '@tunarr/shared/util';
+import { get, isNil, isObject, isUndefined } from 'lodash-es';
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -104,13 +105,11 @@ const useStore = create<State>()(
 
             return {
               ...currentState,
-              theme: merge(
-                {},
+              theme: deepMerge(
                 currentState.theme ?? {},
                 isObject(persistedTheme) ? persistedTheme : {},
               ),
-              settings: merge(
-                {},
+              settings: deepMerge(
                 currentState.settings ?? {},
                 parsedSettings ?? {},
               ),

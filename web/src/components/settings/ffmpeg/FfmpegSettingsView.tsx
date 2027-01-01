@@ -28,6 +28,7 @@ import {
 import { useStore } from '@tanstack/react-form';
 import { Link } from '@tanstack/react-router';
 import type { FfmpegSettings } from '@tunarr/types';
+import type { VersionApiResponse } from '@tunarr/types/api';
 import { FfmpegLogLevels } from '@tunarr/types/schemas';
 import { isNonEmptyString } from '@tunarr/shared/util';
 import { capitalize } from 'lodash-es';
@@ -42,7 +43,8 @@ import {
   firstFormError,
 } from './ffmpegSettingsForm.ts';
 
-// The server reports this version when it can't run the configured ffmpeg.
+// The server reports this version when it can't run the configured ffmpeg or
+// can't read a version from its output.
 const UnknownFfmpegVersion = 'unknown';
 
 export type FfmpegSettingsTab =
@@ -56,6 +58,7 @@ export type FfmpegSettingsViewProps = {
   defaultValues: FfmpegSettingsFormValues;
   isInContainer: boolean;
   ffmpegVersion?: string;
+  ffmpegError?: VersionApiResponse['ffmpegError'];
   remoteToolsPanel?: ReactNode;
   initialTab?: FfmpegSettingsTab;
 
@@ -68,6 +71,7 @@ export const FfmpegSettingsView = ({
   defaultValues,
   isInContainer,
   ffmpegVersion,
+  ffmpegError,
   remoteToolsPanel,
   initialTab = 'general',
   layout,
@@ -235,8 +239,17 @@ export const FfmpegSettingsView = ({
                               >
                                 {changed ? (
                                   <Trans>Checked when you save</Trans>
-                                ) : ffmpegVersion === UnknownFfmpegVersion ? (
+                                ) : ffmpegError?.reason === 'not_found' ? (
                                   <Trans>FFmpeg not found at this path</Trans>
+                                ) : ffmpegError ? (
+                                  <Trans>
+                                    Found ffmpeg, but could not run it:{' '}
+                                    {ffmpegError.message}
+                                  </Trans>
+                                ) : ffmpegVersion === UnknownFfmpegVersion ? (
+                                  <Trans>
+                                    Found ffmpeg, but could not read its version
+                                  </Trans>
                                 ) : (
                                   <Trans>Found ffmpeg {ffmpegVersion}</Trans>
                                 )}

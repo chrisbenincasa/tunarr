@@ -6,6 +6,7 @@ import { inject, injectable } from 'inversify';
 import type { Kysely } from 'kysely';
 import { chunk, isEmpty, uniq } from 'lodash-es';
 import { throttledAccumulate, throttledLoop } from '../../util/seq.ts';
+import type { ProgramChapter } from '../schema/ProgramChapter.ts';
 import type { ProgramExternalId } from '../schema/ProgramExternalId.ts';
 import { ProgramGroupingType } from '../schema/ProgramGrouping.ts';
 import type { DB } from '../schema/db.ts';
@@ -112,6 +113,46 @@ export class BasicProgramRepository {
         });
       },
     );
+  }
+
+  async getChaptersByProgramIds(
+    ids: string[] | readonly string[],
+    batchSize: number = 500,
+  ): Promise<Map<string, ProgramChapter[]>> {
+    const versions = await throttledAccumulate(
+      chunk(uniq(ids), batchSize),
+      async (idChunk) => {
+        return await this.drizzleDB.query.programVersion.findMany({
+          columns: { programId: true },
+          where: (fields, { inArray }) => inArray(fields.programId, idChunk),
+          orderBy: (fields, { asc }) => [
+            asc(fields.createdAt),
+            asc(fields.uuid),
+          ],
+          with: {
+            chapters: {
+              orderBy: (fields, { asc }) => [
+                asc(fields.startTime),
+                asc(fields.endTime),
+              ],
+            },
+          },
+        });
+      },
+    );
+
+    const seenProgramIds = new Set<string>();
+    const chaptersByProgramId = new Map<string, ProgramChapter[]>();
+    for (const { programId, chapters } of versions) {
+      if (seenProgramIds.has(programId)) {
+        continue;
+      }
+      seenProgramIds.add(programId);
+      if (chapters.length > 0) {
+        chaptersByProgramId.set(programId, chapters);
+      }
+    }
+    return chaptersByProgramId;
   }
 
   async getGuideProgramsByIds(

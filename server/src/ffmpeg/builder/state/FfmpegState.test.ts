@@ -4,10 +4,15 @@ import {
   FileOutputLocation,
   HlsDirectOutputFormat,
   HlsOutputFormat,
+  MkvOutputFormat,
+  Mp4OutputFormat,
   MpegTsOutputFormat,
+  NutOutputFormat,
   StdoutOutputLocation,
 } from '../constants.ts';
+import { FrameSize } from '../types.ts';
 import { FfmpegState } from './FfmpegState.ts';
+import { FrameState } from './FrameState.ts';
 
 const version: FfmpegVersionResult = {
   versionString: 'unknown',
@@ -56,5 +61,65 @@ describe('FfmpegState output isolation', () => {
     expect(FfmpegState.defaultWithVersion(version).outputLocation).toEqual({
       type: 'stdout',
     });
+  });
+
+  test('states with different HLS options keep their own playlist path', () => {
+    const makeState = (segmentBaseDirectory: string) =>
+      FfmpegState.create({
+        version,
+        outputFormat: HlsOutputFormat({
+          ...defaultHlsOptions,
+          segmentBaseDirectory,
+        }),
+      });
+
+    const first = makeState('/tmp/first');
+    const second = makeState('/tmp/second');
+
+    expect(first.hlsPlaylistPath).toBe('/tmp/first/stream_%v/stream.m3u8');
+    expect(second.hlsPlaylistPath).toBe('/tmp/second/stream_%v/stream.m3u8');
+  });
+});
+
+describe('undefined fields', () => {
+  test('FfmpegState keeps its defaults', () => {
+    const state = FfmpegState.create({
+      version,
+      threadCount: undefined,
+      vaapiDevice: undefined,
+      softwareScalingAlgorithm: undefined,
+    });
+
+    expect(state.threadCount).toBeNull();
+    expect(state.vaapiDevice).toBeNull();
+    expect(state.softwareScalingAlgorithm).toBe('fast_bilinear');
+  });
+
+  test('FrameState keeps its defaults', () => {
+    const state = new FrameState({
+      isAnamorphic: false,
+      scaledSize: FrameSize.FHD,
+      paddedSize: FrameSize.FHD,
+      videoBitrate: undefined,
+      videoPreset: undefined,
+    });
+
+    expect(state.videoBitrate).toBeNull();
+    expect(state.videoPreset).toBeNull();
+  });
+});
+
+describe('output constants', () => {
+  test.each([
+    ['MpegTsOutputFormat', MpegTsOutputFormat],
+    ['MkvOutputFormat', MkvOutputFormat],
+    ['Mp4OutputFormat', Mp4OutputFormat],
+    ['NutOutputFormat', NutOutputFormat],
+    ['StdoutOutputLocation', StdoutOutputLocation],
+  ])('writing to %s throws', (_, constant) => {
+    const { type } = constant;
+
+    // Writes the value it already has, so a failure can't break other tests.
+    expect(() => Object.assign(constant, { type })).toThrow(TypeError);
   });
 });

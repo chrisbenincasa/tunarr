@@ -100,6 +100,39 @@ describe('SmartCollectionMaterializer', () => {
     expect(withoutMissing['coll-1']?.map((p) => p.uuid)).toEqual(['movie-ok']);
   });
 
+  test('keeps a direct episode match when another collection matches its show', async () => {
+    const ep1 = makeProgram('ep-1', { type: 'episode' });
+    const ep2 = makeProgram('ep-2', { type: 'episode' });
+
+    const smartCollectionsDB = {
+      materializeSmartCollection: vi
+        .fn()
+        .mockImplementation((id: string) =>
+          Promise.resolve(
+            id === 'show-coll'
+              ? ([{ id: 'show-1', type: 'show' }] as ProgramSearchDocument[])
+              : ([{ id: 'ep-1', type: 'episode' }] as ProgramSearchDocument[]),
+          ),
+        ),
+    } as unknown as SmartCollectionsDB;
+
+    const programDB = {
+      getProgramGroupingDescendants: vi.fn().mockResolvedValue([ep1, ep2]),
+      getProgramsByIds: vi.fn().mockResolvedValue([]),
+    } as unknown as IProgramDB;
+
+    const materializer = new SmartCollectionMaterializer(
+      smartCollectionsDB,
+      programDB,
+    );
+
+    const result = await materializer.materialize(['show-coll', 'ep-coll']);
+
+    expect(result['show-coll']?.map((p) => p.uuid)).toEqual(['ep-1', 'ep-2']);
+    expect(result['ep-coll']?.map((p) => p.uuid)).toEqual(['ep-1']);
+    expect(programDB.getProgramsByIds).toHaveBeenCalledWith([]);
+  });
+
   test('returns empty object when given no collection IDs', async () => {
     const smartCollectionsDB = {
       materializeSmartCollection: vi.fn(),

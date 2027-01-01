@@ -1,5 +1,8 @@
 import { ChildProcessHelper } from '@/util/ChildProcessHelper.js';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import fs from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FfmpegInfo, parseVideoDecoderNames } from './ffmpegInfo.ts';
 
 const decodersOutput = `Decoders:
@@ -52,6 +55,7 @@ describe('FfmpegInfo version checks', () => {
       versionString: 'unknown',
       isUnknown: true,
       error: 'EACCES: permission denied',
+      errorReason: 'failed_to_run',
     });
   });
 
@@ -65,6 +69,7 @@ describe('FfmpegInfo version checks', () => {
       versionString: 'unknown',
       isUnknown: true,
       error: 'spawn failed',
+      errorReason: 'failed_to_run',
     });
   });
 
@@ -78,7 +83,50 @@ describe('FfmpegInfo version checks', () => {
       versionString: 'unknown',
       isUnknown: true,
       error: 'ENOENT',
+      errorReason: 'failed_to_run',
     });
+  });
+
+  describe('with real files', () => {
+    let dir: string;
+
+    beforeEach(async () => {
+      dir = await fs.mkdtemp(path.join(tmpdir(), 'tunarr-ffmpeg-info-'));
+    });
+
+    afterEach(async () => {
+      await fs.rm(dir, { recursive: true, force: true });
+    });
+
+    test('reports not_found when the executable does not exist', async () => {
+      const missing = path.join(dir, 'ffmpeg');
+      const info = new FfmpegInfo(missing, missing);
+
+      expect((await info.getVersion()).errorReason).toBe('not_found');
+      expect((await info.getFfprobeVersion()).errorReason).toBe('not_found');
+    });
+
+    test('reports failed_to_run when the file is not executable', async () => {
+      const file = path.join(dir, 'ffmpeg');
+      await fs.writeFile(file, 'not a program', { mode: 0o644 });
+
+      const result = await new FfmpegInfo(file, file).getVersion();
+      expect(result.errorReason).toBe('failed_to_run');
+    });
+
+    test.skipIf(process.platform === 'win32')(
+      'reports failed_to_run when the interpreter is missing',
+      async () => {
+        const file = path.join(dir, 'ffmpeg');
+        await fs.writeFile(file, `#!${dir}/no-such-interpreter\n`, {
+          mode: 0o755,
+        });
+
+        const result = await new FfmpegInfo(file, file).getVersion();
+        expect(result.error).toContain('ENOENT');
+        expect(result.errorReason).toBe('failed_to_run');
+      },
+    );
   });
 
   test.each([

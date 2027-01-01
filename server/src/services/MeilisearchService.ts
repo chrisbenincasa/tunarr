@@ -1831,7 +1831,10 @@ export class MeilisearchService implements ISearchService {
 
     let filter: Maybe<string>;
     if (request.filter) {
-      filter = MeilisearchService.buildFilterExpression(index, request.filter);
+      filter = MeilisearchService.buildFilterExpression(
+        index,
+        await this.searchParser.preprocessSearchFilter(request.filter),
+      );
     }
 
     if (

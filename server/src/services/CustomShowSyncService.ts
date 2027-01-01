@@ -23,6 +23,7 @@ import {
 import { inject, injectable } from 'inversify';
 import { groupBy, mapValues, sortBy } from 'lodash-es';
 import { groupByUniq, zipWithIndex } from '../util/index.ts';
+import { JellyfinEmbyHierarchyTraversal } from './JellyfinEmbyHierarchyTraversal.ts';
 import { PlexHierarchyTraversal } from './PlexItemEnumerator.ts';
 import type { GenericMediaSourceScannerFactory } from './scanner/MediaSourceScanner.ts';
 
@@ -274,16 +275,50 @@ export class CustomShowSyncService {
   }
 
   private async fetchPlaylistPrograms(
-    sourceType: string,
+    sourceType: RemoteSourceType,
     mediaSourceId: MediaSourceId,
     playlistId: string,
   ): Promise<TerminalProgram[]> {
     switch (sourceType) {
       case 'plex':
         return this.fetchPlexPlaylistPrograms(mediaSourceId, playlistId);
-      default:
-        throw new Error(`Unsupported sync source type: ${sourceType}`);
+      case 'jellyfin':
+      case 'emby':
+        return this.fetchJellyfinEmbyPlaylistPrograms(
+          sourceType,
+          mediaSourceId,
+          playlistId,
+        );
     }
+  }
+
+  private async fetchJellyfinEmbyPlaylistPrograms(
+    sourceType: 'jellyfin' | 'emby',
+    mediaSourceId: MediaSourceId,
+    playlistId: string,
+  ): Promise<TerminalProgram[]> {
+    const mediaSource = await this.mediaSourceDB.getById(mediaSourceId);
+    if (!mediaSource) {
+      throw new Error(`Media source ${mediaSourceId} not found`);
+    }
+
+    const client =
+      sourceType === 'jellyfin'
+        ? await this.mediaSourceApiFactory.getJellyfinApiClientForMediaSource(
+            mediaSource,
+          )
+        : await this.mediaSourceApiFactory.getEmbyApiClientForMediaSource(
+            mediaSource,
+          );
+
+    const items = (await client.getPlaylistItems(playlistId)).getOrThrow();
+
+    await new JellyfinEmbyHierarchyTraversal(
+      client,
+      mediaSource.libraries,
+    ).resolveLibraries(items);
+
+    return items;
   }
 
   private async fetchPlexPlaylistPrograms(
