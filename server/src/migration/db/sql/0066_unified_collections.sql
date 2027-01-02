@@ -43,7 +43,9 @@ SELECT `uuid`, `created_at`, `updated_at`, `name`, 'manual', NULL, NULL, NULL, N
 INSERT INTO `collection` (`uuid`, `created_at`, `updated_at`, `name`, `kind`, `query`, `keywords`, `search_fields`, `last_synced_at`, `stream_selection_profile_id`)
 SELECT `uuid`, NULL, NULL, `name`, 'smart', `query`, `keywords`, `search_fields`, NULL, NULL FROM `smart_collection`;--> statement-breakpoint
 INSERT INTO `collection_content` (`collection_uuid`, `index`, `program_uuid`)
-SELECT `filler_show_uuid`, `index`, `program_uuid` FROM `filler_show_content`;--> statement-breakpoint
+SELECT `filler_show_uuid`, `index`, `program_uuid` FROM `filler_show_content`
+WHERE `filler_show_uuid` IN (SELECT `uuid` FROM `collection`)
+	AND `program_uuid` IN (SELECT `uuid` FROM `program`);--> statement-breakpoint
 INSERT INTO `channel_filler` (`uuid`, `channel_uuid`, `collection_uuid`, `custom_show_uuid`, `cooldown`, `weight`)
 SELECT
 	lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))),
@@ -52,7 +54,9 @@ SELECT
 	NULL,
 	`cooldown`,
 	`weight`
-FROM `channel_filler_show`;--> statement-breakpoint
+FROM `channel_filler_show`
+WHERE `channel_uuid` IN (SELECT `uuid` FROM `channel`)
+	AND `filler_show_uuid` IN (SELECT `uuid` FROM `collection`);--> statement-breakpoint
 CREATE TABLE `__new_program_play_history` (
 	`uuid` text PRIMARY KEY NOT NULL,
 	`program_uuid` text NOT NULL,
