@@ -11874,6 +11874,8 @@ export type GetApiSystemMigrationStateResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
+        hasQueuedTrackTitleRescan: boolean;
+        hasBackfilledStreamSearchFields: boolean;
     };
 };
 
@@ -11904,6 +11906,8 @@ export type PutApiSystemOnboardingResponses = {
          * Whether the first-run welcome checklist was finished or skipped
          */
         onboardingComplete?: boolean;
+        hasQueuedTrackTitleRescan: boolean;
+        hasBackfilledStreamSearchFields: boolean;
     };
 };
 

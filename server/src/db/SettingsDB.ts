@@ -111,6 +111,12 @@ export const MigrationStateSchema = z.object({
     .describe(
       'Whether the first-run welcome checklist was finished or skipped',
     ),
+  // Set once Plex and Emby programs have been queued for a rescan that
+  // rewrites their stored track titles.
+  hasQueuedTrackTitleRescan: z.boolean().optional().default(false),
+  // Set once existing search documents have their track titles and their
+  // external subtitle languages.
+  hasBackfilledStreamSearchFields: z.boolean().optional().default(false),
 });
 
 export type MigrationState = z.infer<typeof MigrationStateSchema>;
@@ -153,6 +159,10 @@ export const defaultSettings = (dbBasePath: string): SettingsFile => ({
     legacyMigration: false,
     hasMigratedTo1_0: false,
     hasEnabledLogRollByDefault: false,
+    // Fresh installs have no stored track titles to rewrite.
+    hasQueuedTrackTitleRescan: true,
+    // Fresh installs index these fields from the start.
+    hasBackfilledStreamSearchFields: true,
   },
   settings: {
     clientId: uuidv4(),
