@@ -15,6 +15,7 @@ const KEYS = {
   DrizzleDatabaseFactory: Symbol.for('DrizzleDatabaseFactory'),
   ChannelDB: Symbol.for('ChannelDB'),
   ProgramDB: Symbol.for('ProgramDB'),
+  CollectionDB: Symbol.for('CollectionDB'),
   FillerListDB: Symbol.for('FillerListDB'),
   SettingsDB: Symbol.for('SettingsDB'),
   MediaSourceApiFactory: Symbol.for('MediaSourceApiFactory'),

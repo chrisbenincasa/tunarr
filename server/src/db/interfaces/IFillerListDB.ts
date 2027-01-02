@@ -5,7 +5,7 @@ import type {
   UpdateFillerListRequest,
 } from '@tunarr/types/api';
 import type { Maybe, Nilable } from '../../types/util.ts';
-import type { FillerShow, FillerShowOrm } from '../schema/FillerShow.ts';
+import type { CollectionOrm } from '../schema/Collection.ts';
 import type { ProgramOrm } from '../schema/Program.ts';
 import type {
   ChannelFillerShowWithContent,
@@ -25,7 +25,7 @@ export interface IFillerListDB {
    */
   getFillerListsByIds(
     ids: string[],
-  ): Promise<(FillerShow & { contentCount: number })[]>;
+  ): Promise<(CollectionOrm & { contentCount: number })[]>;
 
   saveFiller(
     id: string,
@@ -54,7 +54,7 @@ export interface IFillerListDB {
   ): BulkAssignFillersResponse;
 }
 
-export type FillerShowWithContent = FillerShowOrm & {
+export type FillerShowWithContent = CollectionOrm & {
   fillerContent: Array<
     ProgramOrm & {
       index: number;

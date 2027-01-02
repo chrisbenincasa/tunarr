@@ -1,7 +1,7 @@
 import { bootstrapTunarr } from '@/bootstrap.js';
 import { DBAccess } from '@/db/DBAccess.js';
 import { SmartCollectionsDB } from '@/db/SmartCollectionsDB.js';
-import { SmartCollection } from '@/db/schema/SmartCollection.js';
+import { Collection } from '@/db/schema/Collection.js';
 import type { DrizzleDBAccess } from '@/db/schema/index.js';
 import { setGlobalOptionsUnchecked } from '@/globals.js';
 import type { MeilisearchService } from '@/services/MeilisearchService.js';
@@ -59,9 +59,10 @@ describe('FixSmartCollectionFilters', () => {
 
   test('repairs an unparseable filter without double-encoding search_fields', async () => {
     drizzle
-      .insert(SmartCollection)
+      .insert(Collection)
       .values({
         uuid: 'coll-with-fields',
+        kind: 'smart',
         name: 'Broken With Fields',
         keywords: '',
         filter: 'plain keyword query',
@@ -70,9 +71,10 @@ describe('FixSmartCollectionFilters', () => {
       .run();
 
     drizzle
-      .insert(SmartCollection)
+      .insert(Collection)
       .values({
         uuid: 'coll-without-fields',
+        kind: 'smart',
         name: 'Broken Without Fields',
         keywords: '',
         filter: 'another plain query',
@@ -81,9 +83,10 @@ describe('FixSmartCollectionFilters', () => {
       .run();
 
     drizzle
-      .insert(SmartCollection)
+      .insert(Collection)
       .values({
         uuid: 'coll-valid-filter',
+        kind: 'smart',
         name: 'Valid Filter',
         keywords: '',
         filter: 'type:movie',
@@ -106,8 +109,8 @@ describe('FixSmartCollectionFilters', () => {
 
     const rawWithFields = drizzle
       .select()
-      .from(SmartCollection)
-      .where(eq(SmartCollection.uuid, 'coll-with-fields'))
+      .from(Collection)
+      .where(eq(Collection.uuid, 'coll-with-fields'))
       .get();
     expect(rawWithFields?.keywords).toBe('plain keyword query');
     expect(rawWithFields?.searchFields).toBe(JSON.stringify(['title', 'plot']));
@@ -119,16 +122,16 @@ describe('FixSmartCollectionFilters', () => {
 
     const rawWithoutFields = drizzle
       .select()
-      .from(SmartCollection)
-      .where(eq(SmartCollection.uuid, 'coll-without-fields'))
+      .from(Collection)
+      .where(eq(Collection.uuid, 'coll-without-fields'))
       .get();
     expect(rawWithoutFields?.keywords).toBe('another plain query');
     expect(rawWithoutFields?.searchFields).toBeNull();
 
     const rawValid = drizzle
       .select()
-      .from(SmartCollection)
-      .where(eq(SmartCollection.uuid, 'coll-valid-filter'))
+      .from(Collection)
+      .where(eq(Collection.uuid, 'coll-valid-filter'))
       .get();
     expect(rawValid?.filter).toBe('type:movie');
     expect(rawValid?.keywords).toBe('');

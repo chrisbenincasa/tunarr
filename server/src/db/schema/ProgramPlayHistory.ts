@@ -3,7 +3,8 @@ import { relations } from 'drizzle-orm';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { Insertable, Selectable } from 'kysely';
 import { Channel } from './Channel.ts';
-import { FillerShow } from './FillerShow.ts';
+import { Collection } from './Collection.ts';
+import { CustomShow } from './CustomShow.ts';
 import type { KyselifyBetter } from './KyselifyBetter.ts';
 import { Program } from './Program.ts';
 
@@ -22,7 +23,10 @@ export const ProgramPlayHistory = sqliteTable(
     // How long the program was played in milliseconds (useful for tracking partial plays)
     playedDuration: integer(),
     createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
-    fillerListId: text().references(() => FillerShow.uuid, {
+    fillerListId: text().references(() => Collection.uuid, {
+      onDelete: 'set null',
+    }),
+    fillerCustomShowId: text().references(() => CustomShow.uuid, {
       onDelete: 'set null',
     }),
   },

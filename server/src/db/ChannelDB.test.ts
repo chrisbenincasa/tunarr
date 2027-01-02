@@ -19,9 +19,9 @@ import { DBAccess } from './DBAccess.ts';
 import { ContentItem } from './derived_types/Lineup.ts';
 import type { IChannelDB } from './interfaces/IChannelDB.ts';
 import { ChannelPrograms } from './schema/ChannelPrograms.ts';
+import { Collection } from './schema/Collection.ts';
 import { CustomShow } from './schema/CustomShow.ts';
 import { CustomShowContent } from './schema/CustomShowContent.ts';
-import { FillerShow } from './schema/FillerShow.ts';
 import { Program } from './schema/Program.ts';
 import { IProgramDB } from './interfaces/IProgramDB.ts';
 import { BasicChannelRepository } from './channel/BasicChannelRepository.ts';
@@ -380,7 +380,7 @@ describe('ChannelDB', () => {
     }) => {
       const fillerShowId = v4();
 
-      await drizzle.insert(FillerShow).values({
+      await drizzle.insert(Collection).values({
         uuid: fillerShowId,
         name: 'Test Filler',
       });

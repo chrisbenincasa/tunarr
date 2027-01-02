@@ -7,6 +7,7 @@ import type { ProgramDB } from '../../db/ProgramDB.ts';
 import type { ProgramWithRelationsOrm } from '../../db/schema/derivedTypes.ts';
 import type { SmartCollectionsDB } from '../../db/SmartCollectionsDB.ts';
 import type { ProgramSearchDocument } from '../MeilisearchService.ts';
+import { SmartCollectionMaterializer } from '../SmartCollectionMaterializer.ts';
 import { SlotSchedulerHelper } from './SlotSchedulerHelper.ts';
 
 function makeProgram(uuid: string) {
@@ -48,6 +49,7 @@ function makeHelper(docsByCollection: Record<string, ProgramSearchDocument[]>) {
     programDB,
     smartCollectionsDB,
     {} as unknown as IChannelDB,
+    new SmartCollectionMaterializer(smartCollectionsDB, programDB),
   );
 }
 

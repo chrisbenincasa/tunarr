@@ -1,5 +1,6 @@
 import tmp from 'tmp-promise';
 import { v4 } from 'uuid';
+import { GenericBadRequestError } from '../types/errors.ts';
 import { describe, expect, test } from 'vitest';
 import { bootstrapTunarr } from '../bootstrap.ts';
 import { setGlobalOptions } from '../globals.ts';
@@ -28,9 +29,9 @@ describe('FillerDB.deleteFiller', () => {
 
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show (uuid, created_at, updated_at, name) VALUES (?, ?, ?, ?)',
+          'INSERT INTO collection (uuid, created_at, updated_at, name, kind) VALUES (?, ?, ?, ?, ?)',
         )
-        .run(fillerUuid, 0, 0, 'Test Filler');
+        .run(fillerUuid, 0, 0, 'Test Filler', 'manual');
 
       conn.sqlite
         .prepare(
@@ -81,7 +82,7 @@ describe('FillerDB.deleteFiller', () => {
       await fillerDb.deleteFiller(fillerUuid);
 
       const fillerCount = conn.sqlite
-        .prepare('SELECT COUNT(*) AS count FROM filler_show WHERE uuid = ?')
+        .prepare('SELECT COUNT(*) AS count FROM collection WHERE uuid = ?')
         .get(fillerUuid) as { count: number };
       expect(fillerCount.count).toBe(0);
 
@@ -121,9 +122,9 @@ describe('FillerDB content resolution', () => {
 
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show (uuid, created_at, updated_at, name) VALUES (?, ?, ?, ?)',
+          'INSERT INTO collection (uuid, created_at, updated_at, name, kind) VALUES (?, ?, ?, ?, ?)',
         )
-        .run(fillerUuid, 0, 0, 'Test Filler');
+        .run(fillerUuid, 0, 0, 'Test Filler', 'manual');
 
       conn.sqlite
         .prepare(
@@ -142,7 +143,7 @@ describe('FillerDB content resolution', () => {
 
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show_content (filler_show_uuid, program_uuid, "index") VALUES (?, ?, ?)',
+          'INSERT INTO collection_content (collection_uuid, program_uuid, "index") VALUES (?, ?, ?)',
         )
         .run(fillerUuid, programUuid, 0);
 
@@ -152,7 +153,7 @@ describe('FillerDB content resolution', () => {
       conn.sqlite.pragma('foreign_keys = OFF');
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show_content (filler_show_uuid, program_uuid, "index") VALUES (?, ?, ?)',
+          'INSERT INTO collection_content (collection_uuid, program_uuid, "index") VALUES (?, ?, ?)',
         )
         .run(fillerUuid, danglingProgramUuid, 1);
       conn.sqlite.pragma('foreign_keys = ON');
@@ -175,6 +176,86 @@ describe('FillerDB content resolution', () => {
       const allFillers = await fillerDb.getAllFillers();
       const thisFiller = allFillers.find((f) => f.uuid === fillerUuid);
       expect(thisFiller?.content).toHaveLength(1);
+
+      await DBAccess.instance.closeConnection(`${dir.path}/db.db`);
+    } finally {
+      await dir.cleanup();
+    }
+  });
+});
+
+describe('FillerDB and smart collections', () => {
+  test('filler list methods ignore smart collections', async () => {
+    const dir = await tmp.dir({ unsafeCleanup: true });
+    try {
+      await copyPreMigratedDb(dir.path);
+      setGlobalOptions({ database: dir.path, log_level: 'error', verbose: 0 });
+      await bootstrapTunarr();
+
+      const conn = DBAccess.instance.getConnection();
+      const db = DBAccess.instance.db;
+      const drizzle = DBAccess.instance.drizzle;
+      if (!conn || !db || !drizzle) {
+        throw new Error('Expected DB handles for the test');
+      }
+
+      const smartUuid = v4();
+      const programUuid = v4();
+      const channelUuid = v4();
+
+      conn.sqlite
+        .prepare(
+          'INSERT INTO collection (uuid, created_at, updated_at, name, kind) VALUES (?, ?, ?, ?, ?)',
+        )
+        .run(smartUuid, 0, 0, 'Smart', 'smart');
+      conn.sqlite
+        .prepare(
+          `INSERT INTO program (uuid, duration, external_key, external_source_id, source_type, title, type)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(programUuid, 1000, 'k', 's', 'plex', 'Snapshot Program', 'movie');
+      conn.sqlite
+        .prepare(
+          'INSERT INTO collection_content (collection_uuid, program_uuid, "index") VALUES (?, ?, ?)',
+        )
+        .run(smartUuid, programUuid, 0);
+      conn.sqlite
+        .prepare(
+          `INSERT INTO channel (uuid, duration, guide_minimum_duration, icon, name, number, offline, start_time, transcode_config_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, (SELECT uuid FROM transcode_config LIMIT 1))`,
+        )
+        .run(channelUuid, 1000, 1000, '{}', 'Smart Channel', 4242, '{}', 0);
+
+      const fillerDb = new FillerDB(db, drizzle);
+
+      expect(await fillerDb.getFiller(smartUuid)).toBeUndefined();
+      expect(await fillerDb.getFillerListsByIds([smartUuid])).toEqual([]);
+      expect(await fillerDb.getFillerPrograms(smartUuid)).toEqual([]);
+      expect(
+        await fillerDb.saveFiller(smartUuid, { name: 'Renamed' }),
+      ).toBeNull();
+      expect(() =>
+        fillerDb.bulkAssignFillers({
+          channelIds: [channelUuid],
+          fillers: [{ fillerShowId: smartUuid, weight: 1, cooldownSeconds: 0 }],
+          mode: 'add',
+        }),
+      ).toThrow(GenericBadRequestError);
+
+      fillerDb.deleteFiller(smartUuid);
+
+      expect(
+        conn.sqlite
+          .prepare('SELECT name FROM collection WHERE uuid = ?')
+          .get(smartUuid),
+      ).toEqual({ name: 'Smart' });
+      expect(
+        conn.sqlite
+          .prepare(
+            'SELECT count(*) AS n FROM collection_content WHERE collection_uuid = ?',
+          )
+          .get(smartUuid),
+      ).toEqual({ n: 1 });
 
       await DBAccess.instance.closeConnection(`${dir.path}/db.db`);
     } finally {

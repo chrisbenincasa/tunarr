@@ -12,8 +12,8 @@ import { container } from '../src/container.ts';
 import type { ChannelDB } from '../src/db/ChannelDB.ts';
 import type { ISettingsDB } from '../src/db/interfaces/ISettingsDB.ts';
 import { Channel } from '../src/db/schema/Channel.ts';
+import { Collection } from '../src/db/schema/Collection.ts';
 import { CustomShow } from '../src/db/schema/CustomShow.ts';
-import { FillerShow } from '../src/db/schema/FillerShow.ts';
 import type { DrizzleDBAccess } from '../src/db/schema/index.ts';
 import { Program } from '../src/db/schema/Program.ts';
 import { StreamSelectionProfile as StreamSelectionProfileTable } from '../src/db/schema/StreamSelectionProfile.ts';
@@ -332,7 +332,7 @@ describe('source assignment', () => {
     const fillerId = v4();
     await container
       .get<DrizzleDBAccess>(KEYS.DrizzleDB)
-      .insert(FillerShow)
+      .insert(Collection)
       .values({ uuid: fillerId, name: 'Bumpers', createdAt: 0, updatedAt: 0 });
 
     const res = await app.inject({
@@ -359,7 +359,7 @@ describe('source assignment', () => {
     const fillerId = v4();
     await container
       .get<DrizzleDBAccess>(KEYS.DrizzleDB)
-      .insert(FillerShow)
+      .insert(Collection)
       .values({ uuid: fillerId, name: 'Promos', createdAt: 0, updatedAt: 0 });
 
     const res = await app.inject({
@@ -440,7 +440,7 @@ describe('rule preview', () => {
 });
 
 describe('schema cleanup and ON DELETE SET NULL FKs', () => {
-  test('deleting a profile directly in SQLite nulls channel, custom_show, filler_show, and program references', async () => {
+  test('deleting a profile directly in SQLite nulls channel, custom_show, collection, and program references', async () => {
     const drizzle = container.get<DrizzleDBAccess>(KEYS.DrizzleDB);
     const profile = await createProfile('FK delete test');
 
@@ -462,7 +462,7 @@ describe('schema cleanup and ON DELETE SET NULL FKs', () => {
 
     const fillerId = v4();
     drizzle
-      .insert(FillerShow)
+      .insert(Collection)
       .values({
         uuid: fillerId,
         name: 'FK test filler',
@@ -504,9 +504,9 @@ describe('schema cleanup and ON DELETE SET NULL FKs', () => {
     ).toBeNull();
     expect(
       drizzle
-        .select({ id: FillerShow.streamSelectionProfileId })
-        .from(FillerShow)
-        .where(eq(FillerShow.uuid, fillerId))
+        .select({ id: Collection.streamSelectionProfileId })
+        .from(Collection)
+        .where(eq(Collection.uuid, fillerId))
         .get()?.id,
     ).toBeNull();
     expect(

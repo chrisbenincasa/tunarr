@@ -254,9 +254,9 @@ export class MovieSlotToCustomShowMigration extends ChannelLineupMigration<
       return [];
     }
 
-    const rows = await this.drizzle.query.fillerShowContent.findMany({
+    const rows = await this.drizzle.query.collectionContent.findMany({
       where: (fields, { inArray }) =>
-        inArray(fields.fillerShowUuid, fillerListIds),
+        inArray(fields.collectionUuid, fillerListIds),
       columns: { programUuid: true },
     });
     return rows.map(({ programUuid }) => programUuid);

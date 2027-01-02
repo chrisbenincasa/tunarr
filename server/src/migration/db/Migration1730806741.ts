@@ -1,11 +1,17 @@
 import type { Kysely } from 'kysely';
 import { CompiledQuery } from 'kysely';
-import type { ChannelFillerShowTable } from '../../db/schema/ChannelFillerShow.ts';
 import type { TunarrDatabaseMigrationLegacy } from '../DirectMigrationProvider.ts';
 
+type LegacyChannelFillerShowTable = {
+  channelUuid: string;
+  fillerShowUuid: string;
+  weight: number;
+  cooldown: number;
+};
+
 type DBTemp = {
-  channelFillerShowTmp: ChannelFillerShowTable;
-  channelFillerShow: ChannelFillerShowTable;
+  channelFillerShowTmp: LegacyChannelFillerShowTable;
+  channelFillerShow: LegacyChannelFillerShowTable;
 };
 
 /**

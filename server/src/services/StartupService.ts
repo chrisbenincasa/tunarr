@@ -4,11 +4,13 @@ import * as dag from 'graphology-dag';
 import { inject, injectable, multiInject } from 'inversify';
 import { isMainThread } from 'node:worker_threads';
 import type { IWorkerPool } from '../interfaces/IWorkerPool.ts';
+import { SyncSmartCollectionSnapshotsTask } from '../tasks/SyncSmartCollectionSnapshotsTask.ts';
 import { KEYS } from '../types/inject.ts';
 import { groupByUniq } from '../util/index.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
 import { MeilisearchService } from './MeilisearchService.ts';
+import { GlobalScheduler } from './Scheduler.ts';
 import type { IStartupTask } from './startup/IStartupTask.ts';
 
 @injectable()
@@ -24,6 +26,8 @@ export class StartupService {
     @multiInject(KEYS.StartupTask) private startupTasks: IStartupTask[],
     @inject(MeilisearchService)
     public readonly searchService: MeilisearchService,
+    @inject(SyncSmartCollectionSnapshotsTask.KEY)
+    private snapshotTaskFactory: () => SyncSmartCollectionSnapshotsTask,
   ) {}
 
   async runStartupServices() {
@@ -77,6 +81,13 @@ export class StartupService {
 
       await this.searchService.start();
       await this.searchService.sync();
+
+      // The backfill queries Meilisearch, so it can't run as a startup task.
+      // Those all finish before the search service starts.
+
+      GlobalScheduler.runTask(this.snapshotTaskFactory(), {
+        onlyUnsynced: true,
+      });
 
       if (isMainThread) {
         this.workerPool.start();

@@ -47,13 +47,14 @@ export class ChannelQueryBuilder<Out extends ChannelWithRelations> {
       this.builder.select((qb) =>
         jsonArrayFrom(
           qb
-            .selectFrom('channelFillerShow')
-            .whereRef('channel.uuid', '=', 'channelFillerShow.channelUuid')
+            .selectFrom('channelFiller')
+            .whereRef('channel.uuid', '=', 'channelFiller.channelUuid')
+            .where('channelFiller.collectionUuid', 'is not', null)
             .select([
-              'channelFillerShow.channelUuid',
-              'channelFillerShow.fillerShowUuid',
-              'channelFillerShow.cooldown',
-              'channelFillerShow.weight',
+              'channelFiller.channelUuid',
+              'channelFiller.collectionUuid as fillerShowUuid',
+              'channelFiller.cooldown',
+              'channelFiller.weight',
             ]),
         ).as('fillerShows'),
       ),
