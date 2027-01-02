@@ -1,24 +1,33 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MediaSourceId } from '../db/schema/base.ts';
-import { SubtitleExtractorTask } from './SubtitleExtractorTask.ts';
+import { SubtitleExtractionFailureTracker } from '../services/SubtitleExtractionFailureTracker.ts';
+import { Result } from '../types/result.ts';
+import { ChildProcessExecutionError } from '../util/ChildProcessHelper.ts';
+import {
+  SUBTITLE_EXTRACTION_HARD_TIMEOUT_MS,
+  SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS,
+  SubtitleExtractorTask,
+} from './SubtitleExtractorTask.ts';
 
-vi.mock('@/util/logging/LoggerFactory.js', () => {
-  const logger = {
-    debug: vi.fn(),
-    error: vi.fn(),
-    info: vi.fn(),
-    trace: vi.fn(),
-    warn: vi.fn(),
-    setBindings: vi.fn(),
-  };
-  return {
-    LoggerFactory: {
-      isInitialized: true,
-      root: logger,
-      child: () => logger,
-    },
-  };
-});
+const mockLogger = vi.hoisted(() => ({
+  debug: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  trace: vi.fn(),
+  warn: vi.fn(),
+  setBindings: vi.fn(),
+}));
+
+vi.mock('@/util/logging/LoggerFactory.js', () => ({
+  LoggerFactory: {
+    isInitialized: true,
+    root: mockLogger,
+    child: () => mockLogger,
+  },
+}));
 
 // The task only needs TVGuideService as an injection token here, and importing
 // the real one drags the DI container in through the scheduler, which cannot be
@@ -77,11 +86,28 @@ function makeHarness(opts: {
   sourceType?: 'jellyfin' | 'emby' | 'plex';
   replacePaths?: { localPath: string; serverPath: string }[];
   anyProfileMayPickSubtitles?: boolean;
-  mayPickSubtitles?: boolean | ((ctx: { customShowId?: string }) => boolean);
+  mayPickSubtitles?:
+    | boolean
+    | ((ctx: { channelId: string; customShowId?: string }) => boolean);
   lineupCustomShowIds?: (string | undefined)[];
   fillerMayPickSubtitles?: boolean;
   enableSubtitleExtraction?: boolean;
   downloadedPath?: string;
+  databaseDirectory?: string;
+  failureTracker?: SubtitleExtractionFailureTracker;
+  channelGuides?: {
+    id: string;
+    programs: {
+      type: 'content';
+      id: string;
+      program: {
+        title: string;
+        externalId: string;
+        mediaSourceId: MediaSourceId;
+        sourceType: 'jellyfin' | 'emby' | 'plex';
+      };
+    }[];
+  }[];
 }) {
   const sourceType = opts.sourceType ?? 'jellyfin';
 
@@ -130,31 +156,34 @@ function makeHarness(opts: {
   };
 
   const getChannelGuides = vi.fn((_range: unknown) =>
-    Promise.resolve([
-      {
-        id: CHANNEL_ID,
-        programs: [
-          {
-            type: 'content',
-            id: PROGRAM_ID,
-            program: {
-              title: 'Test Movie',
-              externalId: 'jf-item-1',
-              mediaSourceId: MEDIA_SOURCE_ID,
-              sourceType,
+    Promise.resolve(
+      opts.channelGuides ?? [
+        {
+          id: CHANNEL_ID,
+          programs: [
+            {
+              type: 'content',
+              id: PROGRAM_ID,
+              program: {
+                title: 'Test Movie',
+                externalId: 'jf-item-1',
+                mediaSourceId: MEDIA_SOURCE_ID,
+                sourceType,
+              },
             },
-          },
-        ],
-      },
-    ]),
+          ],
+        },
+      ],
+    ),
   );
 
-  const mayPickSubtitles = vi.fn((ctx: { customShowId?: string }) =>
-    Promise.resolve(
-      typeof opts.mayPickSubtitles === 'function'
-        ? opts.mayPickSubtitles(ctx)
-        : (opts.mayPickSubtitles ?? true),
-    ),
+  const mayPickSubtitles = vi.fn(
+    (ctx: { channelId: string; customShowId?: string }) =>
+      Promise.resolve(
+        typeof opts.mayPickSubtitles === 'function'
+          ? opts.mayPickSubtitles(ctx)
+          : (opts.mayPickSubtitles ?? true),
+      ),
   );
 
   const fillerListMayPickSubtitles = vi.fn(
@@ -169,6 +198,19 @@ function makeHarness(opts: {
     Promise.resolve([dbProgram]),
   );
   const getProgramById = vi.fn((_id: string) => Promise.resolve(dbProgram));
+  const execWithProgress = vi.fn<
+    (
+      executable: string,
+      args: readonly string[],
+      opts: {
+        isPath?: boolean;
+        stallTimeoutMs: number;
+        hardTimeoutMs: number;
+      },
+    ) => Promise<void>
+  >(() => Promise.resolve());
+  const failureTracker =
+    opts.failureTracker ?? new SubtitleExtractionFailureTracker();
 
   const task = new SubtitleExtractorTask(
     {
@@ -195,9 +237,12 @@ function makeHarness(opts: {
     {
       ffmpegSettings: () => ({
         enableSubtitleExtraction: opts.enableSubtitleExtraction ?? false,
+        ffmpegExecutablePath: '/usr/bin/ffmpeg',
       }),
     } as never,
-    { databaseDirectory: '/tmp/test-tunarr' } as never,
+    {
+      databaseDirectory: opts.databaseDirectory ?? '/tmp/test-tunarr',
+    } as never,
     {
       getProgramById,
       setSubtitlePath,
@@ -218,6 +263,8 @@ function makeHarness(opts: {
       getAllFillerIds: () => Promise.resolve(['filler-1']),
       getFillerPrograms,
     } as never,
+    { execWithProgress } as never,
+    failureTracker,
   );
 
   return {
@@ -233,6 +280,8 @@ function makeHarness(opts: {
     downloadSubtitlesIfNecessary,
     getSubtitlesByPath,
     getSubtitlesByKey,
+    execWithProgress,
+    failureTracker,
   };
 }
 
@@ -640,5 +689,273 @@ describe('SubtitleExtractorTask external subtitle top-up', () => {
     expect(ticksAtEachProgram).toEqual(
       [...new Set(ticksAtEachProgram)].sort((a, b) => a - b),
     );
+  });
+});
+
+describe('SubtitleExtractorTask embedded extraction resilience', () => {
+  beforeEach(() => {
+    mockFileExists.mockReset();
+    mockFileExists.mockResolvedValue(false);
+    mockLogger.warn.mockReset();
+    mockLogger.debug.mockReset();
+    mockLogger.error.mockReset();
+  });
+
+  function mockEmbeddedStream(harness: Harness) {
+    harness.getStream.mockResolvedValue(
+      Result.success({
+        streamSource: {
+          type: 'file',
+          path: '/media/movies/large-movie.mkv',
+        },
+        streamDetails: {
+          subtitleDetails: [
+            {
+              type: 'embedded',
+              index: 5,
+              codec: 'subrip',
+            },
+          ],
+        },
+      }) as never,
+    );
+  }
+
+  it('passes -progress pipe:1 and configured stall/hard timeouts to execWithProgress', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tunarr-sub-test-'));
+    try {
+      const harness = makeHarness({
+        enableSubtitleExtraction: true,
+        databaseDirectory: tmpDir,
+        subtitles: [],
+      });
+      mockEmbeddedStream(harness);
+
+      let capturedTmpPath = '';
+      harness.execWithProgress.mockImplementation(async (_bin, args) => {
+        capturedTmpPath = args[args.length - 1];
+        await fs.writeFile(
+          capturedTmpPath,
+          '1\n00:00:01,000 --> 00:00:02,000\nHi\n',
+        );
+      });
+
+      await run(harness);
+
+      expect(harness.execWithProgress).toHaveBeenCalledOnce();
+      const [bin, args, opts] = harness.execWithProgress.mock.calls[0];
+      expect(bin).toBe('/usr/bin/ffmpeg');
+      expect(args).toContain('-progress');
+      expect(args[args.indexOf('-progress') + 1]).toBe('pipe:1');
+      expect(opts).toEqual({
+        isPath: true,
+        stallTimeoutMs: SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS,
+        hardTimeoutMs: SUBTITLE_EXTRACTION_HARD_TIMEOUT_MS,
+      });
+
+      // Temp file is cleaned up on success.
+      await expect(fs.stat(capturedTmpPath)).rejects.toThrow();
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('logs distinct warnings for stall timeout, hard timeout, and non-zero exit with stderr', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tunarr-sub-test-'));
+    try {
+      const cases = [
+        {
+          error: new ChildProcessExecutionError('stalled', 'stall_timeout', {
+            timeoutMs: SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS,
+            stderr: '',
+          }),
+          expectedMessage: /stalled/i,
+        },
+        {
+          error: new ChildProcessExecutionError('hard limit', 'hard_timeout', {
+            timeoutMs: SUBTITLE_EXTRACTION_HARD_TIMEOUT_MS,
+            stderr: '',
+          }),
+          expectedMessage: /hard timeout/i,
+        },
+        {
+          error: new ChildProcessExecutionError('exited 1', 'exit_error', {
+            exitCode: 1,
+            stderr: 'Invalid subtitle codec',
+          }),
+          expectedMessage: /exited with code/i,
+          expectedStderr: 'Invalid subtitle codec',
+        },
+      ];
+
+      for (const testCase of cases) {
+        mockLogger.warn.mockReset();
+        const harness = makeHarness({
+          enableSubtitleExtraction: true,
+          databaseDirectory: tmpDir,
+          subtitles: [],
+        });
+        mockEmbeddedStream(harness);
+        harness.execWithProgress.mockRejectedValue(testCase.error);
+
+        await run(harness);
+
+        expect(mockLogger.warn).toHaveBeenCalledOnce();
+        const [meta, format, ...rest] = mockLogger.warn.mock.calls[0] as [
+          Record<string, unknown>,
+          string,
+          ...unknown[],
+        ];
+        expect(format).toMatch(testCase.expectedMessage);
+        if (testCase.expectedStderr) {
+          expect(meta.stderr).toBe(testCase.expectedStderr);
+          expect(rest).toContain(testCase.expectedStderr);
+        }
+      }
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('cleans up temporary files when extraction fails', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tunarr-sub-test-'));
+    try {
+      const harness = makeHarness({
+        enableSubtitleExtraction: true,
+        databaseDirectory: tmpDir,
+        subtitles: [],
+      });
+      mockEmbeddedStream(harness);
+
+      let capturedTmpPath = '';
+      harness.execWithProgress.mockImplementation(async (_bin, args) => {
+        capturedTmpPath = args[args.length - 1];
+        // Simulate partial output written before ffmpeg timed out.
+        await fs.writeFile(capturedTmpPath, 'partial subtitle data');
+        throw new ChildProcessExecutionError('stalled', 'stall_timeout', {
+          timeoutMs: SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS,
+        });
+      });
+
+      await run(harness);
+
+      expect(capturedTmpPath).not.toBe('');
+      await expect(fs.stat(capturedTmpPath)).rejects.toThrow();
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('skips a failing program on subsequent runs during backoff and clears backoff after success', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tunarr-sub-test-'));
+    try {
+      const sharedTracker = new SubtitleExtractionFailureTracker();
+
+      // Run 1: fails -> recorded in shared tracker
+      const run1 = makeHarness({
+        enableSubtitleExtraction: true,
+        databaseDirectory: tmpDir,
+        failureTracker: sharedTracker,
+        subtitles: [],
+      });
+      mockEmbeddedStream(run1);
+      run1.execWithProgress.mockRejectedValue(
+        new ChildProcessExecutionError('stalled', 'stall_timeout', {
+          timeoutMs: SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS,
+        }),
+      );
+      await run(run1);
+      expect(run1.execWithProgress).toHaveBeenCalledOnce();
+      expect(sharedTracker.shouldSkip(PROGRAM_ID)).toBe(true);
+
+      // Run 2 (new task instance sharing the singleton tracker): skipped without probing/spawning
+      const run2 = makeHarness({
+        enableSubtitleExtraction: true,
+        databaseDirectory: tmpDir,
+        failureTracker: sharedTracker,
+        subtitles: [],
+      });
+      mockEmbeddedStream(run2);
+      await run(run2);
+      expect(run2.getStream).not.toHaveBeenCalled();
+      expect(run2.execWithProgress).not.toHaveBeenCalled();
+
+      // Simulate backoff window expiring, then succeeding on Run 3
+      const record = sharedTracker.getRecord(PROGRAM_ID);
+      expect(record).toBeDefined();
+      if (record) {
+        record.retryAfter = Date.now() - 1;
+      }
+
+      const run3 = makeHarness({
+        enableSubtitleExtraction: true,
+        databaseDirectory: tmpDir,
+        failureTracker: sharedTracker,
+        subtitles: [],
+      });
+      mockEmbeddedStream(run3);
+      run3.execWithProgress.mockImplementation(async (_bin, args) => {
+        await fs.writeFile(args[args.length - 1], 'subtitle text');
+      });
+      await run(run3);
+
+      expect(run3.execWithProgress).toHaveBeenCalledOnce();
+      expect(sharedTracker.getRecord(PROGRAM_ID)).toBeUndefined();
+      expect(sharedTracker.shouldSkip(PROGRAM_ID)).toBe(false);
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('deduplicates a program appearing multiple times across channels and airings in one run', async () => {
+    const programEntry = {
+      type: 'content' as const,
+      id: PROGRAM_ID,
+      program: {
+        title: 'Test Movie',
+        externalId: 'jf-item-1',
+        mediaSourceId: MEDIA_SOURCE_ID,
+        sourceType: 'jellyfin' as const,
+      },
+    };
+
+    const harness = makeHarness({
+      subtitles: [],
+      channelGuides: [
+        { id: 'channel-1', programs: [programEntry, programEntry] },
+        { id: 'channel-2', programs: [programEntry] },
+      ],
+    });
+
+    await run(harness);
+
+    expect(harness.getProgramById).toHaveBeenCalledOnce();
+  });
+
+  it('still processes a program on a later channel when an earlier channel profile skips subtitles', async () => {
+    const programEntry = {
+      type: 'content' as const,
+      id: PROGRAM_ID,
+      program: {
+        title: 'Test Movie',
+        externalId: 'jf-item-1',
+        mediaSourceId: MEDIA_SOURCE_ID,
+        sourceType: 'jellyfin' as const,
+      },
+    };
+
+    const harness = makeHarness({
+      subtitles: [],
+      mayPickSubtitles: ({ channelId }) => channelId === 'channel-2',
+      channelGuides: [
+        { id: 'channel-1', programs: [programEntry] },
+        { id: 'channel-2', programs: [programEntry] },
+        { id: 'channel-3', programs: [programEntry] },
+      ],
+    });
+
+    await run(harness);
+
+    expect(harness.getProgramById).toHaveBeenCalledOnce();
   });
 });

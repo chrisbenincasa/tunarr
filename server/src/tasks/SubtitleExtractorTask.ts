@@ -1,5 +1,6 @@
 import { seq } from '@tunarr/shared/util';
 import { StreamSelectionProfileResolver } from '../services/StreamSelectionProfileResolver.ts';
+import { SubtitleExtractionFailureTracker } from '../services/SubtitleExtractionFailureTracker.ts';
 import dayjs from 'dayjs';
 import { inject, injectable } from 'inversify';
 import { isUndefined } from 'lodash-es';
@@ -33,7 +34,10 @@ import { isImageBasedSubtitle } from '../stream/util.ts';
 import { KEYS } from '../types/inject.ts';
 import { OpenDateTimeRange } from '../types/OpenDateTimeRange.ts';
 import { Result } from '../types/result.ts';
-import { ChildProcessHelper } from '../util/ChildProcessHelper.ts';
+import {
+  ChildProcessExecutionError,
+  ChildProcessHelper,
+} from '../util/ChildProcessHelper.ts';
 import {
   CacheFolderName,
   SubtitlesCacheFolderName,
@@ -85,6 +89,9 @@ const defaultFilter = {
   durationMs: dayjs.duration({ hours: 1 }).asMilliseconds(),
 } satisfies DurationExtractionFilter;
 
+export const SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS = 120_000;
+export const SUBTITLE_EXTRACTION_HARD_TIMEOUT_MS = 30 * 60 * 1000;
+
 @injectable()
 @taskDef({
   name: SubtitleExtractorTask.name,
@@ -119,6 +126,9 @@ export class SubtitleExtractorTask extends Task2<
     @inject(StreamSelectionProfileResolver)
     private profileResolver: StreamSelectionProfileResolver,
     @inject(KEYS.FillerListDB) private fillerListDB: IFillerListDB,
+    @inject(ChildProcessHelper) private childProcessHelper: ChildProcessHelper,
+    @inject(SubtitleExtractionFailureTracker)
+    private failureTracker: SubtitleExtractionFailureTracker,
   ) {
     super();
   }
@@ -158,6 +168,7 @@ export class SubtitleExtractorTask extends Task2<
       OpenDateTimeRange.create(now, now.add(filter.durationMs))!,
     );
     const mediaSources = await this.mediaSourceDB.getAll();
+    const seenPrograms = new Set<string>();
 
     for (const { id: channelId, programs } of nextHourGuide) {
       // Program and custom show profiles can select subtitles on a channel
@@ -165,7 +176,7 @@ export class SubtitleExtractorTask extends Task2<
       // The guide drops custom show IDs, so they come from the lineup.
       let lineup: Lineup | undefined;
       for (const program of programs) {
-        if (program.type !== 'content') {
+        if (program.type !== 'content' || seenPrograms.has(program.id)) {
           continue;
         }
 
@@ -208,6 +219,7 @@ export class SubtitleExtractorTask extends Task2<
           continue;
         }
 
+        seenPrograms.add(program.id);
         await this.tryHandleProgram(program.id, mediaSource);
       }
     }
@@ -215,6 +227,7 @@ export class SubtitleExtractorTask extends Task2<
     await this.handleFillerLists(
       mediaSources,
       nextHourGuide.map(({ id }) => id),
+      seenPrograms,
     );
   }
 
@@ -227,8 +240,9 @@ export class SubtitleExtractorTask extends Task2<
   private async handleFillerLists(
     mediaSources: MediaSourceWithRelations[],
     channelIds: string[],
+    alreadySeen: Set<string> = new Set(),
   ) {
-    const seen = new Set<string>();
+    const seen = new Set<string>(alreadySeen);
     for (const fillerListId of await this.fillerListDB.getAllFillerIds()) {
       if (
         !(await this.profileResolver.fillerListMayPickSubtitles(
@@ -441,6 +455,14 @@ export class SubtitleExtractorTask extends Task2<
       return;
     }
 
+    if (this.failureTracker.shouldSkip(dbProgram.uuid)) {
+      this.logger.debug(
+        'Skipping subtitle extraction for program %s due to recent failure backoff',
+        dbProgram.uuid,
+      );
+      return;
+    }
+
     if (
       opts.skipWhenCached &&
       (await this.embeddedTextSubtitlesCached(dbProgram, mediaSource))
@@ -476,7 +498,7 @@ export class SubtitleExtractorTask extends Task2<
 
     // This should've been created on startup but double-check
     if (!(await fileExists(cacheFolder))) {
-      await fs.mkdir(cacheFolder);
+      await fs.mkdir(cacheFolder, { recursive: true });
     }
 
     const subtitlesToSave = (
@@ -542,61 +564,158 @@ export class SubtitleExtractorTask extends Task2<
       return;
     }
 
-    const outputResult = await Result.attemptAsync(async () => {
-      return await new ChildProcessHelper().getStdout(
-        ffmpegSetting.ffmpegExecutablePath,
-        [
-          '-nostdin',
-          '-hide_banner',
-          '-loglevel',
-          'warning',
-          ...(stream.get().streamSource.type === 'http'
-            ? new HttpReconnectOptions().options()
-            : []),
-          '-i',
-          `${stream.get().streamSource.path}`,
-          ...subtitleOutputArgs,
-        ],
-        {
-          swallowError: false,
-          isPath: true,
-          timeout: 500_000,
-        },
-      );
-    });
+    try {
+      try {
+        await this.childProcessHelper.execWithProgress(
+          ffmpegSetting.ffmpegExecutablePath,
+          [
+            '-nostdin',
+            '-hide_banner',
+            '-loglevel',
+            'warning',
+            '-progress',
+            'pipe:1',
+            ...(stream.get().streamSource.type === 'http'
+              ? new HttpReconnectOptions().options()
+              : []),
+            '-i',
+            `${stream.get().streamSource.path}`,
+            ...subtitleOutputArgs,
+          ],
+          {
+            isPath: true,
+            stallTimeoutMs: SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS,
+            hardTimeoutMs: SUBTITLE_EXTRACTION_HARD_TIMEOUT_MS,
+          },
+        );
+      } catch (err) {
+        const record = this.failureTracker.recordFailure(dbProgram.uuid);
+        this.logExtractionFailure(dbProgram.uuid, err, record);
+        return;
+      }
 
-    if (outputResult.isFailure()) {
-      this.logger.warn(outputResult.error, 'Failed to extract subtitles');
+      const copyResults = await Promise.allSettled(
+        subtitlesToSave.map(async ({ outPath, tmpPath }) => {
+          // Stream through a Transform that drops stray NUL bytes that some
+          // sources (notably mov_text -> ass and certain Plex muxers) embed
+          // inside the extracted text. libass refuses to parse a file that
+          // contains a NUL, which manifests as missing burn-in subtitles
+          // with no obvious ffmpeg-level error.
+          await pipeline(
+            createReadStream(tmpPath),
+            new Transform({
+              transform(chunk: Buffer, _encoding, cb) {
+                cb(
+                  null,
+                  chunk.filter((byte) => byte !== 0x00),
+                );
+              },
+            }),
+            createWriteStream(outPath),
+          );
+        }),
+      );
+
+      let copyFailed = false;
+      for (const result of copyResults) {
+        if (result.status === 'rejected') {
+          copyFailed = true;
+          this.logger.warn(result.reason, 'Failed to copy tmp subtitles');
+        }
+      }
+
+      if (copyFailed) {
+        this.failureTracker.recordFailure(dbProgram.uuid);
+      } else {
+        this.failureTracker.recordSuccess(dbProgram.uuid);
+      }
+    } finally {
+      await Promise.allSettled(
+        subtitlesToSave.map(({ tmpPath }) => fs.rm(tmpPath, { force: true })),
+      );
+    }
+  }
+
+  private logExtractionFailure(
+    programId: string,
+    error: unknown,
+    record: { consecutiveFailures: number; retryAfter: number },
+  ) {
+    const retryAfter = new Date(record.retryAfter).toISOString();
+    if (error instanceof ChildProcessExecutionError) {
+      switch (error.reason) {
+        case 'stall_timeout':
+          this.logger.warn(
+            {
+              programId,
+              timeoutMs: error.details.timeoutMs,
+              stderr: error.details.stderr,
+              consecutiveFailures: record.consecutiveFailures,
+              retryAfter,
+            },
+            'Subtitle extraction stalled for program %s (no ffmpeg progress for %dms)',
+            programId,
+            error.details.timeoutMs ?? SUBTITLE_EXTRACTION_STALL_TIMEOUT_MS,
+          );
+          break;
+        case 'hard_timeout':
+          this.logger.warn(
+            {
+              programId,
+              timeoutMs: error.details.timeoutMs,
+              stderr: error.details.stderr,
+              consecutiveFailures: record.consecutiveFailures,
+              retryAfter,
+            },
+            'Subtitle extraction exceeded hard timeout for program %s (%dms)',
+            programId,
+            error.details.timeoutMs ?? SUBTITLE_EXTRACTION_HARD_TIMEOUT_MS,
+          );
+          break;
+        case 'exit_error':
+          this.logger.warn(
+            {
+              programId,
+              exitCode: error.details.exitCode,
+              signal: error.details.signal,
+              stderr: error.details.stderr,
+              consecutiveFailures: record.consecutiveFailures,
+              retryAfter,
+            },
+            'Subtitle extraction failed for program %s (ffmpeg exited with code %s): %s',
+            programId,
+            error.details.exitCode ?? 'unknown',
+            isNonEmptyString(error.details.stderr)
+              ? error.details.stderr
+              : error.message,
+          );
+          break;
+        case 'spawn_error':
+          this.logger.warn(
+            {
+              err: error,
+              programId,
+              consecutiveFailures: record.consecutiveFailures,
+              retryAfter,
+            },
+            'Failed to spawn ffmpeg for subtitle extraction on program %s',
+            programId,
+          );
+          break;
+      }
       return;
     }
 
-    const copyResults = await Promise.allSettled(
-      subtitlesToSave.map(async ({ outPath, tmpPath }) => {
-        // Stream through a Transform that drops stray NUL bytes that some
-        // sources (notably mov_text -> ass and certain Plex muxers) embed
-        // inside the extracted text. libass refuses to parse a file that
-        // contains a NUL, which manifests as missing burn-in subtitles
-        // with no obvious ffmpeg-level error.
-        await pipeline(
-          createReadStream(tmpPath),
-          new Transform({
-            transform(chunk: Buffer, _encoding, cb) {
-              cb(
-                null,
-                chunk.filter((byte) => byte !== 0x00),
-              );
-            },
-          }),
-          createWriteStream(outPath),
-        );
-      }),
+    this.logger.warn(
+      {
+        err: error,
+        programId,
+        consecutiveFailures: record.consecutiveFailures,
+        retryAfter,
+      },
+      'Failed to extract subtitles for program %s',
+      programId,
     );
-
-    for (const result of copyResults) {
-      if (result.status === 'rejected') {
-        this.logger.warn(result.reason, 'Failed to copy tmp subtitles');
-      }
-    }
   }
   private subtitleCacheFolder() {
     return path.join(
