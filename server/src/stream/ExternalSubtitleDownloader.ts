@@ -27,6 +27,17 @@ type ExternalItem = {
   externalSourceId: MediaSourceId;
   sourceType: ProgramSourceType;
   uuid: string;
+  title?: Maybe<string>;
+  mediaSourceName?: Maybe<string>;
+};
+
+type ExternalSubtitleDetails = {
+  streamIndex: Maybe<number>;
+  codec: string;
+  key?: Maybe<string>;
+  subtitleId?: Maybe<string>;
+  sourcePath?: Maybe<string>;
+  language?: Maybe<string>;
 };
 
 @injectable()
@@ -47,9 +58,24 @@ export class ExternalSubtitleDownloader {
    */
   async downloadSubtitlesIfNecessary(
     item: ExternalItem,
-    details: { streamIndex: Maybe<number>; codec: string; key?: Maybe<string> },
+    details: ExternalSubtitleDetails,
     getSubtitlesCb: GetSubtitlesCallback,
   ) {
+    const logContext = {
+      programId: item.uuid,
+      programTitle: item.title,
+      externalKey: item.externalKey,
+      mediaSourceId: item.externalSourceId,
+      mediaSourceName: item.mediaSourceName,
+      sourceType: item.sourceType,
+      subtitleId: details.subtitleId,
+      subtitleKey: details.key,
+      subtitleSourcePath: details.sourcePath,
+      subtitleCodec: details.codec,
+      subtitleLanguage: details.language,
+      streamIndex: details.streamIndex,
+    };
+
     const outPath = getSubtitleCacheFilePath(
       {
         externalKey: item.externalKey,
@@ -67,6 +93,7 @@ export class ExternalSubtitleDownloader {
 
     if (!outPath || !ext) {
       this.logger.warn(
+        logContext,
         'Was not able to calculate output path or extension for subtitle codec: %s',
         details.codec,
       );
@@ -87,10 +114,24 @@ export class ExternalSubtitleDownloader {
       const subtitlesRes = await getSubtitlesCb({ extension: ext });
 
       if (subtitlesRes.isFailure()) {
+        const err = subtitlesRes.error;
         this.logger.warn(
-          subtitlesRes.error,
-          'Error while requesting external subtitle stream: %s',
-          subtitlesRes.error.message ?? '',
+          {
+            ...logContext,
+            err,
+            httpStatus: err.httpStatus,
+            requestUrl: err.url,
+            responseData: err.responseData,
+          },
+          'Error while requesting external subtitle stream for program %s (%s) from %s%s: %s (key=%s, codec=%s%s)',
+          item.title ?? item.uuid,
+          item.uuid,
+          item.sourceType,
+          item.mediaSourceName ? ` "${item.mediaSourceName}"` : '',
+          err.message ?? 'Unknown error',
+          details.key ?? 'n/a',
+          details.codec,
+          err.httpStatus ? `, status=${err.httpStatus}` : '',
         );
         return;
       }
@@ -100,7 +141,7 @@ export class ExternalSubtitleDownloader {
         return fullPath;
       } catch (e) {
         this.logger.warn(
-          e,
+          { ...logContext, err: e, fullPath },
           'Error writing subtitle output file to %s',
           fullPath,
         );

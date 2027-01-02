@@ -235,6 +235,7 @@ export abstract class MediaSourceScanner<
             externalSourceId: program.mediaSourceId,
             sourceType: program.sourceType,
             uuid: program.uuid,
+            title: program.title,
           },
           {
             streamIndex: stream.streamIndex ?? undefined,
@@ -242,6 +243,9 @@ export abstract class MediaSourceScanner<
             // External subtitles have no stream index, so the source-relative
             // location is what keeps their cache entries distinct.
             key: subtitleKey,
+            subtitleId: stream.uuid,
+            sourcePath: stream.sourcePath ?? undefined,
+            language: stream.language,
           },
           (args) =>
             getSubtitlesCallback({

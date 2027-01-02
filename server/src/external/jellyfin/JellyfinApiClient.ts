@@ -587,8 +587,7 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
 
       return this.makeSuccessResult(subtitlesResult);
     } catch (e) {
-      const err = caughtErrorToError(e);
-      return this.makeErrorResult('generic_request_error', err.message);
+      return this.requestErrorResult(e);
     }
   }
 
@@ -609,8 +608,7 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
 
       return this.makeSuccessResult(subtitlesResult);
     } catch (e) {
-      const err = caughtErrorToError(e);
-      return this.makeErrorResult('generic_request_error', err.message);
+      return this.requestErrorResult(e);
     }
   }
 
