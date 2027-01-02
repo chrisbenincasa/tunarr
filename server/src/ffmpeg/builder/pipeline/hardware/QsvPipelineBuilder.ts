@@ -181,11 +181,19 @@ export class QsvPipelineBuilder extends SoftwarePipelineBuilder {
         currentState = this.addSubtitles(currentState);
       }
 
+      // After an input seek, the first decodable field can lag the audio.
+      // Resetting only video would advance the picture for the entire stream.
+      const preserveStart =
+        ffmpegState.outputFormat.type === OutputFormatTypes.Hls &&
+        videoStream.codec === VideoFormats.H264 &&
+        videoStream.interlaced === true &&
+        (ffmpegState.start?.asMilliseconds() ?? 0) > 0;
+
       if (this.context.hasSubtitleTextContext()) {
         // Keep source timestamps so the output seek lines up with the
         // subtitle cues when tuning in mid-program.
         currentState = this.addSubtitles(currentState);
-      } else {
+      } else if (!preserveStart) {
         currentState = this.addFilterToVideoChain(
           currentState,
           new ResetPtsFilter(),

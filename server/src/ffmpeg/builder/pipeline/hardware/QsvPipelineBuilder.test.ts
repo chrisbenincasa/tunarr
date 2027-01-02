@@ -1,5 +1,6 @@
 import { Watermark } from '@tunarr/types';
 import dayjs from 'dayjs';
+import duration from 'dayjs/plugin/duration.js';
 import { StrictOmit } from 'ts-essentials';
 import { FileStreamSource } from '../../../../stream/types.ts';
 import { TUNARR_ENV_VARS } from '../../../../util/env.ts';
@@ -15,6 +16,9 @@ import {
   ColorRanges,
   ColorSpaces,
   ColorTransferFormats,
+  defaultHlsOptions,
+  HlsOutputFormat,
+  MpegTsOutputFormat,
   VideoFormats,
 } from '../../constants.ts';
 import { HardwareDownloadFilter } from '../../filter/HardwareDownloadFilter.ts';
@@ -197,6 +201,48 @@ function buildPipeline(opts: {
 }
 
 describe('QsvPipelineBuilder', () => {
+  test.each([
+    ['h264', true, 90_000, true, false],
+    ['h264', true, 0, true, true],
+    ['h264', false, 90_000, true, true],
+    ['h264', undefined, 90_000, true, true],
+    ['hevc', true, 90_000, true, true],
+    ['h264', true, 90_000, false, true],
+  ] as const)(
+    'video clock for %s interlaced=%s seek=%i hls=%s',
+    (codec, interlaced, start, hls, reset) => {
+      dayjs.extend(duration);
+      const video = makeH264VideoInput('1:1');
+      const stream = video.streams[0];
+      if (!stream) throw new Error('Missing test video');
+      stream.interlaced = interlaced;
+      stream.codec = codec;
+      const output = new QsvPipelineBuilder(
+        fullCapabilities,
+        EmptyFfmpegCapabilities,
+        video,
+        null,
+        null,
+        null,
+        null,
+      ).build(
+        FfmpegState.create({
+          version: ffmpegVersion,
+          outputFormat: hls
+            ? HlsOutputFormat(defaultHlsOptions)
+            : MpegTsOutputFormat,
+          start: dayjs.duration(start),
+        }),
+        makeDesiredFrameState(video),
+        DefaultPipelineOptions,
+      );
+      const command = output.getCommandArgs().join(' ');
+      if (start > 0) expect(command).toContain('-ss 90000ms');
+      expect(command.includes('setpts=PTS-STARTPTS')).toBe(reset);
+      expect(command).toContain('fps=');
+    },
+  );
+
   test.each([
     {
       method: SubtitleMethods.Burn,
