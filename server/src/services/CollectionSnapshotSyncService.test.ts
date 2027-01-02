@@ -190,4 +190,114 @@ describe('CollectionSnapshotSyncService', () => {
     vi.advanceTimersByTime(60_000);
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
+
+  test('syncAllSmartCollections returns early without waiting for search when no collections match', async () => {
+    const collectionDB = {
+      getSmartCollections: vi.fn().mockResolvedValue([]),
+      getCollection: vi.fn(),
+      replaceCollectionContent: vi.fn(),
+    } as unknown as ICollectionDB;
+
+    const materializer = {
+      materialize: vi.fn(),
+    } as unknown as SmartCollectionMaterializer;
+
+    const searchService = {
+      waitForPendingIndexTasks: vi.fn().mockResolvedValue(undefined),
+    } as unknown as MeilisearchService;
+
+    const service = new CollectionSnapshotSyncService(
+      collectionDB,
+      materializer,
+      searchService,
+      new MediaSourceProgressService(),
+    );
+
+    await service.syncAllSmartCollections({ onlyUnsynced: true });
+
+    expect(collectionDB.getSmartCollections).toHaveBeenCalledWith(true);
+    expect(searchService.waitForPendingIndexTasks).not.toHaveBeenCalled();
+    expect(materializer.materialize).not.toHaveBeenCalled();
+  });
+
+  test('syncAllSmartCollections aborts without modifying snapshots if search wait fails', async () => {
+    const coll1 = makeCollection({ uuid: 'coll-1', name: 'Trailers' });
+    const collectionDB = {
+      getSmartCollections: vi.fn().mockResolvedValue([coll1]),
+      getCollection: vi.fn(),
+      replaceCollectionContent: vi.fn(),
+    } as unknown as ICollectionDB;
+
+    const materializer = {
+      materialize: vi.fn(),
+    } as unknown as SmartCollectionMaterializer;
+
+    const searchService = {
+      waitForPendingIndexTasks: vi
+        .fn()
+        .mockRejectedValue(new Error('Search unavailable')),
+    } as unknown as MeilisearchService;
+
+    const service = new CollectionSnapshotSyncService(
+      collectionDB,
+      materializer,
+      searchService,
+      new MediaSourceProgressService(),
+    );
+
+    await service.syncAllSmartCollections();
+
+    expect(collectionDB.getSmartCollections).toHaveBeenCalledWith(false);
+    expect(searchService.waitForPendingIndexTasks).toHaveBeenCalledTimes(1);
+    expect(collectionDB.getCollection).not.toHaveBeenCalled();
+    expect(materializer.materialize).not.toHaveBeenCalled();
+    expect(collectionDB.replaceCollectionContent).not.toHaveBeenCalled();
+  });
+
+  test('syncAllSmartCollections waits for index once and syncs every collection', async () => {
+    const coll1 = makeCollection({ uuid: 'coll-1', name: 'Trailers' });
+    const coll2 = makeCollection({ uuid: 'coll-2', name: 'Bumpers' });
+    const collectionDB = {
+      getSmartCollections: vi.fn().mockResolvedValue([coll1, coll2]),
+      getCollection: vi
+        .fn()
+        .mockImplementation((id: string) =>
+          Promise.resolve(id === 'coll-1' ? coll1 : coll2),
+        ),
+      replaceCollectionContent: vi.fn(),
+    } as unknown as ICollectionDB;
+
+    const materializer = {
+      materialize: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('Bad query'))
+        .mockResolvedValueOnce({
+          'coll-2': [{ uuid: 'prog-2' } as ProgramWithRelationsOrm],
+        }),
+    } as unknown as SmartCollectionMaterializer;
+
+    const searchService = {
+      waitForPendingIndexTasks: vi.fn().mockResolvedValue(undefined),
+    } as unknown as MeilisearchService;
+
+    const service = new CollectionSnapshotSyncService(
+      collectionDB,
+      materializer,
+      searchService,
+      new MediaSourceProgressService(),
+    );
+
+    await service.syncAllSmartCollections({ onlyUnsynced: true });
+
+    expect(collectionDB.getSmartCollections).toHaveBeenCalledWith(true);
+    // Waits once upfront; individual syncCollection calls skip the per-collection wait.
+    expect(searchService.waitForPendingIndexTasks).toHaveBeenCalledTimes(1);
+    expect(materializer.materialize).toHaveBeenCalledTimes(2);
+    expect(collectionDB.replaceCollectionContent).toHaveBeenCalledTimes(1);
+    expect(collectionDB.replaceCollectionContent).toHaveBeenCalledWith(
+      'coll-2',
+      ['prog-2'],
+      expect.any(Date),
+    );
+  });
 });

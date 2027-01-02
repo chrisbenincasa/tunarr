@@ -24,7 +24,7 @@ Tunarr's library exposes two program-container families (three conceptual kinds)
 
 1. **Preserve UUIDs on migration:** Existing `filler_show` rows migrate into `collection` (`kind = 'manual'`) and existing `smart_collection` rows migrate into `collection` (`kind = 'smart'`) with their original UUIDs intact. Existing lineup JSON files and saved slot schedules continue resolving with zero lineup migration.
 2. **Referential integrity for filler assignments:** `channel_filler` replaces `channel_filler_show` with two nullable foreign keys — `collection_uuid` (`ON DELETE CASCADE`) and `custom_show_uuid` (`ON DELETE CASCADE`) — plus a `CHECK` constraint enforcing that exactly one is non-null.
-3. **Play history for cooldowns:** `program_play_history` tracks filler plays for both collections (`filler_collection_uuid`, migrated from `filler_list_id`) and playlists (`filler_custom_show_uuid`), both `ON DELETE SET NULL`, so `FillerPickerV2` enforces per-source cooldowns uniformly.
+3. **Play history for cooldowns:** `program_play_history` tracks filler plays for both collections (`filler_list_id`, updated to reference `collection(uuid)`) and playlists (`filler_custom_show_id`), both `ON DELETE SET NULL`, so `FillerPickerV2` enforces per-source cooldowns uniformly.
 4. **Snapshot sync semantics:**
    - Materializes matching programs via Meilisearch + grouping expansion (shows/seasons/albums → terminal programs), deduplicates by program UUID, drops programs without `mediaSourceId`, and **excludes missing (`state === 'missing'`) programs**.
    - Runs **synchronously** on collection create, collection update, and `POST /api/collections/:id/sync`.
@@ -41,7 +41,7 @@ Tunarr's library exposes two program-container families (three conceptual kinds)
    - Add `collection` table (`uuid`, `name`, `kind: 'manual' | 'smart'`, `query`, `keywords`, `stream_selection_profile_id`, `last_synced_at`, `created_at`, `updated_at`) and `collection_content` (`collection_uuid`, `program_uuid`, `index`, PK `(collection_uuid, program_uuid)`).
    - Migrate existing `filler_show` → `collection` (`kind = 'manual'`), `filler_show_content` → `collection_content`, and `smart_collection` → `collection` (`kind = 'smart'`).
    - Add `channel_filler` (migrated from `channel_filler_show`) with nullable `collection_uuid` and `custom_show_uuid` FKs + `CHECK` constraint.
-   - Update `program_play_history` (`filler_list_id` → `collection(uuid)` or `filler_collection_uuid` + `filler_custom_show_uuid`) so existing history stays intact.
+   - Update `program_play_history` (`filler_list_id` → `collection(uuid)` + `filler_custom_show_id` → `custom_show(uuid)`) so existing history stays intact.
    - Drop legacy `filler_show`, `filler_show_content`, `channel_filler_show`, `smart_collection` tables in the same migration (or keep read/write repositories pointed directly at `collection` / `collection_content` / `channel_filler`).
 2. **Repository layer:**
    - Add `CollectionDB` (`ICollectionDB`) for unified collection CRUD and snapshot writes (1,000-row chunked transaction inserts).
