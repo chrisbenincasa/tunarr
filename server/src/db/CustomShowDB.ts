@@ -15,6 +15,7 @@ import { v4 } from 'uuid';
 import { GenericBadRequestError } from '../types/errors.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
+import { sortByName } from '../util/nameSort.ts';
 import type { BasicProgramRepository } from './program/BasicProgramRepository.ts';
 import { CustomShow, type NewCustomShow } from './schema/CustomShow.ts';
 import {
@@ -280,7 +281,7 @@ export class CustomShowDB {
       )
       .groupBy(CustomShow.uuid);
 
-    return showsAndContentCount.map(
+    const shows = showsAndContentCount.map(
       ({ customShow, totalDuration, contentCount, schedulableCount }) => ({
         id: customShow.uuid,
         name: customShow.name,
@@ -298,6 +299,9 @@ export class CustomShowDB {
         streamSelectionProfileId: customShow.streamSelectionProfileId,
       }),
     );
+
+    // The query returns groups in uuid order, which looks random.
+    return sortByName(shows);
   }
 
   async getSyncedShows() {

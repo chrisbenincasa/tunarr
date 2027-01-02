@@ -170,10 +170,11 @@ function makePersistedContentProgram(program: NewProgramDao): ContentProgram {
 async function createCustomShow(
   drizzle: DrizzleDBAccess,
   name?: string,
+  uuid: string = v4(),
 ): Promise<typeof CustomShow.$inferSelect> {
   const now = +dayjs();
   const show = {
-    uuid: v4(),
+    uuid,
     createdAt: now,
     updatedAt: now,
     name: name ?? faker.word.words(2),
@@ -528,6 +529,33 @@ describe('CustomShowDB', () => {
 
       expect(found?.count).toBe(2);
       expect(found?.schedulableCount).toBe(1);
+    });
+
+    test('returns shows sorted by name, ignoring case', async ({
+      customShowDb,
+      drizzle,
+    }) => {
+      // Fixed uuids whose order differs from the name order, so the test can't
+      // pass by luck when the query falls back to uuid order.
+      await createCustomShow(
+        drizzle,
+        'banana',
+        '00000000-0000-4000-8000-000000000001',
+      );
+      await createCustomShow(
+        drizzle,
+        'Cherry',
+        '00000000-0000-4000-8000-000000000002',
+      );
+      await createCustomShow(
+        drizzle,
+        'apple',
+        '00000000-0000-4000-8000-000000000003',
+      );
+
+      const names = (await customShowDb.getAllShowsInfo()).map((s) => s.name);
+
+      expect(names).toEqual(['apple', 'banana', 'Cherry']);
     });
   });
 

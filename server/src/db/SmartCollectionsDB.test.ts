@@ -145,3 +145,20 @@ describe('SmartCollectionsDB searchFields persistence', () => {
     }
   });
 });
+
+describe('SmartCollectionsDB.getAll', () => {
+  test('returns collections sorted by name, ignoring case', async () => {
+    const { db, cleanup } = await createTestSmartCollectionsDB();
+    try {
+      for (const name of ['banana', 'Cherry', 'apple']) {
+        (await db.insert({ name, keywords: name })).getOrThrow();
+      }
+
+      const names = (await db.getAll()).map((c) => c.name);
+
+      expect(names).toEqual(['apple', 'banana', 'Cherry']);
+    } finally {
+      await cleanup();
+    }
+  });
+});

@@ -7,6 +7,8 @@ A playlist is an ordered list of programs that scheduling tools treat as a singl
 
 A playlist can be created empty, but slot editors only offer it once it has programs with a duration greater than zero. Programs with no duration cannot be scheduled, so a playlist made only of them counts as empty. See [Time Slots](../scheduling/time-slots.md#empty-or-deleted-playlists) and the [Slots Editor](../scheduling/random-slots.md#empty-or-deleted-playlists).
 
+By default, Tunarr lists playlists by name, ignoring case, on **Library → Playlists**, in **Add Media**, and in the slot editors.
+
 ## Updating Content Through the API
 
 `PUT /api/custom-shows/{id}` treats the `programs` field as follows.
