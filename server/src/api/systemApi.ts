@@ -507,7 +507,10 @@ export const systemApiRouter: RouterPluginAsyncCallback = async (
 
       await tail
         .on('tail_error', (err) => {
-          logger.error(err);
+          logger.error(
+            { err, logFilePath, url: req.routeOptions.url ?? req.url },
+            'Error tailing server log file',
+          );
           // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw err;
         })
@@ -632,7 +635,10 @@ export const systemApiRouter: RouterPluginAsyncCallback = async (
       await tail
         .on('tail_error', (err) => {
           out.end();
-          logger.error(err);
+          logger.error(
+            { err, logFilePath, url: req.routeOptions.url ?? req.url },
+            'Error tailing server log file for SSE stream',
+          );
           // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw err;
         })

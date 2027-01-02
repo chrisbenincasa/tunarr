@@ -371,7 +371,17 @@ export class SessionManager {
               this.shutdownChildSessions(channelId, sessionType);
             }
             if (session) {
-              this.pauseChannelIfNecessary(session, connection).catch(() => {});
+              this.pauseChannelIfNecessary(session, connection).catch((e) => {
+                this.logger.error(
+                  {
+                    err: e,
+                    channelId,
+                    sessionId: session?.id,
+                    sessionType,
+                  },
+                  'Unexpected error pausing channel on session stop',
+                );
+              });
             }
             this.eventService.push({
               type: 'stream',
@@ -401,9 +411,18 @@ export class SessionManager {
               session?.id ?? '',
               connection,
             );
-            // Error handled below
             if (session) {
-              this.pauseChannelIfNecessary(session, connection).catch(() => {});
+              this.pauseChannelIfNecessary(session, connection).catch((e) => {
+                this.logger.error(
+                  {
+                    err: e,
+                    channelId,
+                    sessionId: session?.id,
+                    sessionType,
+                  },
+                  'Unexpected error pausing channel on connection removal',
+                );
+              });
             }
             this.eventService.push({
               type: 'stream',
@@ -556,12 +575,18 @@ export class SessionManager {
     this.getSession(id, concatSessionTypeForSessionType(sessionType))
       ?.stop()
       .catch((e) => {
-        this.logger.error(e, 'Error shutting down associated concat session');
+        this.logger.error(
+          { err: e, channelId: id, sessionType },
+          'Error shutting down associated concat session',
+        );
       });
   }
 
   private getLoggerContext(sessionId?: string, error?: unknown) {
-    return { error, sessionId };
+    return {
+      ...(error !== undefined ? { err: error } : {}),
+      ...(sessionId !== undefined ? { sessionId } : {}),
+    };
   }
 }
 

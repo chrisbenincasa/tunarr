@@ -672,4 +672,33 @@ describe('SessionManager', () => {
       expect(manager.getAllConcatSessions(channelUuid)).toEqual([]);
     });
   });
+
+  describe('structured error logging', () => {
+    it('logs session errors with Pino err key instead of error key', async () => {
+      const errorSpy = noopLogger.error as unknown as ReturnType<typeof vi.fn>;
+      errorSpy.mockClear();
+
+      let createdSession: StubHlsSession | undefined;
+      const manager = makeSessionManager((channel, options) => {
+        createdSession = new StubHlsSession(channel, options);
+        return createdSession;
+      });
+
+      const res = await manager.getOrCreateHlsSession(channelUuid, 'tok-1', {
+        ip: '127.0.0.1',
+      });
+      expect(res.isSuccess()).toBe(true);
+      expect(createdSession).toBeDefined();
+
+      const boom = new Error('transcode crashed');
+      createdSession!.emit('error', boom);
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        { err: boom, sessionId: createdSession!.id },
+        'Received error from session. Shutting down',
+      );
+      const firstArg = errorSpy.mock.calls[0]?.[0] as Record<string, unknown>;
+      expect(firstArg).not.toHaveProperty('error');
+    });
+  });
 });

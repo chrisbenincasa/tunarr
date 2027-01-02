@@ -212,9 +212,8 @@ describe('videoApiRouter /stream routes', () => {
           url,
         );
         expect(mocks.logger.error).toHaveBeenCalledWith(
-          boom,
-          'Error on /stream: %s',
-          url,
+          { err: boom, url },
+          'Error on /stream',
         );
       } finally {
         await app.close();

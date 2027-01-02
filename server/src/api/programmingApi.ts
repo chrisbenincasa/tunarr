@@ -439,7 +439,15 @@ export const programmingApi: RouterPluginAsyncCallback = async (fastify) => {
         });
 
       if (result.isFailure()) {
-        logger.error(result.error);
+        logger.error(
+          {
+            err: result.error,
+            programId: req.params.id,
+            mediaSourceId,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error fetching stream details for program',
+        );
         return res.status(500).send(result.error.message);
       }
 

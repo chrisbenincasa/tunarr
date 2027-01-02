@@ -25,7 +25,14 @@ export const customShowsApiV2: RouterPluginAsyncCallback = async (fastify) => {
   });
 
   fastify.addHook('onError', (req, _, error, done) => {
-    logger.error({ error, url: req.routeOptions.config.url });
+    logger.error(
+      {
+        err: error,
+        method: req.method,
+        url: req.routeOptions.url ?? req.url,
+      },
+      'Unhandled error in CustomShows API route',
+    );
     done();
   });
 

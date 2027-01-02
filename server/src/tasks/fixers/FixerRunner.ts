@@ -67,10 +67,8 @@ export class FixerRunner extends SimpleStartupTask {
 
   private logFixerError(fixer: string, error: unknown, duration: number) {
     this.logger.error(
-      error,
-      'Fixer %s failed to run (%d ms)',
-      fixer,
-      round(duration, 2),
+      { err: error, fixer, durationMs: round(duration, 2) },
+      'Fixer failed to run',
     );
   }
 }

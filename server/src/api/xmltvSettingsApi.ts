@@ -53,7 +53,10 @@ export const xmlTvSettingsRouter: RouterPluginCallback = (
       try {
         return res.send(req.serverCtx.settings.xmlTvSettings());
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error fetching XMLTV settings',
+        );
         return res.status(500).send('error');
       }
     },
@@ -102,7 +105,10 @@ export const xmlTvSettingsRouter: RouterPluginCallback = (
         await GlobalScheduler.getScheduledJob(UpdateXmlTvTask.ID).runNow(false);
         return res.send(xmltv);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error updating XMLTV settings',
+        );
         req.serverCtx.eventService.push({
           type: 'settings-update',
           message: 'Error updating XMLTV configuration',
@@ -149,7 +155,10 @@ export const xmlTvSettingsRouter: RouterPluginCallback = (
         await GlobalScheduler.getScheduledJob(UpdateXmlTvTask.ID).runNow(false);
         return res.send(xmltv);
       } catch (err) {
-        logger.error(err);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error resetting XMLTV settings',
+        );
         req.serverCtx.eventService.push({
           type: 'settings-update',
           message: 'Error reseting XMLTV configuration',

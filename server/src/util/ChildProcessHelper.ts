@@ -67,9 +67,12 @@ export class ChildProcessWrapper extends ITypedEventEmitter {
     this.attempts++;
     if (this.attempts > this.opts.maxAttempts) {
       this.logger.fatal(
-        'Unable to start process %s after %d attempts. Giving up',
-        this.opts.name,
-        this.opts.maxAttempts,
+        {
+          processName: this.opts.name,
+          executable: this.path,
+          maxAttempts: this.opts.maxAttempts,
+        },
+        'Unable to start process after max attempts. Giving up',
       );
       throw new Error('Cannot start sub process');
     }
@@ -87,7 +90,15 @@ export class ChildProcessWrapper extends ITypedEventEmitter {
     proc.stderr.pipe(bufferedOut);
 
     proc.on('error', (err) => {
-      this.logger.error(err, 'Error!');
+      this.logger.error(
+        {
+          err,
+          processName: this.opts.name,
+          executable: this.path,
+          pid: proc.pid,
+        },
+        'Child process emitted error',
+      );
 
       if (!this.opts.restartOnFailure) {
         return; // Do not attempt to restart if we manually aborted.
@@ -98,16 +109,31 @@ export class ChildProcessWrapper extends ITypedEventEmitter {
 
     proc.on('exit', (code, signal) => {
       this.logger.warn(
-        'Process (name = %s, pid = %d) died with code = %d and signal %s',
-        this.opts.name,
-        proc.pid ?? -1,
-        code ?? -1,
-        signal ?? 'UNKNOWN',
+        {
+          processName: this.opts.name,
+          executable: this.path,
+          pid: proc.pid ?? -1,
+          code: code ?? -1,
+          signal: signal ?? 'UNKNOWN',
+        },
+        'Child process exited',
       );
 
       if (!this.wasAborted && code !== 0) {
-        const bufferedBytes = bufferedOut.getLastN().toString('utf-8');
-        this.logger.error(bufferedBytes);
+        const bufferedBytes = bufferedOut.getLastN().toString('utf-8').trim();
+        this.logger.error(
+          {
+            processName: this.opts.name,
+            executable: this.path,
+            pid: proc.pid ?? -1,
+            code,
+            signal,
+            ...(isNonEmptyString(bufferedBytes)
+              ? { stderr: bufferedBytes }
+              : {}),
+          },
+          'Child process exited with non-zero status',
+        );
       }
 
       if (!this.wasAborted && this.opts.restartOnFailure) {

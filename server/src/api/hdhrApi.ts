@@ -20,7 +20,14 @@ export class HdhrApiRouter {
   router: FastifyPluginAsync = async (fastify) => {
     fastify
       .addHook('onError', (req, _, error, done) => {
-        this.logger.error({ url: req.routeOptions.config.url, error });
+        this.logger.error(
+          {
+            err: error,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Unhandled error in HDHR API route',
+        );
         done();
       })
       .addHook('onRoute', (routeOpts) => {

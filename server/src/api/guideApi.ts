@@ -30,7 +30,10 @@ export const guideRouter: RouterPluginCallback = (fastify, _opts, done) => {
         const s = await req.serverCtx.guideService.getStatus();
         return res.send(s);
       } catch (err) {
-        logger.error(err, '%s', req.routeOptions.url);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error fetching guide status',
+        );
         return res.status(500).send('error');
       }
     },
@@ -48,7 +51,10 @@ export const guideRouter: RouterPluginCallback = (fastify, _opts, done) => {
         const s = await req.serverCtx.guideService.get();
         return res.send(s);
       } catch (err) {
-        logger.error(err, '%s', req.routeOptions.url);
+        logger.error(
+          { err, method: req.method, url: req.routeOptions.url ?? req.url },
+          'Error fetching guide debug info',
+        );
         return res.status(500).send('error');
       }
     },
@@ -115,7 +121,15 @@ export const guideRouter: RouterPluginCallback = (fastify, _opts, done) => {
           return res.send(lineup);
         }
       } catch (err) {
-        logger.error(err, '%s', req.routeOptions.url);
+        logger.error(
+          {
+            err,
+            channelId: req.params.id,
+            method: req.method,
+            url: req.routeOptions.url ?? req.url,
+          },
+          'Error fetching channel guide lineup',
+        );
         return res.status(500).send('error');
       }
     },

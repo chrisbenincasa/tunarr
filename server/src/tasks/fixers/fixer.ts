@@ -8,14 +8,14 @@ export default abstract class Fixer {
 
   async run() {
     try {
-      this.logger.debug('Running fixer %s', this.constructor.name);
-      return this.runInternal();
+      this.logger.debug({ fixer: this.constructor.name }, 'Running fixer');
+      await this.runInternal();
     } catch (e) {
-      this.logger.debug(
-        e,
-        'Error when running fixer %s',
-        this.constructor.name,
+      this.logger.error(
+        { err: e, fixer: this.constructor.name },
+        'Error when running fixer',
       );
+      throw e;
     }
   }
 
