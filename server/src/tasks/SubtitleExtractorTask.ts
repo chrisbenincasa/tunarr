@@ -80,6 +80,52 @@ type SubtitleExtractorTaskRequest = z.infer<
   typeof SubtitleExtractorTaskRequest
 >;
 
+export const SUBTITLE_EXTRACTION_TIMEOUT_MS = 500_000;
+
+// A timed-out extraction re-reads the whole file, so retrying it on the next
+// hourly run can repeat the same large read all day. Back off for a day; the
+// task is constructed per run, so the state lives at module scope.
+export const SUBTITLE_EXTRACTION_TIMEOUT_BACKOFF_MS = dayjs
+  .duration({ hours: 24 })
+  .asMilliseconds();
+
+export function isSubtitleExtractionTimeout(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'killed' in error &&
+    error.killed === true &&
+    'signal' in error &&
+    error.signal === 'SIGTERM'
+  );
+}
+
+export class SubtitleExtractionBackoff {
+  private readonly retryAfterByKey = new Map<string, number>();
+
+  shouldSkip(key: string, now: number = Date.now()): boolean {
+    const retryAfter = this.retryAfterByKey.get(key);
+    if (retryAfter === undefined) {
+      return false;
+    }
+    if (now >= retryAfter) {
+      this.retryAfterByKey.delete(key);
+      return false;
+    }
+    return true;
+  }
+
+  recordTimeout(key: string, now: number = Date.now()): void {
+    this.retryAfterByKey.set(key, now + SUBTITLE_EXTRACTION_TIMEOUT_BACKOFF_MS);
+  }
+
+  clear(key: string): void {
+    this.retryAfterByKey.delete(key);
+  }
+}
+
+const extractionBackoff = new SubtitleExtractionBackoff();
+
 const defaultFilter = {
   type: 'time',
   durationMs: dayjs.duration({ hours: 1 }).asMilliseconds(),
@@ -542,6 +588,17 @@ export class SubtitleExtractorTask extends Task2<
       return;
     }
 
+    const backoffKey = `${dbProgram.uuid}:${subtitlesToSave
+      .map(({ subtitle }) => subtitle.index)
+      .join(',')}`;
+    if (extractionBackoff.shouldSkip(backoffKey)) {
+      this.logger.debug(
+        'Skipping subtitle extraction for program %s: a previous attempt timed out and is backing off',
+        dbProgram.uuid,
+      );
+      return;
+    }
+
     const outputResult = await Result.attemptAsync(async () => {
       return await new ChildProcessHelper().getStdout(
         ffmpegSetting.ffmpegExecutablePath,
@@ -560,15 +617,26 @@ export class SubtitleExtractorTask extends Task2<
         {
           swallowError: false,
           isPath: true,
-          timeout: 500_000,
+          timeout: SUBTITLE_EXTRACTION_TIMEOUT_MS,
         },
       );
     });
 
     if (outputResult.isFailure()) {
-      this.logger.warn(outputResult.error, 'Failed to extract subtitles');
+      if (isSubtitleExtractionTimeout(outputResult.error)) {
+        extractionBackoff.recordTimeout(backoffKey);
+        this.logger.warn(
+          outputResult.error,
+          'Subtitle extraction timed out after %d ms for program %s; backing off before retrying',
+          SUBTITLE_EXTRACTION_TIMEOUT_MS,
+          dbProgram.uuid,
+        );
+      } else {
+        this.logger.warn(outputResult.error, 'Failed to extract subtitles');
+      }
       return;
     }
+    extractionBackoff.clear(backoffKey);
 
     const copyResults = await Promise.allSettled(
       subtitlesToSave.map(async ({ outPath, tmpPath }) => {
