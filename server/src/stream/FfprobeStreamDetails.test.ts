@@ -1,10 +1,58 @@
+import { instance, mock, when } from 'ts-mockito';
 import { describe, expect, test } from 'vitest';
+import type { FfmpegInfo } from '../ffmpeg/ffmpegInfo.ts';
 import type { FfprobeAudioStream } from '../types/ffmpeg.ts';
 import { FfprobeMediaInfoSchema } from '../types/ffmpeg.ts';
 import {
   audioStreamDetailsFromProbe,
+  FfprobeStreamDetails,
   secondsToWholeMs,
 } from './FfprobeStreamDetails.ts';
+
+describe('video scan type from ffprobe', () => {
+  test.each([
+    ['tt', 'interlaced'],
+    ['bb', 'interlaced'],
+    ['tb', 'interlaced'],
+    ['bt', 'interlaced'],
+    ['interlaced', 'interlaced'],
+    ['progressive', 'progressive'],
+    ['unknown', 'unknown'],
+    ['unrecognized', 'unknown'],
+    [undefined, 'unknown'],
+  ] as const)('maps field_order %s to %s', async (fieldOrder, scanType) => {
+    const probe = FfprobeMediaInfoSchema.parse({
+      streams: [
+        {
+          index: 0,
+          codec_type: 'video',
+          codec_name: 'h264',
+          width: 1920,
+          height: 1080,
+          coded_width: 1920,
+          coded_height: 1080,
+          field_order: fieldOrder,
+        },
+      ],
+      format: {
+        nb_streams: 1,
+        format_name: 'mpegts',
+        duration: 60,
+        size: 1,
+        bit_rate: 1,
+      },
+    });
+    const path = '/video.ts';
+    const info = mock<FfmpegInfo>();
+    when(info.probeFile(path)).thenResolve(probe);
+    const result = await new FfprobeStreamDetails(instance(info)).getStream({
+      path,
+    });
+    expect(result.get().streamDetails.videoDetails?.[0].scanType).toBe(
+      scanType,
+    );
+  });
+});
 
 describe('secondsToWholeMs', () => {
   test('strips float noise from the seconds conversion', () => {

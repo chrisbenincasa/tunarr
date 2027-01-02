@@ -459,6 +459,54 @@ describe('BasePipelineBuilder', () => {
     );
   }
 
+  test.each([
+    ['h264', true, true, true],
+    ['h264', false, true, false],
+    ['h264', undefined, true, false],
+    ['hevc', true, true, false],
+    ['h264', true, false, false],
+  ] as const)(
+    'copy timing with %s interlaced=%s direct=%s',
+    (codec, interlaced, direct, repair) => {
+      const input = makeVideo();
+      const stream = input.streams[0];
+      if (!stream) throw new Error('Missing test video');
+      stream.codec = codec;
+      stream.interlaced = interlaced;
+      const args = new NoopPipelineBuilder(
+        input,
+        null,
+        null,
+        null,
+        null,
+        EmptyFfmpegCapabilities,
+      )
+        .build(
+          FfmpegState.create({
+            version: state.version,
+            copyAllStreams: true,
+            outputFormat: direct
+              ? HlsDirectOutputFormat(defaultHlsOptions)
+              : HlsOutputFormat(defaultHlsOptions),
+          }),
+          frameState,
+          DefaultPipelineOptions,
+        )
+        .getCommandArgs();
+      expect(args).toContain('copy');
+      if (direct) expect(args).toContain('-copyts');
+      const flags = args[args.indexOf('-fflags') + 1];
+      if (repair) {
+        expect(flags).toBe('+genpts+discardcorrupt');
+        expect(args).toContain('-bsf:v:0');
+        expect(args[args.indexOf('-bsf:v:0') + 1]).toContain('setts=pts=');
+      } else {
+        expect(flags).toBe('+genpts+discardcorrupt+igndts');
+        expect(args).not.toContain('-bsf:v:0');
+      }
+    },
+  );
+
   function makeAudio() {
     return AudioInputSource.withStream(
       new FileStreamSource('/path/to/song.flac'),

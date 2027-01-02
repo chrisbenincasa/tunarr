@@ -30,6 +30,22 @@ export function makeConstantOutputOption(opts: string[]): ConstantOutputOption {
   return new (class extends ConstantOutputOption {})(opts);
 }
 
+export function FillH264FieldPtsOutputOption() {
+  // FFmpeg can split two fields that share a timestamp into separate packets.
+  // A player buffering by PTS can then drop the second field. Fill only one
+  // missing PTS after a timed field of the same duration, keeping DTS intact.
+  const secondField = [
+    'eq(PTS,NOPTS)',
+    'not(eq(PREV_INPTS,NOPTS))',
+    'gt(PREV_INDURATION,0)',
+    'eq(DURATION,PREV_INDURATION)',
+  ].join('*');
+  return makeConstantOutputOption([
+    '-bsf:v:0',
+    `setts=pts='if(${secondField},PREV_INPTS+PREV_INDURATION,PTS)':dts=DTS`,
+  ]);
+}
+
 export const ClosedGopOutputOption = () =>
   makeConstantOutputOption(['-flags', 'cgop']);
 

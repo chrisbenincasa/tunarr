@@ -1161,6 +1161,7 @@ export class FfmpegStreamFactory {
           width: videoStreamDetails.width,
         }),
         frameRate: videoStreamDetails.framerate?.toString(),
+        interlaced: videoStreamDetails.scanType === 'interlaced',
         colorFormat: new ColorFormat({
           colorRange: videoStreamDetails.colorRange ?? null,
           colorSpace: videoStreamDetails.colorSpace ?? null,
