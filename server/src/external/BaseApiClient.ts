@@ -227,16 +227,41 @@ export abstract class BaseApiClient<
         : this.axiosInstance.request<T>(req));
       return response.data;
     } catch (error) {
+      const method = (req.method ?? 'get').toUpperCase();
+      const fallbackUrl = `${this.axiosInstance.defaults.baseURL ?? ''}${req.url ?? ''}`;
+
       if (isAxiosError(error)) {
         if (error.config) {
           this.redacter?.redact(error.config);
         }
+        const resolvedMethod = (
+          error.config?.method ??
+          req.method ??
+          'get'
+        ).toUpperCase();
+        let resolvedUrl = fallbackUrl;
+        if (error.config) {
+          try {
+            resolvedUrl = this.axiosInstance.getUri(error.config);
+          } catch {
+            resolvedUrl = fallbackUrl;
+          }
+        }
+        const baseURL =
+          error.config?.baseURL ?? this.axiosInstance.defaults.baseURL;
+
         if (error.response?.status === 404) {
           this.logger.warn(
-            `Not found: ${this.axiosInstance.defaults.baseURL}${req.url}`,
+            {
+              method: resolvedMethod,
+              url: resolvedUrl,
+              status: 404,
+            },
+            'Not found: %s %s',
+            resolvedMethod,
+            resolvedUrl,
           );
-        }
-        if (isDefined(error.response)) {
+        } else if (isDefined(error.response)) {
           const { status, headers } = error.response;
           // The request was made and the server responded with a status code
           // that falls out of the range of 2xx
@@ -250,27 +275,65 @@ export abstract class BaseApiClient<
           );
         } else if (error.request) {
           this.logger.error(
-            error,
-            'API client request error: %s',
+            {
+              err: error,
+              method: resolvedMethod,
+              url: resolvedUrl,
+              baseURL,
+              code: error.code,
+            },
+            'API client request error (%s %s): %s',
+            resolvedMethod,
+            resolvedUrl,
             error.message,
           );
         } else {
-          this.logger.error(error, 'Request error: %s', error.message);
+          this.logger.error(
+            {
+              err: error,
+              method: resolvedMethod,
+              url: resolvedUrl,
+              baseURL,
+              code: error.code,
+            },
+            'Request error (%s %s): %s',
+            resolvedMethod,
+            resolvedUrl,
+            error.message,
+          );
         }
         throw error;
       } else if (isError(error)) {
-        this.logger.error(error);
+        this.logger.error(
+          { err: error, method, url: fallbackUrl },
+          'API client error (%s %s): %s',
+          method,
+          fallbackUrl,
+          error.message,
+        );
         throw error;
       } else if (isString(error)) {
         // Wrap it
         const err = new Error(error);
-        this.logger.error(err);
+        this.logger.error(
+          { err, method, url: fallbackUrl },
+          'API client error (%s %s): %s',
+          method,
+          fallbackUrl,
+          err.message,
+        );
         throw err;
       } else {
         // At this point we have no idea what the object is... attempt to log
         // and just return a generic error. Something is probably fatally wrong
         // at this point.
-        this.logger.error(error, 'Unknown error type thrown: %O');
+        this.logger.error(
+          { err: error, method, url: fallbackUrl },
+          'Unknown error type thrown (%s %s): %O',
+          method,
+          fallbackUrl,
+          error as object,
+        );
         throw new Error('Unknown error', { cause: error });
       }
     }

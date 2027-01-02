@@ -1,21 +1,29 @@
 import { isError, isString } from 'lodash-es';
-import { isNodeError } from '../util/index.ts';
+import { isNodeError, isNonEmptyString } from '../util/index.ts';
 
 const WrappedErrorTag = Symbol('wrappedError');
 
 // Extend Error but allow different hierarchies of typed errors
-export abstract class WrappedError extends Error {
+export class WrappedError extends Error {
   [WrappedErrorTag] = true;
-  cause?: Error;
+  declare cause?: Error;
+
+  constructor(message?: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = isNonEmptyString(this.constructor.name)
+      ? this.constructor.name
+      : 'Error';
+  }
 
   static fromError(e: Error): WrappedError {
-    return new (class extends WrappedError {
-      cause?: Error | undefined = e;
-    })();
+    // Keep e.message for top-level msg / callers and attach e as cause so
+    // unwrapError, nodeErrorCode, and Pino's `caused by:` serializer have the
+    // original error without duplicating the root stack on the wrapper itself.
+    return new WrappedError(e.message, { cause: e });
   }
 
   static forMessage(msg: string, cause?: Error): WrappedError {
-    return this.fromError(new Error(msg, cause));
+    return new WrappedError(msg, cause ? { cause } : undefined);
   }
 
   nodeErrorCode(): NodeJS.ErrnoException['code'] {
@@ -116,8 +124,8 @@ export function findBadRequestError(e: unknown): BadRequestError | undefined {
   return;
 }
 
-// Result.attempt* hides the thrown error inside an anonymous, message-less
-// WrappedError. Returns the error that was actually thrown.
+// Result.attempt* wraps the thrown error inside a WrappedError.
+// Returns the error that was actually thrown.
 export function unwrapError(e: Error): Error {
   let current = e;
   while (

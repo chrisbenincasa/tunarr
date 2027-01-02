@@ -96,9 +96,12 @@ export abstract class Result<T, out E extends WrappedError = WrappedError> {
       return this as unknown as Failure<U>;
     }
 
-    return f(this._data!)
-      .then((u) => Result.success(u))
-      .catch((e) => Result.failure(e));
+    try {
+      const u = await f(this._data!);
+      return Result.success(u);
+    } catch (e) {
+      return Result.failure(toWrappedError(e));
+    }
   }
 
   async flatMapAsync<U, E2 extends WrappedError = WrappedError>(
