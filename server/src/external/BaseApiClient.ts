@@ -239,9 +239,14 @@ export abstract class BaseApiClient<
           req.method ??
           'get'
         ).toUpperCase();
-        const resolvedUrl = error.config
-          ? this.axiosInstance.getUri(error.config)
-          : fallbackUrl;
+        let resolvedUrl = fallbackUrl;
+        if (error.config) {
+          try {
+            resolvedUrl = this.axiosInstance.getUri(error.config);
+          } catch {
+            resolvedUrl = fallbackUrl;
+          }
+        }
         const baseURL =
           error.config?.baseURL ?? this.axiosInstance.defaults.baseURL;
 

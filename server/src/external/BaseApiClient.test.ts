@@ -220,4 +220,35 @@ describe('doRequest logging', () => {
       errorSpy.mockRestore();
     }
   });
+
+  test('falls back to fallbackUrl and still logs when getUri throws on a malformed base URI', async () => {
+    const malformedUri = 'http:192.168.1.10:8096';
+    const malformedClient = makeClient(malformedUri);
+    const errorSpy = vi.spyOn(malformedClient.testLogger, 'error');
+
+    try {
+      let caught: unknown;
+      try {
+        await malformedClient.doGet({ url: '/System/Info' });
+      } catch (e) {
+        caught = e;
+      }
+
+      expect(caught).toBeInstanceOf(Error);
+      expect((caught as Error).stack).not.toContain('getUri');
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          method: 'GET',
+          url: `${malformedUri}/System/Info`,
+        }),
+        expect.stringContaining('(%s %s): %s'),
+        'GET',
+        `${malformedUri}/System/Info`,
+        expect.any(String),
+      );
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
 });

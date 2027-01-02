@@ -1,5 +1,5 @@
 import { isError, isString } from 'lodash-es';
-import { isNodeError } from '../util/index.ts';
+import { isNodeError, isNonEmptyString } from '../util/index.ts';
 
 const WrappedErrorTag = Symbol('wrappedError');
 
@@ -10,15 +10,16 @@ export class WrappedError extends Error {
 
   constructor(message?: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = this.constructor.name;
+    this.name = isNonEmptyString(this.constructor.name)
+      ? this.constructor.name
+      : 'Error';
   }
 
   static fromError(e: Error): WrappedError {
-    const err = new WrappedError(e.message, { cause: e });
-    if (e.stack) {
-      err.stack = e.stack;
-    }
-    return err;
+    // Keep e.message for top-level msg / callers and attach e as cause so
+    // unwrapError, nodeErrorCode, and Pino's `caused by:` serializer have the
+    // original error without duplicating the root stack on the wrapper itself.
+    return new WrappedError(e.message, { cause: e });
   }
 
   static forMessage(msg: string, cause?: Error): WrappedError {

@@ -28,8 +28,15 @@ describe('WrappedError', () => {
     expect(wrapped.constructor.name).toBe('WrappedError');
     expect(wrapped.message).toBe('connection timed out');
     expect(wrapped.cause).toBe(root);
-    expect(wrapped.stack).toBe(root.stack);
+    expect(wrapped.stack).toContain('WrappedError');
     expect(wrapped.nodeErrorCode()).toBeUndefined();
+  });
+
+  test('anonymous subclasses fall back to Error name instead of empty string', () => {
+    const anon = new (class extends WrappedError {})('anon failure');
+
+    expect(anon.name).toBe('Error');
+    expect(anon.message).toBe('anon failure');
   });
 
   test('fromError exposes nodeErrorCode from underlying errno exception', () => {
@@ -58,7 +65,9 @@ describe('WrappedError', () => {
     expect(record.msg).toBe('disk full');
     expect(record.err.type).toBe('WrappedError');
     expect(record.err.message).toContain('disk full');
-    expect(record.err.stack).toContain('disk full');
+    expect(record.err.stack).toContain('WrappedError: disk full');
+    expect(record.err.stack).toContain('caused by: Error: disk full');
+    expect(record.err.stack.split('caused by:')).toHaveLength(2);
   });
 
   test('forMessage creates a named WrappedError without cause', () => {
