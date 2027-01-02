@@ -7,6 +7,7 @@ import { FileSystemService } from '../services/FileSystemService.ts';
 
 import type { Maybe } from '../types/util.ts';
 import { fileExists } from '../util/fsUtil.ts';
+import { isDefined, isNonEmptyString } from '../util/index.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
 import {
@@ -119,19 +120,22 @@ export class ExternalSubtitleDownloader {
           {
             ...logContext,
             err,
+            errorType: err.type,
             httpStatus: err.httpStatus,
             requestUrl: err.url,
             responseData: err.responseData,
           },
           'Error while requesting external subtitle stream for program %s (%s) from %s%s: %s (key=%s, codec=%s%s)',
-          item.title ?? item.uuid,
+          isNonEmptyString(item.title) ? item.title : item.uuid,
           item.uuid,
           item.sourceType,
-          item.mediaSourceName ? ` "${item.mediaSourceName}"` : '',
-          err.message ?? 'Unknown error',
-          details.key ?? 'n/a',
+          isNonEmptyString(item.mediaSourceName)
+            ? ` "${item.mediaSourceName}"`
+            : '',
+          isNonEmptyString(err.message) ? err.message : 'Unknown error',
+          isNonEmptyString(details.key) ? details.key : 'n/a',
           details.codec,
-          err.httpStatus ? `, status=${err.httpStatus}` : '',
+          isDefined(err.httpStatus) ? `, status=${err.httpStatus}` : '',
         );
         return;
       }

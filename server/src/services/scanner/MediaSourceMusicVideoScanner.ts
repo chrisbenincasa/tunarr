@@ -204,7 +204,7 @@ export abstract class MediaSourceMusicVideoScanner<
 
     await this.downloadExternalSubtitleStreams(
       minted,
-      context.mediaSource.replacePaths,
+      context.mediaSource,
       (req) =>
         this.getSubtitles(context, {
           ...req,

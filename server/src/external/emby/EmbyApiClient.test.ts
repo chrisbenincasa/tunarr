@@ -1,5 +1,6 @@
 import { Result } from '@/types/result.js';
 import { EmbyItemSchema } from '@tunarr/types/emby';
+import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it, vi } from 'vitest';
 import { EmbyApiClient } from './EmbyApiClient.ts';
 
@@ -412,5 +413,97 @@ describe('EmbyApiClient playlists', () => {
 
     expect(track.artist?.externalId).toBe('solo');
     expect(track.album).toBeUndefined();
+  });
+});
+
+describe('EmbyApiClient external subtitles', () => {
+  function makeStatusError(status: number, url: string) {
+    const config = {
+      method: 'get',
+      url,
+      headers: new AxiosHeaders(),
+    };
+    return new AxiosError(
+      `Request failed with status code ${status}`,
+      'ERR_BAD_REQUEST',
+      config,
+      {},
+      {
+        status,
+        statusText: status === 404 ? 'Not Found' : 'Unauthorized',
+        headers: {},
+        config,
+        data: `error ${status}`,
+      },
+    );
+  }
+
+  it.each([
+    [404, 'not_found'],
+    [401, 'auth_error'],
+    [403, 'auth_error'],
+    [500, 'generic_request_error'],
+  ] as const)(
+    'getSubtitlesByPath maps HTTP %i to %s',
+    async (status, expectedType) => {
+      const client = makeMinimalEmbyClient();
+      vi.spyOn(client, 'doRequest' as never).mockRejectedValue(
+        makeStatusError(status, '/Videos/item-1/Subtitles/0/Stream.srt'),
+      );
+
+      const result = await client.getSubtitlesByPath(
+        '/Videos/item-1/Subtitles/0/Stream.srt',
+      );
+
+      expect(result.isFailure()).toBe(true);
+      expect(result.error.type).toBe(expectedType);
+      expect(result.error.httpStatus).toBe(status);
+      expect(result.error.url).toContain(
+        '/Videos/item-1/Subtitles/0/Stream.srt',
+      );
+    },
+  );
+
+  it.each([
+    [404, 'not_found'],
+    [401, 'auth_error'],
+    [500, 'generic_request_error'],
+  ] as const)(
+    'getSubtitles maps HTTP %i to %s',
+    async (status, expectedType) => {
+      const client = makeMinimalEmbyClient();
+      vi.spyOn(client, 'doRequest' as never).mockRejectedValue(
+        makeStatusError(
+          status,
+          '/Videos/item-1/media-1/Subtitles/2/Stream.srt',
+        ),
+      );
+
+      const result = await client.getSubtitles('item-1', 'media-1', 2, 'srt');
+
+      expect(result.isFailure()).toBe(true);
+      expect(result.error.type).toBe(expectedType);
+      expect(result.error.httpStatus).toBe(status);
+      expect(result.error.url).toContain(
+        '/Videos/item-1/media-1/Subtitles/2/Stream.srt',
+      );
+    },
+  );
+
+  it('returns subtitle text on success', async () => {
+    const client = makeMinimalEmbyClient();
+    vi.spyOn(client, 'doRequest' as never).mockResolvedValue(
+      '1\n00:00:01,000 --> 00:00:02,000\nHello\n',
+    );
+
+    const byPath = await client.getSubtitlesByPath(
+      '/Videos/item-1/Subtitles/0/Stream.srt',
+    );
+    const byStream = await client.getSubtitles('item-1', 'media-1', 0, 'srt');
+
+    expect(byPath.isSuccess()).toBe(true);
+    expect(byPath.get()).toContain('Hello');
+    expect(byStream.isSuccess()).toBe(true);
+    expect(byStream.get()).toContain('Hello');
   });
 });

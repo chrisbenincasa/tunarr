@@ -98,6 +98,7 @@ function makeHarness(opts: {
 
   const dbProgram = {
     uuid: PROGRAM_ID,
+    title: 'Test Movie',
     externalKey: 'jf-item-1',
     mediaSourceId: MEDIA_SOURCE_ID,
     sourceType,
@@ -317,6 +318,24 @@ describe('SubtitleExtractorTask external subtitle top-up', () => {
     await run(harness);
 
     expect(harness.downloadSubtitlesIfNecessary).toHaveBeenCalledTimes(1);
+    expect(harness.downloadSubtitlesIfNecessary).toHaveBeenCalledWith(
+      expect.objectContaining({
+        uuid: PROGRAM_ID,
+        title: 'Test Movie',
+        mediaSourceName: 'Test Source',
+        externalKey: 'jf-item-1',
+        externalSourceId: MEDIA_SOURCE_ID,
+        sourceType: 'jellyfin',
+      }),
+      expect.objectContaining({
+        subtitleId: 'sub-1',
+        sourcePath: SOURCE_SUBTITLE_PATH,
+        language: 'eng',
+        codec: 'subrip',
+        key: SUBTITLE_KEY,
+      }),
+      expect.any(Function),
+    );
     expect(harness.setSubtitlePath).toHaveBeenCalledWith(
       'sub-1',
       CACHED_SUBTITLE_PATH,

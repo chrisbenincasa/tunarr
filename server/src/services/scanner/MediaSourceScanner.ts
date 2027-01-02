@@ -12,7 +12,6 @@ import type {
   MediaLibraryType,
   RemoteMediaSourceType,
 } from '../../db/schema/MediaSource.ts';
-import type { MediaSourceLibraryReplacePath } from '../../db/schema/MediaSourceLibraryReplacePath.ts';
 import type { QueryResult } from '../../external/BaseApiClient.ts';
 import type { ExternalSubtitleDownloader } from '../../stream/ExternalSubtitleDownloader.ts';
 import { PathCalculator } from '../../stream/PathCalculator.ts';
@@ -194,7 +193,7 @@ export abstract class MediaSourceScanner<
 
   protected async downloadExternalSubtitleStreams(
     { program, subtitles }: NewProgramWithRelations,
-    replacePaths: MediaSourceLibraryReplacePath[],
+    mediaSource: Pick<MediaSourceWithRelations, 'name' | 'replacePaths'>,
     getSubtitlesCallback: (
       args: GetSubtitlesRequest,
     ) => Promise<QueryResult<string>>,
@@ -211,7 +210,7 @@ export abstract class MediaSourceScanner<
       // the sidecar is just a file: no download, and no HTTP at playback time.
       const localPath = await PathCalculator.findLocalPath(
         stream.sourcePath,
-        replacePaths,
+        mediaSource.replacePaths,
       );
       if (localPath) {
         this.logger.debug(
@@ -236,6 +235,7 @@ export abstract class MediaSourceScanner<
             sourceType: program.sourceType,
             uuid: program.uuid,
             title: program.title,
+            mediaSourceName: mediaSource.name,
           },
           {
             streamIndex: stream.streamIndex ?? undefined,

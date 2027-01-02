@@ -14,10 +14,17 @@ const ResponseSchema = z.object({ ok: z.boolean() });
 let server: http.Server;
 let client: TestApiClient;
 
-// `/status/<code>` echoes that status; `/ok` and `/wrong-shape` return 200.
+// `/status/<code>` echoes that status; `/long-error` returns a >500-char body;
+// `/ok` and `/wrong-shape` return 200.
 beforeAll(async () => {
   server = http.createServer((req, res) => {
     const url = req.url ?? '/';
+    if (url === '/long-error') {
+      res.writeHead(500, { 'content-type': 'text/plain' });
+      res.end('x'.repeat(600));
+      return;
+    }
+
     const status = url.startsWith('/status/')
       ? Number(url.slice('/status/'.length))
       : 200;
@@ -84,6 +91,14 @@ describe('doTypeCheckedGet', () => {
     expect(result.error.method).toBe('GET');
     expect(result.error.url).toContain(`/status/${status}`);
     expect(result.error.responseData).toEqual({ ok: true });
+  });
+
+  test('truncates string responseData longer than 500 characters', async () => {
+    const result = await client.doTypeCheckedGet('/long-error', ResponseSchema);
+
+    expect(result.isFailure()).toBe(true);
+    expect(result.error.httpStatus).toBe(500);
+    expect(result.error.responseData).toBe(`${'x'.repeat(500)}...`);
   });
 
   test('reports a schema mismatch as a parse error', async () => {

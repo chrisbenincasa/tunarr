@@ -625,7 +625,7 @@ export abstract class MediaSourceTvShowLibraryScanner<
 
         await this.downloadExternalSubtitleStreams(
           dao,
-          scanContext.mediaSource.replacePaths,
+          scanContext.mediaSource,
           (req) =>
             this.getSubtitles(scanContext, {
               ...req,

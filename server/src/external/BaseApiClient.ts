@@ -2,7 +2,7 @@ import type { AxiosRequestRedacter } from '@/external/Redacter.js';
 import { outboundRequestGuard } from '@/util/outboundRequests.js';
 import type { Maybe } from '@/types/util.js';
 import { configureAxiosLogging } from '@/util/axios.js';
-import { isDefined, isNodeError } from '@/util/index.js';
+import { isDefined, isNodeError, isNonEmptyString } from '@/util/index.js';
 import type { Logger } from '@/util/logging/LoggerFactory.js';
 import { LoggerFactory } from '@/util/logging/LoggerFactory.js';
 import { type TupleToUnion } from '@tunarr/types';
@@ -316,7 +316,7 @@ export abstract class BaseApiClient<
             method,
             resolvedUrl,
             status,
-            statusText ? ` ${statusText}` : '',
+            isNonEmptyString(statusText) ? ` ${statusText}` : '',
           );
         } else if (error.request) {
           this.logger.error(
