@@ -8,7 +8,7 @@ import { inject, injectable } from 'inversify';
 import type { ISettingsDB } from '../db/interfaces/ISettingsDB.ts';
 import { Channel } from '../db/schema/Channel.ts';
 import { CustomShow } from '../db/schema/CustomShow.ts';
-import { FillerShow } from '../db/schema/FillerShow.ts';
+import { Collection } from '../db/schema/Collection.ts';
 import type { DrizzleDBAccess } from '../db/schema/index.ts';
 import { Program } from '../db/schema/Program.ts';
 import { StreamSelectionProfile as StreamSelectionProfileTable } from '../db/schema/StreamSelectionProfile.ts';
@@ -112,11 +112,18 @@ export class StreamSelectionProfileResolver {
     }
 
     if (ctx.fillerListId) {
-      push(
-        'filler',
-        await this.getProfileForFillerList(ctx.fillerListId),
+      const collectionProfile = await this.getProfileForFillerList(
         ctx.fillerListId,
       );
+      if (collectionProfile) {
+        push('filler', collectionProfile, ctx.fillerListId);
+      } else {
+        push(
+          'custom_show',
+          await this.getProfileForCustomShow(ctx.fillerListId),
+          ctx.fillerListId,
+        );
+      }
     } else if (ctx.customShowId) {
       push(
         'custom_show',
@@ -175,6 +182,22 @@ export class StreamSelectionProfileResolver {
   ): Promise<boolean> {
     for (const channelId of channelIds) {
       if (await this.mayPickSubtitles({ channelId, fillerListId })) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether a playlist's programs could get a subtitle on any of the given
+   * channels when played as filler.
+   */
+  async customShowMayPickSubtitles(
+    customShowId: string,
+    channelIds: ReadonlyArray<string>,
+  ): Promise<boolean> {
+    for (const channelId of channelIds) {
+      if (await this.mayPickSubtitles({ channelId, customShowId })) {
         return true;
       }
     }
@@ -241,15 +264,15 @@ export class StreamSelectionProfileResolver {
   ): Promise<StreamSelectionProfile | undefined> {
     const [result] = await this.drizzle
       .select(profileColumns)
-      .from(FillerShow)
+      .from(Collection)
       .innerJoin(
         StreamSelectionProfileTable,
         eq(
-          FillerShow.streamSelectionProfileId,
+          Collection.streamSelectionProfileId,
           StreamSelectionProfileTable.uuid,
         ),
       )
-      .where(eq(FillerShow.uuid, fillerListId))
+      .where(eq(Collection.uuid, fillerListId))
       .limit(1);
     return result;
   }

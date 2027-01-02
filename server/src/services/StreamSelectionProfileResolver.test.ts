@@ -324,6 +324,52 @@ describe('StreamSelectionProfileResolver', () => {
     });
   });
 
+  describe('lifted filler sources (smart collection and playlist)', () => {
+    it('falls back to custom show profile when fillerListId points to a playlist', async () => {
+      const playlistProfile = makeProfile('playlist-profile');
+      const { resolver, spies } = createResolver({
+        fillerProfile: undefined,
+        customShowProfile: playlistProfile,
+      });
+
+      const chain = await resolver.resolveChain({
+        channelId: 'ch-1',
+        fillerListId: 'playlist-1',
+      });
+
+      expect(spies.filler).toHaveBeenCalledWith('playlist-1');
+      expect(spies.customShow).toHaveBeenCalledWith('playlist-1');
+      expect(chain[0]).toMatchObject({
+        level: 'custom_show',
+        sourceId: 'playlist-1',
+        profile: playlistProfile,
+      });
+    });
+
+    it('checks whether a playlist playing as filler may pick subtitles via customShowMayPickSubtitles', async () => {
+      const subProfile = makeProfile('playlist-sub', {
+        rules: [
+          {
+            label: 'sub rule',
+            condition: 'true',
+            audioAction: { type: 'default' },
+            subtitleAction: { type: 'default', preferTextBased: true },
+          },
+        ],
+      });
+      const { resolver } = createResolver({
+        customShowProfile: subProfile,
+      });
+
+      expect(
+        await resolver.customShowMayPickSubtitles('playlist-1', ['ch-1']),
+      ).toBe(true);
+      expect(await resolver.customShowMayPickSubtitles('playlist-1', [])).toBe(
+        false,
+      );
+    });
+  });
+
   describe('anyProfileMayPickSubtitles', () => {
     function resolverWithStoredProfiles(profiles: StreamSelectionProfile[]) {
       const drizzle = {

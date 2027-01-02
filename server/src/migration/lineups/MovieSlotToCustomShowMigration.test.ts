@@ -14,8 +14,8 @@ import { Channel } from '../../db/schema/Channel.ts';
 import { ChannelPrograms } from '../../db/schema/ChannelPrograms.ts';
 import { CustomShow } from '../../db/schema/CustomShow.ts';
 import { CustomShowContent } from '../../db/schema/CustomShowContent.ts';
-import { FillerShow } from '../../db/schema/FillerShow.ts';
-import { FillerShowContent } from '../../db/schema/FillerShowContent.ts';
+import { Collection } from '../../db/schema/Collection.ts';
+import { CollectionContent } from '../../db/schema/CollectionContent.ts';
 import type { MediaSourceName } from '../../db/schema/base.ts';
 import type { DrizzleDBAccess } from '../../db/schema/index.ts';
 import { Program } from '../../db/schema/Program.ts';
@@ -139,14 +139,14 @@ async function insertFillerList(
   const uuid = v4();
   const now = +dayjs();
   await drizzle
-    .insert(FillerShow)
+    .insert(Collection)
     .values({ uuid, name: 'Commercials', createdAt: now, updatedAt: now });
   if (programIds.length === 0) {
     return uuid;
   }
-  await drizzle.insert(FillerShowContent).values(
+  await drizzle.insert(CollectionContent).values(
     programIds.map((programUuid, index) => ({
-      fillerShowUuid: uuid,
+      collectionUuid: uuid,
       programUuid,
       index,
     })),

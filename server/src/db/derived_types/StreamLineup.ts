@@ -2,6 +2,7 @@
 // but contain a bit more context and are used during an
 // active streaming session
 
+import type { FillerSourceType } from '@tunarr/types';
 import type { OfflineFillerConfig } from '@tunarr/types/schemas';
 import type { StrictOmit } from 'ts-essentials';
 import type { MarkNotNilable } from '../../types/util.ts';
@@ -119,6 +120,7 @@ type BaseContentBackedStreamLineupItem = BaseStreamLineupItem & {
 export type CommercialStreamLineupItem = BaseContentBackedStreamLineupItem & {
   type: 'commercial';
   fillerListId: string;
+  fillerSourceType?: FillerSourceType;
 };
 
 export type FallbackStreamLineupItem = BaseContentBackedStreamLineupItem & {

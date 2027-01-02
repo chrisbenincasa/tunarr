@@ -15,6 +15,7 @@ import { v4 } from 'uuid';
 import { GenericBadRequestError } from '../types/errors.ts';
 import { InjectLogger } from '../util/inject.ts';
 import type { Logger } from '../util/logging/LoggerFactory.ts';
+import { rebalanceChannelFillersOnSourceDelete } from './FillerListDB.ts';
 import type { BasicProgramRepository } from './program/BasicProgramRepository.ts';
 import { CustomShow, type NewCustomShow } from './schema/CustomShow.ts';
 import {
@@ -226,6 +227,7 @@ export class CustomShowDB {
     }
 
     this.drizzle.transaction((tx) => {
+      rebalanceChannelFillersOnSourceDelete(tx, 'custom-show', show.uuid);
       // TODO: Do this deletion in the DB with foreign keys.
       tx.delete(CustomShowContent)
         .where(eq(CustomShowContent.customShowUuid, show.uuid))

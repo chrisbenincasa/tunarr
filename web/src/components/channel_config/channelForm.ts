@@ -81,6 +81,7 @@ export const EtvNextRoutableModes: readonly ChannelStreamMode[] = [
 ];
 
 export type ChannelFormValues = DeepRequired<SaveableChannel>;
+export type ChannelFormFillerCollection = DeepRequired<FillerCollection>;
 
 export function toChannelFormValues(channel: Channel): ChannelFormValues {
   return {
@@ -96,6 +97,7 @@ export function toChannelFormValues(channel: Channel): ChannelFormValues {
     transcodeConfigId: channel.transcodeConfigId,
     fillerCollections: (channel.fillerCollections ?? []).map((fc) => ({
       ...fc,
+      sourceType: fc.sourceType ?? 'collection',
     })),
     fillerRepeatCooldown:
       (channel.fillerRepeatCooldown ??
@@ -178,15 +180,16 @@ export function updateAutoChannelName(name: string, newNumber: number): string {
 }
 
 export function addFillerListItem(
-  existing: readonly FillerCollection[],
+  existing: readonly ChannelFormFillerCollection[],
   id: string,
-): FillerCollection[] {
+): ChannelFormFillerCollection[] {
   const count = existing.length;
   const newWeight = round(100 / (count + 1), 2);
   const distributeWeight = count > 0 ? round(newWeight / count, 2) : 0;
   return [
     {
       id,
+      sourceType: 'collection',
       cooldownSeconds: 30,
       weight: newWeight,
     },
@@ -198,9 +201,9 @@ export function addFillerListItem(
 }
 
 export function removeFillerListItem(
-  existing: readonly FillerCollection[],
+  existing: readonly ChannelFormFillerCollection[],
   idx: number,
-): FillerCollection[] {
+): ChannelFormFillerCollection[] {
   const removed = existing[idx];
   const rest = existing.filter((_, i) => i !== idx);
   if (!removed || rest.length === 0) {
@@ -214,10 +217,10 @@ export function removeFillerListItem(
 }
 
 export function adjustFillerListWeights(
-  existing: readonly FillerCollection[],
+  existing: readonly ChannelFormFillerCollection[],
   idx: number,
   rawWeight: number,
-): FillerCollection[] {
+): ChannelFormFillerCollection[] {
   if (!Number.isFinite(rawWeight) || existing.length <= 1) {
     return [...existing];
   }

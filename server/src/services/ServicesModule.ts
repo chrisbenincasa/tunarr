@@ -61,6 +61,8 @@ import { PlexMediaSourceMusicScanner } from './scanner/PlexMediaSourceMusicScann
 import { PlexMediaSourceOtherVideoScanner } from './scanner/PlexMediaSourceOtherVideoScanner.ts';
 import { PlexMediaSourceTvShowScanner } from './scanner/PlexMediaSourceTvShowScanner.ts';
 import { ArtworkService } from './ArtworkService.ts';
+import { CollectionSnapshotSyncService } from './CollectionSnapshotSyncService.ts';
+import { SmartCollectionMaterializer } from './SmartCollectionMaterializer.ts';
 import { RemoteStreamProbeService } from './RemoteStreamProbeService.ts';
 import { RemoteStreamToolService } from './RemoteStreamToolService.ts';
 import { StreamSelectionProfileResolver } from './StreamSelectionProfileResolver.ts';
@@ -237,6 +239,8 @@ export const ServicesModule = new ContainerModule(({ bind }) => {
   bind(StreamSelectionPreviewService).toSelf().inSingletonScope();
   bind(StreamSelectionProgramContextLoader).toSelf().inSingletonScope();
   bind(ArtworkService).toSelf().inSingletonScope();
+  bind(SmartCollectionMaterializer).toSelf().inSingletonScope();
+  bind(CollectionSnapshotSyncService).toSelf().inSingletonScope();
   bind(RemoteStreamToolService).toSelf().inSingletonScope();
   bind(RemoteStreamProbeService).toSelf().inSingletonScope();
 });

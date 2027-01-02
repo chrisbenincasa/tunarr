@@ -5,23 +5,31 @@ import {
   parseSmartCollectionSearchFields,
   SmartCollectionsDB,
 } from '../../db/SmartCollectionsDB.ts';
+import { CollectionSnapshotSyncService } from '../../services/CollectionSnapshotSyncService.ts';
+import { MeilisearchService } from '../../services/MeilisearchService.ts';
 import { InjectLogger } from '../../util/inject.ts';
 import type { Logger } from '../../util/logging/LoggerFactory.ts';
 import Fixer from './fixer.ts';
 
 @injectable()
 export class FixSmartCollectionFilters extends Fixer {
+  canRunInBackground: boolean = true;
+
   @InjectLogger() declare protected readonly logger: Logger;
 
   constructor(
     @inject(SmartCollectionsDB) private smartCollectionDB: SmartCollectionsDB,
     @inject(search.SearchParser) private searchParser: search.SearchParser,
+    @inject(CollectionSnapshotSyncService)
+    private collectionSnapshotSyncService: CollectionSnapshotSyncService,
+    @inject(MeilisearchService) private searchService: MeilisearchService,
   ) {
     super();
   }
 
   protected async runInternal(): Promise<void> {
     const allCollections = await this.smartCollectionDB.getAllRaw();
+    const updatedCollectionIds: string[] = [];
 
     for (const collection of allCollections) {
       if (!isNonEmptyString(collection.filter)) {
@@ -55,8 +63,27 @@ export class FixSmartCollectionFilters extends Fixer {
             parseSmartCollectionSearchFields(collection.searchFields) ?? null,
         };
 
-        await this.smartCollectionDB.update(collection.uuid, newColl);
+        const updateResult = await this.smartCollectionDB.update(
+          collection.uuid,
+          newColl,
+        );
+        if (updateResult.isSuccess()) {
+          updatedCollectionIds.push(collection.uuid);
+        }
       }
+    }
+
+    if (updatedCollectionIds.length === 0) {
+      return;
+    }
+
+    // Fixers run before Meilisearch starts. Waiting here is safe because this
+    // fixer runs in the background, and we only need search ready to resync
+    // snapshots for the repaired collections.
+    await this.searchService.waitUntilReady();
+
+    for (const collectionId of updatedCollectionIds) {
+      await this.collectionSnapshotSyncService.syncCollection(collectionId);
     }
   }
 }

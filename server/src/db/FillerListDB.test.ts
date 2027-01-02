@@ -28,9 +28,9 @@ describe('FillerDB.deleteFiller', () => {
 
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show (uuid, created_at, updated_at, name) VALUES (?, ?, ?, ?)',
+          'INSERT INTO collection (uuid, created_at, updated_at, name, kind) VALUES (?, ?, ?, ?, ?)',
         )
-        .run(fillerUuid, 0, 0, 'Test Filler');
+        .run(fillerUuid, 0, 0, 'Test Filler', 'manual');
 
       conn.sqlite
         .prepare(
@@ -81,7 +81,7 @@ describe('FillerDB.deleteFiller', () => {
       await fillerDb.deleteFiller(fillerUuid);
 
       const fillerCount = conn.sqlite
-        .prepare('SELECT COUNT(*) AS count FROM filler_show WHERE uuid = ?')
+        .prepare('SELECT COUNT(*) AS count FROM collection WHERE uuid = ?')
         .get(fillerUuid) as { count: number };
       expect(fillerCount.count).toBe(0);
 
@@ -121,9 +121,9 @@ describe('FillerDB content resolution', () => {
 
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show (uuid, created_at, updated_at, name) VALUES (?, ?, ?, ?)',
+          'INSERT INTO collection (uuid, created_at, updated_at, name, kind) VALUES (?, ?, ?, ?, ?)',
         )
-        .run(fillerUuid, 0, 0, 'Test Filler');
+        .run(fillerUuid, 0, 0, 'Test Filler', 'manual');
 
       conn.sqlite
         .prepare(
@@ -142,7 +142,7 @@ describe('FillerDB content resolution', () => {
 
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show_content (filler_show_uuid, program_uuid, "index") VALUES (?, ?, ?)',
+          'INSERT INTO collection_content (collection_uuid, program_uuid, "index") VALUES (?, ?, ?)',
         )
         .run(fillerUuid, programUuid, 0);
 
@@ -152,7 +152,7 @@ describe('FillerDB content resolution', () => {
       conn.sqlite.pragma('foreign_keys = OFF');
       conn.sqlite
         .prepare(
-          'INSERT INTO filler_show_content (filler_show_uuid, program_uuid, "index") VALUES (?, ?, ?)',
+          'INSERT INTO collection_content (collection_uuid, program_uuid, "index") VALUES (?, ?, ?)',
         )
         .run(fillerUuid, danglingProgramUuid, 1);
       conn.sqlite.pragma('foreign_keys = ON');

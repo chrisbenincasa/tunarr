@@ -1511,3 +1511,19 @@ describe('MeilisearchService.buildFilterableAttributes', () => {
     ]);
   });
 });
+
+describe('MeilisearchService.waitForPendingIndexTasks', () => {
+  test('rejects when the search service has not started', async () => {
+    const service = new MeilisearchService(
+      instance(mock<ServerOptions>()),
+      instance(mock<ISettingsDB>()),
+      instance(mock(ChildProcessHelper)),
+      instance(mock(FileSystemService)),
+      instance(mock(SearchParser)),
+    );
+
+    await expect(service.waitForPendingIndexTasks()).rejects.toThrow(
+      'Service was not started yet',
+    );
+  });
+});

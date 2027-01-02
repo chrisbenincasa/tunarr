@@ -34,7 +34,7 @@ import { useFillerLists } from '../../hooks/useFillerLists.ts';
 
 export const SlotFillerDialogPanel = () => {
   const { t } = useLingui();
-  const { control, getValues, watch } = useFormContext<BaseSlot>();
+  const { control, getValues, setValue, watch } = useFormContext<BaseSlot>();
   const fillerFields = useFieldArray({ control, name: 'filler' });
   const { data: fillerLists } = useFillerLists();
 
@@ -98,6 +98,7 @@ export const SlotFillerDialogPanel = () => {
     fillerFields.append({
       types: ['pre'],
       fillerListId: nextAddableFillerList.id,
+      fillerSourceType: 'collection',
       fillerOrder: 'shuffle_prefer_short',
     });
   }, [fillerFields, nextAddableFillerList]);
@@ -144,7 +145,16 @@ export const SlotFillerDialogPanel = () => {
                       // slot, so don't let one be picked.
                       getOptionDisabled={(list) => list.contentCount === 0}
                       value={selected}
-                      onChange={(_, list) => field.onChange(list?.id)}
+                      onChange={(_, list) => {
+                        field.onChange(list?.id);
+                        setValue(
+                          `filler.${idx}.fillerSourceType`,
+                          'collection',
+                          {
+                            shouldDirty: true,
+                          },
+                        );
+                      }}
                       renderInput={(params) => (
                         <TextField
                           {...params}

@@ -83,7 +83,9 @@ describe('channelForm conversions', () => {
 describe('filler list weight helpers', () => {
   test('adds first list at 100% and splits subsequent lists', () => {
     const one = addFillerListItem([], 'a');
-    expect(one).toEqual([{ id: 'a', cooldownSeconds: 30, weight: 100 }]);
+    expect(one).toEqual([
+      { id: 'a', sourceType: 'collection', cooldownSeconds: 30, weight: 100 },
+    ]);
 
     const two = addFillerListItem(one, 'b');
     expect(two.map((l) => l.id)).toEqual(['b', 'a']);
@@ -92,22 +94,52 @@ describe('filler list weight helpers', () => {
 
   test('redistributes removed weight across remaining lists', () => {
     const lists = [
-      { id: 'a', cooldownSeconds: 30, weight: 50 },
-      { id: 'b', cooldownSeconds: 30, weight: 25 },
-      { id: 'c', cooldownSeconds: 30, weight: 25 },
+      {
+        id: 'a',
+        sourceType: 'collection' as const,
+        cooldownSeconds: 30,
+        weight: 50,
+      },
+      {
+        id: 'b',
+        sourceType: 'collection' as const,
+        cooldownSeconds: 30,
+        weight: 25,
+      },
+      {
+        id: 'c',
+        sourceType: 'collection' as const,
+        cooldownSeconds: 30,
+        weight: 25,
+      },
     ];
     const next = removeFillerListItem(lists, 0);
     expect(next).toEqual([
-      { id: 'b', cooldownSeconds: 30, weight: 50 },
-      { id: 'c', cooldownSeconds: 30, weight: 50 },
+      { id: 'b', sourceType: 'collection', cooldownSeconds: 30, weight: 50 },
+      { id: 'c', sourceType: 'collection', cooldownSeconds: 30, weight: 50 },
     ]);
   });
 
   test('adjusts other weights proportionally when one changes', () => {
     const lists = [
-      { id: 'a', cooldownSeconds: 30, weight: 50 },
-      { id: 'b', cooldownSeconds: 30, weight: 25 },
-      { id: 'c', cooldownSeconds: 30, weight: 25 },
+      {
+        id: 'a',
+        sourceType: 'collection' as const,
+        cooldownSeconds: 30,
+        weight: 50,
+      },
+      {
+        id: 'b',
+        sourceType: 'collection' as const,
+        cooldownSeconds: 30,
+        weight: 25,
+      },
+      {
+        id: 'c',
+        sourceType: 'collection' as const,
+        cooldownSeconds: 30,
+        weight: 25,
+      },
     ];
     const next = adjustFillerListWeights(lists, 0, 80);
     expect(next.map((l) => l.weight)).toEqual([80, 10, 10]);

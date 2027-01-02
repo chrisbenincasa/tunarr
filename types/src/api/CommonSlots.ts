@@ -33,6 +33,10 @@ export type SlotFillerTypes = z.infer<typeof SlotFillerTypes>;
 export const SlotFiller = z.object({
   types: z.array(SlotFillerTypes).nonempty(),
   fillerListId: z.uuid(),
+  fillerSourceType: z
+    .enum(['collection', 'custom-show'])
+    .optional()
+    .default('collection'),
   fillerOrder: SlotProgrammingFillerOrder.optional().default(
     'shuffle_prefer_short',
   ),

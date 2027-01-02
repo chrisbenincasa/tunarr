@@ -13,6 +13,7 @@ import {
 import { describe, expect, test, vi } from 'vitest';
 import { AutoChannelService } from './AutoChannelService.ts';
 import type { ChannelLineupLock } from './ChannelLineupLock.ts';
+import type { CollectionSnapshotSyncService } from './CollectionSnapshotSyncService.ts';
 import type { MeilisearchService } from './MeilisearchService.ts';
 import type { SlotCycleBoundaryService } from './scheduling/SlotCycleBoundaryService.ts';
 
@@ -85,6 +86,9 @@ function makeService(opts: ServiceOptions = {}) {
   const slotCycleBoundaryService = {
     initializeChannel: vi.fn(() => Promise.resolve()),
   };
+  const collectionSnapshotSyncService = {
+    syncCollection: vi.fn(() => Promise.resolve(true)),
+  };
 
   const service = new AutoChannelService(
     searchService as unknown as MeilisearchService,
@@ -93,11 +97,13 @@ function makeService(opts: ServiceOptions = {}) {
     transcodeConfigDB as unknown as TranscodeConfigDB,
     lineupLock as unknown as ChannelLineupLock,
     slotCycleBoundaryService as unknown as SlotCycleBoundaryService,
+    collectionSnapshotSyncService as unknown as CollectionSnapshotSyncService,
   );
 
   return {
     service,
     smartCollectionsDB,
+    collectionSnapshotSyncService,
     channelDB,
     searchService,
     lineupLock,
@@ -174,12 +180,20 @@ describe('AutoChannelCreateRequestSchema', () => {
 
 describe('AutoChannelService.createChannel', () => {
   test('creates the collection, channel, and lineup', async () => {
-    const { service, smartCollectionsDB, channelDB } = makeService();
+    const {
+      service,
+      smartCollectionsDB,
+      collectionSnapshotSyncService,
+      channelDB,
+    } = makeService();
 
     const channel = await service.createChannel(shuffleRequest);
 
     expect(channel).toEqual({ id: ChannelId });
     expect(smartCollectionsDB.insert).toHaveBeenCalledOnce();
+    expect(collectionSnapshotSyncService.syncCollection).toHaveBeenCalledWith(
+      collectionId(1),
+    );
     expect(channelDB.saveChannel).toHaveBeenCalledWith(
       expect.objectContaining({
         number: 7,

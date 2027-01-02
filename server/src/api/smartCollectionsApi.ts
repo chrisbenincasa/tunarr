@@ -1,7 +1,9 @@
 import { SmartCollection } from '@tunarr/types/schemas';
 import { inject, injectable } from 'inversify';
 import z from 'zod';
+import { FillerDB } from '../db/FillerListDB.ts';
 import { SmartCollectionsDB } from '../db/SmartCollectionsDB.ts';
+import { CollectionSnapshotSyncService } from '../services/CollectionSnapshotSyncService.ts';
 import type { RouterPluginAsyncCallback } from '../types/serverType.js';
 import type { ApiController } from './ApiController.ts';
 
@@ -9,6 +11,9 @@ import type { ApiController } from './ApiController.ts';
 export class SmartCollectionsApiController implements ApiController {
   constructor(
     @inject(SmartCollectionsDB) private smartCollectionDB: SmartCollectionsDB,
+    @inject(FillerDB) private fillerDB: FillerDB,
+    @inject(CollectionSnapshotSyncService)
+    private collectionSnapshotSyncService: CollectionSnapshotSyncService,
   ) {}
 
   // eslint-disable-next-line @typescript-eslint/require-await
@@ -75,7 +80,7 @@ export class SmartCollectionsApiController implements ApiController {
         if (!smartCollection) {
           return res.status(404).send();
         }
-        await this.smartCollectionDB.delete(smartCollection.uuid);
+        this.fillerDB.deleteFiller(smartCollection.uuid);
         return res.status(204).send();
       },
     );
@@ -98,6 +103,7 @@ export class SmartCollectionsApiController implements ApiController {
           throw smartCollection.error;
         }
         const coll = smartCollection.get();
+        await this.collectionSnapshotSyncService.syncCollection(coll.uuid);
         return res.send(coll);
       },
     );
@@ -128,6 +134,7 @@ export class SmartCollectionsApiController implements ApiController {
         const updated = (
           await this.smartCollectionDB.update(req.params.id, req.body)
         ).getOrThrow();
+        await this.collectionSnapshotSyncService.syncCollection(updated.uuid);
         return res.send(updated);
       },
     );

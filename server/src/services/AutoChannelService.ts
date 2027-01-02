@@ -34,6 +34,7 @@ import { UpdateXmlTvTask } from '../tasks/UpdateXmlTvTask.js';
 import { KEYS } from '../types/inject.ts';
 import { GenericBadRequestError } from '../types/errors.ts';
 
+import { CollectionSnapshotSyncService } from './CollectionSnapshotSyncService.ts';
 import type {
   ProgramSearchDocument,
   TerminalProgramSearchDocument,
@@ -56,6 +57,8 @@ export class AutoChannelService {
     @inject(KEYS.ChannelLineupLock) private lineupLock: ChannelLineupLock,
     @inject(SlotCycleBoundaryService)
     private slotCycleBoundaryService: SlotCycleBoundaryService,
+    @inject(CollectionSnapshotSyncService)
+    private collectionSnapshotSyncService: CollectionSnapshotSyncService,
   ) {}
 
   getPresets(): ChannelPreset[] {
@@ -188,6 +191,8 @@ export class AutoChannelService {
             `"${requirement.label}" matches ${programIds.length} programs but needs at least ${requirement.minPrograms}`,
           );
         }
+
+        await this.collectionSnapshotSyncService.syncCollection(collectionId);
 
         allProgramIds.push(...programIds);
       }

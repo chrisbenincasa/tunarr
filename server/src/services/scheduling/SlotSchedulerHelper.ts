@@ -10,8 +10,6 @@ import {
   isError,
   isNil,
   isNumber,
-  mapValues,
-  partition,
   reduce,
   uniq,
   values,
@@ -27,11 +25,8 @@ import { zipWithIndex } from '../../util/index.ts';
 import { ScheduleValidationError } from '../../types/errors.ts';
 import { InjectLogger } from '../../util/inject.ts';
 import type { Logger } from '../../util/logging/LoggerFactory.ts';
-import {
-  isProgramGroupingDocument,
-  isTerminalProgramDocument,
-} from '../../util/search.ts';
-import { filterValues, flipMap } from '../../util/seq.ts';
+import { flipMap } from '../../util/seq.ts';
+import { SmartCollectionMaterializer } from '../SmartCollectionMaterializer.ts';
 import type { ChapterInfo } from './midRollBreakRules.ts';
 import type { SlotScheduleServiceRequest } from './RandomSlotSchedulerService.ts';
 import type {
@@ -51,6 +46,8 @@ export class SlotSchedulerHelper {
     @inject(KEYS.ProgramDB) private programDB: ProgramDB,
     @inject(SmartCollectionsDB) private smartCollectionsDB: SmartCollectionsDB,
     @inject(KEYS.ChannelDB) private channelDB: IChannelDB,
+    @inject(SmartCollectionMaterializer)
+    private smartCollectionMaterializer: SmartCollectionMaterializer,
   ) {}
 
   async collectSlotProgramming(
@@ -178,7 +175,34 @@ export class SlotSchedulerHelper {
           case 'show':
           case 'custom-show':
           case 'smart-collection':
-            return slot.filler?.map(({ fillerListId }) => fillerListId) ?? [];
+            return (
+              slot.filler
+                ?.filter(
+                  ({ fillerSourceType }) =>
+                    (fillerSourceType ?? 'collection') === 'collection',
+                )
+                .map(({ fillerListId }) => fillerListId) ?? []
+            );
+        }
+      }),
+    );
+    const customShowFillerIds = uniq(
+      slots.flatMap((slot) => {
+        switch (slot.type) {
+          case 'filler':
+          case 'flex':
+          case 'redirect':
+            return [];
+          case 'show':
+          case 'custom-show':
+          case 'smart-collection':
+            return (
+              slot.filler
+                ?.filter(
+                  ({ fillerSourceType }) => fillerSourceType === 'custom-show',
+                )
+                .map(({ fillerListId }) => fillerListId) ?? []
+            );
         }
       }),
     );
@@ -193,14 +217,23 @@ export class SlotSchedulerHelper {
       ),
     );
 
-    const [fillerLists, shows, smartCollections, missingChannelIds] =
-      await Promise.all([
-        this.fillerDB.getFillerListsByIds(fillerListIds),
-        this.programDB.getProgramGroupings(showIds),
-        this.smartCollectionsDB.getByIds(smartCollectionIds),
-        this.findMissingRedirectChannelIds(slots),
-      ]);
+    const [
+      fillerLists,
+      customShowFillers,
+      shows,
+      smartCollections,
+      missingChannelIds,
+    ] = await Promise.all([
+      this.fillerDB.getFillerListsByIds(fillerListIds),
+      this.customShowDB.getShows(customShowFillerIds),
+      this.programDB.getProgramGroupings(showIds),
+      this.smartCollectionsDB.getByIds(smartCollectionIds),
+      this.findMissingRedirectChannelIds(slots),
+    ]);
     const existingFillerListIds = new Set(fillerLists.map((l) => l.uuid));
+    const existingCustomShowFillerIds = new Set(
+      customShowFillers.map((s) => s.uuid),
+    );
     const existingSmartCollectionIds = new Set(
       smartCollections.map((c) => c.uuid),
     );
@@ -245,8 +278,12 @@ export class SlotSchedulerHelper {
       }
 
       if (slot.type !== 'filler' && 'filler' in slot) {
-        for (const { fillerListId } of slot.filler ?? []) {
-          if (!existingFillerListIds.has(fillerListId)) {
+        for (const { fillerListId, fillerSourceType } of slot.filler ?? []) {
+          if (fillerSourceType === 'custom-show') {
+            if (!existingCustomShowFillerIds.has(fillerListId)) {
+              missing('playlist', fillerListId);
+            }
+          } else if (!existingFillerListIds.has(fillerListId)) {
             missing('filler list', fillerListId);
           }
         }
@@ -305,20 +342,7 @@ export class SlotSchedulerHelper {
   ): Promise<Record<string, ProgramWithRelationsOrm[]>> {
     // Here's the big one - find shows that are included in the schedule but
     // not currently saved to the channel.
-    const slotFiller = slots.flatMap((slot) => {
-      switch (slot.type) {
-        case 'filler':
-        case 'flex':
-        case 'redirect':
-          return [];
-        case 'show':
-        case 'custom-show':
-        case 'smart-collection':
-          return slot.filler?.map(({ fillerListId }) => fillerListId) ?? [];
-      }
-    });
-
-    const slottedFillerLists = reduce(
+    const slottedCollectionFillers = reduce(
       slots,
       (acc, curr) => {
         if (curr.type === 'filler') {
@@ -328,39 +352,88 @@ export class SlotSchedulerHelper {
       },
       new Set<string>(),
     );
+    const slottedCustomShowFillers = new Set<string>();
 
-    slotFiller.forEach((id) => slottedFillerLists.add(id));
+    for (const slot of slots) {
+      switch (slot.type) {
+        case 'filler':
+        case 'flex':
+        case 'redirect':
+          break;
+        case 'show':
+        case 'custom-show':
+        case 'smart-collection':
+          for (const filler of slot.filler ?? []) {
+            if (filler.fillerSourceType === 'custom-show') {
+              slottedCustomShowFillers.add(filler.fillerListId);
+            } else {
+              slottedCollectionFillers.add(filler.fillerListId);
+            }
+          }
+          break;
+      }
+    }
 
     // Query
-    const programsByFillerList: Record<string, ProgramWithRelationsOrm[]> =
-      Object.fromEntries(
-        await Promise.all(
-          [...slottedFillerLists].map((list) =>
-            this.fillerDB
-              .getFillerPrograms(list)
-              .then((programs) => [list, programs] as const),
-          ),
+    const [collectionEntries, customShowEntries] = await Promise.all([
+      Promise.all(
+        [...slottedCollectionFillers].map((list) =>
+          this.fillerDB
+            .getFillerPrograms(list)
+            .then((programs) => [list, programs] as const),
         ),
-      );
+      ),
+      Promise.all(
+        [...slottedCustomShowFillers].map((showId) =>
+          this.customShowDB
+            .getShowPrograms(showId)
+            .then((programs) => [showId, programs] as const),
+        ),
+      ),
+    ]);
 
-    await this.warnOnUnusableFillerLists(programsByFillerList);
+    const programsByFillerList: Record<string, ProgramWithRelationsOrm[]> =
+      Object.fromEntries([...collectionEntries, ...customShowEntries]);
+
+    await this.warnOnUnusableFillerLists(
+      programsByFillerList,
+      slottedCustomShowFillers,
+    );
 
     return programsByFillerList;
   }
 
   /**
-   * A filler list referenced by the schedule that yields no programs is
+   * A filler source referenced by the schedule that yields no programs is
    * skipped by the scheduler. Name it in the logs -- including whether the
-   * list still exists at all -- since there is nothing in the UI that would
+   * source still exists at all -- since there is nothing in the UI that would
    * otherwise explain the missing filler.
    */
   private async warnOnUnusableFillerLists(
     programsByFillerList: Record<string, ProgramWithRelationsOrm[]>,
+    customShowFillerIds: Set<string>,
   ) {
     for (const [fillerListId, programs] of Object.entries(
       programsByFillerList,
     )) {
       if (programs.length > 0) {
+        continue;
+      }
+
+      if (customShowFillerIds.has(fillerListId)) {
+        const customShow = await this.customShowDB.getShow(fillerListId);
+        if (isNil(customShow)) {
+          this.logger.warn(
+            'Slot schedule references playlist filler %s, which no longer exists. It will be ignored.',
+            fillerListId,
+          );
+        } else {
+          this.logger.warn(
+            'Playlist "%s" (%s) has no programs, so slots referencing it as filler will not get filler from it.',
+            customShow.name,
+            fillerListId,
+          );
+        }
         continue;
       }
 
@@ -429,115 +502,7 @@ export class SlotSchedulerHelper {
       }),
     );
 
-    if (collectionIds.length === 0) {
-      return {};
-    }
-
-    const resultsBySmartCollection = Object.fromEntries(
-      await Promise.all(
-        collectionIds.map((id) =>
-          this.smartCollectionsDB
-            .materializeSmartCollection(id, false)
-            .then((results) => [id, results] as const),
-        ),
-      ),
-    );
-
-    const terminalProgramsToSmartCollection = flipMap(
-      filterValues(resultsBySmartCollection, isTerminalProgramDocument),
-      (v) => v.id,
-    );
-    const groupingsToSmartCollection = flipMap(
-      filterValues(resultsBySmartCollection, isProgramGroupingDocument),
-      (v) => v.id,
-    );
-
-    const [groups, programs] = partition(
-      flatten(values(resultsBySmartCollection)),
-      (doc) => isProgramGroupingDocument(doc),
-    );
-
-    const descendantsByGroupingId = Object.fromEntries(
-      await Promise.all(
-        groups.map((grouping) =>
-          this.programDB
-            .getProgramGroupingDescendants(grouping.id, grouping.type)
-            .then((descendants) => [grouping.id, descendants] as const),
-        ),
-      ),
-    );
-
-    const materializedPrograms = new Map(
-      flatten(values(descendantsByGroupingId)).map(
-        (program) => [program.uuid, program] as const,
-      ),
-    );
-
-    const needsMaterialization = programs.filter(
-      (program) => !materializedPrograms.has(program.id),
-    );
-
-    const dbPrograms = seq.collect(
-      await this.programDB.getProgramsByIds(
-        needsMaterialization.map((program) => program.id),
-      ),
-      (programOrError) => {
-        if (isError(programOrError)) {
-          this.logger.warn(programOrError, 'Error loading program');
-          return;
-        }
-        return programOrError;
-      },
-    );
-
-    const programsBySmartCollectionId = {} as Record<
-      string,
-      ProgramWithRelationsOrm[]
-    >;
-    for (const [groupingId, descendants] of Object.entries(
-      descendantsByGroupingId,
-    )) {
-      const smartCollectionIds = groupingsToSmartCollection[groupingId];
-      if (!smartCollectionIds) {
-        continue;
-      }
-
-      for (const smartCollection of smartCollectionIds) {
-        programsBySmartCollectionId[smartCollection] ??= [];
-        programsBySmartCollectionId[smartCollection].push(
-          ...descendants.filter((program) =>
-            isNonEmptyString(program.mediaSourceId),
-          ),
-        );
-      }
-    }
-
-    const seenByCollection = mapValues(
-      programsBySmartCollectionId,
-      (programs) => new Set(programs.map((program) => program.uuid)),
-    );
-
-    // One collection can match an episode directly while another matches its
-    // show, so the descendants need checking against direct matches too.
-
-    for (const program of [...materializedPrograms.values(), ...dbPrograms]) {
-      if (!program.mediaSourceId) {
-        continue;
-      }
-
-      const smartCollectionIds =
-        terminalProgramsToSmartCollection[program.uuid] ?? [];
-
-      for (const id of smartCollectionIds) {
-        if (seenByCollection[id]?.has(program.uuid)) {
-          continue;
-        }
-        programsBySmartCollectionId[id] ??= [];
-        programsBySmartCollectionId[id].push(program);
-      }
-    }
-
-    return programsBySmartCollectionId;
+    return this.smartCollectionMaterializer.materialize(collectionIds);
   }
 
   async getPrograms(channelId: string | number) {

@@ -14,6 +14,7 @@ import type { SmartCollectionsDB } from '../../db/SmartCollectionsDB.ts';
 import { createChannelOrm } from '../../testing/fakes/entityCreators.ts';
 import { ScheduleValidationError } from '../../types/errors.ts';
 import { SlotSchedulerService } from './RandomSlotSchedulerService.ts';
+import type { SmartCollectionMaterializer } from '../SmartCollectionMaterializer.ts';
 import { SlotSchedulerHelper } from './SlotSchedulerHelper.ts';
 import { TimeSlotSchedulerService } from './TimeSlotSchedulerService.ts';
 
@@ -43,7 +44,12 @@ function makeHelper() {
   const smartCollectionsDB = {
     getByIds: vi.fn().mockResolvedValue([]),
   } as unknown as SmartCollectionsDB;
-  const customShowDB = {} as unknown as CustomShowDB;
+  const customShowDB = {
+    getShows: vi.fn().mockResolvedValue([]),
+  } as unknown as CustomShowDB;
+  const smartCollectionMaterializer = {
+    materialize: vi.fn().mockResolvedValue({}),
+  } as unknown as SmartCollectionMaterializer;
 
   return new SlotSchedulerHelper(
     customShowDB,
@@ -51,6 +57,7 @@ function makeHelper() {
     programDB,
     smartCollectionsDB,
     channelDB,
+    smartCollectionMaterializer,
   );
 }
 

@@ -1,5 +1,9 @@
 import { LineupScheduleSchema } from '@tunarr/types/api';
-import { FillerType, OfflineFillerConfigSchema } from '@tunarr/types/schemas';
+import {
+  FillerSourceTypeSchema,
+  FillerType,
+  OfflineFillerConfigSchema,
+} from '@tunarr/types/schemas';
 import { first, sumBy } from 'lodash-es';
 import type { DeepReadonly } from 'ts-essentials';
 import { z } from 'zod/v4';
@@ -23,6 +27,7 @@ const ContentLineupItemSchema = z
     customShowId: z.uuid().optional(),
     customShowIndex: z.number().int().nonnegative().optional(),
     fillerListId: z.uuid().optional(),
+    fillerSourceType: FillerSourceTypeSchema.optional(),
     fillerType: FillerType.optional(),
     startOffsetMs: z.number().nonnegative().optional(),
   })

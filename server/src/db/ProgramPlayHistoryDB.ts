@@ -1,6 +1,6 @@
 import { KEYS } from '@/types/inject.js';
 import { isNonEmptyString } from '@tunarr/shared/util';
-import { and, eq, gt, gte, lt, lte } from 'drizzle-orm';
+import { and, eq, gt, gte, lt, lte, or } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
 import { v4 } from 'uuid';
 import type { OpenDateTimeRange } from '../types/OpenDateTimeRange.ts';
@@ -66,6 +66,7 @@ export class ProgramPlayHistoryDB {
       playedDuration: data.playedDuration,
       createdAt: data.createdAt ?? now,
       fillerListId: data.fillerListId,
+      fillerCustomShowId: data.fillerCustomShowId,
     };
 
     return this.drizzle
@@ -80,7 +81,7 @@ export class ProgramPlayHistoryDB {
     data: Partial<
       Pick<
         NewProgramPlayHistoryDrizzle,
-        'playedAt' | 'playedDuration' | 'fillerListId'
+        'playedAt' | 'playedDuration' | 'fillerListId' | 'fillerCustomShowId'
       >
     >,
   ) {
@@ -160,7 +161,10 @@ export class ProgramPlayHistoryDB {
       where: (fields, { isNotNull, and }) =>
         and(
           eq(fields.channelUuid, channelId),
-          isNotNull(fields.fillerListId),
+          or(
+            isNotNull(fields.fillerListId),
+            isNotNull(fields.fillerCustomShowId),
+          ),
           range?.from
             ? (inclusive ? gte : gt)(fields.playedAt, range.from.toDate())
             : undefined,

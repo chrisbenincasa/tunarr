@@ -3,7 +3,7 @@ import { tag } from '@tunarr/types';
 import dayjs from 'dayjs';
 import { now, sum, sumBy } from 'lodash-es';
 import { DeepPartial } from 'ts-essentials';
-import { anything, instance, mock, verify, when } from 'ts-mockito';
+import { anything, capture, instance, mock, verify, when } from 'ts-mockito';
 import { test as baseTest } from 'vitest';
 import { Lineup, LineupItem } from '../db/derived_types/Lineup.ts';
 import {
@@ -1267,6 +1267,103 @@ describe('StreamProgramCalculator', () => {
             uuid: fillerId,
             mediaSourceId: REMOTE_MEDIA_SOURCE_ID,
           },
+        });
+      },
+    );
+  });
+
+  describe('scheduled playlist slot fillers', () => {
+    baseTest(
+      'preserves fillerSourceType and records fillerCustomShowId in play history',
+      async () => {
+        const fillerDB = mock<IFillerListDB>();
+        const channelDB = mock<IChannelDB>();
+        const programDB = mock<IProgramDB>();
+        const fillerPicker = mock<IFillerPicker>();
+        const playHistoryDB = mock<ProgramPlayHistoryDB>();
+
+        const startTime = dayjs(new Date(2025, 8, 17, 8));
+        const channelId = faker.string.uuid();
+        const fillerId = faker.string.uuid();
+        const playlistId = faker.string.uuid();
+
+        const lineup: LineupItem[] = [
+          {
+            type: 'content',
+            durationMs: +dayjs.duration({ minutes: 5 }),
+            id: fillerId,
+            fillerListId: playlistId,
+            fillerSourceType: 'custom-show',
+            fillerType: 'pre',
+          },
+        ];
+
+        when(programDB.getStreamProgramById(fillerId)).thenReturn(
+          Promise.resolve(
+            createFakeProgram({
+              uuid: fillerId,
+              duration: lineup[0].durationMs,
+              sourceType: ProgramSourceType.Plex,
+              mediaSourceId: tag<MediaSourceId>(faker.string.uuid()),
+            }),
+          ),
+        );
+
+        const channel = createChannelOrm({
+          uuid: channelId,
+          number: 1,
+          startTime: +startTime.subtract(1, 'minute'),
+          duration: lineup[0].durationMs,
+        });
+
+        when(channelDB.getChannelOrm(1)).thenReturn(Promise.resolve(channel));
+        when(channelDB.loadLineup(channelId)).thenReturn(
+          Promise.resolve({
+            version: 1,
+            items: lineup,
+            startTimeOffsets: calculateStartTimeOffsets(lineup),
+            lastUpdated: now(),
+          }),
+        );
+        when(
+          playHistoryDB.isProgramCurrentlyPlaying(
+            anything(),
+            anything(),
+            anything(),
+          ),
+        ).thenReturn(Promise.resolve(false));
+        when(playHistoryDB.create(anything())).thenReturn(
+          Promise.resolve(undefined),
+        );
+
+        const calc = new StreamProgramCalculator(
+          instance(fillerDB),
+          instance(channelDB),
+          instance(programDB),
+          instance(fillerPicker),
+          instance(playHistoryDB),
+        );
+
+        const out = (
+          await calc.getCurrentLineupItem({
+            allowSkip: false,
+            channelId: 1,
+            startTime: +startTime,
+          })
+        ).get();
+
+        expect(out.lineupItem).toMatchObject<DeepPartial<StreamLineupItem>>({
+          type: 'commercial',
+          fillerListId: playlistId,
+          fillerSourceType: 'custom-show',
+        });
+
+        const [recorded] = capture(playHistoryDB.create).last();
+        expect(recorded).toMatchObject({
+          programUuid: fillerId,
+          channelUuid: channelId,
+          fillerListId: undefined,
+          fillerCustomShowId: playlistId,
         });
       },
     );

@@ -5,7 +5,9 @@ import type {
   ChannelWithTranscodeConfig,
 } from '@/db/schema/derivedTypes.js';
 import type { Maybe } from '@/types/util.js';
+import type { FillerSourceType } from '@tunarr/types';
 import type { Kysely, NotNull, SelectQueryBuilder } from 'kysely';
+import { sql } from 'kysely';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/sqlite';
 import { isString } from 'lodash-es';
 
@@ -47,13 +49,18 @@ export class ChannelQueryBuilder<Out extends ChannelWithRelations> {
       this.builder.select((qb) =>
         jsonArrayFrom(
           qb
-            .selectFrom('channelFillerShow')
-            .whereRef('channel.uuid', '=', 'channelFillerShow.channelUuid')
-            .select([
-              'channelFillerShow.channelUuid',
-              'channelFillerShow.fillerShowUuid',
-              'channelFillerShow.cooldown',
-              'channelFillerShow.weight',
+            .selectFrom('channelFiller')
+            .whereRef('channel.uuid', '=', 'channelFiller.channelUuid')
+            .select((eb) => [
+              'channelFiller.channelUuid',
+              sql<string>`coalesce(${eb.ref('channelFiller.collectionUuid')}, ${eb.ref('channelFiller.customShowUuid')})`.as(
+                'fillerShowUuid',
+              ),
+              sql<FillerSourceType>`case when ${eb.ref('channelFiller.customShowUuid')} is not null then 'custom-show' else 'collection' end`.as(
+                'sourceType',
+              ),
+              'channelFiller.cooldown',
+              'channelFiller.weight',
             ]),
         ).as('fillerShows'),
       ),

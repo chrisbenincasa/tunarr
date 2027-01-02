@@ -38,6 +38,7 @@ import { SlotCycleBoundaryTask } from './SlotCycleBoundaryTask.ts';
 import { SubtitleExtractorTask } from './SubtitleExtractorTask.ts';
 import { SyncCollectionsTask } from './SyncCollectionsTask.ts';
 import { SyncCustomShowsTask } from './SyncCustomShowsTask.ts';
+import { SyncSmartCollectionSnapshotsTask } from './SyncSmartCollectionSnapshotsTask.ts';
 
 const TasksModule = new ContainerModule(({ bind }) => {
   bind(UpdateXmlTvTask).toSelf();
@@ -57,6 +58,13 @@ const TasksModule = new ContainerModule(({ bind }) => {
 
   bind(SyncCollectionsTask).toSelf();
   bindAutoFactory(bind, SyncCollectionsTask.KEY, SyncCollectionsTask);
+
+  bind(SyncSmartCollectionSnapshotsTask).toSelf();
+  bindAutoFactory(
+    bind,
+    SyncSmartCollectionSnapshotsTask.KEY,
+    SyncSmartCollectionSnapshotsTask,
+  );
 
   bind(KEYS.Task).toService(RemoveDanglingProgramsFromSearchTask);
 

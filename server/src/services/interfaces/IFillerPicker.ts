@@ -1,3 +1,4 @@
+import type { FillerSourceType } from '@tunarr/types';
 import type { ChannelOrm } from '../../db/schema/Channel.ts';
 import type {
   ChannelFillerShowWithContent,
@@ -12,6 +13,7 @@ export type FillerPickOptions = {
 
 export type FillerPickResult = {
   fillerListId: Nullable<string>;
+  fillerSourceType?: FillerSourceType;
   filler: Nullable<ProgramOrmWithExternalIds>;
   minimumWait: number;
 };

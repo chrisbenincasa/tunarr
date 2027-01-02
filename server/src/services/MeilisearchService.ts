@@ -2400,7 +2400,6 @@ export class MeilisearchService implements ISearchService {
   }
 
   async waitForPendingIndexTasks(): Promise<void> {
-    if (!this.started) return;
     // TODO: paginate if > 1000 tasks (requires multiple getTasks calls)
     const tasks = await this.client().tasks.getTasks({
       indexUids: [ProgramsIndex.name],

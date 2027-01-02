@@ -6,6 +6,7 @@ import {
   PlexMovieSchema,
   PlexMusicTrackSchema,
 } from '../plex/index.js';
+import { FillerSourceTypeSchema } from './channelSchema.js';
 import { TerminalProgramSchema } from './programmingSchema.js';
 import type { ContentProgramTypeSchema } from './utilSchemas.js';
 import { ExternalIdSchema } from './utilSchemas.js';
@@ -174,6 +175,7 @@ export const CondensedFillerProgramSchema = BaseProgramSchema.extend({
   // The ID of the underlying program
   id: z.uuid(),
   fillerListId: z.uuid(),
+  fillerSourceType: FillerSourceTypeSchema.optional(),
   fillerType: FillerType.optional(),
 });
 

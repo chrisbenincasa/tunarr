@@ -347,7 +347,8 @@ export function createFillerIterators(
   // silently get no filler.
   const slotFiller = uniqBy(
     slots.filter(slotHasFiller).flatMap((slot) => slot.filler ?? []),
-    ({ fillerListId, fillerOrder }) => `${fillerListId}_${fillerOrder}`,
+    ({ fillerListId, fillerOrder, fillerSourceType }) =>
+      `${fillerListId}_${fillerOrder}_${fillerSourceType ?? 'collection'}`,
   );
 
   const fillerIterators: Partial<
@@ -405,6 +406,8 @@ export function createFillerIterators(
       continue;
     }
 
+    const fillerSourceType =
+      fillerDef.fillerSourceType === 'custom-show' ? 'custom-show' : undefined;
     const iterator =
       fakeSlot.order === 'uniform'
         ? new ProgramShuffleIteratorImpl(programs, random, (program) => ({
@@ -413,8 +416,17 @@ export function createFillerIterators(
             fillerListId: fillerDef.fillerListId,
             id: program.uuid,
             persisted: true,
+            ...(fillerSourceType ? { fillerSourceType } : {}),
           }))
-        : new WeightedFillerProgramIterator(programs, fakeSlot, random);
+        : new WeightedFillerProgramIterator(
+            programs,
+            fakeSlot,
+            random,
+            undefined,
+            undefined,
+            undefined,
+            fillerSourceType,
+          );
 
     fillerIterators[iteratorKey] = iterator;
   }

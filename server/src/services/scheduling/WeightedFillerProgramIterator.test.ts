@@ -1,10 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import type { FillerProgrammingSlot } from '@tunarr/types/api';
+import type { BaseSlot, FillerProgrammingSlot } from '@tunarr/types/api';
 import { MersenneTwister19937, Random } from 'random-js';
 import { describe, expect, test } from 'vitest';
 import { createFakeProgramOrm } from '../../testing/fakes/entityCreators.ts';
 import type { WeightedProgram } from './ProgramIterator.ts';
-import type { SlotSchedulerProgram } from './slotSchedulerUtil.ts';
+import { fillerSlotIteratorKey } from './ProgramIterator.ts';
+import type {
+  ProgramMapping,
+  SlotSchedulerProgram,
+} from './slotSchedulerUtil.ts';
+import { createFillerIterators } from './slotSchedulerUtil.ts';
 import { WeightedFillerProgramIterator } from './WeightedFillerProgramIterator.ts';
 
 function makeFillerPrograms(
@@ -395,5 +400,81 @@ describe('WeightedFillerProgramIterator', () => {
       expect(weights.get('p60')).toBeCloseTo(0.2581, 4);
       expect(weights.get('p120')).toBeCloseTo(0.2744, 4);
     });
+  });
+
+  test('preserves fillerSourceType across current() and fork()', () => {
+    const parent = new WeightedFillerProgramIterator(
+      makeFillerPrograms(2, 15_000) as never,
+      makeSlotDef(),
+      makeRandom(),
+      'pre',
+      undefined,
+      undefined,
+      'custom-show',
+    );
+    const fork = parent.fork();
+    const state = { timeCursor: 1_000_000, slotDuration: 60_000 };
+
+    expect(parent.current(state)?.fillerSourceType).toBe('custom-show');
+    expect(fork.current(state)?.fillerSourceType).toBe('custom-show');
+  });
+
+  test('createFillerIterators propagates custom-show fillerSourceType for uniform and weighted orders', () => {
+    const uniformPlaylistId = randomUUID();
+    const weightedPlaylistId = randomUUID();
+    const programs = makeFillerPrograms(2, 15_000);
+    const slots: BaseSlot[] = [
+      {
+        id: randomUUID(),
+        type: 'show',
+        showId: randomUUID(),
+        order: 'next',
+        direction: 'asc',
+        seasonFilter: [],
+        seasonExcludeFilter: [],
+        filler: [
+          {
+            types: ['pre'],
+            fillerListId: uniformPlaylistId,
+            fillerSourceType: 'custom-show',
+            fillerOrder: 'uniform',
+          },
+          {
+            types: ['post'],
+            fillerListId: weightedPlaylistId,
+            fillerSourceType: 'custom-show',
+            fillerOrder: 'shuffle_prefer_short',
+          },
+        ],
+      },
+    ];
+    const programBySlotType = {
+      content: {},
+      redirect: {},
+      custom: {},
+      smartCollection: {},
+      filler: {
+        [`filler.${uniformPlaylistId}`]: programs,
+        [`filler.${weightedPlaylistId}`]: programs,
+      },
+    } as unknown as ProgramMapping;
+
+    const iterators = createFillerIterators(
+      slots,
+      programBySlotType,
+      makeRandom(),
+    );
+    const state = { timeCursor: 1_000_000, slotDuration: 60_000 };
+
+    expect(
+      iterators[fillerSlotIteratorKey(uniformPlaylistId, 'uniform')]?.current(
+        state,
+      )?.fillerSourceType,
+    ).toBe('custom-show');
+    expect(
+      iterators[
+        fillerSlotIteratorKey(weightedPlaylistId, 'shuffle_prefer_short')
+      ]?.current(state)?.fillerSourceType,
+    ).toBe('custom-show');
   });
 });

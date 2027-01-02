@@ -28,6 +28,7 @@ export function condensedProgramToLineupItem(
         id: p.id,
         fillerListId: p.fillerListId,
         fillerType: p.fillerType,
+        ...(p.fillerSourceType ? { fillerSourceType: p.fillerSourceType } : {}),
       };
     case 'redirect':
       return {

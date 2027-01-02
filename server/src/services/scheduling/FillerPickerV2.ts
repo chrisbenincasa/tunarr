@@ -1,3 +1,4 @@
+import type { FillerSourceType } from '@tunarr/types';
 import constants from '@tunarr/shared/constants';
 import dayjs from 'dayjs';
 import { inject, injectable } from 'inversify';
@@ -91,9 +92,20 @@ export class FillerPickerV2 implements IFillerPicker {
         ) ?? undefined,
       );
 
-    const fillerPlayHistoryById = groupBy(
+    const fillerSourceKey = (sourceType: FillerSourceType, id: string) =>
+      `${sourceType}:${id}`;
+
+    const fillerPlayHistoryByKey = groupBy(
       channelHistoryForFiller,
-      (history) => history.fillerListId,
+      (history) => {
+        if (history.fillerCustomShowId) {
+          return fillerSourceKey('custom-show', history.fillerCustomShowId);
+        }
+        if (history.fillerListId) {
+          return fillerSourceKey('collection', history.fillerListId);
+        }
+        return '';
+      },
     );
 
     // A program's cooldown is per channel, not per list. The same program can
@@ -137,7 +149,9 @@ export class FillerPickerV2 implements IFillerPicker {
 
     for (const filler of shuffledFillers) {
       const { weight, cooldown, fillerShow } = filler;
-      const fillerHistory = fillerPlayHistoryById[fillerShow.uuid];
+      const sourceType = filler.sourceType ?? 'collection';
+      const fillerHistory =
+        fillerPlayHistoryByKey[fillerSourceKey(sourceType, fillerShow.uuid)];
       const lastPlay = maxBy(fillerHistory, (history) =>
         dayjs(history.playedAt).valueOf(),
       );
@@ -297,6 +311,7 @@ export class FillerPickerV2 implements IFillerPicker {
       return {
         filler: pickedProgram,
         fillerListId: pickedFiller.fillerShowUuid,
+        fillerSourceType: pickedFiller.sourceType ?? 'collection',
         minimumWait: 0,
       };
     }
