@@ -10,6 +10,7 @@ import {
   firstError,
 } from '@/components/ui/patterns/Form';
 import { channelFlexImageUrl } from '@/helpers/nowPlayingImage.ts';
+import { useStateFromSource } from '@/hooks/useStateFromSource.ts';
 import { useThemeTokens } from '@/hooks/useTunarrTheme.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Delete } from '@mui/icons-material';
@@ -28,15 +29,18 @@ import {
 } from '@mui/material';
 import { useStore } from '@tanstack/react-form';
 import type { FillerList } from '@tunarr/types';
-import { find, reject, some } from 'lodash-es';
+import { find, map, reject, some } from 'lodash-es';
 import { type ReactNode, useCallback } from 'react';
 import {
   type ChannelFormApi,
   type ChannelFormTab,
   addFillerListItem,
-  adjustFillerListWeights,
   removeFillerListItem,
 } from './channelForm.ts';
+import {
+  adjustFillerWeights,
+  normalizeFillerWeights,
+} from './fillerWeights.ts';
 
 export type ChannelFillerTabProps = {
   form: ChannelFormApi;
@@ -80,6 +84,52 @@ export const ChannelFillerTab = ({
       fallbackProgramId: s.values.fallbackProgramId,
     }));
 
+  const [weights, setWeights] = useStateFromSource(
+    fillerCollections,
+    (lists): number[] => normalizeFillerWeights(map(lists, 'weight')),
+  );
+
+  const computeAdjustedWeights = useCallback(
+    (idx: number, value: number | number[]) => {
+      const rawValue = Array.isArray(value) ? value[0] : value;
+      if (typeof rawValue !== 'number' || Number.isNaN(rawValue)) {
+        return null;
+      }
+      return adjustFillerWeights(weights, idx, rawValue / 10);
+    },
+    [weights],
+  );
+
+  const handleWeightChange = useCallback(
+    (idx: number, value: number | number[]) => {
+      const nextWeights = computeAdjustedWeights(idx, value);
+      if (!nextWeights) {
+        return;
+      }
+      setWeights(nextWeights);
+    },
+    [computeAdjustedWeights, setWeights],
+  );
+
+  const handleWeightCommit = useCallback(
+    (idx: number, value: number | number[]) => {
+      const nextWeights = computeAdjustedWeights(idx, value);
+      if (!nextWeights) {
+        return;
+      }
+      const currentLists = form.state.values.fillerCollections;
+      setWeights(nextWeights);
+      form.setFieldValue(
+        'fillerCollections',
+        currentLists.map((item, i) => ({
+          ...item,
+          weight: nextWeights[i] ?? 0,
+        })),
+      );
+    },
+    [computeAdjustedWeights, form, setWeights],
+  );
+
   const offlinePictureSrc = channelFlexImageUrl(offlinePicture, backendUri);
 
   const uploadFallbackImage = useCallback(
@@ -117,6 +167,7 @@ export const ChannelFillerTab = ({
                 form.getFieldMeta(`fillerCollections[${index}].cooldownSeconds`)
                   ?.errors ?? [],
               );
+              const displayWeight = weights[index] ?? cfl.weight;
               return (
                 <Box
                   key={cfl.id}
@@ -162,7 +213,10 @@ export const ChannelFillerTab = ({
                         onClick={() =>
                           form.setFieldValue(
                             'fillerCollections',
-                            removeFillerListItem(fillerCollections, index),
+                            removeFillerListItem(
+                              form.state.values.fillerCollections,
+                              index,
+                            ),
                           )
                         }
                       >
@@ -193,24 +247,18 @@ export const ChannelFillerTab = ({
                         aria-label={t`Weight for ${actualList.name}`}
                         min={0}
                         max={1000}
-                        value={Math.round(cfl.weight * 10)}
-                        onChange={(_, value) => {
-                          const numeric =
-                            typeof value === 'number' ? value : (value[0] ?? 0);
-                          form.setFieldValue(
-                            'fillerCollections',
-                            adjustFillerListWeights(
-                              fillerCollections,
-                              index,
-                              numeric / 10,
-                            ),
-                          );
-                        }}
+                        value={Math.round(displayWeight * 10)}
+                        onChange={(_, value) =>
+                          handleWeightChange(index, value)
+                        }
+                        onChangeCommitted={(_, value) =>
+                          handleWeightCommit(index, value)
+                        }
                       />
                       <MonoText
                         sx={{ flexShrink: 0, minWidth: 52, textAlign: 'right' }}
                       >
-                        {cfl.weight}%
+                        {displayWeight}%
                       </MonoText>
                     </Stack>
                   )}
@@ -258,7 +306,10 @@ export const ChannelFillerTab = ({
                         if (id !== '_unused') {
                           form.setFieldValue(
                             'fillerCollections',
-                            addFillerListItem(fillerCollections, id),
+                            addFillerListItem(
+                              form.state.values.fillerCollections,
+                              id,
+                            ),
                           );
                         }
                       }}

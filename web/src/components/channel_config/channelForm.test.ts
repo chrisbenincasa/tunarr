@@ -112,6 +112,27 @@ describe('filler list weight helpers', () => {
     const next = adjustFillerListWeights(lists, 0, 80);
     expect(next.map((l) => l.weight)).toEqual([80, 10, 10]);
   });
+
+  test('normalizes skewed and over-100 weights across add, remove, and adjust', () => {
+    const skewed = [
+      { id: 'a', cooldownSeconds: 15, weight: 90 },
+      { id: 'b', cooldownSeconds: 45, weight: 10 },
+    ];
+    expect(addFillerListItem(skewed, 'c')).toEqual([
+      { id: 'c', cooldownSeconds: 30, weight: 33.33 },
+      { id: 'a', cooldownSeconds: 15, weight: 60 },
+      { id: 'b', cooldownSeconds: 45, weight: 6.67 },
+    ]);
+
+    const over100 = [
+      { id: 'a', cooldownSeconds: 30, weight: 65 },
+      { id: 'b', cooldownSeconds: 45, weight: 90 },
+    ];
+    expect(adjustFillerListWeights(over100, 0, 70)).toEqual([
+      { id: 'a', cooldownSeconds: 30, weight: 70 },
+      { id: 'b', cooldownSeconds: 45, weight: 30 },
+    ]);
+  });
 });
 
 describe('validateChannelForm', () => {

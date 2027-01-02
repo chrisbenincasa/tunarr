@@ -14,8 +14,13 @@ import type {
   SaveableChannel,
   UpdateChannelRequest,
 } from '@tunarr/types';
-import { isEmpty, map, range, round, sumBy } from 'lodash-es';
+import { isEmpty, map } from 'lodash-es';
 import type { DeepRequired } from 'ts-essentials';
+import {
+  addFillerWeight,
+  adjustFillerWeights,
+  removeFillerWeight,
+} from './fillerWeights.ts';
 
 export type ChannelFormTab = 'general' | 'filler' | 'guide' | 'streaming';
 
@@ -181,18 +186,17 @@ export function addFillerListItem(
   existing: readonly FillerCollection[],
   id: string,
 ): FillerCollection[] {
-  const count = existing.length;
-  const newWeight = round(100 / (count + 1), 2);
-  const distributeWeight = count > 0 ? round(newWeight / count, 2) : 0;
+  const newWeights = addFillerWeight(map(existing, 'weight'));
+  const [newWeight, ...existingWeights] = newWeights;
   return [
     {
       id,
       cooldownSeconds: 30,
-      weight: newWeight,
+      weight: newWeight ?? 100,
     },
-    ...map(existing, (list) => ({
+    ...map(existing, (list, idx) => ({
       ...list,
-      weight: Math.max(0, round(list.weight - distributeWeight, 2)),
+      weight: existingWeights[idx] ?? 0,
     })),
   ];
 }
@@ -201,15 +205,14 @@ export function removeFillerListItem(
   existing: readonly FillerCollection[],
   idx: number,
 ): FillerCollection[] {
-  const removed = existing[idx];
-  const rest = existing.filter((_, i) => i !== idx);
-  if (!removed || rest.length === 0) {
-    return rest;
+  if (idx < 0 || idx >= existing.length) {
+    return [...existing];
   }
-  const distributeWeight = round(sumBy([removed], 'weight') / rest.length, 2);
-  return map(rest, (list) => ({
+  const rest = existing.filter((_, i) => i !== idx);
+  const newWeights = removeFillerWeight(map(existing, 'weight'), idx);
+  return map(rest, (list, i) => ({
     ...list,
-    weight: round(list.weight + distributeWeight, 2),
+    weight: newWeights[i] ?? 0,
   }));
 }
 
@@ -221,31 +224,15 @@ export function adjustFillerListWeights(
   if (!Number.isFinite(rawWeight) || existing.length <= 1) {
     return [...existing];
   }
-  const newWeight = Math.min(100, Math.max(0, round(rawWeight, 2)));
-  const oldWeight = existing[idx]?.weight ?? 0;
-  if (newWeight === oldWeight) {
-    return [...existing];
-  }
-  const newRemainingWeight = 100 - newWeight;
-  const oldRemainingWeight = 100 - oldWeight;
-
-  return map(range(existing.length), (i) => {
-    const item = existing[i];
-    if (i === idx) {
-      return { ...item, weight: newWeight };
-    }
-    if (item.weight === 0 || oldRemainingWeight === 0) {
-      return {
-        ...item,
-        weight: round(newRemainingWeight / (existing.length - 1), 2),
-      };
-    }
-    const prevPortion = round(item.weight / oldRemainingWeight, 4);
-    return {
-      ...item,
-      weight: round(newRemainingWeight * prevPortion, 2),
-    };
-  });
+  const newWeights = adjustFillerWeights(
+    map(existing, 'weight'),
+    idx,
+    rawWeight,
+  );
+  return map(existing, (item, i) => ({
+    ...item,
+    weight: newWeights[i] ?? 0,
+  }));
 }
 
 export function isWatermarkPercent(value: number): boolean {
